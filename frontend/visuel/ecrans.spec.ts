@@ -296,6 +296,24 @@ test.describe('administration des listes', () => {
     await controler(page, 'administration-classer');
   });
 
+  test('séquence des matricules', async ({ page }) => {
+    await page.route('**/api/admin/sequence', (route) =>
+      route.fulfill({
+        json: { initialisee: false, derniere_valeur: 0, maximum: 9999, origine: null, motif: null, auteur: null, initialisee_le: null },
+      }),
+    );
+    await page.goto('/administration');
+    await expect(page.getByText('aucun matricule ne peut être attribué')).toBeVisible();
+    await controler(page, 'administration-banniere');
+    await page.getByRole('link', { name: 'Initialiser la séquence' }).click();
+    await page.getByLabel("Dernier numéro d'ordre déjà attribué").fill('4526');
+    await page.getByLabel('Motif').fill('Registre papier au 26/12/2026');
+    await controler(page, 'administration-sequence');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(page.getByText('numéro 4527')).toBeVisible();
+    await controler(page, 'administration-sequence-confirmation');
+  });
+
   test('règles de code du type', async ({ page }) => {
     await page.goto('/administration/codes/regles');
     await expect(page.getByRole('row')).toHaveCount(5);

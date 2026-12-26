@@ -108,6 +108,24 @@ export function useSpecialites() {
   });
 }
 
+export interface EtatSequence {
+  initialisee: boolean;
+  /** Dernier numéro d'ordre attribué. */
+  derniere_valeur: number;
+  maximum: number;
+  origine: 'IMPORT' | 'MANUELLE' | null;
+  motif: string | null;
+  auteur: string | null;
+  initialisee_le: string | null;
+}
+
+export const ADRESSE_SEQUENCE = '/admin/sequence';
+export const CLE_SEQUENCE = ['sequence'];
+
+export function useSequence() {
+  return useQuery({ queryKey: CLE_SEQUENCE, queryFn: () => lire<EtatSequence>(ADRESSE_SEQUENCE) });
+}
+
 export interface Combinaison {
   type_enseignement: number;
   natures: number[];

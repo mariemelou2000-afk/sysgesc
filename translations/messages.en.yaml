@@ -7,6 +7,8 @@ codification:
     regle:
         combinaison: "%type%: %natures%"
         generale: "%type%: all other combinations of technical fields"
+    sequence:
+        non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
     langue_inconnue: 'Unknown language: choose fr or en.'
     referentiels:

@@ -133,5 +133,27 @@
     "titre": "Classer les spécialités par nature",
     "tout": "Tout sélectionner",
     "toutes": "Toutes"
+  },
+  "sequence": {
+    "banniere": "La séquence des matricules n'est pas initialisée : aucun matricule ne peut être attribué.",
+    "confirmer": "Confirmer définitivement",
+    "confirmer_titre": "Vérifiez avant de confirmer",
+    "continuer": "Continuer",
+    "corriger": "Corriger",
+    "dernier": "Dernier numéro attribué : {{numero}}",
+    "enregistree": "Séquence enregistrée.",
+    "epuisee": "Tous les numéros sont utilisés : aucun matricule ne pourra être attribué.",
+    "fixee": "Valeur fixée le {{date}} par {{auteur}}. Motif : {{motif}}",
+    "initialiser": "Initialiser la séquence",
+    "initialiser_aide": "À faire ici seulement s'il n'y a pas d'établissements déjà immatriculés à importer. Sinon, attendez l'import : il proposera la bonne valeur. Sans aucun numéro déjà attribué, indiquez 0.",
+    "irreversible": "Cette valeur ne pourra plus être abaissée.",
+    "motif": "Motif",
+    "non_initialisee": "La séquence n'est pas initialisée : aucun matricule ne peut être attribué.",
+    "prochain": "Le prochain matricule portera le numéro {{numero}}.",
+    "relever": "Relever la valeur",
+    "relever_aide": "Utile si des numéros ont été attribués en dehors de la plateforme.",
+    "titre": "Séquence des matricules",
+    "valeur": "Dernier numéro d'ordre déjà attribué",
+    "valeur_aide": "Nombre de {{minimum}} à {{maximum}}."
   }
 }

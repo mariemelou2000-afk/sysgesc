@@ -34,3 +34,7 @@ classement:
     natures_requises: "Choose at least one technical field."
     specialites_requises: "Select at least one speciality."
     trop_de_specialites: "Select fewer specialities at a time."
+sequence:
+    confirmation_requise: "Confirm this value: it can no longer be lowered."
+    hors_limites: "Enter a number from {{ min }} to {{ max }}."
+    inferieure: "The value cannot be lower than the current value: {{ valeur }}."

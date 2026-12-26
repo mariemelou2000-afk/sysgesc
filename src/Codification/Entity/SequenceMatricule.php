@@ -9,12 +9,14 @@ use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/** Séquence nationale du numéro d'ordre : une seule ligne (RG-13). Son initialisation relève de US-017. */
+/** Séquence nationale du numéro d'ordre : une seule ligne (RG-13). La base refuse aussi de l'abaisser. */
 #[ORM\Entity]
 #[ORM\Table(name: 'sequence_matricule')]
 class SequenceMatricule
 {
     public const int ID = 1;
+    /** Capacité nationale (RG-13 bis). */
+    public const int MAXIMUM = 9999;
 
     #[ORM\Id]
     #[ORM\Column]
@@ -39,6 +41,20 @@ class SequenceMatricule
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $motif = null;
+
+    /** Fixe le dernier numéro déjà attribué ; ne peut que relever la valeur. */
+    public function initialiser(int $valeur, OrigineSequence $origine, string $motif, ?Utilisateur $auteur, \DateTimeImmutable $date): void
+    {
+        if ($valeur < $this->derniereValeur || $valeur > self::MAXIMUM) {
+            throw new \InvalidArgumentException("Valeur de séquence refusée : $valeur.");
+        }
+        $this->derniereValeur = $valeur;
+        $this->initialisee = true;
+        $this->origine = $origine;
+        $this->motif = $motif;
+        $this->initialiseePar = $auteur;
+        $this->initialiseeLe = $date;
+    }
 
     public function getId(): int
     {

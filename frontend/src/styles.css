@@ -85,13 +85,15 @@ button {
 }
 
 button[type='submit'],
+button.principal,
 button[aria-pressed='true'] {
   border-color: var(--couleur-principale);
   background: var(--couleur-principale);
   color: #fff;
 }
 
-button[type='submit'] {
+button[type='submit'],
+button.principal {
   font-weight: 600;
 }
 
@@ -503,6 +505,21 @@ legend {
 
 /* --- Administration --- */
 
+.banniere {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--couleur-attention);
+  background: var(--couleur-attention-claire);
+  color: var(--couleur-attention);
+}
+
+.banniere p {
+  margin: 0;
+}
+
+aside.banniere {
+  border-width: 0 0 1px;
+}
+
 section + section {
   margin-top: 2rem;
 }
@@ -652,6 +669,10 @@ section + section {
     padding: 2rem 1.5rem;
   }
 
+  aside.banniere {
+    padding: 0.75rem 1.5rem;
+  }
+
   .entete {
     gap: 0.25rem 1rem;
     padding: 0.5rem 1.5rem;
@@ -763,6 +784,7 @@ section + section {
 
 @media (min-width: 75rem) {
   .page.large,
+  aside.banniere,
   .entete,
   .navigation {
     padding-right: 2.5rem;

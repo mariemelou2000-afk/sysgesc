@@ -34,3 +34,7 @@ classement:
     natures_requises: "Choisissez au moins une nature."
     specialites_requises: "Sélectionnez au moins une spécialité."
     trop_de_specialites: "Sélectionnez moins de spécialités à la fois."
+sequence:
+    confirmation_requise: "Confirmez cette valeur : elle ne pourra plus être abaissée."
+    hors_limites: "Indiquez un nombre de {{ min }} à {{ max }}."
+    inferieure: "La valeur ne peut pas être inférieure à la valeur actuelle : {{ valeur }}."

@@ -20,46 +20,53 @@ const demonstration: RouteObject[] = import.meta.env.DEV
   : [];
 
 // Chargés à la demande : réservés au super-administrateur, hors du budget initial (docs/10 §4.2).
-const administration: RouteObject[] = [
-  {
-    path: '/administration',
-    lazy: async () => ({ Component: (await import('../administration/Listes')).Listes }),
-  },
-  {
-    path: '/administration/codes',
-    lazy: async () => ({ Component: (await import('../administration/Codes')).Codes }),
-  },
-  {
-    path: '/administration/codes/regles',
-    lazy: async () => ({ Component: (await import('../administration/ReglesType')).ReglesType }),
-  },
-  {
-    path: '/administration/codes/regles/nouvelle',
-    lazy: async () => ({
-      Component: (await import('../administration/NouvelleRegle')).NouvelleRegle,
-    }),
-  },
-  {
-    path: '/administration/codes/:liste/:id',
-    lazy: async () => ({ Component: (await import('../administration/ChangerCode')).ChangerCode }),
-  },
-  {
-    path: '/administration/specialites',
-    lazy: async () => ({ Component: (await import('../administration/Classement')).Classement }),
-  },
-  {
-    path: '/administration/listes/:liste',
-    lazy: async () => ({ Component: (await import('../administration/Liste')).Liste }),
-  },
-  {
-    path: '/administration/listes/:liste/nouveau',
-    lazy: async () => ({ Component: (await import('../administration/FicheElement')).FicheElement }),
-  },
-  {
-    path: '/administration/listes/:liste/:id',
-    lazy: async () => ({ Component: (await import('../administration/FicheElement')).FicheElement }),
-  },
-];
+const administration: RouteObject = {
+  lazy: async () => ({ Component: (await import('../administration/Cadre')).Cadre }),
+  children: [
+      {
+        path: '/administration',
+        lazy: async () => ({ Component: (await import('../administration/Listes')).Listes }),
+      },
+      {
+        path: '/administration/codes',
+        lazy: async () => ({ Component: (await import('../administration/Codes')).Codes }),
+      },
+      {
+        path: '/administration/codes/regles',
+        lazy: async () => ({ Component: (await import('../administration/ReglesType')).ReglesType }),
+      },
+      {
+        path: '/administration/codes/regles/nouvelle',
+        lazy: async () => ({
+          Component: (await import('../administration/NouvelleRegle')).NouvelleRegle,
+        }),
+      },
+      {
+        path: '/administration/codes/:liste/:id',
+        lazy: async () => ({ Component: (await import('../administration/ChangerCode')).ChangerCode }),
+      },
+      {
+        path: '/administration/specialites',
+        lazy: async () => ({ Component: (await import('../administration/Classement')).Classement }),
+      },
+      {
+        path: '/administration/listes/:liste',
+        lazy: async () => ({ Component: (await import('../administration/Liste')).Liste }),
+      },
+      {
+        path: '/administration/listes/:liste/nouveau',
+        lazy: async () => ({ Component: (await import('../administration/FicheElement')).FicheElement }),
+      },
+      {
+        path: '/administration/listes/:liste/:id',
+        lazy: async () => ({ Component: (await import('../administration/FicheElement')).FicheElement }),
+      },
+      {
+        path: '/administration/sequence',
+        lazy: async () => ({ Component: (await import('../administration/Sequence')).Sequence }),
+      },
+  ],
+};
 
 export const routes: RouteObject[] = [
   {
@@ -69,7 +76,7 @@ export const routes: RouteObject[] = [
       { path: '/connexion', element: <Connexion /> },
       { path: '/mot-de-passe/oublie', element: <MotDePasseOublie /> },
       { path: '/mot-de-passe/reinitialiser', element: <ReinitialiserMotDePasse /> },
-      ...administration,
+      administration,
       ...demonstration,
       { path: '*', element: <Accueil /> },
     ],

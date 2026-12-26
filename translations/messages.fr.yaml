@@ -7,6 +7,8 @@ codification:
     regle:
         combinaison: "%type% : %natures%"
         generale: "%type% : toutes les autres combinaisons de natures"
+    sequence:
+        non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
     langue_inconnue: 'Langue inconnue : choisissez fr ou en.'
     referentiels:

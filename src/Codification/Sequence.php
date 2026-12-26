@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Codification;
+
+use App\Codification\Dto\InitialisationSequence;
+use App\Codification\Entity\SequenceMatricule;
+use App\Commun\Erreur\ErreurMetier;
+use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Validator\ConstraintViolation;
+use Symfony\Component\Validator\ConstraintViolationList;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/** Séquence nationale du numéro d'ordre (US-017, RG-13, docs/06 §4 quater). */
+final readonly class Sequence
+{
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ClockInterface $horloge,
+        private TokenStorageInterface $jetons,
+        private TranslatorInterface $traducteur,
+    ) {
+    }
+
+    /** @return array<string, mixed> */
+    public function decrire(): array
+    {
+        $sequence = $this->lire();
+
+        return [
+            'initialisee' => $sequence->estInitialisee(),
+            'derniere_valeur' => $sequence->getDerniereValeur(),
+            'maximum' => SequenceMatricule::MAXIMUM,
+            'origine' => $sequence->getOrigine()?->value,
+            'motif' => $sequence->getMotif(),
+            'auteur' => $sequence->getInitialiseePar()?->getEmail(),
+            'initialisee_le' => $sequence->getInitialiseeLe()?->format(\DATE_ATOM),
+        ];
+    }
+
+    /** Premier contrôle de toute génération de matricule (E07), appelé par US-041. */
+    public function exigerInitialisee(): void
+    {
+        if (!$this->lire()->estInitialisee()) {
+            throw new ErreurMetier('codification.sequence.non_initialisee', statut: 409);
+        }
+    }
+
+    public function initialiser(InitialisationSequence $saisie): void
+    {
+        $this->em->wrapInTransaction(function () use ($saisie): void {
+            // Verrou et relecture : la valeur a pu monter depuis l'affichage de l'écran.
+            $sequence = $this->lire(LockMode::PESSIMISTIC_WRITE);
+            $courante = $sequence->getDerniereValeur();
+            if (null === $saisie->valeur || $saisie->valeur < $courante) {
+                $cle = 'sequence.inferieure';
+                $message = $this->traducteur->trans($cle, ['{{ valeur }}' => (string) $courante], 'validators');
+                throw new ValidationFailedException($saisie, new ConstraintViolationList([new ConstraintViolation($message, $cle, [], null, 'valeur', $saisie->valeur)]));
+            }
+            $auteur = $this->jetons->getToken()?->getUser();
+            $sequence->initialiser(
+                $saisie->valeur,
+                OrigineSequence::Manuelle,
+                trim($saisie->motif),
+                $auteur instanceof Utilisateur ? $auteur : null,
+                $this->horloge->now(),
+            );
+        });
+    }
+
+    private function lire(?LockMode $verrou = null): SequenceMatricule
+    {
+        $sequence = $this->em->find(SequenceMatricule::class, SequenceMatricule::ID) ?? throw new \LogicException('Ligne absente de sequence_matricule : lancer les migrations.');
+        if (null !== $verrou) {
+            $this->em->refresh($sequence, $verrou);
+        }
+
+        return $sequence;
+    }
+}

@@ -412,3 +412,55 @@ test('classer sans choisir de nature : le refus est expliqué', async () => {
   expect(await screen.findByText('Choisissez au moins une nature.')).toBeInTheDocument();
   expect(screen.getByLabelText('COUT : Couture')).toBeChecked();
 });
+
+const SEQUENCE = '/api/admin/sequence';
+const sequence = {
+  initialisee: false, derniere_valeur: 0, maximum: 9999, origine: null, motif: null, auteur: null, initialisee_le: null,
+};
+
+test('séquence : bannière, confirmation puis initialisation', async () => {
+  const appels = serveur({
+    [`GET ${SEQUENCE}`]: [200, sequence],
+    [`PUT ${SEQUENCE}`]: [
+      200,
+      { ...sequence, initialisee: true, derniere_valeur: 123, origine: 'MANUELLE', motif: 'Registre', auteur: 'admin@minesec.test', initialisee_le: '2026-12-26T10:00:00+00:00' },
+    ],
+  });
+  ouvrir('/administration');
+  fireEvent.click(await screen.findByRole('link', { name: 'Initialiser la séquence' }));
+
+  fireEvent.change(await screen.findByLabelText("Dernier numéro d'ordre déjà attribué"), { target: { value: '123' } });
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Registre' } });
+  cliquer('Continuer');
+  expect(await screen.findByText('Le prochain matricule portera le numéro 0124.')).toBeInTheDocument();
+  expect(appels.some(({ cle }) => cle.startsWith('PUT'))).toBe(false);
+
+  cliquer('Corriger');
+  expect(screen.getByLabelText('Motif')).toHaveValue('Registre');
+  cliquer('Continuer');
+  cliquer('Confirmer définitivement');
+  expect(await screen.findByText('Séquence enregistrée.')).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ valeur: 123, motif: 'Registre', confirmation: true });
+  expect(screen.getByText(/Valeur fixée le 26\/12\/2026 par admin@minesec.test/)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('link', { name: 'Toutes les listes' }));
+  await screen.findByRole('link', { name: 'Spécialités' });
+  expect(screen.queryByText(/n'est pas initialisée/)).not.toBeInTheDocument();
+});
+
+test('séquence : un refus du serveur ramène au formulaire, saisie conservée', async () => {
+  serveur({
+    [`GET ${SEQUENCE}`]: [200, sequence],
+    [`PUT ${SEQUENCE}`]: [422, { message: 'Certaines informations sont invalides.', violations: [
+      { champ: 'valeur', cle: 'x', message: 'La valeur ne peut pas être inférieure à la valeur actuelle : 50.' },
+    ] }],
+  });
+  ouvrir('/administration/sequence');
+  fireEvent.change(await screen.findByLabelText("Dernier numéro d'ordre déjà attribué"), { target: { value: '9999' } });
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Registre' } });
+  cliquer('Continuer');
+  expect(await screen.findByText(/Tous les numéros sont utilisés/)).toBeInTheDocument();
+  cliquer('Confirmer définitivement');
+  expect(await screen.findByText(/valeur actuelle : 50/)).toBeInTheDocument();
+  expect(screen.getByLabelText("Dernier numéro d'ordre déjà attribué")).toHaveValue(9999);
+});

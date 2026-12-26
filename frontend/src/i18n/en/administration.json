@@ -133,5 +133,27 @@
     "titre": "Classify specialities by technical field",
     "tout": "Select all",
     "toutes": "All"
+  },
+  "sequence": {
+    "banniere": "The registration number sequence is not initialised: no registration number can be assigned.",
+    "confirmer": "Confirm permanently",
+    "confirmer_titre": "Check before confirming",
+    "continuer": "Continue",
+    "corriger": "Correct",
+    "dernier": "Last number assigned: {{numero}}",
+    "enregistree": "Sequence saved.",
+    "epuisee": "All numbers are used: no registration number can be assigned.",
+    "fixee": "Value set on {{date}} by {{auteur}}. Reason: {{motif}}",
+    "initialiser": "Initialise the sequence",
+    "initialiser_aide": "Do this here only if there are no already registered schools to import. Otherwise, wait for the import: it will suggest the right value. If no number has been assigned yet, enter 0.",
+    "irreversible": "This value can no longer be lowered.",
+    "motif": "Reason",
+    "non_initialisee": "The sequence is not initialised: no registration number can be assigned.",
+    "prochain": "The next registration number will carry the number {{numero}}.",
+    "relever": "Raise the value",
+    "relever_aide": "Useful if numbers were assigned outside the platform.",
+    "titre": "Registration number sequence",
+    "valeur": "Last order number already assigned",
+    "valeur_aide": "A number from {{minimum}} to {{maximum}}."
   }
 }

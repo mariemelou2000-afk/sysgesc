@@ -21,6 +21,11 @@ export function Listes() {
           {t('codes.titre')}
         </Link>
       </p>
+      <p>
+        <Link className="lien bouton" to="/administration/sequence">
+          {t('sequence.titre')}
+        </Link>
+      </p>
       <MessageErreur erreur={error} />
       {!data && !error && <p role="status">{t('listes.chargement')}</p>}
       {[...groupes].map(([groupe, listes]) => (
