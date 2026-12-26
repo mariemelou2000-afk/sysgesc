@@ -1,5 +1,10 @@
 parameters:
     app.interface.index: '%kernel.project_dir%/public/index.html'
+    # Verrouillage progressif : minutes au 5e échec successif, au 6e, puis à partir du 7e.
+    app.connexion.echecs_avant_verrouillage: 5
+    app.connexion.durees_verrouillage: [5, 15, 60]
+    # Secondes sans activité avant déconnexion.
+    app.session.inactivite_maximale: 7200
 
 services:
     _defaults:
@@ -8,7 +13,7 @@ services:
 
     App\:
         resource: '../src/'
-        exclude: ['../src/Kernel.php', '../src/*/Entity/']
+        exclude: ['../src/Kernel.php', '../src/*/Entity/', '../src/*/Dto/']
 
 when@test:
     parameters:

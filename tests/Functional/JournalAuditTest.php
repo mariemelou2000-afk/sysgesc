@@ -7,6 +7,7 @@ namespace App\Tests\Functional;
 use App\Audit\ActeurAudit;
 use App\Audit\ActionAudit;
 use App\Audit\Attribut\DonneeSensible;
+use App\Audit\Attribut\NonAudite;
 use App\Audit\Entity\JournalAudit;
 use App\Tests\Entites\EssaiEtiquette;
 use App\Tests\Entites\EssaiFiche;
@@ -211,6 +212,9 @@ final class JournalAuditTest extends KernelTestCase
     {
         $oublis = [];
         foreach ($this->em->getMetadataFactory()->getAllMetadata() as $meta) {
+            if ([] !== $meta->getReflectionClass()->getAttributes(NonAudite::class)) {
+                continue;
+            }
             foreach ($meta->getReflectionClass()->getProperties() as $propriete) {
                 if (1 === preg_match('/mot_?de_?passe|jeton|secret|token|password/i', $propriete->getName())
                     && [] === $propriete->getAttributes(DonneeSensible::class)) {

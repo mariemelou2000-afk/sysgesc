@@ -15,5 +15,36 @@
     "verification": "Checking service…",
     "disponible": "Service available",
     "indisponible": "Service temporarily unavailable"
+  },
+  "champ": {
+    "confirmation": "Confirm password",
+    "email": "Email address",
+    "mot_de_passe": "Password",
+    "nouveau_mot_de_passe": "New password"
+  },
+  "connexion": {
+    "action": "Sign in",
+    "oublie": "Forgotten your password?",
+    "quitter": "Sign out",
+    "retour": "Back to sign in",
+    "titre": "Sign in"
+  },
+  "erreur": {
+    "reseau": "The server is not responding. Check your connection and try again."
+  },
+  "oublie": {
+    "action": "Send me a link",
+    "envoye": "If an active account matches this address, a link has just been sent. Please also check your spam folder.",
+    "explication": "Enter your account email address: you will receive a link to choose a new password.",
+    "titre": "Forgotten password"
+  },
+  "reinitialiser": {
+    "action": "Save",
+    "aide": "At least {{minimum}} characters.",
+    "differents": "The two passwords do not match.",
+    "fait": "Your password has been changed.",
+    "lien_incomplet": "The link is incomplete. Open it from the email you received or request a new one.",
+    "nouveau_lien": "Request a new link",
+    "titre": "Choose a new password"
   }
 }

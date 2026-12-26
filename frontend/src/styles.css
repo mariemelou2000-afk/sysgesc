@@ -11,11 +11,14 @@ main {
 
 header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
   justify-content: flex-end;
   padding: 0.5rem 1rem;
 }
 
-.selecteur-langue button {
+button {
   min-width: 44px;
   min-height: 44px;
   padding: 0 0.75rem;
@@ -25,7 +28,42 @@ header {
   font: inherit;
 }
 
+button[type='submit'],
 .selecteur-langue button[aria-pressed='true'] {
   background: #1a1a1a;
   color: #fff;
+}
+
+main {
+  max-width: 28rem;
+}
+
+.compte {
+  overflow-wrap: anywhere;
+}
+
+.champ {
+  margin-bottom: 1rem;
+}
+
+.champ label {
+  display: block;
+}
+
+.champ input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid #595959;
+  /* 16 px au moins : sinon iOS agrandit la page à la saisie. */
+  font: inherit;
+}
+
+.champ p {
+  margin: 0.25rem 0 0;
+}
+
+.erreur {
+  color: #a40000;
 }

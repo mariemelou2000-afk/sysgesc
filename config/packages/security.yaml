@@ -1,6 +1,23 @@
-# Comptes, connexion et garde /api/admin : US-002 et US-007.
+# Rôles et garde /api/admin : US-007. Voters : US-021.
 security:
+    password_hashers:
+        App\Utilisateur\Entity\Utilisateur: auto
     providers:
-        aucun: { memory: ~ }
+        utilisateurs: { entity: { class: App\Utilisateur\Entity\Utilisateur, property: email } }
     firewalls:
-        main: { lazy: true, provider: aucun }
+        main:
+            lazy: true
+            provider: utilisateurs
+            custom_authenticators: [App\Utilisateur\Securite\ConnexionAuthenticator]
+            logout: { path: api_deconnexion }
+    # Toute l'API exige une connexion, sauf les adresses listées ici.
+    access_control:
+        - { path: ^/api/(health|session|connexion|deconnexion)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/mot-de-passe/, roles: PUBLIC_ACCESS }
+        - { path: ^/api/docs, roles: PUBLIC_ACCESS } # absente en production
+        - { path: ^/api(/|$), roles: IS_AUTHENTICATED_FULLY }
+
+when@test:
+    security:
+        password_hashers:
+            App\Utilisateur\Entity\Utilisateur: { algorithm: bcrypt, cost: 4 }

@@ -24,3 +24,7 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Tests front | `npm test` |
 | Lint et types | `composer lint`, `npm run lint`, `npm run typecheck` |
 | Corriger le style PHP | `composer format` |
+
+En développement, les courriels ne sont pas envoyés : ils sont écrits dans `var/courriels/` (à ouvrir avec le navigateur).
+
+En production, `.env.local` doit définir `APP_ENV=prod`, `APP_SECRET`, `APP_URL` (adresse publique, utilisée dans les courriels), `DATABASE_URL`, `MAILER_DSN` et `MAILER_FROM`.

@@ -1,0 +1,9 @@
+email:
+    invalide: "Cette adresse électronique n'est pas valide."
+    requis: 'Indiquez votre adresse électronique.'
+mot_de_passe:
+    lien_requis: 'Le lien de réinitialisation est incomplet.'
+    requis: 'Indiquez un mot de passe.'
+    trop_court: 'Le mot de passe doit contenir au moins {{ limit }} caractères.'
+    trop_faible: 'Ce mot de passe est trop facile à deviner. Allongez-le ou variez les caractères.'
+    trop_long: 'Le mot de passe ne peut pas dépasser {{ limit }} caractères.'

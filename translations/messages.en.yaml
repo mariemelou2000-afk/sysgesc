@@ -1,6 +1,17 @@
+connexion:
+    refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
+courriel:
+    reinitialisation:
+        bouton: 'Choose a new password'
+        duree: 'This link is valid for %minutes% minutes and can only be used once.'
+        explication: 'A password reset was requested on the secondary education schools platform (MINESEC).'
+        ignorer: 'If you did not request this, ignore this message: your password remains unchanged.'
+        objet: 'Reset your password'
+    salutation: 'Hello,'
 erreur:
     acces_refuse: 'You are not allowed to perform this action.'
     conflit: 'This action conflicts with the current state of the data.'
+    csrf: 'Your session has expired. Reload the page and try again.'
     donnees_invalides: 'Some information is invalid.'
     format_non_pris_en_charge: 'This format is not supported.'
     indisponible: 'The service is temporarily unavailable.'
@@ -12,3 +23,5 @@ erreur:
     trop_de_requetes: 'Too many requests. Please wait before trying again.'
     trop_volumineux: 'The submitted content is too large.'
     valeur_invalide: 'This value is invalid.'
+mot_de_passe:
+    lien_invalide: 'This link is invalid, expired or already used. Request a new one.'

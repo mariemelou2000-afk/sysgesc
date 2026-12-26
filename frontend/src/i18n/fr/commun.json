@@ -15,5 +15,36 @@
     "verification": "Vérification du service…",
     "disponible": "Service disponible",
     "indisponible": "Service momentanément indisponible"
+  },
+  "champ": {
+    "confirmation": "Confirmer le mot de passe",
+    "email": "Adresse électronique",
+    "mot_de_passe": "Mot de passe",
+    "nouveau_mot_de_passe": "Nouveau mot de passe"
+  },
+  "connexion": {
+    "action": "Se connecter",
+    "oublie": "Mot de passe oublié ?",
+    "quitter": "Se déconnecter",
+    "retour": "Retour à la connexion",
+    "titre": "Connexion"
+  },
+  "erreur": {
+    "reseau": "Le serveur ne répond pas. Vérifiez votre connexion et réessayez."
+  },
+  "oublie": {
+    "action": "Recevoir un lien",
+    "envoye": "Si un compte actif correspond à cette adresse, un lien vient d'être envoyé. Vérifiez aussi les courriers indésirables.",
+    "explication": "Indiquez l'adresse de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.",
+    "titre": "Mot de passe oublié"
+  },
+  "reinitialiser": {
+    "action": "Enregistrer",
+    "aide": "Au moins {{minimum}} caractères.",
+    "differents": "Les deux mots de passe sont différents.",
+    "fait": "Votre mot de passe est modifié.",
+    "lien_incomplet": "Le lien est incomplet. Ouvrez-le depuis le courriel reçu ou demandez-en un nouveau.",
+    "nouveau_lien": "Demander un nouveau lien",
+    "titre": "Choisir un nouveau mot de passe"
   }
 }

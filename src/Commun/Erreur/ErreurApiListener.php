@@ -110,7 +110,8 @@ final readonly class ErreurApiListener
         foreach ($violations as $violation) {
             $modele = $violation->getMessageTemplate();
             $descriptions[] = [
-                'champ' => $violation->getPropertyPath(),
+                // Même écriture que le JSON reçu : motDePasse devient mot_de_passe.
+                'champ' => strtolower((string) preg_replace('/(?<=[a-z0-9])[A-Z]/', '_$0', $violation->getPropertyPath())),
                 // Les contraintes de Symfony ont une phrase anglaise pour modèle, pas une clé.
                 'cle' => 1 === preg_match('/^[a-z0-9_]+(\.[a-z0-9_]+)+$/', $modele) ? $modele : 'erreur.valeur_invalide',
                 // Déjà traduit par le validateur dans la langue de la requête.

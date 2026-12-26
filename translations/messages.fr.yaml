@@ -1,6 +1,17 @@
+connexion:
+    refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
+courriel:
+    reinitialisation:
+        bouton: 'Choisir un nouveau mot de passe'
+        duree: 'Ce lien est valable %minutes% minutes et ne sert qu''une fois.'
+        explication: 'Une réinitialisation de votre mot de passe a été demandée sur la plateforme des établissements d''enseignement secondaire (MINESEC).'
+        ignorer: 'Si vous n''êtes pas à l''origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.'
+        objet: 'Réinitialisation de votre mot de passe'
+    salutation: 'Bonjour,'
 erreur:
     acces_refuse: "Vous n'avez pas le droit d'effectuer cette action."
     conflit: "Cette action est incompatible avec l'état actuel des données."
+    csrf: 'Votre session a expiré. Rechargez la page et réessayez.'
     donnees_invalides: 'Certaines informations sont invalides.'
     format_non_pris_en_charge: "Ce format n'est pas pris en charge."
     indisponible: 'Le service est momentanément indisponible.'
@@ -12,3 +23,5 @@ erreur:
     trop_de_requetes: 'Trop de requêtes. Patientez avant de réessayer.'
     trop_volumineux: 'Le contenu envoyé est trop volumineux.'
     valeur_invalide: 'Cette valeur est invalide.'
+mot_de_passe:
+    lien_invalide: 'Ce lien est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.'

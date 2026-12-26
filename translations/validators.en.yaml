@@ -1,0 +1,9 @@
+email:
+    invalide: 'This email address is not valid.'
+    requis: 'Enter your email address.'
+mot_de_passe:
+    lien_requis: 'The reset link is incomplete.'
+    requis: 'Enter a password.'
+    trop_court: 'The password must be at least {{ limit }} characters long.'
+    trop_faible: 'This password is too easy to guess. Make it longer or use more varied characters.'
+    trop_long: 'The password cannot exceed {{ limit }} characters.'
