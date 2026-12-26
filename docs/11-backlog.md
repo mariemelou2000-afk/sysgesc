@@ -8,6 +8,7 @@ Quand une story s'appuie sur des entités qui n'existent qu'à un jalon ultérie
 |---|---|---|---|
 | US-012 à US-017 (1) | rôle super-administrateur | garde minimale d'US-007 | rôles complets : US-020, US-021 (2) |
 | US-017 (1) | `numero_ordre` des établissements | valeur comparée à la valeur courante seulement | comparaison au plus grand `numero_ordre` existant : US-030 (3) et US-041 (4) |
+| US-013 (1) | établissements immatriculés | compteur simulé (0 en attendant) | nombre réel d'établissements concernés : US-041 (4) |
 | US-021 (2) | établissements | cibles simulées (objet portant direction courante, direction de création, secteur, branche) | Voters sur de vraies fiches : US-030 et US-038 (3) |
 | US-023 (2) | établissements | compte rattaché à une cible simulée | accès réel limité à son établissement : US-030 (3) |
 | US-024 (2) | établissements, GPS | type d'événement fictif `NOTIFICATION_TEST`, périmètre simulé | `GPS_A_VALIDER` de bout en bout : US-036 (3) ; `DOSSIER_A_VALIDER` : US-044 (4) |
