@@ -7,6 +7,8 @@ import { detecterLangue, LANGUE_PAR_DEFAUT } from './langue';
 function adapterDocument(langue: string): void {
   document.documentElement.lang = langue;
   document.title = i18next.t('application.nom');
+  // Présent dans le build seulement (vite.config.ts).
+  document.querySelector('link[rel=manifest]')?.setAttribute('href', `/pwa/${langue}.webmanifest`);
 }
 
 i18next.on('languageChanged', adapterDocument);

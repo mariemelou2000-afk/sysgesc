@@ -66,5 +66,11 @@
     "formulaire": "Formulaire",
     "liste": "Liste",
     "principale": "Navigation principale"
+  },
+  "hors_ligne": {
+    "coupure": "Connexion interrompue. Votre saisie reste à l'écran : attendez le retour du réseau pour l'envoyer.",
+    "explication": "L'application a besoin d'Internet pour afficher et enregistrer les données. Vérifiez votre connexion, puis réessayez.",
+    "reessayer": "Réessayer",
+    "titre": "Vous êtes hors connexion"
   }
 }

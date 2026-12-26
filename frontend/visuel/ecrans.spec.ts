@@ -125,5 +125,22 @@ test('formulaire en trois étapes', async ({ page }) => {
   await expect(page.getByText('Étape 3 sur 3')).toBeVisible();
   await page.getByLabel('Téléphone').fill('600000000');
   await page.getByRole('button', { name: 'Terminer' }).click();
-  await expect(page.getByRole('status')).toContainText('terminées');
+  await expect(page.getByText('Les trois étapes sont terminées')).toBeVisible();
+});
+
+test('application ouverte sans réseau', async ({ page }) => {
+  await page.route('**/api/session', (route) => route.abort());
+  await page.goto('/connexion');
+  await expect(page.getByRole('heading', { name: 'Vous êtes hors connexion' })).toBeVisible();
+  await controler(page, 'hors-ligne');
+});
+
+test('coupure pendant la saisie', async ({ page, context }) => {
+  await page.goto('/demonstration/formulaire');
+  await expect(page.getByText('agent@minesec.test')).toBeVisible();
+  await page.getByLabel('Nom').fill('Établissement A');
+  await context.setOffline(true);
+  await expect(page.getByText('Connexion interrompue')).toBeVisible();
+  await expect(page.getByLabel('Nom')).toHaveValue('Établissement A');
+  await controler(page, 'coupure');
 });

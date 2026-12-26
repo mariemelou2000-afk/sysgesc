@@ -16,6 +16,10 @@ Options -Indexes -MultiViews
     RewriteRule ^ index.php [L]
 </IfModule>
 
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
 <IfModule mod_headers.c>
     # Le nom des fichiers de assets/ change avec leur contenu.
     <If "%{REQUEST_URI} =~ m#/assets/#">

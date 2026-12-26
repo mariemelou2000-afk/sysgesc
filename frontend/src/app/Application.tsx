@@ -1,8 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { creerClientRequetes } from '../api/requetes';
 import { routes } from './routes';
 
-const clientRequetes = new QueryClient();
+const clientRequetes = creerClientRequetes();
 const routeur = createBrowserRouter(routes);
 
 export function Application() {

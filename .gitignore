@@ -5,6 +5,8 @@ node_modules/
 /public/build/
 /public/assets/
 /public/index.html
+/public/pwa/
+/public/sw.js
 /config/reference.php
 
 # Secrets et configuration locale

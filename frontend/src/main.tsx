@@ -14,3 +14,8 @@ createRoot(racine).render(
     <Application />
   </StrictMode>,
 );
+
+// Absent hors HTTPS (sauf localhost) : l'application marche alors sans page hors ligne.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/sw.js');
+}

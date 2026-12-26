@@ -1,7 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
+import { creerClientRequetes } from '../api/requetes';
 import { routes } from '../app/routes';
 
 type Reponse = [statut: number, corps?: unknown];
@@ -32,7 +33,7 @@ export function simulerServeur(reponses: Record<string, Reponse | (() => Reponse
 export function ouvrir(adresse: string) {
   const routeur = createMemoryRouter(routes, { initialEntries: [adresse] });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={creerClientRequetes()}>
       <RouterProvider router={routeur} />
     </QueryClientProvider>,
   );

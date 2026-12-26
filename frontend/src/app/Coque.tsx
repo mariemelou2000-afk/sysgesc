@@ -1,14 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router';
 import { SelecteurLangue } from '../composants/SelecteurLangue';
+import { HorsLigne } from '../pages/HorsLigne';
 import { useLangueDuCompte } from '../session/useSession';
 import { EtatConnexion } from './EtatConnexion';
 import { Navigation, type EntreeNavigation } from './Navigation';
+import { useAppareilConnecte, useOuvertHorsLigne } from './reseau';
 
 /** Cadre commun à tous les écrans, publics compris : la langue y est toujours modifiable (RG-93). */
 export function Coque() {
   useLangueDuCompte();
   const { t } = useTranslation();
+  const appareilConnecte = useAppareilConnecte();
+  const { horsLigne, essaiEnCours, reessayer } = useOuvertHorsLigne();
 
   const entrees: EntreeNavigation[] = [
     { adresse: '/', libelle: t('navigation.accueil'), icone: <path d="M3 11l9-8 9 8v10H3z" /> },
@@ -43,8 +47,16 @@ export function Coque() {
         <EtatConnexion />
       </header>
       {avecNavigation && <Navigation entrees={entrees} />}
+      {/* Toujours présent : un lecteur d'écran n'annonce que les changements. */}
+      <div role="status" className="coupure">
+        {!appareilConnecte && !horsLigne && t('hors_ligne.coupure')}
+      </div>
       <main id="contenu" tabIndex={-1}>
-        <Outlet />
+        {horsLigne ? (
+          <HorsLigne essaiEnCours={essaiEnCours} onReessayer={reessayer} />
+        ) : (
+          <Outlet />
+        )}
       </main>
     </div>
   );
