@@ -209,13 +209,12 @@ const code = {
   version: 4,
 };
 
-test('codes du matricule : version, listes, règles et historique', async () => {
+test('codes du matricule : version, listes et historique', async () => {
   serveur({
     [`GET ${CODES}`]: [
       200,
       {
         listes: [{ nom: 'arrondissement', libelle: 'Arrondissements', nombre: 360, sans_code: 2 }],
-        regles: [{ id: 5, libelle: 'Technique : AGRICOLE', code_matricule: 'TA' }],
         versions: [
           { numero: 2, commentaire: 'region R : X → Y', auteur: 'admin@minesec.test', cree_le: '2026-12-26T23:30:00+00:00' },
           { numero: 1, commentaire: null, auteur: null, cree_le: '2026-12-26T10:00:00+00:00' },
@@ -227,9 +226,9 @@ test('codes du matricule : version, listes, règles et historique', async () => 
   fireEvent.click(await screen.findByRole('link', { name: 'Codes du matricule' }));
 
   expect(await screen.findByText('Sans code : 2')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Technique : AGRICOLE' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: "Codes du type d'enseignement" })).toHaveAttribute(
     'href',
-    '/administration/codes/regle_code_type/5',
+    '/administration/codes/regles',
   );
   const ligne = screen.getByRole('row', { name: /X → Y/ });
   // Heure de Douala (UTC+1) : déjà le lendemain.
@@ -269,4 +268,84 @@ test("modifier un code : refus expliqué, puis version créée et rappel de l'an
   expect(await screen.findByText(/version 5 créée/)).toHaveTextContent("l'ancienne valeur : 12");
   expect(await screen.findByText('Écart signalé.')).toBeInTheDocument();
   expect(nouveau).toHaveValue('');
+});
+
+const regles = {
+  regles: [{ id: 5, libelle: 'Technique : Agricole', code_matricule: 'TA' }],
+  sans_regle: {
+    total: 60,
+    combinaisons: [{ type_enseignement: 2, natures: [7, 8], libelle: 'Technique : Commercial + Industriel' }],
+  },
+  types: [
+    { id: 1, libelle: 'Général', necessite_natures: false },
+    { id: 2, libelle: 'Technique', necessite_natures: true },
+  ],
+  natures: natures.filter(({ actif }) => actif),
+};
+
+test('ajouter une règle depuis une combinaison sans règle', async () => {
+  let refuser = true;
+  const appels = serveur({
+    [`GET ${CODES}/regles`]: [200, regles],
+    [`POST ${CODES}/regles`]: () =>
+      refuser
+        ? [422, { message: 'Certaines informations sont invalides.', violations: [
+            { champ: 'natures', cle: 'x', message: 'Règle déjà présente.' },
+            { champ: 'code_matricule', cle: 'y', message: 'Code déjà pris.' },
+          ] }]
+        : [201, { ...code, libelle: 'Technique : Commercial + Industriel', code_matricule: 'TZ', version: 6 }],
+  });
+  const routeur = ouvrir('/administration/codes/regles');
+  expect(await screen.findByRole('link', { name: 'Technique : Agricole' })).toHaveAttribute(
+    'href',
+    '/administration/codes/regle_code_type/5',
+  );
+  expect(screen.getByText('Seules les 1 premières sont affichées.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: 'Ajouter une règle : Technique : Commercial + Industriel' }));
+
+  expect(await screen.findByLabelText('Commercial')).toBeChecked();
+  expect(screen.getByLabelText('Industriel')).toBeChecked();
+  fireEvent.change(screen.getByLabelText('Code du matricule'), { target: { value: 'tz' } });
+  cliquer('Enregistrer');
+  expect(await screen.findByText('Code déjà pris.')).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Natures techniques' })).toHaveAccessibleDescription(
+    'Règle déjà présente.',
+  );
+  expect(appels.at(-1)?.donnees).toEqual({
+    type_enseignement: 2,
+    natures: [7, 8],
+    generale: false,
+    code_matricule: 'TZ',
+    commentaire: null,
+  });
+
+  refuser = false;
+  cliquer('Enregistrer');
+  expect(await screen.findByText(/→ TZ \(version 6\)/)).toBeInTheDocument();
+  expect(routeur.state.location.pathname).toBe('/administration/codes/regles');
+});
+
+test('les natures suivent le type ; la règle générale se demande explicitement', async () => {
+  const appels = serveur({
+    [`GET ${CODES}/regles`]: [200, regles],
+    [`POST ${CODES}/regles`]: [201, code],
+  });
+  ouvrir('/administration/codes/regles/nouvelle');
+  const type = await screen.findByLabelText("Type d'enseignement");
+  fireEvent.change(type, { target: { value: '1' } });
+  expect(screen.queryByLabelText('Commercial')).not.toBeInTheDocument();
+  fireEvent.change(type, { target: { value: '2' } });
+  fireEvent.click(screen.getByLabelText('Commercial'));
+  fireEvent.click(screen.getByLabelText('Toutes les autres combinaisons de natures'));
+  expect(screen.queryByLabelText('Commercial')).not.toBeInTheDocument();
+  expect(screen.getByText(/donnera un code à tout établissement/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Code du matricule'), { target: { value: 'T' } });
+  cliquer('Enregistrer');
+
+  await vi.waitFor(() => {
+    expect(appels.find(({ cle }) => cle.startsWith('POST'))?.donnees).toMatchObject({
+      natures: [],
+      generale: true,
+    });
+  });
 });

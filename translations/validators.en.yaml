@@ -25,3 +25,7 @@ referentiel:
     statut_defaut_requis: "There must always be a default status: to change it, tick this box on another status."
     trop_long: "This text cannot exceed {{ limit }} characters."
     valeur_inconnue: "This value is unknown."
+regle_code_type:
+    existe: "A rule already exists for this combination."
+    natures_requises: "Choose at least one nature, or the general rule, but not both."
+    sans_natures: "This education type has no technical natures."

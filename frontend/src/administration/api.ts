@@ -79,9 +79,22 @@ export function useChoix(liste: string) {
 
 export interface ApercuCodes {
   listes: { nom: string; libelle: string; nombre: number; sans_code: number }[];
-  regles: { id: number; libelle: string; code_matricule: string }[];
   /** De la plus récente à la plus ancienne. */
   versions: { numero: number; commentaire: string | null; auteur: string | null; cree_le: string }[];
+}
+
+export interface Combinaison {
+  type_enseignement: number;
+  natures: number[];
+  libelle: string;
+}
+
+export interface ReglesType {
+  regles: { id: number; libelle: string; code_matricule: string }[];
+  /** `combinaisons` peut être plus court que `total`. */
+  sans_regle: { total: number; combinaisons: Combinaison[] };
+  types: { id: number; libelle: string; necessite_natures: boolean }[];
+  natures: { id: number; libelle: string }[];
 }
 
 export interface CodeElement {
@@ -102,6 +115,13 @@ const CLE_CODES = [...CLE_REFERENTIELS, 'codes'];
 
 export function useApercuCodes() {
   return useQuery({ queryKey: CLE_CODES, queryFn: () => lire<ApercuCodes>(RACINE_CODES) });
+}
+
+export function useReglesType() {
+  return useQuery({
+    queryKey: [...CLE_CODES, 'regles'],
+    queryFn: () => lire<ReglesType>(`${RACINE_CODES}/regles`),
+  });
 }
 
 export function useCode(liste: string, id: string) {

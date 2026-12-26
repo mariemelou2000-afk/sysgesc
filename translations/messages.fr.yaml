@@ -4,6 +4,9 @@ codification:
         departement: "Ce code ne commence pas par celui du département (« %code% »)."
         departements: "%nombre% département(s) de cette région ont un code qui ne commence pas par « %code% ». Le matricule utilise le code de l'arrondissement : corrigez aussi les arrondissements si nécessaire."
         region: "Ce code ne commence pas par celui de la région (« %code% »)."
+    regle:
+        combinaison: "%type% : %natures%"
+        generale: "%type% : toutes les autres combinaisons de natures"
 commande:
     langue_inconnue: 'Langue inconnue : choisissez fr ou en.'
     referentiels:

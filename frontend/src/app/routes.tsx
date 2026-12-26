@@ -30,6 +30,16 @@ const administration: RouteObject[] = [
     lazy: async () => ({ Component: (await import('../administration/Codes')).Codes }),
   },
   {
+    path: '/administration/codes/regles',
+    lazy: async () => ({ Component: (await import('../administration/ReglesType')).ReglesType }),
+  },
+  {
+    path: '/administration/codes/regles/nouvelle',
+    lazy: async () => ({
+      Component: (await import('../administration/NouvelleRegle')).NouvelleRegle,
+    }),
+  },
+  {
     path: '/administration/codes/:liste/:id',
     lazy: async () => ({ Component: (await import('../administration/ChangerCode')).ChangerCode }),
   },

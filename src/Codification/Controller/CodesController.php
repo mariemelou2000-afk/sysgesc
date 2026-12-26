@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Codification\Controller;
 
 use App\Codification\Dto\ChangementCode;
+use App\Codification\Dto\NouvelleRegle;
 use App\Codification\GestionCodes;
+use App\Codification\ReglesCodeType;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/admin/codes', name: 'api_admin_codes')]
 final readonly class CodesController
 {
-    public function __construct(private GestionCodes $codes)
+    public function __construct(private GestionCodes $codes, private ReglesCodeType $regles)
     {
     }
 
@@ -22,6 +24,18 @@ final readonly class CodesController
     public function apercu(): JsonResponse
     {
         return new JsonResponse($this->codes->apercu());
+    }
+
+    #[Route('/regles', name: '_regles', methods: ['GET'])]
+    public function regles(): JsonResponse
+    {
+        return new JsonResponse($this->regles->decrire());
+    }
+
+    #[Route('/regles', name: '_ajouter_regle', methods: ['POST'])]
+    public function ajouterRegle(#[MapRequestPayload] NouvelleRegle $saisie): JsonResponse
+    {
+        return new JsonResponse($this->codes->decrire($this->regles->ajouter($saisie)), 201);
     }
 
     #[Route('/{liste}/{id<\d+>}', name: '_lire', methods: ['GET'])]

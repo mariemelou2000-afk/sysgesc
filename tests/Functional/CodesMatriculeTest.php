@@ -189,20 +189,17 @@ final class CodesMatriculeTest extends ApiTestCase
         $this->administrer();
         $region = new Region('R', 'Région', null, '1');
         $departement = new Departement('D', 'Département', null, $region);
-        $type = new TypeEnseignement('T', 'Technique', null, $direction = new Direction('D', 'Direction'));
-        $this->ajouter($region, $departement, $direction, $type, new RegleCodeType($type, 'A+B', 'T1'));
+        $this->ajouter($region, $departement);
         $this->envoyer('PUT', self::ADRESSE.'/region/'.$region->getId(), ['code_matricule' => '2']);
 
         $this->client->request('GET', self::ADRESSE);
         self::assertResponseIsSuccessful();
-        ['listes' => $listes, 'regles' => $regles, 'versions' => $versions] = $this->corps();
+        ['listes' => $listes, 'versions' => $versions] = $this->corps();
         self::assertIsArray($listes);
         self::assertSame(
             ['region' => 0, 'departement' => 1, 'arrondissement' => 0, 'sous_systeme' => 0, 'cycle' => 0, 'ordre' => 0, 'mode_fonctionnement' => 0],
             array_column($listes, 'sans_code', 'nom'),
         );
-        self::assertIsArray($regles);
-        self::assertSame(['Technique : A + B'], array_column($regles, 'libelle'));
         self::assertIsArray($versions);
         self::assertSame(['agent@minesec.test'], array_column($versions, 'auteur'));
     }

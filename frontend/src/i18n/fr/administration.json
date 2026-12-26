@@ -64,7 +64,8 @@
     "supprimer": "Supprimer",
     "supprimer_confirmer": "Supprimer définitivement",
     "supprimer_question": "Cette suppression est définitive.",
-    "utilise": "Cet élément est utilisé : {{nombre}} fois. Il ne se supprime pas ; désactivez-le s'il ne doit plus être proposé."
+    "utilise": "Cet élément est utilisé : {{nombre}} fois. Il ne se supprime pas ; désactivez-le s'il ne doit plus être proposé.",
+    "code_matricule": "Code du matricule"
   },
   "codes": {
     "actuel": "Code actuel :",
@@ -85,13 +86,31 @@
     "modifier": "Modifier le code du matricule",
     "nouveau": "Nouveau code",
     "numero": "Version",
-    "regle": "Type et natures",
-    "regles": "Codes du type d'enseignement",
     "retour": "Codes du matricule",
     "retour_element": "Retour à l'élément",
     "sans_code": "Sans code : {{nombre}}",
     "systeme": "Chargement initial",
     "titre": "Codes du matricule",
     "version": "Version {{numero}}"
+  },
+  "regles": {
+    "ajouter": "Ajouter une règle",
+    "ajouter_pour": "Ajouter une règle : {{nom}}",
+    "ajoutee": "Règle ajoutée : {{nom}} → {{code}} (version {{version}}).",
+    "aucune": "Aucune règle pour le moment.",
+    "combinaison": "Type et natures",
+    "existantes": "Règles en vigueur",
+    "explication": "Le code dépend du type d'enseignement et, pour certains types, de la combinaison exacte de natures techniques.",
+    "generale": "Toutes les autres combinaisons de natures",
+    "generale_aide": "Cette règle donnera un code à tout établissement de ce type dont la combinaison n'a pas sa propre règle.",
+    "natures": "Natures techniques",
+    "partielles": "Seules les {{nombre}} premières sont affichées.",
+    "regle": "Règle",
+    "resume": "Règles selon le type et les natures",
+    "sans_regle": "Combinaisons sans règle : {{nombre}}",
+    "sans_regle_aide": "Aucun matricule ne peut être attribué pour ces combinaisons tant qu'elles n'ont pas de code.",
+    "titre": "Codes du type d'enseignement",
+    "toutes_couvertes": "Toutes les combinaisons possibles ont une règle.",
+    "type": "Type d'enseignement"
   }
 }

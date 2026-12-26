@@ -35,12 +35,13 @@ final readonly class GestionCodes
         private Versions $versions,
         private CompteurEtablissements $compteur,
         private CoherenceGeographique $coherence,
+        private ReglesCodeType $regles,
         private Libelleur $libelleur,
         private TranslatorInterface $traducteur,
     ) {
     }
 
-    /** @return array<string, mixed> listes portant un code, règles du type et dernières versions */
+    /** @return array<string, mixed> listes portant un code et dernières versions */
     public function apercu(): array
     {
         $listes = [];
@@ -59,7 +60,6 @@ final readonly class GestionCodes
 
         return [
             'listes' => $listes,
-            'regles' => array_map($this->decrireRegle(...), $this->em->getRepository(RegleCodeType::class)->findBy([], ['typeEnseignement' => 'ASC', 'id' => 'ASC'])),
             'versions' => array_map(static fn (CodificationVersion $v): array => [
                 'numero' => $v->getNumero(),
                 'commentaire' => $v->getCommentaire(),
@@ -89,7 +89,7 @@ final readonly class GestionCodes
 
         return [
             'id' => $element->getId(),
-            'libelle' => $element instanceof RegleCodeType ? $this->libelleRegle($element) : $this->libelleur->libelle($element),
+            'libelle' => $element instanceof RegleCodeType ? $this->regles->libelle($element) : $this->libelleur->libelle($element),
             'code_matricule' => $this->code($element),
             'longueur_minimale' => $minimum,
             'longueur_maximale' => $maximum,
@@ -124,7 +124,7 @@ final readonly class GestionCodes
                 $meta = $this->em->getClassMetadata($element::class);
                 $meta->setFieldValue($element, 'codeMatricule', $nouveau);
                 $code = $element instanceof RegleCodeType
-                    ? rtrim($element->getTypeEnseignement()->getCode().' '.$element->getSignatureNatures())
+                    ? ReglesCodeType::cle($element)
                     : $element->getCode();
                 $resume = \sprintf('%s %s : %s → %s', $meta->getTableName(), $code, $ancien ?? '∅', $nouveau);
                 $this->versions->creer(rtrim($resume."\n".trim((string) $changement->commentaire)));
@@ -133,19 +133,6 @@ final readonly class GestionCodes
             // Contrôlé avant l'écriture : un autre administrateur vient de prendre ce code.
             throw new ErreurMetier('erreur.conflit', statut: 409);
         }
-    }
-
-    /** @return array<string, mixed> */
-    private function decrireRegle(RegleCodeType $regle): array
-    {
-        return ['id' => $regle->getId(), 'libelle' => $this->libelleRegle($regle), 'code_matricule' => $regle->codeMatricule];
-    }
-
-    private function libelleRegle(RegleCodeType $regle): string
-    {
-        $type = $this->libelleur->libelle($regle->getTypeEnseignement());
-
-        return '' === $regle->getSignatureNatures() ? $type : $type.' : '.str_replace('+', ' + ', $regle->getSignatureNatures());
     }
 
     private function code(Referentiel|RegleCodeType $element): ?string

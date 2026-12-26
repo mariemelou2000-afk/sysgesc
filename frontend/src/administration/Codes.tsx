@@ -8,7 +8,7 @@ import type { Langue } from '../i18n/langue';
 import { useApercuCodes, type ApercuCodes } from './api';
 import './textes';
 
-/** Codes du matricule : version en vigueur, listes concernées, règles du type et historique. */
+/** Codes du matricule : version en vigueur, listes concernées, et historique. */
 export function Codes() {
   const { t } = useTranslation('administration');
   const { data, error } = useApercuCodes();
@@ -27,7 +27,7 @@ export function Codes() {
   );
 }
 
-function Contenu({ donnees: { listes, regles, versions } }: { donnees: ApercuCodes }) {
+function Contenu({ donnees: { listes, versions } }: { donnees: ApercuCodes }) {
   const { t, i18n } = useTranslation('administration');
   const derniere = versions[0];
 
@@ -55,28 +55,13 @@ function Contenu({ donnees: { listes, regles, versions } }: { donnees: ApercuCod
               )}
             </li>
           ))}
+          <li>
+            <Link className="lien" to="/administration/codes/regles">
+              {t('regles.titre')}
+            </Link>
+            <p>{t('regles.resume')}</p>
+          </li>
         </ul>
-      </section>
-      <section>
-        <h2>{t('codes.regles')}</h2>
-        <Tableau
-          titre={t('codes.regles')}
-          lignes={regles}
-          cleLigne={({ id }) => id}
-          vide={t('liste.vide')}
-          colonnes={[
-            {
-              cle: 'libelle',
-              titre: t('codes.regle'),
-              contenu: ({ id, libelle }) => (
-                <Link className="lien" to={`/administration/codes/regle_code_type/${String(id)}`}>
-                  {libelle}
-                </Link>
-              ),
-            },
-            { cle: 'code', titre: t('liste.code'), contenu: (regle) => regle.code_matricule },
-          ]}
-        />
       </section>
       <section>
         <h2>{t('codes.historique')}</h2>

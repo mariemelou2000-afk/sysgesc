@@ -218,14 +218,25 @@ test.describe('administration des listes', () => {
           { nom: 'arrondissement', libelle: 'Arrondissements', nombre: 360, sans_code: 2 },
           { nom: 'cycle', libelle: 'Cycles', nombre: 6, sans_code: 0 },
         ],
-        regles: [
-          { id: 1, libelle: 'Enseignement technique', code_matricule: 'T' },
-          { id: 2, libelle: 'Enseignement technique : COMMERCIAL + INDUSTRIEL', code_matricule: 'TP' },
-        ],
         versions: [
           { numero: 2, commentaire: 'arrondissement 1CE : 1CE → 1CB\nErreur de saisie', auteur: 'admin@minesec.test', cree_le: '2026-12-26T10:00:00+00:00' },
           { numero: 1, commentaire: 'Chargement initial', auteur: null, cree_le: '2026-12-25T10:00:00+00:00' },
         ],
+      },
+      '/api/admin/codes/regles': {
+        regles: [
+          { id: 1, libelle: 'Enseignement général', code_matricule: 'GS' },
+          { id: 2, libelle: 'Enseignement technique : Commercial + Industriel', code_matricule: 'TE' },
+        ],
+        sans_regle: {
+          total: 1,
+          combinaisons: [{ type_enseignement: 2, natures: [2, 4], libelle: 'Enseignement technique : Industriel + Agricole' }],
+        },
+        types: [
+          { id: 1, libelle: 'Enseignement général', necessite_natures: false },
+          { id: 2, libelle: 'Enseignement technique', necessite_natures: true },
+        ],
+        natures: ['Commercial', 'Industriel', 'Professionnel', 'Agricole'].map((libelle, rang) => ({ id: rang + 1, libelle })),
       },
       '/api/admin/codes/arrondissement/2': {
         id: 2, libelle: 'Bibemi', code_matricule: '1CE', longueur_minimale: 3, longueur_maximale: 3, etablissements: 12,
@@ -260,8 +271,19 @@ test.describe('administration des listes', () => {
 
   test('codes du matricule', async ({ page }) => {
     await page.goto('/administration/codes');
-    await expect(page.getByRole('row')).toHaveCount(6);
+    await expect(page.getByRole('row')).toHaveCount(3);
     await controler(page, 'administration-codes');
+  });
+
+  test('règles de code du type', async ({ page }) => {
+    await page.goto('/administration/codes/regles');
+    await expect(page.getByRole('row')).toHaveCount(5);
+    await controler(page, 'administration-regles');
+    await page.getByRole('link', { name: 'Ajouter une règle : Enseignement technique : Industriel + Agricole' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Agricole' })).toBeChecked();
+    // Le lien était en bas de page : l'écran suivant s'ouvre en haut.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await controler(page, 'administration-regle');
   });
 
   test('modifier un code', async ({ page }) => {

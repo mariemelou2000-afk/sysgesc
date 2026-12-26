@@ -25,3 +25,7 @@ referentiel:
     statut_defaut_requis: "Il faut toujours un statut par défaut : pour en changer, cochez cette case sur un autre statut."
     trop_long: "Ce texte ne peut pas dépasser {{ limit }} caractères."
     valeur_inconnue: "Cette valeur est inconnue."
+regle_code_type:
+    existe: "Il existe déjà une règle pour cette combinaison."
+    natures_requises: "Choisissez au moins une nature, ou bien la règle générale, mais pas les deux."
+    sans_natures: "Ce type d'enseignement n'a pas de natures techniques."

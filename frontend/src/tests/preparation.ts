@@ -15,3 +15,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+// jsdom ne sait pas faire défiler la page ; vérifié dans les tests visuels.
+window.scrollTo = () => undefined;

@@ -22,9 +22,9 @@ export function ChangerCode() {
       <p>
         <Link
           className="lien"
-          to={regle ? '/administration/codes' : `/administration/listes/${liste}/${id}`}
+          to={regle ? '/administration/codes/regles' : `/administration/listes/${liste}/${id}`}
         >
-          {t(regle ? 'codes.retour' : 'codes.retour_element')}
+          {t(regle ? 'regles.titre' : 'codes.retour_element')}
         </Link>
       </p>
       <MessageErreur erreur={error} />

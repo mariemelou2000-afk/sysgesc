@@ -64,7 +64,8 @@
     "supprimer": "Delete",
     "supprimer_confirmer": "Delete permanently",
     "supprimer_question": "This deletion is permanent.",
-    "utilise": "This item is in use: {{nombre}} time(s). It cannot be deleted; deactivate it if it should no longer be offered."
+    "utilise": "This item is in use: {{nombre}} time(s). It cannot be deleted; deactivate it if it should no longer be offered.",
+    "code_matricule": "Registration number code"
   },
   "codes": {
     "actuel": "Current code:",
@@ -85,13 +86,31 @@
     "modifier": "Change the registration number code",
     "nouveau": "New code",
     "numero": "Version",
-    "regle": "Type and natures",
-    "regles": "Education type codes",
     "retour": "Registration number codes",
     "retour_element": "Back to the item",
     "sans_code": "Without a code: {{nombre}}",
     "systeme": "Initial loading",
     "titre": "Registration number codes",
     "version": "Version {{numero}}"
+  },
+  "regles": {
+    "ajouter": "Add a rule",
+    "ajouter_pour": "Add a rule: {{nom}}",
+    "ajoutee": "Rule added: {{nom}} → {{code}} (version {{version}}).",
+    "aucune": "No rule yet.",
+    "combinaison": "Type and natures",
+    "existantes": "Rules in force",
+    "explication": "The code depends on the education type and, for some types, on the exact combination of technical natures.",
+    "generale": "All other combinations of natures",
+    "generale_aide": "This rule will give a code to any school of this type whose combination has no rule of its own.",
+    "natures": "Technical natures",
+    "partielles": "Only the first {{nombre}} are shown.",
+    "regle": "Rule",
+    "resume": "Rules by type and natures",
+    "sans_regle": "Combinations without a rule: {{nombre}}",
+    "sans_regle_aide": "No registration number can be assigned for these combinations until they have a code.",
+    "titre": "Education type codes",
+    "toutes_couvertes": "All possible combinations have a rule.",
+    "type": "Education type"
   }
 }

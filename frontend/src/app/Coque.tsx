@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { SelecteurLangue } from '../composants/SelecteurLangue';
 import { HorsLigne } from '../pages/HorsLigne';
 import { useLangueDuCompte, useSession } from '../session/useSession';
@@ -62,6 +62,8 @@ export function Coque() {
         {!appareilConnecte && !horsLigne && t('hors_ligne.coupure')}
       </div>
       <SessionExpiree />
+      {/* Un nouvel écran s'ouvre en haut ; le retour retrouve la position quittée. */}
+      <ScrollRestoration />
       <main id="contenu" tabIndex={-1}>
         {horsLigne ? (
           <HorsLigne essaiEnCours={essaiEnCours} onReessayer={reessayer} />
