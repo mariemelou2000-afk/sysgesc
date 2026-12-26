@@ -16,6 +16,9 @@ use Symfony\Component\Dotenv\Dotenv;
  */
 require_once dirname(__DIR__).'/vendor/autoload.php';
 
+// Les dates sont stockées en UTC et converties à l'affichage (docs/10 §6), quel que soit php.ini.
+date_default_timezone_set('UTC');
+
 (static function (): void {
     // Selon la configuration de PHP, l'environnement réel n'est pas toujours dans $_SERVER.
     foreach (['APP_ENV', 'APP_DEBUG'] as $nom) {

@@ -3,15 +3,19 @@ doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
         charset: utf8mb4
-        default_table_options: { charset: utf8mb4, collation: utf8mb4_unicode_ci }
-        # Les dates sont stockées en UTC (docs/10 §6).
-        options: { !php/const PDO::MYSQL_ATTR_INIT_COMMAND: "SET time_zone = '+00:00'" }
+        default_table_options: { engine: InnoDB, charset: utf8mb4, collation: utf8mb4_unicode_ci }
+        # - Dates stockées en UTC (docs/10 §6).
+        # - InnoDB toujours : WAMP crée par défaut des tables MyISAM, sans transactions ni verrous
+        #   de ligne ni clés étrangères, dont dépendent l'audit et la séquence du matricule.
+        options: { !php/const PDO::MYSQL_ATTR_INIT_COMMAND: "SET time_zone = '+00:00', default_storage_engine = 'InnoDB'" }
         use_savepoints: true
     orm:
         enable_lazy_ghost_objects: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: false
         controller_resolver: { auto_mapping: false }
+        mappings:
+            App: { type: attribute, is_bundle: false, dir: '%kernel.project_dir%/src', prefix: App }
 
 # MariaDB de WAMP : port 3307, compte local sans mot de passe.
 when@dev:
@@ -23,6 +27,9 @@ when@test:
         env(DATABASE_URL): 'mysql://root@127.0.0.1:3307/sysgesc?serverVersion=11.4.9-MariaDB'
     doctrine:
         dbal: { dbname_suffix: _test }
+        orm:
+            mappings:
+                Essais: { type: attribute, is_bundle: false, dir: '%kernel.project_dir%/tests/Entites', prefix: App\Tests\Entites }
 
 when@prod:
     framework:
