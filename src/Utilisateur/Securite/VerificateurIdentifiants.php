@@ -19,6 +19,7 @@ final readonly class VerificateurIdentifiants
         private UtilisateurRepository $utilisateurs,
         private PasswordHasherFactoryInterface $hacheurs,
         private ClockInterface $horloge,
+        private JournalConnexions $journal,
         #[Autowire(param: 'app.connexion.echecs_avant_verrouillage')]
         private int $seuil,
         #[Autowire(param: 'app.connexion.durees_verrouillage')]
@@ -38,23 +39,30 @@ final readonly class VerificateurIdentifiants
             $utilisateur = $this->utilisateurs->parEmailPourMiseAJour($email);
             if (null === $utilisateur) {
                 $hacheur->hash($motDePasse);
+                $this->journal->refus(MotifRefus::CompteInconnu, null);
 
                 return null;
             }
 
             $valide = $hacheur->verify($utilisateur->getPassword(), $motDePasse);
             $maintenant = \DateTimeImmutable::createFromInterface($this->horloge->now());
-            if ($utilisateur->estVerrouille($maintenant) || !$utilisateur->estActif()) {
-                return null;
-            }
-
-            if (!$valide) {
-                $utilisateur->enregistrerEchec($maintenant, $this->seuil, $this->durees);
+            $motif = match (true) {
+                !$utilisateur->estActif() => MotifRefus::CompteDesactive,
+                $utilisateur->estVerrouille($maintenant) => MotifRefus::CompteVerrouille,
+                !$valide => MotifRefus::MotDePasseFaux,
+                default => null,
+            };
+            if (null !== $motif) {
+                $this->journal->refus($motif, $utilisateur);
+                if (MotifRefus::MotDePasseFaux === $motif) {
+                    $utilisateur->enregistrerEchec($maintenant, $this->seuil, $this->durees);
+                }
 
                 return null;
             }
 
             $utilisateur->enregistrerConnexion($maintenant);
+            $this->journal->connexion($utilisateur);
 
             return $utilisateur;
         });

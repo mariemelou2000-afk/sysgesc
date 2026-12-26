@@ -72,5 +72,16 @@
     "explication": "L'application a besoin d'Internet pour afficher et enregistrer les données. Vérifiez votre connexion, puis réessayez.",
     "reessayer": "Réessayer",
     "titre": "Vous êtes hors connexion"
+  },
+  "champ_invalide": {
+    "email": "Indiquez une adresse électronique complète, par exemple nom@domaine.cm.",
+    "format": "Cette valeur n'a pas le format attendu.",
+    "requis": "Renseignez ce champ.",
+    "trop_court": "Saisissez au moins {{minimum}} caractères."
+  },
+  "session_expiree": {
+    "explication": "Reconnectez-vous pour continuer : votre saisie est conservée.",
+    "quitter": "Quitter sans enregistrer",
+    "titre": "Votre session a expiré"
   }
 }

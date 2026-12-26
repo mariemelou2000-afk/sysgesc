@@ -6,6 +6,7 @@ import { useLangueDuCompte } from '../session/useSession';
 import { EtatConnexion } from './EtatConnexion';
 import { Navigation, type EntreeNavigation } from './Navigation';
 import { useAppareilConnecte, useOuvertHorsLigne } from './reseau';
+import { SessionExpiree } from './SessionExpiree';
 
 /** Cadre commun à tous les écrans, publics compris : la langue y est toujours modifiable (RG-93). */
 export function Coque() {
@@ -51,6 +52,7 @@ export function Coque() {
       <div role="status" className="coupure">
         {!appareilConnecte && !horsLigne && t('hors_ligne.coupure')}
       </div>
+      <SessionExpiree />
       <main id="contenu" tabIndex={-1}>
         {horsLigne ? (
           <HorsLigne essaiEnCours={essaiEnCours} onReessayer={reessayer} />

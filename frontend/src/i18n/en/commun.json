@@ -72,5 +72,16 @@
     "explication": "The application needs the Internet to display and save data. Check your connection, then try again.",
     "reessayer": "Try again",
     "titre": "You are offline"
+  },
+  "champ_invalide": {
+    "email": "Enter a complete email address, for example name@domain.cm.",
+    "format": "This value does not have the expected format.",
+    "requis": "Fill in this field.",
+    "trop_court": "Enter at least {{minimum}} characters."
+  },
+  "session_expiree": {
+    "explication": "Sign in again to continue: what you typed has been kept.",
+    "quitter": "Leave without saving",
+    "titre": "Your session has expired"
   }
 }

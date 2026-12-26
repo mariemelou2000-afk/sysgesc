@@ -7,6 +7,7 @@ namespace App\Utilisateur\Securite;
 use App\Utilisateur\Repository\UtilisateurRepository;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\TooManyPasswordRequestsException;
@@ -39,7 +40,7 @@ final readonly class EnvoiLienReinitialisation
         }
 
         $langue = $utilisateur->getLangue()->value;
-        $this->courriels->send((new TemplatedEmail())
+        $courriel = (new TemplatedEmail())
             ->to($utilisateur->getEmail())
             ->locale($langue)
             ->subject($this->traducteur->trans('courriel.reinitialisation.objet', locale: $langue))
@@ -50,6 +51,15 @@ final readonly class EnvoiLienReinitialisation
                 // Après « # », le jeton n'est ni envoyé au serveur ni inscrit dans ses journaux.
                 'lien' => rtrim($this->adressePublique, '/').'/mot-de-passe/reinitialiser#'.$jeton->getToken(),
                 'minutes' => intdiv($this->liens->getTokenLifetime(), 60),
-            ]));
+            ]);
+
+        try {
+            $this->courriels->send($courriel);
+        } catch (TransportExceptionInterface $erreur) {
+            // Sinon, l'utilisateur ne pourrait rien redemander avant plusieurs minutes.
+            $this->liens->removeResetRequest($jeton->getToken());
+
+            throw $erreur;
+        }
     }
 }

@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import i18next from '../i18n';
+
+// Une seconde par défaut : trop court quand toutes les suites tournent en même temps.
+configure({ asyncUtilTimeout: 4000 });
 
 beforeEach(async () => {
   document.cookie = 'langue=; Path=/; Max-Age=0';

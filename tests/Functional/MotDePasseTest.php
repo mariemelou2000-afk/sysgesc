@@ -6,8 +6,14 @@ namespace App\Tests\Functional;
 
 use App\Commun\Langue\Langue;
 use App\Tests\ApiTestCase;
+use App\Utilisateur\Repository\UtilisateurRepository;
+use App\Utilisateur\Securite\EnvoiLienReinitialisation;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
 final class MotDePasseTest extends ApiTestCase
 {
@@ -123,6 +129,28 @@ final class MotDePasseTest extends ApiTestCase
         self::assertStringContainsString('<html lang="'.$langue->value.'">', (string) $courriel->getHtmlBody());
         self::assertStringContainsString('https://sysgesc.test/mot-de-passe/reinitialiser#', (string) $courriel->getTextBody());
         self::assertStringNotContainsString('pirate.example', (string) $courriel->getHtmlBody());
+    }
+
+    public function testUnEnvoiEchouePeutEtreRedemandeAussitot(): void
+    {
+        $this->creerUtilisateur();
+        $panne = self::createStub(MailerInterface::class);
+        $panne->method('send')->willThrowException(new TransportException('SMTP indisponible'));
+        $envoi = new EnvoiLienReinitialisation(
+            self::getContainer()->get(UtilisateurRepository::class),
+            self::getContainer()->get(ResetPasswordHelperInterface::class),
+            $panne,
+            self::getContainer()->get(TranslatorInterface::class),
+            'https://sysgesc.test',
+        );
+
+        try {
+            $envoi->envoyer('agent@minesec.test');
+            self::fail("L'échec doit être signalé, pour être inscrit au journal technique.");
+        } catch (TransportException) {
+        }
+
+        $this->demanderLien();
     }
 
     public function testAdresseInvalide(): void

@@ -1,4 +1,5 @@
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode, type SyntheticEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface Habillage {
   libelle: string;
@@ -6,25 +7,61 @@ interface Habillage {
   erreur?: string | undefined;
 }
 
-/** Libellé, aide et erreur communs à toutes les saisies. */
+type Saisie = HTMLInputElement | HTMLSelectElement;
+type Defaut = 'requis' | 'email' | 'trop_court' | 'format';
+
+function defautDe(saisie: Saisie): Defaut {
+  if (saisie.validity.valueMissing) {
+    return 'requis';
+  }
+  if (saisie.validity.tooShort) {
+    return 'trop_court';
+  }
+  return saisie.type === 'email' ? 'email' : 'format';
+}
+
+/**
+ * Libellé, aide et erreur communs à toutes les saisies. Les contrôles du navigateur (required,
+ * type, minLength) sont gardés, mais leurs messages suivent la langue de l'application (RG-93).
+ */
 function useHabillage({ libelle, aide, erreur }: Habillage) {
+  const { t } = useTranslation();
   const id = useId();
-  const description = [aide && `${id}-aide`, erreur && `${id}-erreur`].filter(Boolean).join(' ');
+  const [invalide, setInvalide] = useState<{ defaut: Defaut; minimum: number }>();
+  const message = invalide
+    ? t(`champ_invalide.${invalide.defaut}`, { minimum: invalide.minimum })
+    : erreur;
+  const description = [aide && `${id}-aide`, message && `${id}-erreur`].filter(Boolean).join(' ');
 
   return {
     attributs: {
       id,
-      'aria-invalid': erreur ? true : undefined,
+      'aria-invalid': message ? true : undefined,
       'aria-describedby': description || undefined,
+      onInvalid: (evenement: SyntheticEvent<Saisie>) => {
+        // Sans la bulle du navigateur, c'est à nous de mener au premier champ à corriger.
+        evenement.preventDefault();
+        const saisie = evenement.currentTarget;
+        setInvalide({
+          defaut: defautDe(saisie),
+          minimum: 'minLength' in saisie ? saisie.minLength : 0,
+        });
+        if (saisie.form?.querySelector('input:invalid, select:invalid') === saisie) {
+          saisie.focus();
+        }
+      },
+      onInput: () => {
+        setInvalide(undefined);
+      },
     },
     habiller: (saisie: ReactNode) => (
       <div className="champ">
         <label htmlFor={id}>{libelle}</label>
         {saisie}
         {aide && <p id={`${id}-aide`}>{aide}</p>}
-        {erreur && (
+        {message && (
           <p id={`${id}-erreur`} className="erreur">
-            {erreur}
+            {message}
           </p>
         )}
       </div>
@@ -32,7 +69,12 @@ function useHabillage({ libelle, aide, erreur }: Habillage) {
   };
 }
 
-export function Champ({ libelle, aide, erreur, ...saisie }: Habillage & ComponentProps<'input'>) {
+export function Champ({
+  libelle,
+  aide,
+  erreur,
+  ...saisie
+}: Habillage & Omit<ComponentProps<'input'>, 'onInvalid' | 'onInput'>) {
   const { attributs, habiller } = useHabillage({ libelle, erreur, ...(aide && { aide }) });
   return habiller(<input {...saisie} {...attributs} />);
 }
@@ -43,7 +85,7 @@ export function ChampChoix({
   aide,
   erreur,
   ...saisie
-}: Habillage & ComponentProps<'select'>) {
+}: Habillage & Omit<ComponentProps<'select'>, 'onInvalid' | 'onInput'>) {
   const { attributs, habiller } = useHabillage({ libelle, erreur, ...(aide && { aide }) });
   return habiller(<select {...saisie} {...attributs} />);
 }

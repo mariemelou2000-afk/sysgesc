@@ -44,7 +44,8 @@ final readonly class ErreurApiListener
     public function __invoke(ExceptionEvent $evenement): void
     {
         $requete = $evenement->getRequest();
-        if (1 !== preg_match('#^/api(/|$)#', $requete->getPathInfo())) {
+        // Décodée, comme le fait le routeur : /%61pi/… est aussi une adresse de l'API.
+        if (1 !== preg_match('#^/api(/|$)#', rawurldecode($requete->getPathInfo()))) {
             return;
         }
 

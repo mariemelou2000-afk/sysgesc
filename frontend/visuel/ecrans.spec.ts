@@ -144,3 +144,40 @@ test('coupure pendant la saisie', async ({ page, context }) => {
   await expect(page.getByLabel('Nom')).toHaveValue('Établissement A');
   await controler(page, 'coupure');
 });
+
+test('champs non remplis, en anglais dans un navigateur français', async ({ page }) => {
+  await anonyme(page);
+  await page.goto('/connexion');
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Fill in this field.')).toHaveCount(2);
+  await expect(page.getByLabel('Email address')).toBeFocused();
+  await controler(page, 'champs-invalides-en');
+});
+
+test('session expirée pendant la saisie', async ({ page }) => {
+  await page.goto('/demonstration/formulaire');
+  await expect(page.getByText('agent@minesec.test')).toBeVisible();
+  await page.getByLabel('Nom').fill('Établissement A');
+  await anonyme(page);
+  // Le retour sur l'onglet relit la session.
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+
+  const dialogue = page.getByRole('dialog', { name: 'Votre session a expiré' });
+  await expect(dialogue).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialogue).toBeVisible();
+  await controler(page, 'session-expiree');
+
+  await page.route('**/api/connexion', (route) =>
+    route.fulfill({
+      json: { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr' }, jeton_csrf: 'j' },
+    }),
+  );
+  await page.unroute('**/api/session');
+  await dialogue.getByLabel('Mot de passe').fill('secret');
+  await dialogue.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(dialogue).toBeHidden();
+  await expect(page.getByLabel('Nom')).toHaveValue('Établissement A');
+});

@@ -30,6 +30,16 @@ export interface Session {
 // En mémoire seulement : aucun jeton dans localStorage (AGENTS.md §3).
 let jetonCsrf: string | undefined;
 
+let signalerRefus: () => void = () => undefined;
+
+/** Prévient quand le serveur exige une connexion (session expirée). Renvoie l'arrêt du suivi. */
+export function surRefusDAuthentification(signaler: () => void): () => void {
+  signalerRefus = signaler;
+  return () => {
+    signalerRefus = () => undefined;
+  };
+}
+
 async function requete<T>(methode: string, chemin: string, donnees?: unknown): Promise<T> {
   const entetes: Record<string, string> = { Accept: 'application/json' };
   if (methode !== 'GET' && jetonCsrf) {
@@ -57,6 +67,9 @@ async function requete<T>(methode: string, chemin: string, donnees?: unknown): P
   }
   if (!reponse.ok) {
     const erreur = (corps ?? {}) as CorpsErreur;
+    if (erreur.cle === 'erreur.non_authentifie') {
+      signalerRefus();
+    }
     throw new ErreurApi(reponse.status, erreur.cle, erreur.message ?? '', erreur.violations);
   }
   return corps as T;

@@ -9,4 +9,7 @@ enum ActionAudit: string
     case Creation = 'CREATION';
     case Modification = 'MODIFICATION';
     case Suppression = 'SUPPRESSION';
+    case Connexion = 'CONNEXION';
+    case ConnexionRefusee = 'CONNEXION_REFUSEE';
+    case Deconnexion = 'DECONNEXION';
 }

@@ -12,8 +12,8 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
- * Toute écriture de l'API, connexion et déconnexion comprises, exige le jeton de la session,
- * fourni par GET /api/session. Passe avant l'authentification (priorité 8).
+ * Toute écriture, connexion et déconnexion comprises, exige le jeton de la session, fourni par
+ * GET /api/session. Aucune condition sur l'adresse : elle peut être encodée (/%61pi/…). Passe avant l'authentification (priorité 8).
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 9)]
 final readonly class JetonCsrfListener
@@ -30,7 +30,6 @@ final readonly class JetonCsrfListener
         $requete = $evenement->getRequest();
         if (!$evenement->isMainRequest()
             || $requete->isMethodSafe()
-            || !str_starts_with($requete->getPathInfo(), '/api/')
         ) {
             return;
         }

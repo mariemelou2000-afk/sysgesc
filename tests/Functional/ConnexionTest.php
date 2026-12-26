@@ -142,6 +142,42 @@ final class ConnexionTest extends ApiTestCase
         self::assertNotNull($this->session()['utilisateur']);
     }
 
+    public function testUneAdresseEncodeeNeContournePasLeJeton(): void
+    {
+        $this->creerUtilisateur();
+        $this->connecter();
+        $this->client->jsonRequest('PUT', '/%61pi/session/langue', ['langue' => 'en']);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('erreur.csrf', $this->corps()['cle']);
+        self::assertSame(Langue::Francais, $this->relire()->getLangue());
+    }
+
+    public function testLesConnexionsSontJournalisees(): void
+    {
+        $agent = $this->creerUtilisateur()->getId();
+        $inactif = $this->creerUtilisateur('inactif@minesec.test', actif: false)->getId();
+
+        $this->connecter('inconnu@minesec.test');
+        $this->connecter('inactif@minesec.test');
+        $this->connecter();
+        $this->envoyer('POST', '/api/deconnexion');
+        for ($essai = 1; $essai <= 6; ++$essai) {
+            $this->connecter(motDePasse: 'mauvais');
+        }
+
+        $lignes = $this->em()->getConnection()->fetchAllNumeric("SELECT action, entite_id, utilisateur_id, JSON_VALUE(apres, '$.motif'), ip FROM journal_audit WHERE action LIKE '%CONNEXION%' ORDER BY id");
+        $faux = ['CONNEXION_REFUSEE', (string) $agent, null, 'MOT_DE_PASSE_FAUX', '127.0.0.1'];
+        self::assertSame([
+            ['CONNEXION_REFUSEE', '-', null, 'COMPTE_INCONNU', '127.0.0.1'],
+            ['CONNEXION_REFUSEE', (string) $inactif, null, 'COMPTE_DESACTIVE', '127.0.0.1'],
+            ['CONNEXION', (string) $agent, $agent, null, '127.0.0.1'],
+            ['DECONNEXION', (string) $agent, $agent, null, '127.0.0.1'],
+            $faux, $faux, $faux, $faux, $faux,
+            ['CONNEXION_REFUSEE', (string) $agent, null, 'COMPTE_VERROUILLE', '127.0.0.1'],
+        ], $lignes);
+    }
+
     public function testRequeteMalFormee(): void
     {
         $this->envoyer('POST', '/api/connexion', ['email' => ['tableau'], 'mot_de_passe' => 'x']);

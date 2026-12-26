@@ -417,6 +417,28 @@ button:disabled {
   margin-top: auto;
 }
 
+/* --- Reconnexion --- */
+
+.reconnexion {
+  width: min(100% - 2rem, 28rem);
+  padding: 1.25rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  color: inherit;
+}
+
+.reconnexion::backdrop {
+  background: var(--couleur-fond);
+}
+
+.reconnexion button {
+  width: 100%;
+}
+
+.reconnexion form {
+  margin-bottom: 0.75rem;
+}
+
 /* --- Tablette et ordinateur --- */
 
 @media (min-width: 48rem) {
