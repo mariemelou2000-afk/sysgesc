@@ -27,5 +27,10 @@ referentiel:
     valeur_inconnue: "This value is unknown."
 regle_code_type:
     existe: "A rule already exists for this combination."
-    natures_requises: "Choose at least one nature, or the general rule, but not both."
-    sans_natures: "This education type has no technical natures."
+    natures_requises: "Choose at least one technical field, or the general rule, but not both."
+    sans_natures: "This education type has no technical fields."
+classement:
+    nature_desactivee: "A deactivated technical field can no longer be added."
+    natures_requises: "Choose at least one technical field."
+    specialites_requises: "Select at least one speciality."
+    trop_de_specialites: "Select fewer specialities at a time."

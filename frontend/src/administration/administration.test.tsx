@@ -349,3 +349,66 @@ test('les natures suivent le type ; la règle générale se demande explicitemen
     });
   });
 });
+
+const SPECIALITES = '/api/admin/specialites';
+const aClasser = (id: number, acronyme: string, libelle: string, rattachees: number[]) => ({
+  id, code: acronyme, acronyme, libelle, recherche: `${acronyme} ${libelle}`, actif: true, a_verifier: false, natures: rattachees,
+});
+
+test('classer plusieurs spécialités, sans toucher à celles que la recherche masque', async () => {
+  let couture = aClasser(1, 'COUT', 'Couture', []);
+  const appels = serveur({
+    [`GET ${SPECIALITES}`]: () => [
+      200,
+      { specialites: [couture, aClasser(2, 'ELEV', 'Élevage', []), aClasser(3, 'COMP', 'Comptabilité', [7])], natures },
+    ],
+    [`POST ${SPECIALITES}/natures`]: () => {
+      couture = { ...couture, natures: [8, 7] };
+      return [200, { modifiees: 1 }];
+    },
+  });
+  ouvrir('/administration/listes/specialite');
+  fireEvent.click(await screen.findByRole('link', { name: 'Classer les spécialités par nature' }));
+
+  expect(await screen.findByRole('link', { name: /Exporter/ })).toHaveAttribute('href', `${SPECIALITES}/export`);
+  expect(screen.getByRole('button', { name: 'Classer la sélection (0)' })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Nature'), { target: { value: 'aucune' } });
+  expect(screen.getByText('Éléments : 2')).toBeInTheDocument();
+  expect(screen.queryByLabelText('COMP : Comptabilité')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('Tout sélectionner'));
+  expect(screen.getByRole('button', { name: 'Classer la sélection (2)' })).toBeEnabled();
+
+  fireEvent.change(screen.getByLabelText('Rechercher'), { target: { value: 'elevage' } });
+  expect(screen.getByLabelText('ELEV : Élevage')).toBeChecked();
+  fireEvent.change(screen.getByLabelText('Rechercher'), { target: { value: 'COUTURE' } });
+  cliquer('Classer la sélection (1)');
+  const tiroir = screen.getByRole('dialog', { name: 'Classer la sélection' });
+  fireEvent.click(within(tiroir).getByLabelText('Commercial'));
+  fireEvent.click(within(tiroir).getByLabelText('Industriel'));
+  expect(within(tiroir).getByLabelText('Ancienne (désactivée)')).toBeInTheDocument();
+  fireEvent.click(within(tiroir).getByRole('button', { name: 'Enregistrer' }));
+
+  expect(await screen.findByText('Spécialités modifiées : 1.')).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle.startsWith('POST'))?.donnees).toEqual({
+    action: 'ajouter',
+    specialites: [1],
+    natures: [7, 8],
+  });
+  // Classée, elle quitte le filtre « sans nature ».
+  expect(await screen.findByText('Aucun élément ne correspond.')).toBeInTheDocument();
+});
+
+test('classer sans choisir de nature : le refus est expliqué', async () => {
+  serveur({
+    [`GET ${SPECIALITES}`]: [200, { specialites: [aClasser(1, 'COUT', 'Couture', [])], natures }],
+    [`POST ${SPECIALITES}/natures`]: [422, { message: 'Certaines informations sont invalides.', violations: [
+      { champ: 'natures', cle: 'x', message: 'Choisissez au moins une nature.' },
+    ] }],
+  });
+  ouvrir('/administration/specialites');
+  fireEvent.click(await screen.findByLabelText('COUT : Couture'));
+  cliquer('Classer la sélection (1)');
+  cliquer('Enregistrer');
+  expect(await screen.findByText('Choisissez au moins une nature.')).toBeInTheDocument();
+  expect(screen.getByLabelText('COUT : Couture')).toBeChecked();
+});

@@ -6,7 +6,7 @@ codification:
         region: "This code does not start with the region code ('%code%')."
     regle:
         combinaison: "%type%: %natures%"
-        generale: "%type%: all other combinations of natures"
+        generale: "%type%: all other combinations of technical fields"
 commande:
     langue_inconnue: 'Unknown language: choose fr or en.'
     referentiels:
@@ -104,6 +104,15 @@ referentiel:
         initial: "This item is supplied with the platform: deactivate it instead of deleting it."
         statut_defaut: "This is the default status: choose another default before deleting it."
         utilise: "This item is in use (%nombre%): deactivate it instead of deleting it."
+    export:
+        a_verifier: "To check"
+        actif: "Active"
+        code: "Code"
+        libelle_en: "English label"
+        libelle_fr: "French label"
+        non: "No"
+        note: "Note"
+        oui: "Yes"
     groupe:
         dossier: "Orders and documents"
         enseignement: "Education"

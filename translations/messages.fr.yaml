@@ -104,6 +104,15 @@ referentiel:
         initial: "Cet élément est livré avec la plateforme : désactivez-le au lieu de le supprimer."
         statut_defaut: "Ce statut est proposé par défaut : choisissez-en un autre par défaut avant de le supprimer."
         utilise: "Cet élément est utilisé (%nombre%) : désactivez-le au lieu de le supprimer."
+    export:
+        a_verifier: "À vérifier"
+        actif: "Actif"
+        code: "Code"
+        libelle_en: "Libellé anglais"
+        libelle_fr: "Libellé français"
+        non: "Non"
+        note: "Note"
+        oui: "Oui"
     groupe:
         dossier: "Actes et pièces"
         enseignement: "Enseignement"

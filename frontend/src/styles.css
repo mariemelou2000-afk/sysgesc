@@ -591,6 +591,34 @@ section + section {
   border-top: 1px solid var(--couleur-trait);
 }
 
+/* Toujours visible : la liste est longue et la sélection peut commencer en haut. */
+.barre-selection {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding: 0.75rem 0;
+  background: var(--couleur-fond);
+}
+
+.avec-navigation .barre-selection {
+  bottom: var(--barre);
+}
+
+.barre-selection > button {
+  width: 100%;
+  border-color: var(--couleur-principale);
+  font-weight: 600;
+}
+
+.barre-selection > button:disabled {
+  cursor: default;
+}
+
+.barre-selection > p,
+.barre-selection > [role='status']:not(:empty) {
+  margin: 0 0 0.5rem;
+}
+
 /* --- Reconnexion --- */
 
 .reconnexion {
@@ -681,6 +709,15 @@ section + section {
   .page .tiroir .actions button {
     flex: 1;
     min-width: 0;
+  }
+
+  .avec-navigation .barre-selection {
+    bottom: 0;
+  }
+
+  .barre-selection > button {
+    width: auto;
+    min-width: 16rem;
   }
 
   .tableau {

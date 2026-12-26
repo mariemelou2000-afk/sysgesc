@@ -112,5 +112,26 @@
     "titre": "Codes du type d'enseignement",
     "toutes_couvertes": "Toutes les combinaisons possibles ont une règle.",
     "type": "Type d'enseignement"
+  },
+  "classement": {
+    "action": "Action",
+    "ajouter": "Ajouter ces natures",
+    "classer": "Classer la sélection ({{nombre}})",
+    "classer_titre": "Classer la sélection",
+    "desactivee": "{{nom}} (désactivée)",
+    "explication": "Cochez des spécialités, puis ajoutez-leur ou retirez-leur des natures. Une spécialité peut en avoir plusieurs.",
+    "exporter": "Exporter toutes les spécialités (CSV)",
+    "fait": "Spécialités modifiées : {{nombre}}.",
+    "nature": "Nature",
+    "natures": "Natures techniques",
+    "nom": "{{acronyme}} : {{libelle}}",
+    "retirer": "Retirer ces natures",
+    "retour": "Liste des spécialités",
+    "sans_nature": "Sans nature",
+    "selection": "Spécialités sélectionnées : {{nombre}}",
+    "specialite": "Spécialité",
+    "titre": "Classer les spécialités par nature",
+    "tout": "Tout sélectionner",
+    "toutes": "Toutes"
   }
 }

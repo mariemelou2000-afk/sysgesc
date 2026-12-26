@@ -28,6 +28,13 @@ export function Liste() {
           {t('liste.retour')}
         </Link>
       </p>
+      {liste === 'specialite' && (
+        <p>
+          <Link className="lien bouton" to="/administration/specialites">
+            {t('classement.titre')}
+          </Link>
+        </p>
+      )}
       <MessageErreur erreur={error} />
       {!data && !error && <p role="status">{t('listes.chargement')}</p>}
       {data && <Contenu key={liste} donnees={data} />}

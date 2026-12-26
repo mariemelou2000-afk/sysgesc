@@ -83,6 +83,31 @@ export interface ApercuCodes {
   versions: { numero: number; commentaire: string | null; auteur: string | null; cree_le: string }[];
 }
 
+export interface Reference {
+  id: number;
+  libelle: string;
+  actif: boolean;
+}
+
+export interface SpecialiteClassee extends Reference {
+  code: string;
+  acronyme: string;
+  /** Code, acronymes et libellés dans les deux langues. */
+  recherche: string;
+  a_verifier: boolean;
+  natures: number[];
+}
+
+export const RACINE_SPECIALITES = '/admin/specialites';
+
+export function useSpecialites() {
+  return useQuery({
+    queryKey: [...CLE_REFERENTIELS, 'classement'],
+    queryFn: () =>
+      lire<{ specialites: SpecialiteClassee[]; natures: Reference[] }>(RACINE_SPECIALITES),
+  });
+}
+
 export interface Combinaison {
   type_enseignement: number;
   natures: number[];

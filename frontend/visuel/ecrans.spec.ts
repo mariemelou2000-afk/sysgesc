@@ -213,6 +213,12 @@ test.describe('administration des listes', () => {
       '/api/admin/referentiels/arrondissement': { liste, elements, total: 353, page: 1, pages: 15 },
       '/api/admin/referentiels/departement/choix': [{ ...departement, actif: true }],
       '/api/admin/referentiels/arrondissement/elements/3': elements[2],
+      '/api/admin/specialites': {
+        natures: ['Commercial', 'Industriel', 'Professionnel', 'Agricole'].map((libelle, rang) => ({ id: rang + 1, libelle, actif: true })),
+        specialites: ['TRONC COMMUN COMMERCIAL ET INDUSTRIEL', 'ACTION ET COMMUNICATION ADMINISTRATIVES', 'AGRICULTURE OPTION PRODUCTION ANIMALE', 'AGRICULTURE OPTION PRODUCTION VEGETALE', 'COUTURE FLOU', 'COMPTABILITE ET GESTION', 'MACONNERIE', 'MENUISERIE', 'ELECTROTECHNIQUE', 'ESTHETIQUE ET COSMETIQUE'].map((libelle, rang) => ({
+          id: rang + 1, code: `S${String(rang)}`, acronyme: `S${String(rang)}`, libelle, recherche: libelle, actif: true, a_verifier: rang === 0 || rang === 2, natures: [[], [1], [2, 4]][rang % 3],
+        })),
+      },
       '/api/admin/codes': {
         listes: [
           { nom: 'arrondissement', libelle: 'Arrondissements', nombre: 360, sans_code: 2 },
@@ -273,6 +279,21 @@ test.describe('administration des listes', () => {
     await page.goto('/administration/codes');
     await expect(page.getByRole('row')).toHaveCount(3);
     await controler(page, 'administration-codes');
+  });
+
+  test('classer les spécialités', async ({ page }) => {
+    await page.goto('/administration/specialites');
+    await expect(page.getByRole('row')).toHaveCount(11);
+    await page.getByLabel('S0 : TRONC COMMUN').check();
+    await page.getByLabel('S3 : AGRICULTURE').check();
+    const classer = page.getByRole('button', { name: 'Classer la sélection (2)' });
+    // Accessible sans défiler, même en haut d'une longue liste.
+    await page.evaluate(() => { window.scrollTo(0, 0); });
+    await expect(classer).toBeInViewport({ ratio: 1 });
+    await controler(page, 'administration-classement');
+    await classer.click();
+    await expect(page.getByRole('dialog').getByLabel('Agricole')).toBeVisible();
+    await controler(page, 'administration-classer');
   });
 
   test('règles de code du type', async ({ page }) => {
