@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+require_once dirname(__DIR__).'/vendor/autoload.php';
+
+$entree = new ArgvInput();
+$environnement = $entree->getParameterOption(['--env', '-e'], null, true);
+if (is_string($environnement) && '' !== $environnement) {
+    $_SERVER['APP_ENV'] = $environnement;
+}
+if ($entree->hasParameterOption('--no-debug', true)) {
+    $_SERVER['APP_DEBUG'] = '0';
+}
+
+require dirname(__DIR__).'/config/demarrage.php';
+
+(new Application(Kernel::depuisEnvironnement()))->run($entree);

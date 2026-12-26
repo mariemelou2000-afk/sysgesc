@@ -9,4 +9,18 @@
 - Quand tu crées les commandes du projet (installation, tests, lancement), ajoute-les à la section « Commandes » ci-dessous.
 
 ## Commandes
-(à compléter au jalon 0 : installation, base de données, tests PHP, tests front, lancement local)
+Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22, et un fichier `.env.local` contenant `APP_ENV=dev` (sans lui, l'environnement est `prod`).
+
+| But | Commande |
+|---|---|
+| Installer | `composer install` puis `npm install` |
+| Créer la base | `php bin/console doctrine:database:create --if-not-exists --env=dev` |
+| Migrer la base | `php bin/console doctrine:migrations:migrate --env=dev` |
+| Construire le front dans `public/` | `npm run build` |
+| Ouvrir l'application | `http://sysgesc.local` (hôte virtuel WAMP dont la racine est le dossier du projet) |
+| Lancer sans hôte virtuel | `composer serveur` (`http://localhost:8000`) |
+| Développer le front | `npm run dev` (relaie `/api` vers `sysgesc.local`, ou vers `API_URL`) |
+| Tests PHP (base `sysgesc_test`) | `composer test` |
+| Tests front | `npm test` |
+| Lint et types | `composer lint`, `npm run lint`, `npm run typecheck` |
+| Corriger le style PHP | `composer format` |

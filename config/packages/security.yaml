@@ -1,0 +1,6 @@
+# Comptes, connexion et garde /api/admin : US-002 et US-007.
+security:
+    providers:
+        aucun: { memory: ~ }
+    firewalls:
+        main: { lazy: true, provider: aucun }

@@ -1,9 +1,11 @@
 # Dépendances et build
 /vendor/
-/node_modules/
+node_modules/
 /var/
 /public/build/
 /public/assets/
+/public/index.html
+/config/reference.php
 
 # Secrets et configuration locale
 .env.local

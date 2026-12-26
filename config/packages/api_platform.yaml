@@ -1,0 +1,12 @@
+api_platform:
+    title: 'MINESEC - établissements d''enseignement secondaire'
+    version: 1.0.0
+    formats: { json: ['application/json'] }
+    # Les formats d'erreur par défaut incluent jsonld, non activé ici : une erreur donnerait un 500.
+    error_formats: { jsonproblem: ['application/problem+json'], json: ['application/json'] }
+    docs_formats: { jsonopenapi: ['application/vnd.openapi+json'], html: ['text/html'] }
+    defaults: { stateless: false }
+
+# La description de l'API n'est pas exposée publiquement en production.
+when@prod:
+    api_platform: { enable_docs: false, enable_entrypoint: false, enable_swagger_ui: false }

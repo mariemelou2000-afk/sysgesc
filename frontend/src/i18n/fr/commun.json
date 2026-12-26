@@ -1,0 +1,11 @@
+{
+  "accueil": {
+    "titre": "Établissements d'enseignement secondaire",
+    "ministere": "Ministère des Enseignements Secondaires"
+  },
+  "service": {
+    "verification": "Vérification du service…",
+    "disponible": "Service disponible",
+    "indisponible": "Service momentanément indisponible"
+  }
+}

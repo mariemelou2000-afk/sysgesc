@@ -1,0 +1,15 @@
+parameters:
+    app.interface.index: '%kernel.project_dir%/public/index.html'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude: ['../src/Kernel.php', '../src/*/Entity/']
+
+when@test:
+    parameters:
+        app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'

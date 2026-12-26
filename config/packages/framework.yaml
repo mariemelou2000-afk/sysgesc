@@ -1,0 +1,26 @@
+# En production, APP_SECRET n'a volontairement aucune valeur par défaut.
+framework:
+    secret: '%env(APP_SECRET)%'
+    default_locale: fr
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors: { log: true }
+    session:
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+    validation:
+        email_validation_mode: html5
+
+when@dev:
+    parameters:
+        env(APP_SECRET): 'valeur-de-developpement-sans-valeur-secrete'
+
+when@test:
+    parameters:
+        env(APP_SECRET): 'valeur-de-test-sans-valeur-secrete'
+    framework:
+        test: true
+        session: { storage_factory_id: session.storage.factory.mock_file }

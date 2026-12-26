@@ -1,0 +1,7 @@
+# Fins de ligne Unix pour le code, y compris sous Windows (lint, hébergement Linux).
+*.php text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+/bin/console text eol=lf
+.htaccess text eol=lf

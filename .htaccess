@@ -1,0 +1,19 @@
+# Hébergement mutualisé : la racine web est la racine du projet.
+# Tout est redirigé vers public/ ; le reste du projet n'est jamais servi.
+Options -Indexes -MultiViews
+# Sinon /docs ou /referentiels, dossiers réels, seraient redirigés avant la réécriture.
+DirectorySlash Off
+
+<IfModule !mod_rewrite.c>
+    # Sans réécriture, rien ne protège le code : tout refuser.
+    Require all denied
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Fichiers cachés (.env.local, .git...), sauf .well-known (certificats HTTPS).
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

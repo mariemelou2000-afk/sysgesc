@@ -1,0 +1,11 @@
+{
+  "accueil": {
+    "titre": "Secondary education schools",
+    "ministere": "Ministry of Secondary Education"
+  },
+  "service": {
+    "verification": "Checking service…",
+    "disponible": "Service available",
+    "indisponible": "Service temporarily unavailable"
+  }
+}
