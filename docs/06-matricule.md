@@ -102,7 +102,7 @@ ss, mode, cycles, numero, annee = tail[0], tail[1], tail[2:4], tail[4:8], tail[8
 Chaque bloc est rapproché du référentiel. Résultat par matricule : **conforme** (tous les blocs reconnus) ou **non conforme** (liste des blocs non reconnus) ; dans tous les cas le matricule est **conservé tel quel**. Les composantes décodées alimentent le contrôle de cohérence avec les autres colonnes du fichier (ex. région du matricule ≠ région du fichier → avertissement).
 
 ## 7. Jeux de test
-Voir `referentiels/tests/matricule_cases.csv` (6 cas valides, vérifiés) et `matricule_erreurs.csv` (6 cas d'erreur). Tests supplémentaires obligatoires :
+Voir `referentiels/tests/matricule_cases.csv` (6 cas valides, vérifiés) et `matricule_erreurs.csv` (8 cas : **7 refus** E01–E04 et E06–E08, et **1 succès sous concurrence** E05 : deux validations simultanées doivent réussir avec deux numéros consécutifs). Tests supplémentaires obligatoires :
 - changement du code d'un ordre après génération → matricules existants inchangés ;
 - tentative de `UPDATE etablissement SET matricule=...` → rejetée par le trigger ;
 - 50 validations concurrentes → 50 matricules distincts, numéros consécutifs ;

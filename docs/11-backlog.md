@@ -2,6 +2,16 @@
 
 Travailler **un jalon à la fois**, dans l'ordre. **L'ordre d'exécution est celui des jalons** ; les identifiants US ne sont pas strictement séquentiels (ajouts successifs). Chaque story : critères d'acceptation (CA) vérifiables. Les règles `RG-xx` sont dans `05`. Les sections « Jalon » se terminent par une démonstration et les tests.
 
+## Dépendances entre jalons et tests différés
+Quand une story s'appuie sur des entités qui n'existent qu'à un jalon ultérieur, elle est **testée avec des objets simulés** (fixtures, doubles) à son propre jalon ; le **test d'intégration réel** devient un critère d'acceptation de la story qui crée l'entité. Ce n'est pas une dérogation : les deux tests sont obligatoires.
+| Story (jalon) | Dépend de | Test avec simulation | Test réel (story, jalon) |
+|---|---|---|---|
+| US-012 à US-017 (1) | rôle super-administrateur | garde minimale d'US-007 | rôles complets : US-020, US-021 (2) |
+| US-017 (1) | `numero_ordre` des établissements | valeur comparée à la valeur courante seulement | comparaison au plus grand `numero_ordre` existant : US-030 (3) et US-041 (4) |
+| US-021 (2) | établissements | cibles simulées (objet portant direction courante, direction de création, secteur, branche) | Voters sur de vraies fiches : US-030 et US-038 (3) |
+| US-023 (2) | établissements | compte rattaché à une cible simulée | accès réel limité à son établissement : US-030 (3) |
+| US-024 (2) | établissements, GPS | type d'événement fictif `NOTIFICATION_TEST`, périmètre simulé | `GPS_A_VALIDER` de bout en bout : US-036 (3) ; `DOSSIER_A_VALIDER` : US-044 (4) |
+
 ---
 ## Jalon 0 — Fondations
 **US-001 Squelette du projet.** Dépôt Symfony + React/**TypeScript**/Vite (TypeScript strict), API Platform, CI, lint, tests, migrations, configuration par environnement.
@@ -22,8 +32,13 @@ CA : audit Lighthouse PWA « installable » ; l'application affiche une page hor
 **US-006 Socle mobile first.** Système de composants (grille, formulaires en étapes, tableaux→cartes, tiroir de filtres, barre de navigation mobile, boutons tactiles ≥ 44 px) conçu à partir de 360 px.
 CA : RG-97 ; les écrans de démonstration (connexion, liste, formulaire en 3 étapes) sont utilisables à 360 px et à 1280 px ; budget JS initial < 300 Ko compressé ; test visuel automatisé (captures 360/768/1280).
 
+**US-007 Compte super-administrateur initial et garde d'accès minimale.** Table `utilisateur` minimale (identifiant, email, mot de passe haché, rôle), commande console `app:utilisateur:creer-super-admin`, et garde protégeant toutes les routes `/api/admin/**` : accès réservé au rôle `SUPER_ADMIN`.
+CA : la commande crée un compte actif et refuse un doublon ; un utilisateur connecté sans ce rôle reçoit un refus (403) sur une route d'administration, un anonyme est refusé (401) ; aucun mot de passe en clair dans les journaux ; la garde sera **étendue sans être réécrite** par les Voters de US-021 (jalon 2).
+
 ---
 ## Jalon 1 — Référentiels et administration
+*Tous les écrans d'administration de ce jalon sont protégés par la garde d'US-007.*
+
 **US-010 Modèle des référentiels.** Tables du gabarit R et des référentiels `04` ; migrations.
 CA : toutes les tables existent avec contraintes d'unicité sur `code` ; aucun enum métier codé en dur hors clés techniques documentées.
 
@@ -42,11 +57,8 @@ CA : une spécialité peut avoir plusieurs natures ; un export CSV de la table e
 **US-015 Règles de code du type.** Écran des règles (`type`, `signature_natures`, `code`) avec ajout de combinaisons et indication des combinaisons possibles sans règle.
 CA : ajouter `AGRICOLE+INDUSTRIEL → TZ` rend cette combinaison utilisable ; le code doit respecter 1 à 2 caractères et être unique.
 
-**US-016 Délégation de la gestion des référentiels par famille.** Table `delegation_referentiel` ; écrans d'administration des niveaux, options et spécialités **limités à la famille déléguée** pour les directeurs et responsables habilités (par défaut : DEN → famille normal).
-CA : RG-111 ; un directeur de la DEN ajoute un niveau ou une option de formation normale **sans développeur** ; il ne peut modifier ni un référentiel d'une autre famille ni un code du matricule ; l'activation d'une délégation pour la DESTP ou la DESG est réservée au super-administrateur ; chaque modification est journalisée ; élément utilisé = désactivation, pas suppression.
-
-**US-017 Initialisation de la séquence nationale (écran super-administrateur).** État « non initialisée » à l'installation, visible par une bannière dans l'administration ; initialisation manuelle (valeur, motif, confirmation) pour une installation sans données héritées ; la valeur ne peut qu'augmenter ; journalisée.
-CA : `06` §4 quater ; tant que la séquence n'est pas initialisée, toute génération de matricule est refusée avec un message clair (E07) ; refus d'une valeur inférieure à la valeur courante ou au plus grand `numero_ordre` existant ; seul le super-administrateur y accède.
+**US-017 Initialisation de la séquence nationale (écran super-administrateur).** État « non initialisée » à l'installation, visible par une bannière dans l'administration ; initialisation manuelle (valeur, motif, confirmation) pour une installation sans données héritées ; la valeur ne peut qu'augmenter ; journalisée. Accès protégé par la garde d'US-007.
+CA : `06` §4 quater ; tant que la séquence n'est pas initialisée, toute génération de matricule est refusée avec un message clair (E07) ; au jalon 1, refus d'une valeur **inférieure à la valeur courante** ; seul le super-administrateur y accède. **Le contrôle contre le plus grand `numero_ordre` existant est ajouté et testé au jalon 3** (CA d'US-030), dès que la table des établissements existe.
 
 ---
 ## Jalon 2 — Utilisateurs, rôles, périmètres
@@ -54,21 +66,24 @@ CA : `06` §4 quater ; tant que la séquence n'est pas initialisée, toute gén�
 CA : un utilisateur peut avoir plusieurs périmètres ; `ETABLISSEMENT` est lié à un établissement.
 
 **US-021 Voters d'accès.** Lecture/écriture selon `03` §4 (direction courante vs création, secteur, branche).
-CA : tests automatisés couvrant : DESG ne voit pas un établissement DESTP ; sous-directeur privé ne voit pas le public ; global lecture ne modifie rien ; après transfert la DESG lit mais n'écrit plus. Les listes et exports sont filtrés **en base**.
+CA : tests automatisés sur des **cibles simulées**, couvrant : DESG ne voit pas une cible DESTP ; sous-directeur privé ne voit pas le public ; global lecture ne modifie rien ; après transfert la direction d'origine lit mais n'écrit plus ; les exceptions A et B n'élargissent rien d'autre. Les listes et exports filtrent **en base** : ce point est vérifié sur de vraies fiches au jalon 3 (US-030, US-038).
 
 **US-022 Délégation.** Un directeur crée des comptes de périmètre/rôle inférieurs ou égaux.
 CA : tentative d'octroi d'un périmètre ou rôle supérieur refusée ; les comptes créés sont suspendables par leur créateur.
 
 **US-023 Rôle ETABLISSEMENT.** Rôle et périmètre d'un compte lié à un établissement (la **création** du compte est au jalon 6, US-066).
-CA : le compte ne voit que son établissement ; accès refusé à toute autre ressource ; seuls les champs listés en `03` §3 bis sont modifiables (tentative sur un autre champ refusée).
+CA : testé avec une cible simulée : le compte ne voit que son établissement ; accès refusé à toute autre ressource ; seuls les champs listés en `03` §3 bis sont modifiables (tentative sur un autre champ refusée). Test réel sur de vraies fiches : US-030.
 
 **US-024 Service de notifications.** Service unique `Notifier` : résolution des destinataires par rôle et périmètre, enregistrement d'une notification par destinataire (clé de traduction + paramètres), centre de notifications dans l'application (liste, non-lus, badge, lien vers l'écran concerné), envoi de courriel asynchrone (Messenger) avec reprises, préférences par type, langue du destinataire.
-CA : RG-130 à RG-133 ; une notification de type `GPS_A_VALIDER` atteint tous les agents du périmètre de l'établissement et eux seuls ; le même événement s'affiche en français ou en anglais selon le destinataire ; un échec d'envoi de courriel est repris puis journalisé sans bloquer l'action métier ; centre de notifications utilisable à 360 px.
+CA : RG-130 à RG-133 ; testé avec un **périmètre simulé** et le type fictif `NOTIFICATION_TEST` : la notification atteint tous les agents du périmètre et eux seuls ; le même événement s'affiche en français ou en anglais selon le destinataire ; un échec d'envoi de courriel est repris puis journalisé sans bloquer l'action métier ; centre de notifications utilisable à 360 px. Les types réels (`GPS_A_VALIDER`, `DOSSIER_A_VALIDER`…) sont testés de bout en bout dans les stories qui les produisent (US-036, US-044).
+
+**US-025 Délégation de la gestion des référentiels par famille.** (anciennement US-016) Table `delegation_referentiel` ; écrans d'administration des niveaux, options et spécialités **limités à la famille déléguée** pour les directeurs et responsables habilités (par défaut : DEN → famille normal).
+CA : RG-111 ; dépend des rôles et périmètres (US-020, US-021) ; un directeur de la DEN ajoute un niveau ou une option de formation normale **sans développeur** ; il ne peut modifier ni un référentiel d'une autre famille ni un code du matricule ; l'activation d'une délégation pour la DESTP ou la DESG est réservée au super-administrateur ; chaque modification est journalisée ; élément utilisé = désactivation, pas suppression.
 
 ---
 ## Jalon 3 — Fiche établissement
 **US-030 Création déduite de la direction.** Formulaire d'identité : type déduit (DESG général, DEN normal + branche, DESTP technique/polyvalent), ordres limités au secteur du périmètre, natures techniques multi-choix.
-CA : RG-40 à RG-44 ; un agent d'un secteur ne peut choisir un ordre d'un autre secteur.
+CA : RG-40 à RG-44 ; un agent d'un secteur ne peut choisir un ordre d'un autre secteur. **Tests réels différés des jalons 1 et 2** : les Voters (US-021) et le rôle `ETABLISSEMENT` (US-023) sont vérifiés sur de vraies fiches ; l'initialisation de la séquence (US-017) refuse désormais une valeur inférieure au plus grand `numero_ordre` existant.
 
 **US-031 Localisation dépendante.** Sélecteurs région/département/arrondissement liés (un seul choix d'arrondissement suffit) ; zone ; ville ; chefferie.
 CA : RG-30, RG-31 ; recherche d'arrondissement par nom ; région/département affichés automatiquement.
@@ -100,7 +115,7 @@ CA : recherche < 1 s sur 10 000 lignes ; export respecte le périmètre.
 CA : un dossier `INCOMPLET` s'enregistre sans validation ; `A_VALIDER` exige RG-01 à RG-03 ; le statut est porté par `dossier_immatriculation`, `etablissement.statut_dossier` n'en est que le miroir en lecture seule (RG-84).
 
 **US-041 Génération du matricule.** Service transactionnel de `06` (séquence verrouillée, instantané, version).
-CA : les 6 cas de `matricule_cases.csv` produisent exactement le matricule attendu ; les cas d'erreur E01 à E08 de `matricule_erreurs.csv` sont refusés sans consommer de numéro ; **la génération est refusée tant que la séquence n'est pas initialisée (E07, US-017)** ; refus si `numero_ordre` existe déjà (E08) ; 50 validations concurrentes donnent 50 matricules distincts et consécutifs.
+CA : les 6 cas de `matricule_cases.csv` produisent exactement le matricule attendu ; les **7 cas de refus** (E01–E04 et E06–E08) de `matricule_erreurs.csv` sont refusés sans consommer de numéro ; **le cas E05 (deux validations simultanées) doit réussir** avec deux matricules distincts et deux numéros consécutifs, aucun doublon ; **la génération est refusée tant que la séquence n'est pas initialisée (E07, US-017)** ; refus si `numero_ordre` existe déjà (E08) ; 50 validations concurrentes donnent 50 matricules distincts et consécutifs.
 
 **US-042 Immuabilité.** Triggers + garde applicative + test.
 CA : `UPDATE` direct du matricule échoue ; tout champ lié est non modifiable via l'API ; la correction exceptionnelle exige permission et motif et conserve l'historique.

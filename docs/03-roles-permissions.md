@@ -25,7 +25,7 @@ Exemples :
 ## 2. Rôles
 | Rôle | Description |
 |---|---|
-| `SUPER_ADMIN` | Référentiels, codes du matricule, utilisateurs de tout niveau, import, corrections exceptionnelles tracées. Accès global. |
+| `SUPER_ADMIN` | Référentiels, codes du matricule, utilisateurs de tout niveau, import, corrections exceptionnelles tracées. Accès global. Le **premier compte** est créé par une **commande console** (US-007). |
 | `DIRECTEUR` | Tout dans sa direction (public et privé) ; peut **déléguer** en créant des utilisateurs au périmètre réduit. |
 | `RESPONSABLE` | Chef de service / sous-directeur : voir, modifier, **valider** l'immatriculation, valider GPS et médias, gérer les actes dans son périmètre ; peut créer des utilisateurs de rang inférieur si la permission de délégation lui est accordée. |
 | `AGENT` | Cadre : crée et modifie les dossiers, soumet à validation ; **valide la position GPS et les photos** après consultation ou descente. Ne valide pas l'immatriculation. |

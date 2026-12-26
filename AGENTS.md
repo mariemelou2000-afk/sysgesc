@@ -66,3 +66,4 @@ Critères d'acceptation de `docs/11-backlog.md` satisfaits ; autorisations test�
 - Avant de commencer un jalon : relis ses stories et les règles RG concernées ; liste les `[À CONFIRMER]` qui l'affectent.
 - Si une règle manque ou se contredit, ne tranche pas en silence : ajoute la question dans `docs/12`, applique l'hypothèse documentée, rends-la configurable.
 - Après chaque jalon : lance les tests, vérifie les jeux d'essai (`referentiels/tests/`), résume ce qui est fait et ce qui reste.
+- **Dépendances entre jalons** : si une story dépend d'entités d'un jalon ultérieur, teste-la avec des objets simulés et reporte-toi à la table « Dépendances entre jalons et tests différés » de `docs/11` pour savoir quand ajouter le test réel. Ne remonte jamais du code d'un jalon futur pour contourner une dépendance.
