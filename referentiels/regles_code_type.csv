@@ -1,0 +1,9 @@
+type_enseignement_code,signature_natures,code_matricule,note
+GENERAL,,GS,Général simple
+TECHNIQUE,COMMERCIAL,TC,
+TECHNIQUE,INDUSTRIEL,TI,
+TECHNIQUE,COMMERCIAL+INDUSTRIEL,TE,
+TECHNIQUE,PROFESSIONNEL,TP,
+TECHNIQUE,AGRICOLE,TA,
+NORMAL,,TN,ENIEG et ENIET : même code
+POLYVALENT,,W,Un seul caractère : la longueur du bloc type est variable (1 ou 2)

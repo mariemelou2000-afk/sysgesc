@@ -1,0 +1,6 @@
+code,libelle_fr,libelle_en,secteur,code_matricule
+PUBLIC,Public,Government,PUBLIC,1
+PRIVE_LAIC,Privé laïc,Lay private,PRIVE,2
+PRIVE_CATHOLIQUE,Privé catholique,Catholic private,PRIVE,2
+PRIVE_PROTESTANT,Privé protestant,Protestant private,PRIVE,2
+PRIVE_ISLAMIQUE,Privé islamique,Islamic private,PRIVE,2

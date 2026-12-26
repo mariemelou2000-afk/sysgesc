@@ -1,0 +1,25 @@
+liste,code,libelle_fr,libelle_en
+DISTANCE_ETAB_PUBLIC,LT1,Moins de 1 km,Less than 1 km
+DISTANCE_ETAB_PUBLIC,1_5,1 à 5 km,From 1 to 5 km
+DISTANCE_ETAB_PUBLIC,5_10,5 à 10 km,From 5 to 10 km
+DISTANCE_ETAB_PUBLIC,GT10,Plus de 10 km,More than 10 km
+STATUT_FONCIER,LOCATION_VENTE,Location-vente,Lease
+STATUT_FONCIER,LOCATION_DETERMINEE,Location à durée déterminée,Fixed term lease
+STATUT_FONCIER,LOCATION_INDETERMINEE,Location à durée indéterminée,Undetermined period lease
+STATUT_FONCIER,PROPRIETAIRE,Propriétaire,Owner
+VOIE_ACCES,BITUMEE,Route bitumée,Tarred road
+VOIE_ACCES,TERRE,Route en terre,Untarred road
+VOIE_ACCES,AUTRE,Autres (à préciser),Other
+SOURCE_ELECTRICITE,ENEO,ENEO (SONEL),ENEO
+SOURCE_ELECTRICITE,SOLAIRE,Plaque solaire,Solar panel
+SOURCE_ELECTRICITE,GROUPE,Groupe électrogène,Generator set
+SOURCE_ELECTRICITE,AUTRE,Autres (à préciser),Others
+SOURCE_EAU,CDE_CAMWATER,CDE / CAMWATER,CDE / CAMWATER
+SOURCE_EAU,PUITS,Puits,Well
+SOURCE_EAU,FORAGE,Forage (captage),Drilling
+SOURCE_EAU,MARIGOT,Marigot / pool,Pool
+SOURCE_EAU,SOURCE,Source aménagée,Spring
+SOURCE_EAU,AUTRE,Autres (à préciser),Others
+GESTION_CANTINE,ETABLISSEMENT,L'établissement,The school
+GESTION_CANTINE,PARTICULIER,Un particulier,An individual
+GESTION_CANTINE,AUTRE,Une autre formule (à préciser),Another method

@@ -1,0 +1,7 @@
+id,arrondissement_code,ordre_code,type_code,sous_systeme_code,mode_code,cycles_code,numero_ordre,annee_ouverture,matricule_attendu,commentaire
+T01,7IH,2,GS,F,D,10,4526,2026,7IH2GSFD104526126,Spécimen officiel (Ming's Bilingual Institute)
+T02,5EM,2,GS,B,D,11,1,2026,5EM2GSBD110001126,Alpha Academy (numéro d'ordre illustratif)
+T03,5LC,1,W,F,D,11,7,1999,5LC1WFD110007099,Polyvalent : type sur 1 caractère ; année 1999 -> 099
+T04,0CC,2,TE,A,E,01,9999,1974,0CC2TEAE019999074,Année 1974 -> 074 ; numéro max
+T05,8EH,1,TN,F,D,10,12,2010,8EH1TNFD100012110,Année 2010 -> 110
+T06,9IC,2,TA,B,D,11,1,2101,9IC2TABD110001201,Année 2101 -> 201

@@ -1,0 +1,5 @@
+code,libelle_fr,libelle_en,direction_code,necessite_natures_techniques,necessite_branche
+GENERAL,Enseignement général,General education,DESG,non,non
+TECHNIQUE,Enseignement technique,Technical education,DESTP,oui,non
+POLYVALENT,Polyvalent (général et technique),Comprehensive,DESTP,oui,non
+NORMAL,Enseignement normal,Teacher training,DEN,non,oui

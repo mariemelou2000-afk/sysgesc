@@ -1,0 +1,10 @@
+niveau,alias_normalise,cible_libelle,note
+DEPARTEMENT,NYONG ET KELE,NYONG EKELLE,Graphie du fichier Excel
+DEPARTEMENT,KOUPE ET MANENGOUBA,KUPE MANENGOUBA,Graphie du fichier Excel
+DEPARTEMENT,NGO KETUNJIA,NGOKETUNJIA,Graphie du fichier Excel
+ARRONDISSEMENT,NGANHA,Ngan-Ha,
+ARRONDISSEMENT,NGAOUNDERE 1ER,Ngaoundere I,
+ARRONDISSEMENT,NGAOUNDERE 2EME,Ngaoundere II,"Le fichier Excel contient des caractères corrompus (Ã©, ï¿½) : normaliser l'encodage avant rapprochement"
+ARRONDISSEMENT,NGAOUNDERE 3EME,Ngaoundere III,
+ARRONDISSEMENT,BATCHENGA,Batschenga,
+ARRONDISSEMENT,MAKENENE,Makenene,

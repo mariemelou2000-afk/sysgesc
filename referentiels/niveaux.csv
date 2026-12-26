@@ -1,0 +1,32 @@
+code,libelle_fr,libelle_en,famille,sous_systeme,cycle,rang,note
+6EME,6ème,6ème,GENERAL,FRANCOPHONE,1,1,
+5EME,5ème,5ème,GENERAL,FRANCOPHONE,1,2,
+4EME,4ème,4ème,GENERAL,FRANCOPHONE,1,3,
+3EME,3ème,3ème,GENERAL,FRANCOPHONE,1,4,
+2NDE,2nde,2nde,GENERAL,FRANCOPHONE,2,5,
+1ERE,1ère,1ère,GENERAL,FRANCOPHONE,2,6,
+TLE,Terminale,Terminale,GENERAL,FRANCOPHONE,2,7,
+FORM1,Form 1,Form 1,GENERAL,ANGLOPHONE,1,1,
+FORM2,Form 2,Form 2,GENERAL,ANGLOPHONE,1,2,
+FORM3,Form 3,Form 3,GENERAL,ANGLOPHONE,1,3,
+FORM4,Form 4,Form 4,GENERAL,ANGLOPHONE,1,4,
+FORM5,Form 5,Form 5,GENERAL,ANGLOPHONE,1,5,
+LOWER_SIXTH,Lower Sixth,Lower Sixth,GENERAL,ANGLOPHONE,2,6,
+UPPER_SIXTH,Upper Sixth,Upper Sixth,GENERAL,ANGLOPHONE,2,7,
+T_FR_AN1,1ère année,1ère année,TECHNIQUE,FRANCOPHONE,1,1,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_FR_AN2,2ème année,2ème année,TECHNIQUE,FRANCOPHONE,1,2,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_FR_AN3,3ème année,3ème année,TECHNIQUE,FRANCOPHONE,1,3,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_FR_AN4,4ème année,4ème année,TECHNIQUE,FRANCOPHONE,1,4,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_FR_2NDE_T,2nde T/BT,2nde T/BT,TECHNIQUE,FRANCOPHONE,2,5,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_FR_1ERE_T,1ère T/BT,1ère T/BT,TECHNIQUE,FRANCOPHONE,2,6,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_FR_TLE_T,Terminale T/BT,Terminale T/BT,TECHNIQUE,FRANCOPHONE,2,7,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_EN_Y1,1ère année,1st Year,TECHNIQUE,ANGLOPHONE,1,1,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_EN_Y2,2ème année,2nd Year,TECHNIQUE,ANGLOPHONE,1,2,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_EN_Y3,3ème année,3rd Year,TECHNIQUE,ANGLOPHONE,1,3,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_EN_Y4,4ème année,4th Year,TECHNIQUE,ANGLOPHONE,1,4,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_EN_Y5,5ème année,5th Year,TECHNIQUE,ANGLOPHONE,2,5,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_EN_Y6,6ème année,6th Year,TECHNIQUE,ANGLOPHONE,2,6,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+T_EN_Y7,7ème année,7th Year,TECHNIQUE,ANGLOPHONE,2,7,Cycle à confirmer (1er cycle = années 1 à 4 ? 5e à 7e année / 2nde-Tle = 2nd cycle ?)
+N_AN1,1ère année,1st year,NORMAL,,,1,Proposé ; à valider par la DEN
+N_AN2,2ème année,2nd year,NORMAL,,,2,Proposé ; à valider par la DEN
+N_AN3,3ème année,3rd year,NORMAL,,,3,Proposé ; à valider par la DEN

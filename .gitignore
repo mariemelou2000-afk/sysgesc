@@ -1,0 +1,18 @@
+# Dépendances et build
+/vendor/
+/node_modules/
+/var/
+/public/build/
+/public/assets/
+
+# Secrets et configuration locale
+.env.local
+.env.*.local
+/secrets/
+
+# Fichiers privés pour Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Stockage des fichiers téléversés (hors dépôt)
+/storage/

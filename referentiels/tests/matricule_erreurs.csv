@@ -1,0 +1,7 @@
+id,cas,resultat_attendu
+E01,Technique avec natures INDUSTRIEL+AGRICOLE sans règle de code,Refus : 'code manquant pour INDUSTRIEL+AGRICOLE' ; aucun numéro d'ordre consommé
+E02,Arrondissement sans code,Refus avec message explicite ; aucun numéro consommé
+E03,Numéro d'ordre > 9999,Refus : séquence épuisée ; alerte administrateur
+E04,Matricule déjà généré pour l'établissement,Refus : immuable
+E05,Deux validations simultanées,"Deux matricules distincts, numéros consécutifs, aucun doublon"
+E06,Longueur du matricule généré > 20,Refus : configuration des codes invalide

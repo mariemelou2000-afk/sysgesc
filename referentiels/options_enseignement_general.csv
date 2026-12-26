@@ -1,0 +1,60 @@
+niveau_code,option_code,libelle_fr,libelle_en
+6EME,BILINGUE,Bilingue,Bilingual
+5EME,BILINGUE,Bilingue,Bilingual
+4EME,ESP,Espagnol,Spanish
+4EME,ALL,Allemand,German
+4EME,BILINGUE,Bilingue,Bilingual
+4EME,ANG_RENFORCE,Anglais renforcé,Reinforced English
+4EME,ARABE,Arabe,Arabic
+4EME,CHINOIS,Chinois,Chinese
+4EME,ITALIEN,Italien,Italian
+4EME,AUTRES,Autres,Others
+3EME,ESP,Espagnol,Spanish
+3EME,ALL,Allemand,German
+3EME,BILINGUE,Bilingue,Bilingual
+3EME,ANG_RENFORCE,Anglais renforcé,Reinforced English
+3EME,ARABE,Arabe,Arabic
+3EME,CHINOIS,Chinois,Chinese
+3EME,ITALIEN,Italien,Italian
+3EME,AUTRES,Autres,Others
+2NDE,A4_ALL,A4 Allemand,A4 German
+2NDE,A4_ESP,A4 Espagnol,A4 Spanish
+2NDE,A_BILINGUE,A Bilingue,A Bilingual
+2NDE,ANG_RENFORCE,Anglais renforcé,Reinforced English
+2NDE,ARABE,Arabe,Arabic
+2NDE,CHINOIS,Chinois,Chinese
+2NDE,ITALIEN,Italien,Italian
+2NDE,C,C,C
+2NDE,AUTRES,Autres,Others
+1ERE,A4_ALL,A4 Allemand,A4 German
+1ERE,A4_ESP,A4 Espagnol,A4 Spanish
+1ERE,A_BILINGUE,A Bilingue,A Bilingual
+1ERE,ANG_RENFORCE,Anglais renforcé,Reinforced English
+1ERE,ARABE,Arabe,Arabic
+1ERE,CHINOIS,Chinois,Chinese
+1ERE,ITALIEN,Italien,Italian
+1ERE,C,C,C
+1ERE,D,D,D
+1ERE,TI,TI,TI
+1ERE,AUTRES,Autres,Others
+TLE,A4_ALL,A4 Allemand,A4 German
+TLE,A4_ESP,A4 Espagnol,A4 Spanish
+TLE,A_BILINGUE,A Bilingue,A Bilingual
+TLE,ANG_RENFORCE,Anglais renforcé,Reinforced English
+TLE,ARABE,Arabe,Arabic
+TLE,CHINOIS,Chinois,Chinese
+TLE,ITALIEN,Italien,Italian
+TLE,C,C,C
+TLE,D,D,D
+TLE,TI,TI,TI
+FORM1,BILINGUAL,Bilingue,Bilingual
+FORM2,BILINGUAL,Bilingue,Bilingual
+FORM3,BILINGUAL,Bilingue,Bilingual
+FORM4,BILINGUAL,Bilingue,Bilingual
+FORM5,BILINGUAL,Bilingue,Bilingual
+LOWER_SIXTH,ARTS,Arts,Arts
+LOWER_SIXTH,ARTS_BILINGUAL,Arts bilingue,Arts Bilingual
+LOWER_SIXTH,SCIENCES,Sciences,Sciences
+UPPER_SIXTH,ARTS,Arts,Arts
+UPPER_SIXTH,ARTS_BILINGUAL,Arts bilingue,Arts Bilingual
+UPPER_SIXTH,SCIENCES,Sciences,Sciences

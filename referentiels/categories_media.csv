@@ -1,0 +1,4 @@
+code,libelle_fr,libelle_en,unique
+LOGO,Logo,Logo,oui
+COUVERTURE,Photo de couverture (vue d'ensemble),Cover photo (overall view),oui
+GALERIE,"Galerie (cantine, infirmerie, ateliers, cour, espace vert, aire de jeu, salles de classe, salle informatique, bibliothèque...)","Gallery (canteen, sick bay, workshops, yard, green space, playground, classrooms, computer room, library...)",non

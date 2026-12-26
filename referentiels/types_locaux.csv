@@ -1,0 +1,22 @@
+code,libelle_fr,libelle_en,groupe
+SALLE_CLASSE,Salles de classe ordinaires,Ordinary classrooms,ENSEIGNEMENT
+LABO_SCIENCE,Labo scientifique,Science lab,SPECIALISE
+LABO_LANGUES,Labo de langues,Language lab,SPECIALISE
+SALLE_INFO,Salle informatique,Computer room,SPECIALISE
+CRM,Centre de ressources multimédia,Multimedia resource center,SPECIALISE
+ATELIER,Atelier,Workshop,SPECIALISE
+BUREAUX,Bureaux administratifs,Administrative offices,AUTRE
+BIBLIOTHEQUE,Bibliothèque,Library,AUTRE
+SALLE_PROFS,Salle des professeurs,Staff room,AUTRE
+SALLE_REUNION,Salle de réunion,Hall,AUTRE
+CANTINE,Cantine scolaire,School canteen,AUTRE
+INFIRMERIE,Infirmerie,Sick bay,AUTRE
+INTERNAT,Internat,Dormitory,AUTRE
+TOILETTES_FILLES,Toilettes filles,Girls toilets,SANITAIRE
+TOILETTES_GARCONS,Toilettes garçons,Boys toilets,SANITAIRE
+TOILETTES_MIXTES_ELEVES,Toilettes mixtes élèves,Mixed student toilets,SANITAIRE
+TOILETTES_PERSONNEL_F,Toilettes personnel femme,Female staff toilets,SANITAIRE
+TOILETTES_PERSONNEL_H,Toilettes personnel homme,Male staff toilets,SANITAIRE
+TOILETTES_PERSONNEL_MIXTES,Toilettes mixtes personnel,Mixed staff toilets,SANITAIRE
+LOGEMENT_FONCTION,Logement de fonction,Staff quarter,AUTRE
+GYMNASE,Gymnase,Gymnasium,AUTRE

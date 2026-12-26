@@ -1,0 +1,6 @@
+id,point_a,lat_a,lon_a,point_b,lat_b,lon_b,distance_km_attendue,tolerance_km,commentaire
+D01,Yaoundé (centre),3.848,11.5021,Douala (centre),4.0511,9.7679,193.697,0.01,"Haversine, rayon moyen 6371,0088 km ; distance à vol d'oiseau"
+D02,Point A,3.848,11.5021,"Point A + 0,009° de latitude",3.857,11.5021,1.001,0.01,"Haversine, rayon moyen 6371,0088 km ; distance à vol d'oiseau"
+D03,Point identique,3.848,11.5021,Point identique,3.848,11.5021,0.0,0.01,"Haversine, rayon moyen 6371,0088 km ; distance à vol d'oiseau"
+D04,Yaoundé,3.848,11.5021,Garoua,9.3265,13.398,644.148,0.01,"Haversine, rayon moyen 6371,0088 km ; distance à vol d'oiseau"
+D05,Bamenda,5.9631,10.1591,Buea,4.1527,9.241,225.532,0.01,"Haversine, rayon moyen 6371,0088 km ; distance à vol d'oiseau"

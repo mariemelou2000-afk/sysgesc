@@ -1,0 +1,4 @@
+code,libelle_fr,libelle_en,note
+EXTERNAT,Externat,Day (no boarding),
+INTERNAT,Internat,Boarding,
+MIXTE,Internat et externat,Boarding and day,Pas de code matricule : le régime n'entre pas dans le matricule

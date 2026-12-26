@@ -1,0 +1,5 @@
+code,libelle_fr,libelle_en,defaut_creation,selectionnable_creation,raison_requise
+OUVERT_FONCTIONNEL,Ouvert et fonctionnel,Open and functional,oui,oui,non
+NON_FONCTIONNEL,Non fonctionnel,Non functional,non,oui,oui
+FERME,Fermé,Closed,non,oui,non
+CLANDESTIN,Clandestin (sans agrément),Not approved,non,non,non

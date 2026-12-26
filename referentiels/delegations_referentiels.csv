@@ -1,0 +1,4 @@
+direction_code,famille_code,actif,note
+DEN,NORMAL,oui,Demande du demandeur : la DEN renseigne les niveaux et les options du normal
+DESTP,TECHNIQUE,non,Activable par le super-administrateur
+DESG,GENERAL,non,Activable par le super-administrateur

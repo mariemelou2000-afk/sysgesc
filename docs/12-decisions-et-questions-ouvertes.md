@@ -1,0 +1,111 @@
+# 12 — Décisions prises et questions ouvertes
+
+## A. Décisions validées avec le demandeur
+| # | Décision |
+|---|---|
+| D1 | Cahier des charges **fonctionnel** par modules ; module 1 = immatriculation. |
+| D2 | Stack : PHP 8.3, Symfony, MariaDB, React en PWA servie par le même domaine ; hébergement sur serveur. |
+| D3 | Localisation : région → département → arrondissement dépendants ; en plus : zone, **ville**, **chefferie** (pas de quartier ni de commune). |
+| D4 | Fondateur : **personne physique ou morale** ; coordonnées de groupe pour la personne morale. |
+| D5 | Rôles = permissions ; **périmètre** (direction → secteur public/privé → branche) ; délégation par les directions. |
+| D6 | Workflow : l'agent saisit, le responsable valide ; matricule et attestation générés à la validation. GPS et photos validables par l'agent. |
+| D7 | Matricule : 8 blocs du document officiel ; **immuable** ; lu dans les codes **au moment de la génération** ; codes modifiables par le super-administrateur ; versionnés. |
+| D8 | Type d'enseignement normal : branche (normal général / normal technique), direction DEN. |
+| D9 | Sous-système et type sont deux champs séparés. |
+| D10 | Natures techniques déclarées à l'immatriculation (choix multiple) ; elles **contraignent** les spécialités proposables ; spécialités classées par nature, modifiable. |
+| D11 | Toutes les listes de choix du fichier Excel deviennent des tables administrables ; désactivation plutôt que suppression. |
+| D12 | Attestation : **Word**, numéro et date modifiables, signée à la main ; QR de vérification. |
+| D13 | Passage au polyvalent : direction DESTP ; DESG garde la lecture ; matricule inchangé. |
+| D14 | Photos non bloquantes (indicateur + rappel). Écoles publiques : même processus, sous-directions différentes. |
+| D15 | Import depuis Excel avec matricules existants conservés. |
+| D16 | Le **modèle d'import Excel est fourni par la plateforme** (téléchargeable, généré à partir des référentiels, versionné, adapté au périmètre). L'import est ouvert, **dans leur périmètre**, aux directeurs et responsables ; l'initialisation de la séquence reste au super-administrateur. |
+| D17 | Plateforme **entièrement bilingue FR/EN à parité** (interface, API, courriels, import, documents) ; attestation toujours bilingue. |
+| D18 | Conception **mobile first** (360 px d'abord) pour tout le module 1. |
+| D19 | **Vérification de proximité** : première des deux exceptions au cloisonnement (l'autre : D23) ; toutes directions visibles, champs **minimaux** hors périmètre ; journalisée et limitée en débit. |
+| D20 | **Filtres illimités** pilotés par un catalogue extensible (référentiels → filtres automatiques) ; exports CSV/Excel ; filtres enregistrés. |
+| D21 | Proximité depuis un établissement, un point quelconque ou **ma position** ; rayon par défaut 1 km ; **alerte non bloquante** à l'immatriculation, enregistrée avec le dossier. |
+| D22 | Distances **à vol d'oiseau** au module 1 ; distance routière envisagée plus tard. |
+| D23 | **Passage au polyvalent initié par la DESTP** : recherche ciblée sur les établissements généraux de la DESG (fiche minimale) puis saisie et application de l'extension par la DESTP ; deuxième et dernière exception au cloisonnement ; la DESG est notifiée. |
+| D24 | **Enseignement normal** : niveaux (années de formation) et options de formation sont des **paramètres** renseignés par la DEN (ou le super-administrateur) via la **délégation de référentiels** ; trois niveaux proposés (1ère à 3ème année), à valider. Le **niveau de recrutement** des élèves n'est **pas** un paramètre du module 1 (il relève de la saisie annuelle). |
+| D25 | **Compte établissement en libre-service** avec vérification d'identité (matricule, nom, chef d'établissement en poste, référence d'arrêté d'ouverture, code envoyé au contact enregistré) ; demande manuelle en repli ; **pas de création automatique** ; mêmes règles pour le public et le privé. |
+| D26 | L'**accès du compte établissement est conditionné au statut « ouvert et fonctionnel »** (création, connexion, session, réinitialisation), contrôlé à chaque requête ; compte conservé, réactivation automatique au retour du statut. |
+
+## B. Hypothèses prises par défaut (à confirmer ; toutes configurables)
+| # | Hypothèse | Impact si faux |
+|---|---|---|
+| H1 | `numero_rn` = numéro d'ordre du matricule (4526 dans le spécimen) ; `date_rn` = date de validation. | Ajouter un compteur RN distinct (RG-15). |
+| H2 | L'année du matricule = année de l'arrêté d'ouverture, corrigeable par le validateur. | Changer la source par défaut. |
+| H3 | La séquence est nationale unique, tous types/ordres confondus, démarrant au max importé + 1. | Séquences par type/ordre (`sequence_matricule` à étendre). |
+| H4 (tranchée par le demandeur) | Le passage au polyvalent est **initié et appliqué par la DESTP** (exception B, `03`) ; la DESG en est notifiée. | — |
+| H5 | Mode de fonctionnement : jour **ou** soir (pas de code pour « les deux »). | Ajouter un code (ex. `M`) dans `mode_fonctionnement`. |
+| H6 | Le code du type du polyvalent est `W` (1 caractère). | Modifier `regle_code_type`. |
+| H7 | Un seul fondateur courant par établissement. | Table à cardinalité N avec dates. |
+| H8 | Séparation des tâches activée par défaut (l'auteur ne valide pas). | Option désactivable. |
+| H9 | Niveaux du technique : 1er cycle = années 1 à 4 (FR) / 1 à 4 (EN), 2nd cycle = suite. | Corriger `niveaux.csv`. |
+| H11 | Le compte établissement ne modifie que la liste de `03` §3 bis, y compris l'ajout d'un nouveau chef d'établissement (journalisé). | Réserver le chef aux agents. |
+| H12 | Chef d'établissement et diplôme du fondateur facultatifs à l'immatriculation. | Les rendre obligatoires (configuration). |
+| H13 | Une attestation peut être **annulée** (directeur/super-administrateur) ; pas d'état « suspendu ». | Ajouter l'état voulu. |
+| H14 | Enseignement normal : niveaux 1ère à 3ème année proposés ; options/spécialités à renseigner par la DEN. Le niveau de recrutement des élèves ne détermine pas les niveaux de l'établissement. | Ajuster dans les paramètres. |
+| H15 | Le **chef d'établissement en poste** enregistré au dossier sert de facteur d'identité ; s'il est absent, demande manuelle. | Ajouter un autre facteur. |
+| H16 | La **référence de l'arrêté d'ouverture** sert de second facteur de connaissance (obligatoire à l'immatriculation et à l'import). | Désactiver (`inscription.exiger_reference_ouverture`). |
+| H17 | Le code de vérification est envoyé par **email** (SMS si une passerelle existe) au contact enregistré ; sans contact : demande manuelle. | Ajuster les canaux. |
+| H18 | **Réactivation automatique** de l'accès au retour du statut « ouvert et fonctionnel ». | Exiger la validation d'un agent (`compte_etablissement.reactivation_auto`). |
+| H10 | Emprise GPS du Cameroun : lat 1,6–13,1 ; lon 8,4–16,3. | Ajuster la configuration. |
+
+## C. Questions ouvertes
+1. **Longueur du matricule** : le document source annonce 19 caractères alors que les blocs en donnent 16–17. Existe-t-il un bloc non documenté, ou l'en-tête est-il inexact ?
+2. **Numéro d'attestation** : règle de numérotation (compteur par direction/année ?) ou saisie libre définitive ?
+3. **Libellés officiels** des sous-directions publiques et des unités de la DESTP et de la DEN (en-têtes de l'attestation, FR et EN) ; modèles d'attestation de ces directions.
+4. **Classement des spécialités par nature** : liste officielle (en particulier agricole et professionnel).
+5. **Découpage des cycles du technique** (années et classes par cycle).
+6. **Anomalies de codification** à confirmer : Mayo-Rey (`1D` ou `1I`), Bibemi (`1CB` ou `1CE`), orthographes, rattachement d'Abo ; vérifier toutes les occurrences de la lettre `I`.
+7. **Établissements existants** : fichier contenant les matricules actuels (format exact, colonnes, volume).
+8. **Matricules non conformes** déjà connus (anciens formats) : règle de traitement spécifique ?
+9. **Mode jour et soir simultanés**, **régime mixte** : faut-il un code dans le matricule ?
+10. **Hébergement** : SMS (fournisseur), SMTP, stockage des fichiers (quota), politique de sauvegarde.
+11. **Page de vérification publique** : données affichées validées par la hiérarchie ?
+12. **Alerte « position hors arrondissement »** : souhaitée (nécessite des limites géographiques des arrondissements) ou non ?
+13. **Seuil et rayon de proximité** : 1 km par défaut convient-il à tous les contextes (urbain/rural) ? Faut-il un rayon par défaut différent selon la zone ? Qui reçoit l'alerte de voisinage (validateur seul, ou aussi le directeur) ?
+14. **Recherche d'un lieu par nom** (géocodage) pour centrer la carte : service externe, hors module 1 ; souhaité ?
+15. **Distance par la route** (service d'itinéraire externe) : souhaitée plus tard ?
+17. **Saturation de la séquence** : le numéro d'ordre plafonne à 9 999 pour tout le pays ; combien sont déjà utilisés ? Que faire à l'approche de la limite (séquences par région ou par année, numéro à 5 chiffres, autre) ?
+18. **Enseignement normal** : niveaux proposés (1ère à 3ème année) à valider par la DEN ; options/spécialités à renseigner par la DEN.
+19. **Passage au polyvalent** : décidé (DESTP initie et applique, D23). Reste à confirmer : la DESG doit-elle être simplement **notifiée** (proposé) ou pouvoir **contester** avant l'application ?
+20. **Annulation d'attestation** : qui la décide et dans quels cas ?
+21. **Inscription des établissements** : les facteurs retenus (matricule, nom, chef en poste, référence d'arrêté d'ouverture, code) sont-ils tous connus des établissements ? Faut-il un facteur supplémentaire (téléphone du chef, par exemple) ?
+22. **Contacts enregistrés** : quelle part des établissements importés a un email ou un téléphone et un chef d'établissement dans le fichier ? (détermine la charge de la demande manuelle)
+23. **Retour au statut ouvert** : réactivation automatique (proposé) ou validation par un agent ?
+16. **Statut de la demande déposée par un établissement** (téléprocédure à terme ?) : hors module 1, à prévoir pour plus tard.
+
+## D. Écarts de transcription déjà identifiés
+Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
+
+## E. Journal des décisions techniques (à compléter par l'agent de développement)
+| Date | Décision | Raison | Validée par |
+|---|---|---|---|
+| | | | |
+
+## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
+Chaque point a été **vérifié contre les fichiers** avant correction.
+| Point signalé | Verdict | Traitement |
+|---|---|---|
+| TypeScript vs JavaScript (US-001) | **Partiellement fondé** : US-001 ne parle pas de JavaScript mais ne précisait pas TypeScript | US-001 précise TypeScript strict ; AGENTS.md aussi |
+| Droit de l'AGENT sur l'attestation | **Fondé** | AGENT peut générer/suivre ; `attestation.annuler` ajouté (`03`) |
+| Saisie vs application des extensions | **Fondé** | `acte.saisir` / `acte.appliquer` (`03`, `07`) |
+| Référence RG-40 erronée | **Fondé** | corrigée en RG-42 (`04`) |
+| Champs minimaux de proximité dans `04` | **Fondé** | `sous_systeme`, latitude, longitude ajoutés |
+| API Platform absent d'AGENTS.md | **Fondé** | retenu par défaut, ajouté (`AGENTS.md`, `10`) |
+| `statut_dossier` en double | **Fondé** | source de vérité = `dossier_immatriculation.statut`, miroir en lecture seule (RG-84) |
+| `titre_propriete`/`superficie_m2` en double | **Fondé** | retirés de `commodites_profil.csv` ; colonnes d'`etablissement` seules sources |
+| Champs modifiables par le compte établissement | **Fondé** | liste limitative (`03` §3 bis) |
+| Passage au polyvalent vs règle d'écriture | **Fondé** | Arbitré par le demandeur : la **DESTP** initie et applique ; exception B strictement limitée (`03`, RG-45) ; question restante n° 19 (notification ou contestation) |
+| Table `niveau` sans FK ni niveaux du normal | **Fondé** | `famille_niveau` + `type_enseignement_famille` ; normal signalé « à définir » (question 18) |
+| État « suspendu » inexistant | **Fondé** | remplacé par « annulée » (RG-83) |
+| Chef d'établissement et diplôme dans RG-01/RG-03 | **Fondé** (ambiguïté) | précisés : facultatifs par défaut |
+| Périmètre du compteur de transparence | **Fondé** | arrondissement **et** département affichés ; règle pour point libre (RG-107) |
+| Libellés EN manquants | **Fondé** (et plus large : 4 fichiers) | colonne `libelle_en` ajoutée, traductions à valider |
+| Points `[À CONFIRMER]` hérités | **Déjà documentés** ; la capacité de séquence manquait de mitigation | alerte à 9 000, question 17 (RG-13 bis, `06` §4 ter) |
+| Numérotation du backlog | **Fondé mais cosmétique** | US-005/006 remis en ordre ; note sur les identifiants |
+
+## G. Notes pour les modules suivants
+- **Saisie annuelle, enseignement normal** : le **niveau de recrutement des élèves** détermine leur année d'entrée et la durée de leur formation : recrutés au **BEPC**, ils entrent en **1ère année** et font **3 ans** ; recrutés avec le **probatoire** ou le **baccalauréat**, ils entrent en **2ème année** et font **2 ans**. Cette information est une donnée **d'élèves** (effectifs par niveau et par niveau de recrutement) ; elle **n'influence pas** les niveaux offerts par l'établissement et n'entre donc pas dans le module 1.

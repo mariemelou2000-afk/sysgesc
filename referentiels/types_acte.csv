@@ -1,0 +1,4 @@
+code,libelle_fr,libelle_en,obligatoire_immatriculation
+CREATION,Arrêté de création,Creation order,oui
+OUVERTURE,Arrêté d'ouverture,Opening order,oui
+EXTENSION,Arrêté d'extension,Extension order,non
