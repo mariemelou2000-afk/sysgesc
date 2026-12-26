@@ -109,3 +109,10 @@ Chaque point a été **vérifié contre les fichiers** avant correction.
 
 ## G. Notes pour les modules suivants
 - **Saisie annuelle, enseignement normal** : le **niveau de recrutement des élèves** détermine leur année d'entrée et la durée de leur formation : recrutés au **BEPC**, ils entrent en **1ère année** et font **3 ans** ; recrutés avec le **probatoire** ou le **baccalauréat**, ils entrent en **2ème année** et font **2 ans**. Cette information est une donnée **d'élèves** (effectifs par niveau et par niveau de recrutement) ; elle **n'influence pas** les niveaux offerts par l'établissement et n'entre donc pas dans le module 1.
+
+## H. Retours de l'agent de développement (Claude Code, jalon 0)
+| Point signalé | Verdict | Traitement |
+|---|---|---|
+| Risque de doublon de matricule : génération au jalon 4, initialisation de la séquence au jalon 5 | **Fondé** | Séquence **non initialisée** par défaut : génération refusée (E07) ; écran d'initialisation manuelle dès le jalon 1 (US-017) ; la séquence ne peut que monter ; unicité de `numero_ordre` en second garde-fou (E08) ; ordre de mise en service documenté (`06` §4 quater, `08` §6 bis) |
+| Notifications demandées (US-036, US-044) sans story qui construise le mécanisme | **Fondé** | US-024 « Service de notifications » ajoutée au jalon 2 ; règles RG-130 à RG-133 ; table `notification` détaillée ; dépendances indiquées dans US-036, US-044, US-064 |
+| RG-01 omet la branche (RG-44) et les natures techniques (RG-41) | **Fondé** | RG-01 complétée (branche pour le normal, au moins une nature pour le technique et le polyvalent) ; garde de transition du workflow alignée |

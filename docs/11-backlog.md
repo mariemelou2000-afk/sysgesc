@@ -45,6 +45,9 @@ CA : ajouter `AGRICOLE+INDUSTRIEL → TZ` rend cette combinaison utilisable ; le
 **US-016 Délégation de la gestion des référentiels par famille.** Table `delegation_referentiel` ; écrans d'administration des niveaux, options et spécialités **limités à la famille déléguée** pour les directeurs et responsables habilités (par défaut : DEN → famille normal).
 CA : RG-111 ; un directeur de la DEN ajoute un niveau ou une option de formation normale **sans développeur** ; il ne peut modifier ni un référentiel d'une autre famille ni un code du matricule ; l'activation d'une délégation pour la DESTP ou la DESG est réservée au super-administrateur ; chaque modification est journalisée ; élément utilisé = désactivation, pas suppression.
 
+**US-017 Initialisation de la séquence nationale (écran super-administrateur).** État « non initialisée » à l'installation, visible par une bannière dans l'administration ; initialisation manuelle (valeur, motif, confirmation) pour une installation sans données héritées ; la valeur ne peut qu'augmenter ; journalisée.
+CA : `06` §4 quater ; tant que la séquence n'est pas initialisée, toute génération de matricule est refusée avec un message clair (E07) ; refus d'une valeur inférieure à la valeur courante ou au plus grand `numero_ordre` existant ; seul le super-administrateur y accède.
+
 ---
 ## Jalon 2 — Utilisateurs, rôles, périmètres
 **US-020 Utilisateurs et périmètres.** CRUD utilisateurs, rôles, lignes de périmètre (direction/secteur/branche, global lecture), rattachement à une unité organisationnelle.
@@ -58,6 +61,9 @@ CA : tentative d'octroi d'un périmètre ou rôle supérieur refusée ; les comp
 
 **US-023 Rôle ETABLISSEMENT.** Rôle et périmètre d'un compte lié à un établissement (la **création** du compte est au jalon 6, US-066).
 CA : le compte ne voit que son établissement ; accès refusé à toute autre ressource ; seuls les champs listés en `03` §3 bis sont modifiables (tentative sur un autre champ refusée).
+
+**US-024 Service de notifications.** Service unique `Notifier` : résolution des destinataires par rôle et périmètre, enregistrement d'une notification par destinataire (clé de traduction + paramètres), centre de notifications dans l'application (liste, non-lus, badge, lien vers l'écran concerné), envoi de courriel asynchrone (Messenger) avec reprises, préférences par type, langue du destinataire.
+CA : RG-130 à RG-133 ; une notification de type `GPS_A_VALIDER` atteint tous les agents du périmètre de l'établissement et eux seuls ; le même événement s'affiche en français ou en anglais selon le destinataire ; un échec d'envoi de courriel est repris puis journalisé sans bloquer l'action métier ; centre de notifications utilisable à 360 px.
 
 ---
 ## Jalon 3 — Fiche établissement
@@ -79,8 +85,8 @@ CA : RG-36 ; l'ancien chef reste dans l'historique.
 **US-035 Statut.** Défaut « ouvert et fonctionnel » ; changement daté ; raison pour « non fonctionnel » ; « clandestin » non sélectionnable à la création.
 CA : RG-20 à RG-22 ; historique visible.
 
-**US-036 Position GPS.** Proposition (établissement) ou saisie (agent) par coordonnées ou carte ; validation par l'agent du périmètre ; historique.
-CA : RG-32, RG-33 ; une position `EN_ATTENTE` n'est pas la position courante ; rejet avec motif ; notification.
+**US-036 Position GPS.** Proposition (établissement) ou saisie (agent) par coordonnées ou carte ; validation par l'agent du périmètre ; historique ; notifications via US-024.
+CA : RG-32, RG-33 ; une position `EN_ATTENTE` n'est pas la position courante ; rejet avec motif ; notification `GPS_A_VALIDER` aux agents du périmètre.
 
 **US-037 Pièces jointes.** Téléversement/consultation sécurisés (type MIME réel, taille, empreinte).
 CA : RG-92 ; accès soumis au voter ; téléchargement journalisé.
@@ -94,7 +100,7 @@ CA : recherche < 1 s sur 10 000 lignes ; export respecte le périmètre.
 CA : un dossier `INCOMPLET` s'enregistre sans validation ; `A_VALIDER` exige RG-01 à RG-03 ; le statut est porté par `dossier_immatriculation`, `etablissement.statut_dossier` n'en est que le miroir en lecture seule (RG-84).
 
 **US-041 Génération du matricule.** Service transactionnel de `06` (séquence verrouillée, instantané, version).
-CA : les 6 cas de `matricule_cases.csv` produisent exactement le matricule attendu ; les 6 cas d'erreur sont refusés sans consommer de numéro ; 50 validations concurrentes donnent 50 matricules distincts et consécutifs.
+CA : les 6 cas de `matricule_cases.csv` produisent exactement le matricule attendu ; les cas d'erreur E01 à E08 de `matricule_erreurs.csv` sont refusés sans consommer de numéro ; **la génération est refusée tant que la séquence n'est pas initialisée (E07, US-017)** ; refus si `numero_ordre` existe déjà (E08) ; 50 validations concurrentes donnent 50 matricules distincts et consécutifs.
 
 **US-042 Immuabilité.** Triggers + garde applicative + test.
 CA : `UPDATE` direct du matricule échoue ; tout champ lié est non modifiable via l'API ; la correction exceptionnelle exige permission et motif et conserve l'historique.
@@ -102,8 +108,8 @@ CA : `UPDATE` direct du matricule échoue ; tout champ lié est non modifiable v
 **US-043 Séparation des tâches.** Option : l'agent qui a soumis ne valide pas.
 CA : option activable ; sinon un autre validateur du périmètre est requis.
 
-**US-044 Validation et rejet.** Le validateur valide, renvoie (commentaire) ou rejette (motif) ; notifications.
-CA : seules les personnes du périmètre voient les dossiers à valider ; transitions journalisées.
+**US-044 Validation et rejet.** Le validateur valide, renvoie (commentaire) ou rejette (motif) ; notifications via US-024.
+CA : seules les personnes du périmètre voient les dossiers à valider ; transitions journalisées ; l'agent et les validateurs concernés sont notifiés à chaque transition.
 
 **US-045 Génération de l'attestation Word.** Gabarits par direction/secteur ; balises de `09` ; cases du matricule ; QR ; numéro et date éditables.
 CA : le .docx s'ouvre dans Word ; les en-têtes suivent la direction et la sous-direction ; regénérer crée une version ; le numéro saisi est conservé.
@@ -124,8 +130,8 @@ CA : « Ã©… » est réparé ; les alias de `alias_geographiques.csv` sont ap
 **US-053 Simulation, exécution, rapport.** Simulation sans écriture ; exécution asynchrone par paquets ; rapport téléchargeable ; reprise.
 CA : RG-60 à RG-62 ; ré-exécution sans doublon ; 10 000 lignes en moins de 10 minutes.
 
-**US-054 Initialisation de la séquence.** Calcul proposé, confirmation, écriture (**super-administrateur uniquement**).
-CA : après import, la prochaine validation reçoit max + 1 ; jamais de collision avec un matricule importé.
+**US-054 Initialisation de la séquence par l'import.** Calcul proposé (plus grand numéro d'ordre importé), confirmation, écriture ; la séquence est marquée initialisée ; elle ne peut que **monter** (**super-administrateur uniquement**).
+CA : après import, la prochaine validation reçoit max + 1 ; jamais de collision avec un matricule importé ; refus d'abaisser la valeur ; ordre de mise en service de `08` §6 bis documenté dans l'aide d'administration.
 
 ---
 ## Jalon 6 — Profil de l'établissement
@@ -153,7 +159,7 @@ CA : RG-52 ; « non renseigné » distinct de « non » ; champs conditionnels (
 **US-063 Logo, couverture, galerie.** Téléversement mobile/desktop, compression côté client, légendes, validation par agent.
 CA : RG-34 ; seuls les médias validés sont publics ; refus avec motif.
 
-**US-064 Indicateur de complétude et rappels.** Pourcentage calculé ; notification périodique tant que < 100 % ; non bloquant.
+**US-064 Indicateur de complétude et rappels.** Pourcentage calculé ; notification périodique (US-024, tâche planifiée) tant que < 100 % ; non bloquant.
 CA : RG-53 ; rappel envoyé au maximum une fois par semaine par défaut (configurable).
 
 **US-065 Carte de la fiche.** Position validée affichée sur Leaflet dans la fiche de l'établissement. *(La carte du répertoire est traitée au jalon 7, US-094.)*

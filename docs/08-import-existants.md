@@ -49,7 +49,7 @@ Règles :
 4. **Contrôler le matricule** : décoder (`06` §6) et comparer chaque composante aux colonnes (région, ordre, type, sous-système, mode, cycles, année). Écarts → **avertissements** ; format non reconnu → `matricule_conforme = faux`. Dans tous les cas, **le matricule est conservé tel quel**.
 5. **Détecter les doublons** : même matricule (mise à jour) ; à défaut même nom normalisé + même arrondissement (signalé, décision de l'administrateur).
 6. **Écrire** : établissement (dossier `VALIDE` de source `IMPORT`, `matricule_importe = vrai`), actes, fondateur, chef, position GPS (importée en `VALIDEE` ; option), historique de statut ; `numero_ordre` extrait du matricule si conforme. L'audit enregistre l'import (lot, ligne).
-7. **Séquence** : à la fin du **premier** import conforme, positionner `sequence_matricule` à max(numéro d'ordre) (RG-13). Afficher la valeur proposée ; l'administrateur confirme.
+7. **Séquence** : à la fin du **premier** import conforme, positionner `sequence_matricule` à max(numéro d'ordre) et la marquer `initialisee` (RG-13). Afficher la valeur proposée ; le **super-administrateur** confirme. L'import ne peut que **relever** la séquence, jamais l'abaisser.
 
 ## 5. Simulation et rapport
 La simulation exécute tout **sans écrire**. Le rapport (écran + export Excel) donne : totaux (créés / mis à jour / ignorés / en erreur / avertissements), puis une ligne par établissement avec statut, erreurs, avertissements, matricule décodé. Les lignes en erreur peuvent être corrigées dans le fichier et réimportées (idempotence, RG-60).
@@ -60,6 +60,12 @@ La simulation exécute tout **sans écrire**. Le rapport (écran + export Excel)
 - Établissements polyvalents anciens : direction courante = DESTP ; direction de création = celle du fichier si fournie, sinon DESTP.
 - Caractère `I`/`l`/`1` confondu dans le fichier : proposer la correction si le code corrigé existe dans le référentiel.
 - Vérification de la codification : si des matricules existants contiennent `1CB…` (Bibemi) ou `1D…` (Mayo-Rey), le rapport l'indique pour décider d'ajuster le référentiel (`referentiels/README.md`).
+
+## 6 bis. Ordre de mise en service en production
+1. Déployer l'application (séquence **non initialisée** : aucune validation d'immatriculation n'est possible, erreur E07).
+2. Importer les établissements existants (simulation, puis exécution) ; confirmer l'initialisation de la séquence.
+3. Contrôler : un matricule généré en recette ne doit jamais coïncider avec un matricule importé.
+4. Ouvrir ensuite la validation des dossiers aux utilisateurs.
 
 ## 7. Performance
 Traitement asynchrone (messenger + cron), par paquets de 200 lignes, avec barre de progression et reprise après interruption. Objectif : 10 000 lignes en moins de 10 minutes.

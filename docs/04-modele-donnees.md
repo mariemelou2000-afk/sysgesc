@@ -37,7 +37,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `option_niveau` | R + `niveau_id` (nullable) **ou** `famille_niveau_id` (option applicable à **tous** les niveaux de la famille, pratique pour le normal) ; séries/options du général (A4 All, C, D, TI, Bilingue, Arts…) et options de formation du normal (à renseigner par la DEN) |
 | `specialite` | `acronyme_fr`, `acronyme_en`, `famille_excel` ; **M2M `specialite_nature`** (une spécialité appartient à une ou plusieurs natures) |
 | `codification_version` | `numero`*, `commentaire`, `cree_le`, `cree_par_id` |
-| `sequence_matricule` | une seule ligne : `derniere_valeur` (0 à 9999) |
+| `sequence_matricule` | une seule ligne : `derniere_valeur` (0 à 9999), `initialisee` (bool, **faux à l'installation**), `initialisee_par_id`, `initialisee_le`, `origine` (`IMPORT`/`MANUELLE`) ; la valeur ne peut qu'augmenter. Tant que `initialisee` est faux, la génération du matricule est refusée (E07) |
 
 ## 3. Utilisateurs et sécurité
 - `utilisateur` : `email`* (unique), `nom`*, `prenom`, `telephone`, `mot_de_passe` (hash), `role`* (enum : SUPER_ADMIN, DIRECTEUR, RESPONSABLE, AGENT, CONSULTATION, ETABLISSEMENT), `peut_deleguer` (bool), `peut_gerer_referentiels` (bool : habilite à gérer les référentiels de la famille déléguée à sa direction), `actif`, `etablissement_id` (si ETABLISSEMENT ; **un seul compte principal par établissement**), `identite_verifiee_mode` (`AUTO`/`MANUEL`), `identite_verifiee_le`, `suspendu_manuellement` (bool), `motif_suspension`, `cree_par_id`, `derniere_connexion_le`.
@@ -118,7 +118,8 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 - `gabarit_attestation` : `direction_id`, `secteur`, `fichier_docx`, `actif`.
 - `attestation` : `etablissement_id`*, `numero_attestation` (texte libre, **modifiable**), `date_attestation`, `fichier_docx` (généré), `fichier_signe` (scan), `statut` (`GENEREE`/`SIGNEE`/`REMISE`/`ANNULEE`), `motif_annulation`, `annulee_par_id`, `annulee_le`, `jeton_verification` (aléatoire, pour le QR), `genere_par_id`, `genere_le`.
 - `import_lot` (`fichier`, `statut`, `simulation`, `compteurs`, `cree_par_id`) et `import_ligne` (`lot_id`, `numero_ligne`, `donnees` JSON, `resultat`, `erreurs` JSON, `etablissement_id`).
-- `notification` : `destinataire_utilisateur_id` ou `etablissement_id`, `type` (ex. `RAPPEL_PHOTOS`, `GPS_A_VALIDER`, `DOSSIER_A_VALIDER`), `message`, `lu_le`, `envoye_par_courriel`.
+- `notification` : `destinataire_utilisateur_id`* (une ligne par destinataire résolu), `type`* (ex. `RAPPEL_PHOTOS`, `GPS_A_VALIDER`, `DOSSIER_A_VALIDER`, `DOSSIER_RENVOYE`, `MEDIA_VALIDE`), `cle_message`* et `parametres` (JSON ; rendu dans la langue du destinataire), `lien` (écran de l'application), `entite_type`, `entite_id`, `lu_le`, `courriel_envoye_le`, `courriel_tentatives`, `courriel_erreur`, `cree_le`.
+- `preference_notification` : `utilisateur_id`, `type`, `canal` (`APPLICATION`/`COURRIEL`), `actif` (tous actifs par défaut).
 
 ## 5 bis. Consultation, filtres, exports, proximité (`13`)
 - `champ_filtrable` : `code`*, `libelle_fr`*, `libelle_en`, `groupe`*, `type`* (TEXTE, LISTE, MULTI, BOOLEEN, NOMBRE, DATE, GEO), `source` (colonne, référentiel, commodité, type de local, spécialité, niveau, option…), `operateurs` (JSON), `permission_requise`, `actif`. Synchronisé automatiquement avec les référentiels.

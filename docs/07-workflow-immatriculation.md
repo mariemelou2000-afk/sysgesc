@@ -12,7 +12,7 @@
 |---|---|---|
 | (création) → `BROUILLON` | agent | périmètre autorise la création |
 | `BROUILLON` → `INCOMPLET` | agent / système | l'agent enregistre en attendant un complément ; motif facultatif |
-| `BROUILLON`/`INCOMPLET` → `A_VALIDER` | agent | contrôles RG-01 à RG-03 satisfaits (bloquants : messages précis par champ) |
+| `BROUILLON`/`INCOMPLET` → `A_VALIDER` | agent | contrôles RG-01 (y compris branche pour le normal et natures techniques pour le technique et le polyvalent) à RG-03 satisfaits (bloquants : messages précis par champ) |
 | `A_VALIDER` → `VALIDE` | responsable ou directeur du périmètre | **génère le matricule** (`06`), passe à l'attestation ; l'agent qui a soumis ne valide pas son propre dossier si `separation_des_taches` est activée (option, défaut activé) |
 | `A_VALIDER` → `INCOMPLET` | responsable | renvoi avec commentaire obligatoire |
 | `A_VALIDER` → `REJETE` | responsable | motif obligatoire |
@@ -60,6 +60,7 @@ Une barre d'état affiche à tout moment ce qui manque pour soumettre.
 5. L'établissement complète son **profil** (classes ouvertes, commodités, photos, position GPS à valider) ; des rappels sont envoyés tant que l'indicateur de complétude est incomplet (jamais bloquant).
 
 ## 6. Notifications (module 1)
+Mécanisme commun : service de notifications (US-024, RG-130 à RG-133).
 Dans l'application, et par email quand l'adresse existe :
 - aux validateurs : « dossier à valider » ;
 - à l'agent : dossier renvoyé / rejeté / validé ;

@@ -36,6 +36,7 @@ La **signature** est la liste des codes de natures, triés alphabétiquement et 
 genererMatricule(etablissement, utilisateur):
   DANS UNE TRANSACTION (niveau d'isolation par défaut + verrous explicites):
     1. Vérifier : statut_dossier = A_VALIDER ; etablissement.matricule IS NULL      (sinon E04)
+    1 bis. Vérifier sequence_matricule.initialisee = vrai                           (sinon E07)
     2. Vérifier RG-01 (actes, champs obligatoires, pièces)
     3. Lire les codes courants :
          loc   = arrondissement.code_matricule            (sinon E02)
@@ -47,7 +48,8 @@ genererMatricule(etablissement, utilisateur):
          annee = codeAnnee(dossier.annee_ouverture_proposee)
        Si un code manque -> annuler, RIEN n'est consommé
     4. SELECT derniere_valeur FROM sequence_matricule WHERE id=1 FOR UPDATE
-       n = derniere_valeur + 1 ; si n > 9999 -> erreur E03
+       n = derniere_valeur + 1 ; si n > 9999 -> erreur E03 ;
+       si un établissement a déjà numero_ordre = n -> erreur E08 (séquence incohérente, alerte)
     5. matricule = loc.ordre.type.ss.mode.cyc.str_pad(n,4,'0').annee
        Vérifier longueur <= 20 (E06) et unicité (contrainte UNIQUE en filet)
     6. UPDATE sequence_matricule SET derniere_valeur = n
@@ -79,6 +81,9 @@ Points d'attention :
 ## 4 ter. Capacité de la séquence
 Le numéro d'ordre est sur **4 chiffres** : capacité **9 999** pour tout le pays. Le spécimen (4526 en 2026) laisse penser qu'une part importante est déjà consommée `[À VÉRIFIER à l'import]`. Mesures : alerte à `sequence.seuil_alerte` (défaut 9 000) vers le super-administrateur ; refus à 9 999 (E03). Étendre le numéro à 5 chiffres **changerait le format historique** : décision à prendre par le ministère (voir `12`, question 17). Ne pas anticiper cette évolution dans le code sans validation.
 
+## 4 quater. Mise en service : initialiser la séquence **avant** toute validation
+La séquence est **non initialisée** à l'installation (`initialisee = faux`) : la génération est refusée (E07) tant qu'elle ne l'a pas été. Ordre obligatoire en production : **1)** déployer ; **2)** importer les établissements existants, ce qui initialise la séquence à leur plus grand numéro d'ordre (US-054) — ou, sans données héritées, l'initialiser manuellement (US-017) ; **3)** ouvrir la validation des dossiers aux utilisateurs. Une initialisation ne peut que **relever** la valeur. En plus, `numero_ordre` est **unique** en base : si le numéro calculé existe déjà, la génération s'arrête (E08) et alerte le super-administrateur au lieu de produire un doublon.
+
 ## 5. Immuabilité
 - Applicative : aucune mise à jour du matricule, du numéro d'ordre, de l'instantané ni de la version après génération (le champ n'est pas exposé en écriture ; un test le vérifie).
 - Base de données : triggers (`04`, §6).
@@ -101,4 +106,5 @@ Voir `referentiels/tests/matricule_cases.csv` (6 cas valides, vérifiés) et `ma
 - changement du code d'un ordre après génération → matricules existants inchangés ;
 - tentative de `UPDATE etablissement SET matricule=...` → rejetée par le trigger ;
 - 50 validations concurrentes → 50 matricules distincts, numéros consécutifs ;
+- génération **refusée** tant que la séquence n'est pas initialisée (E07) ; refus d'abaisser la séquence ; refus si `numero_ordre` existe déjà (E08) ;
 - décodage de chaque matricule de test, aller-retour génération → décodage.
