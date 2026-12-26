@@ -1,3 +1,13 @@
+commande:
+    langue_inconnue: 'Unknown language: choose fr or en.'
+    super_admin:
+        confirmation: 'Confirm the password'
+        cree: 'Super administrator account created: %email%'
+        differents: 'The two passwords do not match.'
+        email: 'Email address'
+        existe: 'An account already exists for %email%.'
+        interactif: 'This command asks for the password: run it in an interactive terminal.'
+        mot_de_passe: 'Password (your typing stays hidden)'
 connexion:
     refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
 courriel:

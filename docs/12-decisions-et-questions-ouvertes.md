@@ -87,7 +87,7 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 26/12/2026 | **Pas de CI distante** : les critères « en CI » (US-001, US-004) se vérifient en local, avant chaque commit, avec `composer lint`, `composer test`, `npm run lint`, `npm run typecheck` et `npm test`. | Développement local | Demandeur |
 | 26/12/2026 | Pas de fichier `.env` : valeurs de développement et de test, non secrètes, dans `config/packages/` ; valeurs propres à une machine dans `.env.local`. Sans configuration, l'environnement est `prod`. | Les secrets restent hors du dépôt ; un oubli n'active pas le débogage en ligne | Demandeur |
 | 26/12/2026 | Connexion : verrouillage après 5 échecs successifs (5 min), puis 15 et 60 min ; lien de réinitialisation valable 60 min, un seul envoi par compte toutes les 5 min. Configurable (`config/services.yaml`, `config/packages/reset_password.yaml`). | US-002 ne fixait pas ces durées | Demandeur (A4) |
-| 26/12/2026 | Déconnexion après 2 h d'inactivité ; mot de passe d'au moins 12 caractères, refusé s'il est facile à deviner ; par adresse IP et par quart d'heure : 50 échecs de connexion, 20 demandes de réinitialisation. | `03` §8 exige « mot de passe fort » et « session expirante » sans valeurs | À valider |
+| 26/12/2026 | Déconnexion après 2 h d'inactivité ; mot de passe d'au moins 12 caractères, refusé s'il est facile à deviner ; par adresse IP et par quart d'heure : 50 échecs de connexion, 20 demandes de réinitialisation. | `03` §8 exige « mot de passe fort » et « session expirante » sans valeurs | Demandeur |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.

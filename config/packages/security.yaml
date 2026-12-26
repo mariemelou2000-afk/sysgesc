@@ -1,4 +1,4 @@
-# Rôles et garde /api/admin : US-007. Voters : US-021.
+# Garde /api/admin : AdministrationVoter (US-007). Autres Voters : US-021.
 security:
     password_hashers:
         App\Utilisateur\Entity\Utilisateur: auto
@@ -15,6 +15,7 @@ security:
         - { path: ^/api/(health|session|connexion|deconnexion)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/mot-de-passe/, roles: PUBLIC_ACCESS }
         - { path: ^/api/docs, roles: PUBLIC_ACCESS } # absente en production
+        - { path: ^/api/admin(/|$), roles: ADMINISTRATION }
         - { path: ^/api(/|$), roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

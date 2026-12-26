@@ -8,13 +8,14 @@ use App\Audit\ActeurAudit;
 use App\Audit\Attribut\DonneeSensible;
 use App\Commun\Langue\Langue;
 use App\Utilisateur\Repository\UtilisateurRepository;
+use App\Utilisateur\Role;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-/** Compte minimal du jalon 0 ; rôles et périmètres : US-007 et jalon 2. */
+/** Compte minimal du jalon 0 ; périmètres et identité : jalon 2. */
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[ORM\Table(name: 'utilisateur')]
 class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, ActeurAudit
@@ -30,6 +31,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     #[ORM\Column]
     #[DonneeSensible]
     private string $motDePasse = '';
+
+    #[ORM\Column(length: 20)]
+    private Role $role;
 
     #[ORM\Column(length: 2)]
     private Langue $langue;
@@ -50,13 +54,14 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     #[ORM\Column]
     private \DateTimeImmutable $creeLe;
 
-    public function __construct(string $email, Langue $langue = Langue::PAR_DEFAUT)
+    public function __construct(string $email, Role $role, Langue $langue = Langue::PAR_DEFAUT)
     {
         $email = self::normaliserEmail($email);
         if ('' === $email) {
             throw new \InvalidArgumentException('Adresse vide.');
         }
         $this->email = $email;
+        $this->role = $role;
         $this->langue = $langue;
         $this->creeLe = new \DateTimeImmutable();
     }
@@ -85,7 +90,12 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     /** @return list<string> */
     public function getRoles(): array
     {
-        return ['ROLE_USER'];
+        return ['ROLE_USER', 'ROLE_'.$this->role->value];
+    }
+
+    public function getRole(): Role
+    {
+        return $this->role;
     }
 
     public function getPassword(): string
@@ -173,13 +183,14 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     {
     }
 
-    /** Appelé à chaque requête : une désactivation ou un nouveau mot de passe coupe les sessions ouvertes. */
+    /** Appelé à chaque requête : une désactivation, un changement de rôle ou de mot de passe coupe les sessions ouvertes. */
     public function isEqualTo(UserInterface $user): bool
     {
         return $user instanceof self
             && $user->actif
             && $user->id === $this->id
             && $user->email === $this->email
+            && $user->role === $this->role
             && \in_array($this->motDePasse, [$user->motDePasse, hash('crc32c', $user->motDePasse)], true);
     }
 

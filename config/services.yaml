@@ -18,3 +18,7 @@ services:
 when@test:
     parameters:
         app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'
+    services:
+        App\Tests\Controller\:
+            resource: '../tests/Controller/'
+            tags: [controller.service_arguments]

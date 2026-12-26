@@ -23,7 +23,7 @@ final class ConnexionTest extends ApiTestCase
 
         $this->connecter(' Agent@MINESEC.test ');
         self::assertResponseIsSuccessful();
-        self::assertSame(['email' => 'agent@minesec.test', 'langue' => 'en'], $this->corps()['utilisateur']);
+        self::assertSame(['email' => 'agent@minesec.test', 'role' => 'AGENT', 'langue' => 'en'], $this->corps()['utilisateur']);
         self::assertNotSame($avant, $this->client->getCookieJar()->get(self::COOKIE)?->getValue(), 'La session doit changer.');
         self::assertNotNull($this->relire()->getDerniereConnexionLe());
         self::assertNotNull($this->session()['utilisateur']);

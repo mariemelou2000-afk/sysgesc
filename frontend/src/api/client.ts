@@ -23,7 +23,7 @@ export class ErreurApi extends Error {
 }
 
 export interface Session {
-  utilisateur: { email: string; langue: 'fr' | 'en' } | null;
+  utilisateur: { email: string; role: string; langue: 'fr' | 'en' } | null;
   jeton_csrf: string;
 }
 

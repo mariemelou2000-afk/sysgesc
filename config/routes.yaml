@@ -1,3 +1,8 @@
 controllers:
     resource: { path: ../src/, namespace: App }
     type: attribute
+
+when@test:
+    controllers_test:
+        resource: { path: ../tests/Controller/, namespace: App\Tests\Controller }
+        type: attribute

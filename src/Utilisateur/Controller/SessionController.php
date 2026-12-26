@@ -30,6 +30,7 @@ final readonly class SessionController
         return new JsonResponse([
             'utilisateur' => null === $utilisateur ? null : [
                 'email' => $utilisateur->getEmail(),
+                'role' => $utilisateur->getRole()->value,
                 'langue' => $utilisateur->getLangue()->value,
             ],
             'jeton_csrf' => $this->jetons->getToken(JetonCsrfListener::IDENTIFIANT)->getValue(),

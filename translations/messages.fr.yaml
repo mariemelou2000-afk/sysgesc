@@ -1,3 +1,13 @@
+commande:
+    langue_inconnue: 'Langue inconnue : choisissez fr ou en.'
+    super_admin:
+        confirmation: 'Confirmez le mot de passe'
+        cree: 'Compte super-administrateur créé : %email%'
+        differents: 'Les deux mots de passe sont différents.'
+        email: 'Adresse électronique'
+        existe: 'Un compte existe déjà pour %email%.'
+        interactif: 'Cette commande demande le mot de passe : lancez-la dans un terminal interactif.'
+        mot_de_passe: 'Mot de passe (la saisie reste invisible)'
 connexion:
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:

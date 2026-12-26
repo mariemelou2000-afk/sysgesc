@@ -6,6 +6,7 @@ namespace App\Tests;
 
 use App\Commun\Langue\Langue;
 use App\Utilisateur\Entity\Utilisateur;
+use App\Utilisateur\Role;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -29,9 +30,9 @@ abstract class ApiTestCase extends WebTestCase
         return self::getContainer()->get(EntityManagerInterface::class);
     }
 
-    protected function creerUtilisateur(string $email = 'agent@minesec.test', Langue $langue = Langue::Francais, bool $actif = true): Utilisateur
+    protected function creerUtilisateur(string $email = 'agent@minesec.test', Langue $langue = Langue::Francais, bool $actif = true, Role $role = Role::Agent): Utilisateur
     {
-        $utilisateur = new Utilisateur($email, $langue);
+        $utilisateur = new Utilisateur($email, $role, $langue);
         $utilisateur->setActif($actif);
         $utilisateur->definirMotDePasse(self::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($utilisateur, self::MOT_DE_PASSE));
         $this->em()->persist($utilisateur);
