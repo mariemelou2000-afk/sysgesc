@@ -93,6 +93,7 @@ referentiel:
             NOMBRE: "Nombre"
     element:
         initial: "Cet élément est livré avec la plateforme : désactivez-le au lieu de le supprimer."
+        statut_defaut: "Ce statut est proposé par défaut : choisissez-en un autre par défaut avant de le supprimer."
         utilise: "Cet élément est utilisé (%nombre%) : désactivez-le au lieu de le supprimer."
     groupe:
         dossier: "Actes et pièces"

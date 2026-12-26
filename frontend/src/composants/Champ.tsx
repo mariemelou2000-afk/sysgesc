@@ -103,12 +103,26 @@ export function ZoneTexte({
 /** Toute la ligne est tactile, libellé compris. */
 export function CaseACocher({
   libelle,
+  erreur,
   ...saisie
-}: { libelle: string } & Omit<ComponentProps<'input'>, 'type'>) {
+}: { libelle: string; erreur?: string | undefined } & Omit<ComponentProps<'input'>, 'type'>) {
+  const idErreur = useId();
   return (
-    <label className="case">
-      <input {...saisie} type="checkbox" />
-      {libelle}
-    </label>
+    <>
+      <label className="case">
+        <input
+          {...saisie}
+          type="checkbox"
+          aria-invalid={erreur ? true : undefined}
+          aria-describedby={erreur && idErreur}
+        />
+        {libelle}
+      </label>
+      {erreur && (
+        <p id={idErreur} className="erreur">
+          {erreur}
+        </p>
+      )}
+    </>
   );
 }

@@ -19,5 +19,7 @@ referentiel:
     commodite_liste: "Indiquez une liste si, et seulement si, la réponse est un choix dans une liste."
     option_portee: "Choisissez un niveau ou une famille de niveaux, pas les deux."
     requis: "Renseignez ce champ."
+    statut_defaut_actif: "Le statut par défaut doit rester actif : choisissez d'abord un autre statut par défaut."
+    statut_defaut_requis: "Il faut toujours un statut par défaut : pour en changer, cochez cette case sur un autre statut."
     trop_long: "Ce texte ne peut pas dépasser {{ limit }} caractères."
     valeur_inconnue: "Cette valeur est inconnue."

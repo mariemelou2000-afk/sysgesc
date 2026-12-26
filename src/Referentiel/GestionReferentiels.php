@@ -16,6 +16,7 @@ use App\Referentiel\Entity\ListeDiverse;
 use App\Referentiel\Entity\OptionNiveau;
 use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Referentiel;
+use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Usage\Usages;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
@@ -83,6 +84,9 @@ final readonly class GestionReferentiels
     {
         if ($element->estInitial()) {
             throw new ErreurMetier('referentiel.element.initial', statut: 409);
+        }
+        if ($element instanceof StatutEtablissement && $element->defautCreation) {
+            throw new ErreurMetier('referentiel.element.statut_defaut', statut: 409);
         }
         $utilisations = $this->utilisations($liste, $element);
         if ($utilisations > 0) {
@@ -161,6 +165,20 @@ final readonly class GestionReferentiels
                 }
             }
         }
+        $this->garderUnSeulStatutParDefaut($element);
+    }
+
+    /** Un seul statut par défaut à la création (RG-20) : le nouveau remplace l'ancien. */
+    private function garderUnSeulStatutParDefaut(Referentiel $element): void
+    {
+        if (!$element instanceof StatutEtablissement || !$element->defautCreation) {
+            return;
+        }
+        foreach ($this->em->getRepository(StatutEtablissement::class)->findBy(['defautCreation' => true]) as $autre) {
+            if ($autre !== $element) {
+                $autre->defautCreation = false;
+            }
+        }
     }
 
     private function convertir(Champ $champ, mixed $valeur): mixed
@@ -221,6 +239,14 @@ final readonly class GestionReferentiels
         }
         if (Commodite::class === $liste->classe && (TypeValeur::Choix->value === $valeurs['typeValeur']) !== (null !== $valeurs['liste'])) {
             $this->refuser($refus, 'champs.liste', 'referentiel.commodite_liste');
+        }
+        if (StatutEtablissement::class === $liste->classe) {
+            $etaitDefaut = $element instanceof StatutEtablissement && $element->defautCreation;
+            if ($etaitDefaut && true !== $valeurs['defautCreation']) {
+                $this->refuser($refus, 'champs.defaut_creation', 'referentiel.statut_defaut_requis');
+            } elseif (true === $valeurs['defautCreation'] && !$saisie->actif) {
+                $this->refuser($refus, 'champs.defaut_creation', 'referentiel.statut_defaut_actif');
+            }
         }
         $this->controlerCodeMatricule($liste, $element, $valeurs, $refus);
         if ($refus->count() > 0) {

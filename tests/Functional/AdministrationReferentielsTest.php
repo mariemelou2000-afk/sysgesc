@@ -17,6 +17,7 @@ use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Referentiel;
 use App\Referentiel\Entity\Region;
 use App\Referentiel\Entity\Specialite;
+use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\Zone;
 use App\Referentiel\Secteur;
@@ -271,6 +272,35 @@ final class AdministrationReferentielsTest extends ApiTestCase
         // Ni en changeant le secteur d'un ordre existant.
         $this->envoyer('PUT', self::ADRESSE."/ordre/elements/$id", self::saisie('PRIVE_B', ['champs' => ['secteur' => 'PUBLIC']]));
         self::assertSame(['champs.secteur' => 'code_matricule.autre_secteur'], $this->refus());
+    }
+
+    public function testUnSeulStatutParDefaut(): void
+    {
+        $this->administrer();
+        $ancien = new StatutEtablissement('OUVERT', 'Ouvert', 'Open');
+        $ancien->defautCreation = true;
+        $this->ajouter($ancien, $autre = new StatutEtablissement('FERME', 'Fermé', 'Closed'));
+        $adresse = self::ADRESSE.'/statut_etablissement/elements/';
+
+        // Ni démarqué, ni désactivé, ni supprimé tant qu'il est le statut par défaut.
+        $this->envoyer('PUT', $adresse.$ancien->getId(), self::saisie('OUVERT'));
+        self::assertSame(['champs.defaut_creation' => 'referentiel.statut_defaut_requis'], $this->refus());
+        $defaut = ['champs' => ['defaut_creation' => true]];
+        $this->envoyer('PUT', $adresse.$ancien->getId(), self::saisie('OUVERT', $defaut + ['actif' => false]));
+        self::assertSame(['champs.defaut_creation' => 'referentiel.statut_defaut_actif'], $this->refus());
+        $this->envoyer('DELETE', $adresse.$ancien->getId());
+        self::assertSame('referentiel.element.statut_defaut', $this->corps()['cle']);
+
+        $this->envoyer('PUT', $adresse.$autre->getId(), self::saisie('FERME', $defaut));
+        self::assertResponseIsSuccessful();
+        $this->em()->clear();
+        $defauts = $this->em()->getRepository(StatutEtablissement::class)->findBy(['defautCreation' => true]);
+        self::assertSame(['FERME'], array_map(static fn (StatutEtablissement $s): string => $s->getCode(), $defauts));
+        // Le retrait à l'ancien statut est journalisé comme la modification du nouveau.
+        self::assertSame(2, $this->em()->getRepository(JournalAudit::class)->count(['entite' => 'statut_etablissement', 'action' => ActionAudit::Modification]));
+
+        $this->envoyer('DELETE', $adresse.$ancien->getId());
+        self::assertResponseStatusCodeSame(204);
     }
 
     public function testRechercheEtFiltres(): void

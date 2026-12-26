@@ -93,6 +93,7 @@ referentiel:
             NOMBRE: "Number"
     element:
         initial: "This item is supplied with the platform: deactivate it instead of deleting it."
+        statut_defaut: "This is the default status: choose another default before deleting it."
         utilise: "This item is in use (%nombre%): deactivate it instead of deleting it."
     groupe:
         dossier: "Orders and documents"

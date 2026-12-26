@@ -198,7 +198,9 @@ function SaisieChamp({ champ, valeur, existant, erreur }: ProprietesChamp) {
   const simple = typeof valeur === 'string' || typeof valeur === 'number' ? String(valeur) : '';
 
   if (champ.type === 'booleen') {
-    return <CaseACocher libelle={libelle} name={nom} defaultChecked={valeur === true} />;
+    return (
+      <CaseACocher libelle={libelle} name={nom} defaultChecked={valeur === true} erreur={erreur} />
+    );
   }
   if (champ.type === 'liens' && champ.liste) {
     const choisis = Array.isArray(valeur) ? valeur.map(({ id }) => id) : [];
