@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Referentiel\Chargement;
 
-use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\RegleCodeType;
+use App\Codification\Versions;
 use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
@@ -38,7 +38,6 @@ use App\Referentiel\Entity\Zone;
 use App\Referentiel\Secteur;
 use App\Referentiel\TypeValeur;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Clock\ClockInterface;
 
 /**
  * Charge referentiels/*.csv. Ajoute seulement les éléments manquants : relancé, il ne crée aucun
@@ -54,7 +53,7 @@ final class ChargeurReferentiels
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly LecteurCsv $lecteur,
-        private readonly ClockInterface $horloge,
+        private readonly Versions $versions,
     ) {
         $this->bilan = new BilanChargement();
     }
@@ -294,13 +293,7 @@ final class ChargeurReferentiels
         if (!$this->codesAjoutes) {
             return;
         }
-        $derniere = $this->em->getRepository(CodificationVersion::class)->findOneBy([], ['numero' => 'DESC']);
-        $this->em->persist(new CodificationVersion(
-            ($derniere?->getNumero() ?? 0) + 1,
-            'app:referentiels:charger',
-            null,
-            $this->horloge->now(),
-        ));
+        $this->versions->creer('app:referentiels:charger');
     }
 
     /** @param class-string<Direction|FamilleNiveau|NatureTechnique|Regime|Zone|RaisonNonFonctionnel> $classe */

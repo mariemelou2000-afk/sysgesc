@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router';
 import { SelecteurLangue } from '../composants/SelecteurLangue';
 import { HorsLigne } from '../pages/HorsLigne';
-import { useLangueDuCompte } from '../session/useSession';
+import { useLangueDuCompte, useSession } from '../session/useSession';
 import { EtatConnexion } from './EtatConnexion';
 import { Navigation, type EntreeNavigation } from './Navigation';
 import { useAppareilConnecte, useOuvertHorsLigne } from './reseau';
@@ -12,12 +12,21 @@ import { SessionExpiree } from './SessionExpiree';
 export function Coque() {
   useLangueDuCompte();
   const { t } = useTranslation();
+  const role = useSession().data?.utilisateur?.role;
   const appareilConnecte = useAppareilConnecte();
   const { horsLigne, essaiEnCours, reessayer } = useOuvertHorsLigne();
 
   const entrees: EntreeNavigation[] = [
     { adresse: '/', libelle: t('navigation.accueil'), icone: <path d="M3 11l9-8 9 8v10H3z" /> },
   ];
+  // Confort seulement : le serveur refuse l'administration aux autres rôles.
+  if (role === 'SUPER_ADMIN') {
+    entrees.push({
+      adresse: '/administration',
+      libelle: t('navigation.administration'),
+      icone: <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M10 14v6" />,
+    });
+  }
   if (import.meta.env.DEV) {
     entrees.push(
       {

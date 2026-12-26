@@ -181,3 +181,62 @@ test('session expirée pendant la saisie', async ({ page }) => {
   await expect(dialogue).toBeHidden();
   await expect(page.getByLabel('Nom')).toHaveValue('Établissement A');
 });
+
+test.describe('administration des listes', () => {
+  const champs = [
+    { nom: 'departement', libelle: 'Département', type: 'lien', requis: true, longueur: null, liste: 'departement', choix: [] },
+    { nom: 'code_matricule', libelle: 'Code du matricule', type: 'texte', requis: false, longueur: 3, liste: null, choix: [] },
+  ];
+  const liste = {
+    nom: 'arrondissement', libelle: 'Arrondissements', groupe: 'geographie', libelle_groupe: 'Géographie',
+    nombre: 353, a_verifier: 4, traductions_manquantes: 1, champs,
+  };
+  const departement = { id: 1, code: '1C', libelle: 'BENOUE' };
+  const element = (id: number, code: string, libelle: string, autres = {}) => ({
+    id, code, libelle, libelle_fr: libelle, libelle_en: libelle, traduction_manquante: false, actif: true,
+    a_verifier: false, note: null, initial: true, utilisations: 0, code_modifiable: false, supprimable: false,
+    champs: { departement, code_matricule: code }, ...autres,
+  });
+  const elements = [
+    element(1, '1CC', 'Baschéo'),
+    element(2, '1CE', 'Bibemi', { a_verifier: true, note: 'Le scan indique 1CB.' }),
+    element(3, 'NOUVEL_ARRONDISSEMENT', 'Nouvel arrondissement', {
+      actif: false, traduction_manquante: true, initial: false, code_modifiable: true, supprimable: true,
+      champs: { departement, code_matricule: null },
+    }),
+  ];
+
+  test.beforeEach(async ({ page }) => {
+    const reponses: Record<string, unknown> = {
+      '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr' }, jeton_csrf: 'jeton' },
+      '/api/admin/referentiels': [liste, { ...liste, nom: 'zone', libelle: 'Zones', nombre: 2, a_verifier: 0, traductions_manquantes: 0 }],
+      '/api/admin/referentiels/arrondissement': { liste, elements, total: 353, page: 1, pages: 15 },
+      '/api/admin/referentiels/departement/choix': [{ ...departement, actif: true }],
+      '/api/admin/referentiels/arrondissement/elements/3': elements[2],
+    };
+    await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
+      route.fulfill({ json: reponses[new URL(route.request().url()).pathname] ?? {} }),
+    );
+  });
+
+  test('toutes les listes', async ({ page }) => {
+    await page.goto('/administration');
+    await expect(page.getByRole('link', { name: 'Arrondissements' })).toBeVisible();
+    await controler(page, 'administration-listes');
+  });
+
+  test('une liste et ses filtres', async ({ page }) => {
+    await page.goto('/administration/listes/arrondissement');
+    await expect(page.getByRole('row')).toHaveCount(4);
+    await controler(page, 'administration-liste');
+    await page.getByRole('button', { name: 'Filtres' }).click();
+    await expect(page.getByRole('dialog').getByLabel('Département')).toBeEnabled();
+    await controler(page, 'administration-filtres');
+  });
+
+  test('un élément', async ({ page }) => {
+    await page.goto('/administration/listes/arrondissement/3');
+    await expect(page.getByLabel('Département')).toHaveValue('1');
+    await controler(page, 'administration-element');
+  });
+});

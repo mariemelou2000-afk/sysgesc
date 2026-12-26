@@ -19,6 +19,26 @@ const demonstration: RouteObject[] = import.meta.env.DEV
     ]
   : [];
 
+// Chargés à la demande : réservés au super-administrateur, hors du budget initial (docs/10 §4.2).
+const administration: RouteObject[] = [
+  {
+    path: '/administration',
+    lazy: async () => ({ Component: (await import('../administration/Listes')).Listes }),
+  },
+  {
+    path: '/administration/listes/:liste',
+    lazy: async () => ({ Component: (await import('../administration/Liste')).Liste }),
+  },
+  {
+    path: '/administration/listes/:liste/nouveau',
+    lazy: async () => ({ Component: (await import('../administration/FicheElement')).FicheElement }),
+  },
+  {
+    path: '/administration/listes/:liste/:id',
+    lazy: async () => ({ Component: (await import('../administration/FicheElement')).FicheElement }),
+  },
+];
+
 export const routes: RouteObject[] = [
   {
     element: <Coque />,
@@ -27,6 +47,7 @@ export const routes: RouteObject[] = [
       { path: '/connexion', element: <Connexion /> },
       { path: '/mot-de-passe/oublie', element: <MotDePasseOublie /> },
       { path: '/mot-de-passe/reinitialiser', element: <ReinitialiserMotDePasse /> },
+      ...administration,
       ...demonstration,
       { path: '*', element: <Accueil /> },
     ],

@@ -1,0 +1,88 @@
+import { useQuery } from '@tanstack/react-query';
+import { lire } from '../api/client';
+
+export interface Champ {
+  nom: string;
+  libelle: string;
+  type: 'texte' | 'nombre' | 'booleen' | 'choix' | 'lien' | 'liens';
+  requis: boolean;
+  longueur: number | null;
+  /** Liste liée. */
+  liste: string | null;
+  choix: { code: string; libelle: string }[];
+}
+
+export interface DescriptionListe {
+  nom: string;
+  libelle: string;
+  groupe: string;
+  libelle_groupe: string;
+  nombre: number;
+  a_verifier: number;
+  traductions_manquantes: number;
+  champs: Champ[];
+}
+
+export interface Lien {
+  id: number;
+  code: string;
+  libelle: string;
+}
+
+export type Valeur = string | number | boolean | Lien | Lien[] | null;
+
+export interface Element extends Lien {
+  libelle_fr: string;
+  libelle_en: string | null;
+  traduction_manquante: boolean;
+  actif: boolean;
+  a_verifier: boolean;
+  note: string | null;
+  initial: boolean;
+  utilisations: number;
+  code_modifiable: boolean;
+  supprimable: boolean;
+  champs: Record<string, Valeur | undefined>;
+}
+
+export interface PageListe {
+  liste: DescriptionListe;
+  elements: Element[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+export const CLE_REFERENTIELS = ['referentiels'];
+export const RACINE = '/admin/referentiels';
+
+export function useListes() {
+  return useQuery({
+    queryKey: CLE_REFERENTIELS,
+    queryFn: () => lire<DescriptionListe[]>(RACINE),
+  });
+}
+
+export function usePageListe(liste: string, parametres: string) {
+  return useQuery({
+    queryKey: [...CLE_REFERENTIELS, liste, parametres],
+    queryFn: () => lire<PageListe>(`${RACINE}/${liste}?${parametres}`),
+  });
+}
+
+export function useChoix(liste: string) {
+  return useQuery({
+    queryKey: [...CLE_REFERENTIELS, liste, 'choix'],
+    queryFn: () => lire<(Lien & { actif: boolean })[]>(`${RACINE}/${liste}/choix`),
+  });
+}
+
+export function useElement(liste: string, id: string | undefined) {
+  return useQuery({
+    queryKey: [...CLE_REFERENTIELS, liste, 'element', id],
+    queryFn: () => lire<Element>(`${RACINE}/${liste}/elements/${id ?? ''}`),
+    enabled: id !== undefined,
+    // Toujours relu à l'ouverture : le formulaire ne doit pas partir de valeurs dépassées.
+    gcTime: 0,
+  });
+}

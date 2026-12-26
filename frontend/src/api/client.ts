@@ -75,6 +75,10 @@ async function requete<T>(methode: string, chemin: string, donnees?: unknown): P
   return corps as T;
 }
 
+export function lire<T>(chemin: string): Promise<T> {
+  return requete<T>('GET', chemin);
+}
+
 export async function lireSession(): Promise<Session> {
   const session = await requete<Session>('GET', '/session');
   jetonCsrf = session.jeton_csrf;

@@ -1,0 +1,69 @@
+{
+  "titre": "Administration",
+  "listes": {
+    "titre": "Lists of choices",
+    "chargement": "Loading…",
+    "nombre": "Items: {{nombre}}",
+    "a_verifier": "To check: {{nombre}}",
+    "sans_traduction": "Without English translation: {{nombre}}"
+  },
+  "liste": {
+    "ajouter": "Add",
+    "bas": "Move down: {{nom}}",
+    "code": "Code",
+    "deplace": "Item moved.",
+    "etat": "Status",
+    "haut": "Move up: {{nom}}",
+    "libelle": "Label",
+    "ordre": "Order",
+    "page": "Page {{page}} of {{pages}}",
+    "pages": "Pages",
+    "precedente": "Previous page",
+    "resultats": "Items: {{nombre}}",
+    "retour": "All lists",
+    "suivante": "Next page",
+    "vide": "No matching item."
+  },
+  "filtre": {
+    "a_verifier": "To check only",
+    "etat": "Status",
+    "recherche": "Search",
+    "tous": "All",
+    "traduction_manquante": "Without English translation only"
+  },
+  "etat": {
+    "a_verifier": "To check",
+    "actif": "Active",
+    "desactive": "Deactivated",
+    "traduction_manquante": "Missing translation"
+  },
+  "valeur": {
+    "absente": "Not provided",
+    "non": "No",
+    "oui": "Yes"
+  },
+  "element": {
+    "a_verifier": "To check",
+    "actif": "Active: offered in forms",
+    "annuler": "Cancel",
+    "aucun": "None",
+    "choisir": "Choose",
+    "code": "Code",
+    "code_aide": "Capitals, digits and \"_\". It can no longer change once the item is in use.",
+    "code_fige": "This code can no longer be changed.",
+    "code_matricule_aide": "Capitals or digits, length: {{longueur}}.",
+    "code_matricule_fige": "This code cannot be changed on this screen.",
+    "enregistrer": "Save",
+    "initial": "This item is supplied with the platform. It cannot be deleted; deactivate it if it should no longer be offered.",
+    "libelle_en": "English label",
+    "libelle_en_aide": "If missing, the French label is displayed.",
+    "libelle_fr": "French label",
+    "note": "Note",
+    "nouveau": "New item",
+    "suppression": "Deletion",
+    "supprimer": "Delete",
+    "supprimer_confirmer": "Delete permanently",
+    "supprimer_question": "This deletion is permanent.",
+    "utilise": "This item is in use: {{nombre}} time(s). It cannot be deleted; deactivate it if it should no longer be offered."
+  }
+}

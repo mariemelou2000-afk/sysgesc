@@ -7,6 +7,7 @@ namespace App\Tests\Functional;
 use App\Audit\Entity\JournalAudit;
 use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\RegleCodeType;
+use App\Codification\Versions;
 use App\Commun\Erreur\ErreurMetier;
 use App\Referentiel\Chargement\ChargeurReferentiels;
 use App\Referentiel\Chargement\LecteurCsv;
@@ -27,7 +28,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -179,7 +179,7 @@ final class ChargerReferentielsTest extends KernelTestCase
 
     private function chargeur(string $dossier): ChargeurReferentiels
     {
-        return new ChargeurReferentiels($this->em, new LecteurCsv($dossier), new NativeClock('UTC'));
+        return new ChargeurReferentiels($this->em, new LecteurCsv($dossier), self::getContainer()->get(Versions::class));
     }
 
     /** Copie modifiable des fichiers, supprimée à la fin du test. */

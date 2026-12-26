@@ -1,4 +1,5 @@
 import 'i18next';
+import type administration from './fr/administration.json';
 import type commun from './fr/commun.json';
 import type demonstration from './fr/demonstration.json';
 
@@ -6,6 +7,10 @@ import type demonstration from './fr/demonstration.json';
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'commun';
-    resources: { commun: typeof commun; demonstration: typeof demonstration };
+    resources: {
+      administration: typeof administration;
+      commun: typeof commun;
+      demonstration: typeof demonstration;
+    };
   }
 }

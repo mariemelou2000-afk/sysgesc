@@ -1,0 +1,194 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { ouvrir, simulerServeur } from '../tests/serveur';
+
+beforeEach(() => {
+  // jsdom ne sait ni ouvrir ni fermer un dialogue modal.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+});
+
+const API = '/api/admin/referentiels';
+const session = (role: string) => ({
+  utilisateur: { email: 'admin@minesec.test', role, langue: 'fr' },
+  jeton_csrf: 'jeton',
+});
+const champ = { requis: true, longueur: null, liste: null, choix: [] };
+const specialite = {
+  nom: 'specialite',
+  libelle: 'Spécialités',
+  groupe: 'enseignement',
+  libelle_groupe: 'Enseignement',
+  nombre: 2,
+  a_verifier: 1,
+  traductions_manquantes: 0,
+  champs: [
+    { ...champ, nom: 'natures', libelle: 'Natures techniques', type: 'liens', requis: false, liste: 'nature_technique' },
+    { ...champ, nom: 'code_matricule', libelle: 'Code du matricule', type: 'texte', longueur: 1 },
+    { ...champ, nom: 'unique', libelle: 'Unique', type: 'booleen', requis: false },
+  ],
+};
+const natures = [
+  { id: 7, code: 'COMMERCIAL', libelle: 'Commercial', actif: true },
+  { id: 8, code: 'INDUSTRIEL', libelle: 'Industriel', actif: true },
+  { id: 9, code: 'ANCIENNE', libelle: 'Ancienne', actif: false },
+];
+const element = (id: number, libelle: string) => ({
+  id,
+  code: `S${String(id)}`,
+  libelle,
+  libelle_fr: libelle,
+  libelle_en: null,
+  traduction_manquante: true,
+  actif: true,
+  a_verifier: false,
+  note: null,
+  initial: false,
+  utilisations: 0,
+  code_modifiable: true,
+  supprimable: true,
+  champs: { natures: [natures[0]], code_matricule: 'A', unique: false },
+});
+const page = { liste: specialite, elements: [element(1, 'Couture'), element(2, 'Soudure')], total: 2, page: 1, pages: 1 };
+
+function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
+  return simulerServeur({
+    'GET /api/session': [200, session('SUPER_ADMIN')],
+    [`GET ${API}`]: [200, [specialite]],
+    [`GET ${API}/specialite?`]: [200, page],
+    [`GET ${API}/nature_technique/choix`]: [200, natures],
+    [`GET ${API}/specialite/elements/1`]: [200, element(1, 'Couture')],
+    ...autres,
+  });
+}
+
+const cliquer = (nom: string) => {
+  fireEvent.click(screen.getByRole('button', { name: nom }));
+};
+
+test("le menu Administration n'apparaît que pour le super-administrateur", async () => {
+  serveur({ 'GET /api/session': [200, session('AGENT')] });
+  ouvrir('/');
+  await screen.findByText('admin@minesec.test');
+  expect(screen.queryByRole('link', { name: 'Administration' })).not.toBeInTheDocument();
+});
+
+test('du menu à une liste, puis filtres conservés dans l’adresse', async () => {
+  const appels = serveur({
+    [`GET ${API}/specialite?recherche=cout&natures=7`]: [200, { ...page, elements: [element(1, 'Couture')], total: 1 }],
+  });
+  const routeur = ouvrir('/');
+  fireEvent.click(await screen.findByRole('link', { name: 'Administration' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Spécialités' }));
+
+  const ligne = await screen.findByRole('row', { name: /Couture/ });
+  expect(within(ligne).getByText('Commercial')).toBeInTheDocument();
+  expect(within(ligne).getByText('Traduction manquante')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Monter : Couture' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Descendre : Soudure' })).toBeDisabled();
+
+  cliquer('Filtres');
+  await screen.findByRole('option', { name: 'Ancienne', hidden: true });
+  fireEvent.change(screen.getByLabelText('Rechercher'), { target: { value: 'cout' } });
+  fireEvent.change(screen.getByLabelText('Natures techniques'), { target: { value: '7' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Afficher', hidden: true }));
+
+  await screen.findByText('Éléments : 1');
+  expect(routeur.state.location.search).toBe('?recherche=cout&natures=7');
+  expect(appels.at(-1)?.cle).toBe(`GET ${API}/specialite?recherche=cout&natures=7`);
+  // Le voisin réel peut être masqué par la recherche : pas de déplacement.
+  expect(screen.queryByRole('button', { name: /Monter/ })).not.toBeInTheDocument();
+});
+
+test('déplacer un élément', async () => {
+  const appels = serveur({ [`POST ${API}/specialite/elements/2/deplacement`]: [204] });
+  ouvrir('/administration/listes/specialite');
+  fireEvent.click(await screen.findByRole('button', { name: 'Monter : Soudure' }));
+
+  await screen.findByText(/Élément déplacé/);
+  expect(appels.find(({ cle }) => cle.startsWith('POST'))?.donnees).toEqual({ sens: 'haut' });
+});
+
+test('ajouter : erreurs du serveur sous les champs, puis retour à la liste', async () => {
+  let refuser = true;
+  const appels = serveur({
+    [`POST ${API}/specialite/elements`]: () =>
+      refuser
+        ? [422, { message: 'Certaines informations sont invalides.', violations: [
+            { champ: 'code', cle: 'x', message: 'Ce code existe déjà.' },
+            { champ: 'champs.code_matricule', cle: 'y', message: 'Format refusé.' },
+          ] }]
+        : [201, element(3, 'Coiffure')],
+  });
+  const routeur = ouvrir('/administration/listes/specialite/nouveau');
+  fireEvent.change(await screen.findByLabelText('Libellé français'), { target: { value: ' Coiffure ' } });
+  fireEvent.change(screen.getByLabelText('Code'), { target: { value: 'coif' } });
+  fireEvent.change(screen.getByLabelText('Code du matricule'), { target: { value: 'c' } });
+  fireEvent.click(await screen.findByLabelText('Industriel'));
+  expect(screen.queryByLabelText('Ancienne')).not.toBeInTheDocument();
+  cliquer('Enregistrer');
+
+  expect(await screen.findByText('Format refusé.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Code')).toHaveAccessibleDescription(/Ce code existe déjà/);
+  expect(screen.getByLabelText('Libellé français')).toHaveValue(' Coiffure ');
+  expect(appels.find(({ cle }) => cle.startsWith('POST'))?.donnees).toEqual({
+    code: 'COIF',
+    libelle_fr: 'Coiffure',
+    libelle_en: null,
+    actif: true,
+    a_verifier: false,
+    note: null,
+    champs: { natures: [8], code_matricule: 'C', unique: false },
+  });
+
+  refuser = false;
+  cliquer('Enregistrer');
+  await screen.findByRole('row', { name: /Couture/ });
+  expect(routeur.state.location.pathname).toBe('/administration/listes/specialite');
+});
+
+test("modifier : le code du matricule n'est ni modifiable ni envoyé", async () => {
+  const appels = serveur({ [`PUT ${API}/specialite/elements/1`]: [200, element(1, 'Couture')] });
+  ouvrir('/administration/listes/specialite/1');
+  expect(await screen.findByLabelText('Code du matricule')).toHaveAttribute('readonly');
+  expect(await screen.findByLabelText('Commercial')).toBeChecked();
+  fireEvent.click(screen.getByLabelText(/^Actif/));
+  cliquer('Enregistrer');
+
+  await vi.waitFor(() => {
+    expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toMatchObject({
+      actif: false,
+      champs: { natures: [7], unique: false },
+    });
+  });
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).not.toHaveProperty('champs.code_matricule');
+});
+
+test('supprimer demande une confirmation', async () => {
+  const appels = serveur({ [`DELETE ${API}/specialite/elements/1`]: [204] });
+  const routeur = ouvrir('/administration/listes/specialite/1');
+  fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
+  expect(appels.some(({ cle }) => cle.startsWith('DELETE'))).toBe(false);
+  cliquer('Supprimer définitivement');
+  await vi.waitFor(() => {
+    expect(routeur.state.location.pathname).toBe('/administration/listes/specialite');
+  });
+});
+
+test('un élément utilisé explique pourquoi il ne se supprime pas', async () => {
+  serveur({
+    [`GET ${API}/specialite/elements/1`]: [
+      200,
+      { ...element(1, 'Couture'), utilisations: 3, supprimable: false, code_modifiable: false },
+    ],
+  });
+  ouvrir('/administration/listes/specialite/1');
+  expect(await screen.findByText(/est utilisé : 3 fois/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Code')).toHaveAttribute('readonly');
+});

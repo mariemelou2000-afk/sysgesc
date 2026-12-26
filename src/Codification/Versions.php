@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Codification;
+
+use App\Codification\Entity\CodificationVersion;
+use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+
+/** Crée la version de codification qui suit la dernière (docs/06 §4 bis). */
+final readonly class Versions
+{
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ClockInterface $horloge,
+        private TokenStorageInterface $jetons,
+    ) {
+    }
+
+    /** À appeler dans la transaction qui change les codes ; l'écriture est faite par l'appelant. */
+    public function creer(?string $commentaire): CodificationVersion
+    {
+        // Verrou : deux changements simultanés reçoivent deux numéros successifs.
+        $derniere = $this->em->createQuery('SELECT v FROM '.CodificationVersion::class.' v ORDER BY v.numero DESC')
+            ->setMaxResults(1)
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult();
+        $auteur = $this->jetons->getToken()?->getUser();
+
+        $version = new CodificationVersion(
+            ($derniere instanceof CodificationVersion ? $derniere->getNumero() : 0) + 1,
+            $commentaire,
+            $auteur instanceof Utilisateur ? $auteur : null,
+            $this->horloge->now(),
+        );
+        $this->em->persist($version);
+
+        return $version;
+    }
+}

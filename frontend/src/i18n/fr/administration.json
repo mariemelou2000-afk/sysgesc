@@ -1,0 +1,69 @@
+{
+  "titre": "Administration",
+  "listes": {
+    "titre": "Listes de choix",
+    "chargement": "Chargement…",
+    "nombre": "Éléments : {{nombre}}",
+    "a_verifier": "À vérifier : {{nombre}}",
+    "sans_traduction": "Sans traduction anglaise : {{nombre}}"
+  },
+  "liste": {
+    "ajouter": "Ajouter",
+    "bas": "Descendre : {{nom}}",
+    "code": "Code",
+    "deplace": "Élément déplacé.",
+    "etat": "État",
+    "haut": "Monter : {{nom}}",
+    "libelle": "Libellé",
+    "ordre": "Ordre",
+    "page": "Page {{page}} sur {{pages}}",
+    "pages": "Pages",
+    "precedente": "Page précédente",
+    "resultats": "Éléments : {{nombre}}",
+    "retour": "Toutes les listes",
+    "suivante": "Page suivante",
+    "vide": "Aucun élément ne correspond."
+  },
+  "filtre": {
+    "a_verifier": "À vérifier seulement",
+    "etat": "État",
+    "recherche": "Rechercher",
+    "tous": "Tous",
+    "traduction_manquante": "Sans traduction anglaise seulement"
+  },
+  "etat": {
+    "a_verifier": "À vérifier",
+    "actif": "Actif",
+    "desactive": "Désactivé",
+    "traduction_manquante": "Traduction manquante"
+  },
+  "valeur": {
+    "absente": "Non renseigné",
+    "non": "Non",
+    "oui": "Oui"
+  },
+  "element": {
+    "a_verifier": "À vérifier",
+    "actif": "Actif : proposé dans les formulaires",
+    "annuler": "Annuler",
+    "aucun": "Aucun",
+    "choisir": "Choisir",
+    "code": "Code",
+    "code_aide": "Majuscules, chiffres et « _ ». Il ne changera plus une fois l'élément utilisé.",
+    "code_fige": "Ce code ne se modifie plus.",
+    "code_matricule_aide": "Majuscules ou chiffres, longueur : {{longueur}}.",
+    "code_matricule_fige": "Ce code ne se modifie pas dans cet écran.",
+    "enregistrer": "Enregistrer",
+    "initial": "Cet élément est livré avec la plateforme. Il ne se supprime pas ; désactivez-le s'il ne doit plus être proposé.",
+    "libelle_en": "Libellé anglais",
+    "libelle_en_aide": "S'il manque, le libellé français est affiché.",
+    "libelle_fr": "Libellé français",
+    "note": "Note",
+    "nouveau": "Nouvel élément",
+    "suppression": "Suppression",
+    "supprimer": "Supprimer",
+    "supprimer_confirmer": "Supprimer définitivement",
+    "supprimer_question": "Cette suppression est définitive.",
+    "utilise": "Cet élément est utilisé : {{nombre}} fois. Il ne se supprime pas ; désactivez-le s'il ne doit plus être proposé."
+  }
+}

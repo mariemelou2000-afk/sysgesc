@@ -98,6 +98,7 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 26/12/2026 | Colonne `effet` ajoutée à `types_extension.csv` ; `motif` ajouté à `sequence_matricule`. | `04` et US-017 les demandaient | Demandeur |
 | 26/12/2026 | Compteur d'établissements concernés par un changement de code (US-013) : simulé au jalon 1, réel en US-041. | Dépendance absente de la table de `11` | Demandeur |
 | 26/12/2026 | `arrondissement.code_matricule` facultatif en base, contrairement à `04` §1 d'origine ; son absence bloque la génération (E02). | Un nouvel arrondissement peut être enregistré avant d'avoir un code ; sinon le cas E02 ne pourrait pas exister | Demandeur |
+| 26/12/2026 | Administration des listes (US-012) : une seule ressource API Platform et un seul écran pour les 26 listes, dont les colonnes sont lues dans le modèle Doctrine. « Utilisé » (RG-71) = lié par une relation, détecté automatiquement ; une donnée qui cite un élément **par son code** (ex. `etablissement_commodite.valeur_choix`, jalon 6) doit fournir une `SourceUsage`. Un code du matricule se saisit à l'ajout d'un élément (nouvelle version de codification) et ne se modifie que dans l'écran des codes (US-013). | Une colonne ou une liste ajoutée devient administrable sans nouvel écran | À valider |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.
