@@ -97,7 +97,7 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 26/12/2026 | Codes déduits : spécialité = acronyme français (`ACC (MKT)` → `ACC_MKT`) ; option = niveau + option (`4EME_ESP`) ; `liste_diverse` : unique dans sa liste. | Codes absents ou répétés dans les CSV | Demandeur |
 | 26/12/2026 | Colonne `effet` ajoutée à `types_extension.csv` ; `motif` ajouté à `sequence_matricule`. | `04` et US-017 les demandaient | Demandeur |
 | 26/12/2026 | Compteur d'établissements concernés par un changement de code (US-013) : simulé au jalon 1, réel en US-041. | Dépendance absente de la table de `11` | Demandeur |
-| 26/12/2026 | `arrondissement.code_matricule` facultatif en base, contrairement à `04` §1 d'origine ; son absence bloque la génération (E02). | Un nouvel arrondissement peut être enregistré avant d'avoir un code ; sinon le cas E02 ne pourrait pas exister | À valider |
+| 26/12/2026 | `arrondissement.code_matricule` facultatif en base, contrairement à `04` §1 d'origine ; son absence bloque la génération (E02). | Un nouvel arrondissement peut être enregistré avant d'avoir un code ; sinon le cas E02 ne pourrait pas exister | Demandeur |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.

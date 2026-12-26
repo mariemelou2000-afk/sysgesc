@@ -1,5 +1,11 @@
 commande:
     langue_inconnue: 'Unknown language: choose fr or en.'
+    referentiels:
+        ajoutes: 'Added'
+        doublon: 'Loading cancelled: a code is already used by another item.'
+        fichier: 'File'
+        presents: 'Already present'
+        termine: 'Loading complete: %nombre% items added.'
     super_admin:
         confirmation: 'Confirm the password'
         cree: 'Super administrator account created: %email%'
@@ -35,3 +41,10 @@ erreur:
     valeur_invalide: 'This value is invalid.'
 mot_de_passe:
     lien_invalide: 'This link is invalid, expired or already used. Request a new one.'
+referentiel:
+    csv:
+        colonne_absente: 'Loading cancelled. %fichier%, line %ligne%: column "%colonne%" is missing.'
+        fichier_absent: 'Loading cancelled. File not found: %fichier%.'
+        ligne_invalide: 'Loading cancelled. %fichier%, line %ligne%: the number of columns does not match the header.'
+        valeur_absente: 'Loading cancelled. %fichier%, line %ligne%: column "%colonne%" is empty.'
+        valeur_inconnue: 'Loading cancelled. %fichier%, line %ligne%: unknown value in column "%colonne%".'

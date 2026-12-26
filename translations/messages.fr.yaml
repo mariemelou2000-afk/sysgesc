@@ -1,5 +1,11 @@
 commande:
     langue_inconnue: 'Langue inconnue : choisissez fr ou en.'
+    referentiels:
+        ajoutes: 'Ajoutés'
+        doublon: 'Chargement annulé : un code existe déjà sur un autre élément.'
+        fichier: 'Fichier'
+        presents: 'Déjà présents'
+        termine: 'Chargement terminé : %nombre% éléments ajoutés.'
     super_admin:
         confirmation: 'Confirmez le mot de passe'
         cree: 'Compte super-administrateur créé : %email%'
@@ -35,3 +41,10 @@ erreur:
     valeur_invalide: 'Cette valeur est invalide.'
 mot_de_passe:
     lien_invalide: 'Ce lien est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.'
+referentiel:
+    csv:
+        colonne_absente: 'Chargement annulé. %fichier%, ligne %ligne% : la colonne « %colonne% » est absente.'
+        fichier_absent: 'Chargement annulé. Fichier introuvable : %fichier%.'
+        ligne_invalide: "Chargement annulé. %fichier%, ligne %ligne% : le nombre de colonnes ne correspond pas à l'en-tête."
+        valeur_absente: 'Chargement annulé. %fichier%, ligne %ligne% : la colonne « %colonne% » est vide.'
+        valeur_inconnue: 'Chargement annulé. %fichier%, ligne %ligne% : valeur inconnue dans la colonne « %colonne% ».'
