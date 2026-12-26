@@ -1,6 +1,7 @@
 {
   "application": {
-    "nom": "MINESEC - Établissements d'enseignement secondaire"
+    "nom": "MINESEC - Établissements d'enseignement secondaire",
+    "sigle": "MINESEC"
   },
   "langue": {
     "choisir": "Langue d'affichage",
@@ -46,5 +47,24 @@
     "lien_incomplet": "Le lien est incomplet. Ouvrez-le depuis le courriel reçu ou demandez-en un nouveau.",
     "nouveau_lien": "Demander un nouveau lien",
     "titre": "Choisir un nouveau mot de passe"
+  },
+  "etapes": {
+    "position": "Étape {{rang}} sur {{total}}",
+    "precedente": "Précédent",
+    "suivante": "Enregistrer et continuer"
+  },
+  "filtres": {
+    "actifs": "Filtres ({{nombre}})",
+    "appliquer": "Afficher",
+    "effacer": "Effacer",
+    "fermer": "Fermer",
+    "titre": "Filtres"
+  },
+  "navigation": {
+    "accueil": "Accueil",
+    "contenu": "Aller au contenu",
+    "formulaire": "Formulaire",
+    "liste": "Liste",
+    "principale": "Navigation principale"
   }
 }

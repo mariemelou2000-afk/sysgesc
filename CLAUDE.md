@@ -23,6 +23,9 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Développer le front | `npm run dev` (relaie `/api` vers `sysgesc.local`, ou vers `API_URL`) |
 | Tests PHP (base `sysgesc_test`) | `composer test` |
 | Tests front | `npm test` |
+| Installer le navigateur des tests visuels (une fois) | `npx playwright install --only-shell chromium` |
+| Tests visuels (320, 360, 768 et 1280 px) | `npm run test:visuel` ; après un changement d'aspect voulu : `npm run test:visuel -- --update-snapshots=all`, puis relire les images de `frontend/visuel/captures/` |
+| Voir les écrans de démonstration | `npm run dev`, puis `/demonstration/liste` et `/demonstration/formulaire` (absents du build) |
 | Lint et types | `composer lint`, `npm run lint`, `npm run typecheck` |
 | Corriger le style PHP | `composer format` |
 

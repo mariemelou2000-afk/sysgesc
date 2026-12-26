@@ -1,6 +1,7 @@
 {
   "application": {
-    "nom": "MINESEC - Secondary education schools"
+    "nom": "MINESEC - Secondary education schools",
+    "sigle": "MINESEC"
   },
   "langue": {
     "choisir": "Display language",
@@ -46,5 +47,24 @@
     "lien_incomplet": "The link is incomplete. Open it from the email you received or request a new one.",
     "nouveau_lien": "Request a new link",
     "titre": "Choose a new password"
+  },
+  "etapes": {
+    "position": "Step {{rang}} of {{total}}",
+    "precedente": "Back",
+    "suivante": "Save and continue"
+  },
+  "filtres": {
+    "actifs": "Filters ({{nombre}})",
+    "appliquer": "Show",
+    "effacer": "Clear",
+    "fermer": "Close",
+    "titre": "Filters"
+  },
+  "navigation": {
+    "accueil": "Home",
+    "contenu": "Skip to content",
+    "formulaire": "Form",
+    "liste": "List",
+    "principale": "Main navigation"
   }
 }

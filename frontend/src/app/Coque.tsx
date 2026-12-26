@@ -1,19 +1,51 @@
-import { Outlet } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Link, Outlet } from 'react-router';
 import { SelecteurLangue } from '../composants/SelecteurLangue';
 import { useLangueDuCompte } from '../session/useSession';
 import { EtatConnexion } from './EtatConnexion';
+import { Navigation, type EntreeNavigation } from './Navigation';
 
 /** Cadre commun à tous les écrans, publics compris : la langue y est toujours modifiable (RG-93). */
 export function Coque() {
   useLangueDuCompte();
+  const { t } = useTranslation();
+
+  const entrees: EntreeNavigation[] = [
+    { adresse: '/', libelle: t('navigation.accueil'), icone: <path d="M3 11l9-8 9 8v10H3z" /> },
+  ];
+  if (import.meta.env.DEV) {
+    entrees.push(
+      {
+        adresse: '/demonstration/liste',
+        libelle: t('navigation.liste'),
+        icone: <path d="M4 6h16M4 12h16M4 18h16" />,
+      },
+      {
+        adresse: '/demonstration/formulaire',
+        libelle: t('navigation.formulaire'),
+        icone: <path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3" />,
+      },
+    );
+  }
+  // Une barre à une seule entrée n'apporterait rien : le nom, en haut, mène déjà à l'accueil.
+  const avecNavigation = entrees.length > 1;
 
   return (
-    <>
-      <header>
-        <EtatConnexion />
+    <div className={avecNavigation ? 'avec-navigation' : undefined}>
+      <a className="lien evitement" href="#contenu">
+        {t('navigation.contenu')}
+      </a>
+      <header className="entete">
+        <Link className="lien marque" to="/">
+          {t('application.sigle')}
+        </Link>
         <SelecteurLangue />
+        <EtatConnexion />
       </header>
-      <Outlet />
-    </>
+      {avecNavigation && <Navigation entrees={entrees} />}
+      <main id="contenu" tabIndex={-1}>
+        <Outlet />
+      </main>
+    </div>
   );
 }

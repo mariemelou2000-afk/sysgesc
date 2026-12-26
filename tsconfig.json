@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["vite/client", "node", "@testing-library/jest-dom"]
   },
-  "include": ["frontend", "vite.config.ts"]
+  "include": ["frontend", "vite.config.ts", "playwright.config.ts"]
 }

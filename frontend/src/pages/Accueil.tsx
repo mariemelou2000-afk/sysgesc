@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Page } from '../composants/Page';
 
 async function verifierService(): Promise<true> {
   const reponse = await fetch('/api/health');
@@ -20,10 +21,8 @@ export function Accueil() {
   }[status];
 
   return (
-    <main>
-      <p>{t('accueil.ministere')}</p>
-      <h1>{t('accueil.titre')}</h1>
+    <Page titre={t('accueil.titre')} surtitre={t('accueil.ministere')}>
       <p role="status">{message}</p>
-    </main>
+    </Page>
   );
 }

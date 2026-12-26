@@ -1,0 +1,31 @@
+{
+  "avertissement": "Démonstration : données fictives",
+  "groupe": {
+    "deux": "Groupe 2",
+    "un": "Groupe 1"
+  },
+  "liste": {
+    "etablissement": "Établissement {{lettre}}",
+    "groupe": "Groupe",
+    "nom": "Nom de l'établissement",
+    "resultats": "Résultats : {{nombre}}",
+    "titre": "Liste des établissements",
+    "tous": "Tous",
+    "vide": "Aucun établissement ne correspond à ces filtres.",
+    "ville": "Ville",
+    "ville_fictive": "Ville {{ville}}"
+  },
+  "formulaire": {
+    "choisir": "Choisir…",
+    "contact": "Contact",
+    "fait": "Les trois étapes sont terminées. Rien n'a été enregistré.",
+    "identite": "Identité",
+    "latitude": "Latitude",
+    "localisation": "Localisation",
+    "longitude": "Longitude",
+    "telephone": "Téléphone",
+    "telephone_aide": "Numéro joignable pendant les heures de service.",
+    "terminer": "Terminer",
+    "titre": "Nouveau dossier"
+  }
+}

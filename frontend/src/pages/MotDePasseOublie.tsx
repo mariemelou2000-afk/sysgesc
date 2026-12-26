@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { ecrire } from '../api/client';
 import { Champ } from '../composants/Champ';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
+import { Page } from '../composants/Page';
 
 export function MotDePasseOublie() {
   const { t } = useTranslation();
@@ -18,8 +19,7 @@ export function MotDePasseOublie() {
   }
 
   return (
-    <main>
-      <h1>{t('oublie.titre')}</h1>
+    <Page titre={t('oublie.titre')}>
       {demande.isSuccess ? (
         <p role="status">{t('oublie.envoye')}</p>
       ) : (
@@ -40,8 +40,8 @@ export function MotDePasseOublie() {
         </form>
       )}
       <p>
-        <Link to="/connexion">{t('connexion.retour')}</Link>
+        <Link className="lien" to="/connexion">{t('connexion.retour')}</Link>
       </p>
-    </main>
+    </Page>
   );
 }

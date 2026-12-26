@@ -22,7 +22,7 @@ export function EtatConnexion() {
     return null;
   }
   if (utilisateur === null) {
-    return <Link to="/connexion">{t('connexion.action')}</Link>;
+    return <Link className="lien" to="/connexion">{t('connexion.action')}</Link>;
   }
   return (
     <>

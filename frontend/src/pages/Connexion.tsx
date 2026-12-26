@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { connecter } from '../api/client';
 import { Champ } from '../composants/Champ';
 import { MessageErreur } from '../composants/MessageErreur';
+import { Page } from '../composants/Page';
 import { CLE_SESSION } from '../session/useSession';
 
 export function Connexion() {
@@ -26,8 +27,7 @@ export function Connexion() {
   }
 
   return (
-    <main>
-      <h1>{t('connexion.titre')}</h1>
+    <Page titre={t('connexion.titre')}>
       <form onSubmit={envoyer}>
         <MessageErreur erreur={connexion.error} />
         <Champ libelle={t('champ.email')} name="email" type="email" autoComplete="username" required />
@@ -43,8 +43,8 @@ export function Connexion() {
         </button>
       </form>
       <p>
-        <Link to="/mot-de-passe/oublie">{t('connexion.oublie')}</Link>
+        <Link className="lien" to="/mot-de-passe/oublie">{t('connexion.oublie')}</Link>
       </p>
-    </main>
+    </Page>
   );
 }

@@ -1,0 +1,31 @@
+{
+  "avertissement": "Demonstration: fictitious data",
+  "groupe": {
+    "deux": "Group 2",
+    "un": "Group 1"
+  },
+  "liste": {
+    "etablissement": "School {{lettre}}",
+    "groupe": "Group",
+    "nom": "School name",
+    "resultats": "Results: {{nombre}}",
+    "titre": "List of schools",
+    "tous": "All",
+    "vide": "No school matches these filters.",
+    "ville": "Town",
+    "ville_fictive": "Town {{ville}}"
+  },
+  "formulaire": {
+    "choisir": "Choose…",
+    "contact": "Contact",
+    "fait": "All three steps are complete. Nothing has been saved.",
+    "identite": "Identity",
+    "latitude": "Latitude",
+    "localisation": "Location",
+    "longitude": "Longitude",
+    "telephone": "Telephone",
+    "telephone_aide": "A number that can be reached during working hours.",
+    "terminer": "Finish",
+    "titre": "New application"
+  }
+}

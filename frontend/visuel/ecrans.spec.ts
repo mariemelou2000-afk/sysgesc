@@ -1,0 +1,129 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+// 320 px est toléré, sans être une largeur de référence : contrôles seulement, sans capture.
+const LARGEUR_SANS_CAPTURE = '320';
+
+test.beforeEach(async ({ page }) => {
+  await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith('/api/session')
+        ? { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr' }, jeton_csrf: 'jeton' }
+        : {},
+    }),
+  );
+});
+
+async function anonyme(page: Page) {
+  await page.route('**/api/session', (route) =>
+    route.fulfill({ json: { utilisateur: null, jeton_csrf: 'jeton' } }),
+  );
+}
+
+async function controler(page: Page, nom: string) {
+  const debordement = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(debordement, `${nom} : défilement horizontal`).toBe(0);
+
+  const tropPetits = await page
+    .locator('a, button, input, select')
+    .filter({ visible: true })
+    .evaluateAll((elements) =>
+      elements
+        .map((element) => ({ texte: element.outerHTML.slice(0, 80), cadre: element.getBoundingClientRect() }))
+        .filter(({ cadre }) => cadre.width < 44 || cadre.height < 44)
+        .map(({ texte }) => texte),
+    );
+  expect(tropPetits, `${nom} : zones tactiles de moins de 44 px`).toEqual([]);
+
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(
+    violations.map(({ id, nodes }) => `${id} : ${nodes.map((n) => n.html).join(' | ')}`),
+    `${nom} : accessibilité`,
+  ).toEqual([]);
+
+  if (test.info().project.name !== LARGEUR_SANS_CAPTURE) {
+    await expect(page).toHaveScreenshot(`${nom}.png`);
+  }
+}
+
+test('connexion', async ({ page }) => {
+  await anonyme(page);
+  await page.goto('/connexion');
+  await expect(page.getByRole('link', { name: 'Se connecter' })).toBeVisible();
+  await controler(page, 'connexion');
+});
+
+test('connexion refusée, en anglais', async ({ page }) => {
+  await anonyme(page);
+  await page.route('**/api/connexion', (route) =>
+    route.fulfill({ status: 401, json: { cle: 'x', message: 'Incorrect email address or password.' } }),
+  );
+  await page.goto('/connexion');
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByLabel('Email address').fill('agent@minesec.test');
+  await page.getByLabel('Password').fill('faux');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await controler(page, 'connexion-refusee-en');
+});
+
+test('liste et tiroir de filtres', async ({ page }) => {
+  await page.goto('/demonstration/liste');
+  await expect(page.getByRole('row')).toHaveCount(5);
+  await expect(page.getByText('agent@minesec.test')).toBeVisible();
+  await controler(page, 'liste');
+
+  const bouton = page.getByRole('button', { name: 'Filtres' });
+  await bouton.click();
+  const tiroir = page.getByRole('dialog', { name: 'Filtres' });
+  await tiroir.getByLabel('Groupe').selectOption('un');
+  await controler(page, 'filtres');
+  await tiroir.getByRole('button', { name: 'Afficher' }).click();
+  await expect(tiroir).toBeHidden();
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Filtres (1)' })).toBeFocused();
+
+  // Échap ferme sans appliquer ; « Effacer » retire tous les filtres.
+  await page.getByRole('button', { name: 'Filtres (1)' }).click();
+  await expect(tiroir.getByLabel('Groupe')).toHaveValue('un');
+  await tiroir.getByLabel('Nom').fill('introuvable');
+  // Depuis la liste : dans une recherche remplie, Échap vide d'abord le champ.
+  await tiroir.getByLabel('Groupe').press('Escape');
+  await expect(tiroir).toBeHidden();
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Filtres (1)' }).click();
+  await expect(tiroir.getByLabel('Nom')).toHaveValue('');
+  await tiroir.getByRole('button', { name: 'Effacer' }).click();
+  await expect(page.getByRole('row')).toHaveCount(5);
+});
+
+test('formulaire en trois étapes', async ({ page }) => {
+  await page.goto('/demonstration/formulaire');
+  const suivant = page.getByRole('button', { name: 'Enregistrer et continuer' });
+  await expect(page.getByText('agent@minesec.test')).toBeVisible();
+  await controler(page, 'formulaire-1');
+
+  // Champ obligatoire vide : on reste sur l'étape.
+  await suivant.click();
+  await expect(page.getByText('Étape 1 sur 3')).toBeVisible();
+  await page.getByLabel('Nom').fill('Établissement A');
+  await page.getByLabel('Groupe').selectOption('un');
+  await suivant.click();
+
+  await expect(page.getByRole('heading', { name: 'Localisation' })).toBeFocused();
+  await controler(page, 'formulaire-2');
+  await page.getByRole('button', { name: 'Précédent' }).click();
+  await expect(page.getByLabel('Nom')).toHaveValue('Établissement A');
+  await suivant.click();
+  await page.getByLabel('Ville').fill('Ville X');
+  await suivant.click();
+
+  await expect(page.getByText('Étape 3 sur 3')).toBeVisible();
+  await page.getByLabel('Téléphone').fill('600000000');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  await expect(page.getByRole('status')).toContainText('terminées');
+});

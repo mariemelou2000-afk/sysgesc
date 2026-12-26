@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router';
 import { ecrire } from '../api/client';
 import { Champ } from '../composants/Champ';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
+import { Page } from '../composants/Page';
 import { CLE_SESSION } from '../session/useSession';
 
 const LONGUEUR_MINIMALE = 12;
@@ -34,19 +35,17 @@ export function ReinitialiserMotDePasse() {
 
   if (changement.isSuccess) {
     return (
-      <main>
-        <h1>{t('reinitialiser.titre')}</h1>
+      <Page titre={t('reinitialiser.titre')}>
         <p role="status">{t('reinitialiser.fait')}</p>
         <p>
-          <Link to="/connexion">{t('connexion.action')}</Link>
+          <Link className="lien" to="/connexion">{t('connexion.action')}</Link>
         </p>
-      </main>
+      </Page>
     );
   }
 
   return (
-    <main>
-      <h1>{t('reinitialiser.titre')}</h1>
+    <Page titre={t('reinitialiser.titre')}>
       {jeton ? (
         <form onSubmit={envoyer}>
           <MessageErreur erreur={changement.error} />
@@ -76,8 +75,8 @@ export function ReinitialiserMotDePasse() {
         <p role="alert">{t('reinitialiser.lien_incomplet')}</p>
       )}
       <p>
-        <Link to="/mot-de-passe/oublie">{t('reinitialiser.nouveau_lien')}</Link>
+        <Link className="lien" to="/mot-de-passe/oublie">{t('reinitialiser.nouveau_lien')}</Link>
       </p>
-    </main>
+    </Page>
   );
 }
