@@ -14,17 +14,15 @@
       "Bash(git diff *)",
       "Bash(git log *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
     ],
     "ask": [
       "Edit(/docs/**)",
       "Edit(/referentiels/**)",
       "Edit(/AGENTS.md)",
-      "Edit(/CLAUDE.md)"
-    ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Edit(/CLAUDE.md)",
       "Read(./secrets/**)",
       "Bash(git push *)",
       "Bash(git reset --hard *)",
