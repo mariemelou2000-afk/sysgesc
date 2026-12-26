@@ -10,10 +10,12 @@ mot_de_passe:
 code_matricule:
     autre_secteur: "This code is already used by an ownership type of the other sector."
     format: "The code must have exactly {{ limit }} character(s): unaccented capitals or digits."
+    format_variable: "The code must have 1 to {{ limit }} characters: unaccented capitals or digits."
+    inchange: "This code is already the current value."
     pris: "This code is already used."
 referentiel:
     code_format: "Use unaccented capitals, digits and \"_\" between words."
-    code_matricule_verrouille: "The registration number code cannot be changed on this screen."
+    code_matricule_verrouille: "The registration number code is changed on the codes screen."
     code_pris: "This code already exists in the list."
     code_verrouille: "This value can no longer be changed: the item is in use or supplied with the platform."
     commodite_liste: "Give a list if, and only if, the answer is a choice from a list."

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Codification;
 
+use App\Codification\Entity\RegleCodeType;
 use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Referentiel;
 use App\Referentiel\Secteur;
@@ -17,18 +18,18 @@ final readonly class ValidateurCode
     }
 
     /**
-     * @param class-string<Referentiel> $classe
-     * @param int|null                  $id      élément modifié
-     * @param Secteur|null              $secteur pour un ordre : un code se partage au sein d'un secteur seulement
+     * @param class-string<Referentiel|RegleCodeType> $classe
+     * @param int|null                                $id      élément modifié
+     * @param Secteur|null                            $secteur pour un ordre : un code se partage au sein d'un secteur seulement
      *
      * @return string|null clé de traduction du refus
      */
-    public function refus(string $classe, string $code, int $longueur, ?int $id = null, ?Secteur $secteur = null): ?string
+    public function refus(string $classe, string $code, int $minimum, int $maximum, ?int $id = null, ?Secteur $secteur = null): ?string
     {
-        if (1 !== preg_match('/^[A-Z0-9]{'.$longueur.'}$/D', $code)) {
-            return 'code_matricule.format';
+        if (1 !== preg_match('/^[A-Z0-9]{'.$minimum.','.$maximum.'}$/D', $code)) {
+            return $minimum === $maximum ? 'code_matricule.format' : 'code_matricule.format_variable';
         }
-        /** @var list<Referentiel> $homonymes */
+        /** @var list<Referentiel|RegleCodeType> $homonymes */
         $homonymes = $this->em->createQuery("SELECT e FROM $classe e WHERE e.codeMatricule = :code")->setParameter('code', $code)->getResult();
         foreach ($homonymes as $autre) {
             if ($autre->getId() === $id) {

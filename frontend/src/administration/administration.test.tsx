@@ -156,6 +156,10 @@ test("modifier : le code du matricule n'est ni modifiable ni envoyé", async () 
   const appels = serveur({ [`PUT ${API}/specialite/elements/1`]: [200, element(1, 'Couture')] });
   ouvrir('/administration/listes/specialite/1');
   expect(await screen.findByLabelText('Code du matricule')).toHaveAttribute('readonly');
+  expect(screen.getByRole('link', { name: 'Modifier le code du matricule' })).toHaveAttribute(
+    'href',
+    '/administration/codes/specialite/1',
+  );
   expect(await screen.findByLabelText('Commercial')).toBeChecked();
   fireEvent.click(screen.getByLabelText(/^Actif/));
   cliquer('Enregistrer');
@@ -191,4 +195,78 @@ test('un élément utilisé explique pourquoi il ne se supprime pas', async () =
   expect(await screen.findByText(/est utilisé : 3 fois/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
   expect(screen.getByLabelText('Code')).toHaveAttribute('readonly');
+});
+
+const CODES = '/api/admin/codes';
+const code = {
+  id: 1,
+  libelle: 'Bibemi',
+  code_matricule: '1CE',
+  longueur_minimale: 3,
+  longueur_maximale: 3,
+  etablissements: 12,
+  avertissements: [],
+  version: 4,
+};
+
+test('codes du matricule : version, listes, règles et historique', async () => {
+  serveur({
+    [`GET ${CODES}`]: [
+      200,
+      {
+        listes: [{ nom: 'arrondissement', libelle: 'Arrondissements', nombre: 360, sans_code: 2 }],
+        regles: [{ id: 5, libelle: 'Technique : AGRICOLE', code_matricule: 'TA' }],
+        versions: [
+          { numero: 2, commentaire: 'region R : X → Y', auteur: 'admin@minesec.test', cree_le: '2026-12-26T23:30:00+00:00' },
+          { numero: 1, commentaire: null, auteur: null, cree_le: '2026-12-26T10:00:00+00:00' },
+        ],
+      },
+    ],
+  });
+  ouvrir('/administration');
+  fireEvent.click(await screen.findByRole('link', { name: 'Codes du matricule' }));
+
+  expect(await screen.findByText('Sans code : 2')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Technique : AGRICOLE' })).toHaveAttribute(
+    'href',
+    '/administration/codes/regle_code_type/5',
+  );
+  const ligne = screen.getByRole('row', { name: /X → Y/ });
+  // Heure de Douala (UTC+1) : déjà le lendemain.
+  expect(within(ligne).getByText('27/12/2026')).toBeInTheDocument();
+  expect(screen.getByText('Chargement initial')).toBeInTheDocument();
+});
+
+test("modifier un code : refus expliqué, puis version créée et rappel de l'ancien nombre", async () => {
+  let refuser = true;
+  let actuel: object = code;
+  const appels = serveur({
+    [`GET ${CODES}/arrondissement/1`]: () => [200, actuel],
+    [`PUT ${CODES}/arrondissement/1`]: () => {
+      if (refuser) {
+        return [422, { message: 'Certaines informations sont invalides.', violations: [
+          { champ: 'code_matricule', cle: 'x', message: 'Ce code est déjà pris.' },
+        ] }];
+      }
+      actuel = { ...code, code_matricule: '2CB', etablissements: 0, version: 5, avertissements: ['Écart signalé.'] };
+      return [200, actuel];
+    },
+  });
+  ouvrir('/administration/codes/arrondissement/1');
+  expect(await screen.findByText('1CE')).toBeInTheDocument();
+  expect(screen.getByText(/avec ce code : 12/)).toBeInTheDocument();
+
+  const nouveau = screen.getByLabelText('Nouveau code');
+  fireEvent.change(nouveau, { target: { value: '2cb' } });
+  fireEvent.change(screen.getByLabelText('Motif (facultatif)'), { target: { value: ' Correction ' } });
+  cliquer('Enregistrer le nouveau code');
+  expect(await screen.findByText('Ce code est déjà pris.')).toBeInTheDocument();
+  expect(nouveau).toHaveValue('2cb');
+  expect(appels.at(-1)?.donnees).toEqual({ code_matricule: '2CB', commentaire: 'Correction' });
+
+  refuser = false;
+  cliquer('Enregistrer le nouveau code');
+  expect(await screen.findByText(/version 5 créée/)).toHaveTextContent("l'ancienne valeur : 12");
+  expect(await screen.findByText('Écart signalé.')).toBeInTheDocument();
+  expect(nouveau).toHaveValue('');
 });

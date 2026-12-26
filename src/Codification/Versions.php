@@ -21,6 +21,12 @@ final readonly class Versions
     ) {
     }
 
+    /** Numéro de la version en vigueur ; 0 avant tout chargement. */
+    public function courante(): int
+    {
+        return $this->em->getRepository(CodificationVersion::class)->findOneBy([], ['numero' => 'DESC'])?->getNumero() ?? 0;
+    }
+
     /** À appeler dans la transaction qui change les codes ; l'écriture est faite par l'appelant. */
     public function creer(?string $commentaire): CodificationVersion
     {

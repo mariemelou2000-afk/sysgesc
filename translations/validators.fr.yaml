@@ -10,10 +10,12 @@ mot_de_passe:
 code_matricule:
     autre_secteur: "Ce code est déjà utilisé par un ordre de l'autre secteur."
     format: "Le code doit compter exactement {{ limit }} caractère(s) : majuscules sans accent ou chiffres."
+    format_variable: "Le code doit compter de 1 à {{ limit }} caractères : majuscules sans accent ou chiffres."
+    inchange: "Ce code est déjà la valeur actuelle."
     pris: "Ce code est déjà utilisé."
 referentiel:
     code_format: "Utilisez des majuscules sans accent, des chiffres et « _ » entre deux mots."
-    code_matricule_verrouille: "Le code du matricule ne se modifie pas dans cet écran."
+    code_matricule_verrouille: "Le code du matricule se modifie dans l'écran des codes."
     code_pris: "Ce code existe déjà dans la liste."
     code_verrouille: "Cette valeur ne se modifie plus : l'élément est utilisé ou livré avec la plateforme."
     commodite_liste: "Indiquez une liste si, et seulement si, la réponse est un choix dans une liste."

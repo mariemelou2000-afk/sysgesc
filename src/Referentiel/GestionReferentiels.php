@@ -272,7 +272,7 @@ final readonly class GestionReferentiels
 
         // Sur un ordre existant, c'est le secteur qui peut avoir changé.
         $secteur = Ordre::class === $liste->classe && \is_string($valeurs['secteur']) ? Secteur::from($valeurs['secteur']) : null;
-        $cle = $this->codes->refus($liste->classe, $code, (int) $champ->longueur, $element?->getId(), $secteur);
+        $cle = $this->codes->refus($liste->classe, $code, (int) $champ->longueur, (int) $champ->longueur, $element?->getId(), $secteur);
         if (null !== $cle) {
             $this->refuser($refus, null === $element ? "champs.$champ->nom" : 'champs.secteur', $cle, ['{{ limit }}' => (string) $champ->longueur]);
         }

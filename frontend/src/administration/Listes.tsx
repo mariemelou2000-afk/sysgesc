@@ -16,6 +16,11 @@ export function Listes() {
 
   return (
     <Page titre={t('listes.titre')} surtitre={t('titre')} large>
+      <p>
+        <Link className="lien bouton" to="/administration/codes">
+          {t('codes.titre')}
+        </Link>
+      </p>
       <MessageErreur erreur={error} />
       {!data && !error && <p role="status">{t('listes.chargement')}</p>}
       {[...groupes].map(([groupe, listes]) => (

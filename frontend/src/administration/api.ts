@@ -77,6 +77,41 @@ export function useChoix(liste: string) {
   });
 }
 
+export interface ApercuCodes {
+  listes: { nom: string; libelle: string; nombre: number; sans_code: number }[];
+  regles: { id: number; libelle: string; code_matricule: string }[];
+  /** De la plus récente à la plus ancienne. */
+  versions: { numero: number; commentaire: string | null; auteur: string | null; cree_le: string }[];
+}
+
+export interface CodeElement {
+  id: number;
+  libelle: string;
+  code_matricule: string | null;
+  longueur_minimale: number;
+  longueur_maximale: number;
+  /** Établissements immatriculés avec la valeur actuelle (RG-72). */
+  etablissements: number;
+  avertissements: string[];
+  version: number;
+}
+
+export const RACINE_CODES = '/admin/codes';
+// Sous la clé des référentiels : ajouter un élément porteur d'un code crée aussi une version.
+const CLE_CODES = [...CLE_REFERENTIELS, 'codes'];
+
+export function useApercuCodes() {
+  return useQuery({ queryKey: CLE_CODES, queryFn: () => lire<ApercuCodes>(RACINE_CODES) });
+}
+
+export function useCode(liste: string, id: string) {
+  return useQuery({
+    queryKey: [...CLE_CODES, liste, id],
+    queryFn: () => lire<CodeElement>(`${RACINE_CODES}/${liste}/${id}`),
+    gcTime: 0,
+  });
+}
+
 export function useElement(liste: string, id: string | undefined) {
   return useQuery({
     queryKey: [...CLE_REFERENTIELS, liste, 'element', id],

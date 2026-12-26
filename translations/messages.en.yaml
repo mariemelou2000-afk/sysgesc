@@ -1,3 +1,9 @@
+codification:
+    avertissement:
+        arrondissements: "%nombre% subdivision(s) of this division have a code that does not start with '%code%'. The registration number uses the subdivision code: correct them too if needed."
+        departement: "This code does not start with the division code ('%code%')."
+        departements: "%nombre% division(s) of this region have a code that does not start with '%code%'. The registration number uses the subdivision code: correct the subdivisions too if needed."
+        region: "This code does not start with the region code ('%code%')."
 commande:
     langue_inconnue: 'Unknown language: choose fr or en.'
     referentiels:

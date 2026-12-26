@@ -18,6 +18,7 @@ import {
   type Valeur,
 } from './api';
 import { ChoixLien } from './ChoixLien';
+import { texte } from './saisie';
 import './textes';
 
 const CODE_MATRICULE = 'code_matricule';
@@ -122,6 +123,7 @@ function Formulaire({ liste, element }: Proprietes) {
             champ={champ}
             valeur={element?.champs[champ.nom]}
             existant={element !== undefined}
+            adresseCode={`/administration/codes/${liste.nom}/${String(element?.id)}`}
             erreur={erreur(`champs.${champ.nom}`)}
           />
         ))}
@@ -163,11 +165,6 @@ function Formulaire({ liste, element }: Proprietes) {
   );
 }
 
-function texte(donnees: FormData, nom: string): string {
-  const valeur = donnees.get(nom);
-  return typeof valeur === 'string' ? valeur.trim() : '';
-}
-
 function lireChamp(champ: Champ, donnees: FormData) {
   if (champ.type === 'booleen') {
     return donnees.has(champ.nom);
@@ -189,10 +186,11 @@ interface ProprietesChamp {
   champ: Champ;
   valeur: Valeur | undefined;
   existant: boolean;
+  adresseCode: string;
   erreur: string | undefined;
 }
 
-function SaisieChamp({ champ, valeur, existant, erreur }: ProprietesChamp) {
+function SaisieChamp({ champ, valeur, existant, adresseCode, erreur }: ProprietesChamp) {
   const { t } = useTranslation('administration');
   const { nom, libelle, requis } = champ;
   const simple = typeof valeur === 'string' || typeof valeur === 'number' ? String(valeur) : '';
@@ -234,7 +232,7 @@ function SaisieChamp({ champ, valeur, existant, erreur }: ProprietesChamp) {
   }
 
   const estCode = nom === CODE_MATRICULE;
-  return (
+  const saisie = (
     <ChampSaisie
       libelle={libelle}
       name={nom}
@@ -252,6 +250,18 @@ function SaisieChamp({ champ, valeur, existant, erreur }: ProprietesChamp) {
       {...(champ.longueur !== null && { maxLength: champ.longueur })}
       {...(champ.type === 'nombre' && { type: 'number', min: 1, max: 99, inputMode: 'numeric' })}
     />
+  );
+  return estCode && existant ? (
+    <>
+      {saisie}
+      <p>
+        <Link className="lien" to={adresseCode}>
+          {t('codes.modifier')}
+        </Link>
+      </p>
+    </>
+  ) : (
+    saisie
   );
 }
 

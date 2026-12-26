@@ -213,6 +213,24 @@ test.describe('administration des listes', () => {
       '/api/admin/referentiels/arrondissement': { liste, elements, total: 353, page: 1, pages: 15 },
       '/api/admin/referentiels/departement/choix': [{ ...departement, actif: true }],
       '/api/admin/referentiels/arrondissement/elements/3': elements[2],
+      '/api/admin/codes': {
+        listes: [
+          { nom: 'arrondissement', libelle: 'Arrondissements', nombre: 360, sans_code: 2 },
+          { nom: 'cycle', libelle: 'Cycles', nombre: 6, sans_code: 0 },
+        ],
+        regles: [
+          { id: 1, libelle: 'Enseignement technique', code_matricule: 'T' },
+          { id: 2, libelle: 'Enseignement technique : COMMERCIAL + INDUSTRIEL', code_matricule: 'TP' },
+        ],
+        versions: [
+          { numero: 2, commentaire: 'arrondissement 1CE : 1CE → 1CB\nErreur de saisie', auteur: 'admin@minesec.test', cree_le: '2026-12-26T10:00:00+00:00' },
+          { numero: 1, commentaire: 'Chargement initial', auteur: null, cree_le: '2026-12-25T10:00:00+00:00' },
+        ],
+      },
+      '/api/admin/codes/arrondissement/2': {
+        id: 2, libelle: 'Bibemi', code_matricule: '1CE', longueur_minimale: 3, longueur_maximale: 3, etablissements: 12,
+        avertissements: ['Ce code ne commence pas par celui du département (« 1D »).'], version: 2,
+      },
     };
     await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
       route.fulfill({ json: reponses[new URL(route.request().url()).pathname] ?? {} }),
@@ -238,5 +256,17 @@ test.describe('administration des listes', () => {
     await page.goto('/administration/listes/arrondissement/3');
     await expect(page.getByLabel('Département')).toHaveValue('1');
     await controler(page, 'administration-element');
+  });
+
+  test('codes du matricule', async ({ page }) => {
+    await page.goto('/administration/codes');
+    await expect(page.getByRole('row')).toHaveCount(6);
+    await controler(page, 'administration-codes');
+  });
+
+  test('modifier un code', async ({ page }) => {
+    await page.goto('/administration/codes/arrondissement/2');
+    await expect(page.getByLabel('Nouveau code')).toBeVisible();
+    await controler(page, 'administration-code');
   });
 });
