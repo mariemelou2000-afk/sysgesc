@@ -1,4 +1,12 @@
 {
+  "application": {
+    "nom": "MINESEC - Établissements d'enseignement secondaire"
+  },
+  "langue": {
+    "choisir": "Langue d'affichage",
+    "fr": "Français",
+    "en": "English"
+  },
   "accueil": {
     "titre": "Établissements d'enseignement secondaire",
     "ministere": "Ministère des Enseignements Secondaires"

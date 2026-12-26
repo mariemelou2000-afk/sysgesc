@@ -1,0 +1,19 @@
+import type { Langue } from './langue';
+
+const FUSEAU = 'Africa/Douala';
+
+// L'ordre jour/mois/année est le même dans les deux langues (docs/10 §4.1).
+const REGIONS: Record<Langue, string> = { fr: 'fr-FR', en: 'en-GB' };
+
+export function formaterDate(date: Date, langue: Langue): string {
+  return new Intl.DateTimeFormat(REGIONS[langue], {
+    timeZone: FUSEAU,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
+}
+
+export function formaterNombre(nombre: number, langue: Langue): string {
+  return new Intl.NumberFormat(REGIONS[langue]).format(nombre);
+}

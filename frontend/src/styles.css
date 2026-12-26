@@ -8,3 +8,24 @@ body {
 main {
   padding: 1rem;
 }
+
+header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 1rem;
+}
+
+.selecteur-langue button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid #595959;
+  background: #fff;
+  color: #1a1a1a;
+  font: inherit;
+}
+
+.selecteur-langue button[aria-pressed='true'] {
+  background: #1a1a1a;
+  color: #fff;
+}

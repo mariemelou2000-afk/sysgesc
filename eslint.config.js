@@ -19,6 +19,18 @@ export default defineConfig([
   {
     files: ['frontend/src/**/*.tsx'],
     ignores: ['**/*.test.tsx'],
-    ...i18next.configs['flat/recommended'],
+    plugins: { i18next },
+    rules: {
+      // Textes affichés et attributs lus par l'utilisateur ou un lecteur d'écran.
+      'i18next/no-literal-string': [
+        'error',
+        {
+          mode: 'jsx-only',
+          'jsx-attributes': {
+            include: ['alt', 'title', 'placeholder', 'label', 'aria-label', 'aria-description'],
+          },
+        },
+      ],
+    },
   },
 ]);

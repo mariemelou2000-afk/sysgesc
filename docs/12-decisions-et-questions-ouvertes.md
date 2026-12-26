@@ -85,7 +85,7 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 |---|---|---|---|
 | 26/12/2026 | Développement en local (WAMP, `sysgesc.local`) puis **hébergement mutualisé** PHP/MariaDB avec cron et triggers ; racine web gérée par `.htaccess`. Écart avec `AGENTS.md` §3 (« serveur dédié ») et `10` §7. | Choix d'hébergement ; React est construit en local et livré dans `public/`, sans Node sur le serveur | Demandeur |
 | 26/12/2026 | **Pas de CI distante** : les critères « en CI » (US-001, US-004) se vérifient en local, avant chaque commit, avec `composer lint`, `composer test`, `npm run lint`, `npm run typecheck` et `npm test`. | Développement local | Demandeur |
-| 26/12/2026 | Pas de fichier `.env` : valeurs de développement et de test, non secrètes, dans `config/packages/` ; valeurs propres à une machine dans `.env.local`. Sans configuration, l'environnement est `prod`. | Les secrets restent hors du dépôt ; un oubli n'active pas le débogage en ligne | À valider |
+| 26/12/2026 | Pas de fichier `.env` : valeurs de développement et de test, non secrètes, dans `config/packages/` ; valeurs propres à une machine dans `.env.local`. Sans configuration, l'environnement est `prod`. | Les secrets restent hors du dépôt ; un oubli n'active pas le débogage en ligne | Demandeur |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.

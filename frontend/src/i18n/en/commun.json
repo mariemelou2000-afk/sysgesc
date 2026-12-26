@@ -1,4 +1,12 @@
 {
+  "application": {
+    "nom": "MINESEC - Secondary education schools"
+  },
+  "langue": {
+    "choisir": "Display language",
+    "fr": "Français",
+    "en": "English"
+  },
   "accueil": {
     "titre": "Secondary education schools",
     "ministere": "Ministry of Secondary Education"
