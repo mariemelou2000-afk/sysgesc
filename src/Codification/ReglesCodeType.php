@@ -124,6 +124,7 @@ final readonly class ReglesCodeType
         $regle = new RegleCodeType($type, $signature, $code);
         try {
             $this->em->wrapInTransaction(function () use ($regle, $saisie): void {
+                $this->versions->verrouiller();
                 $this->em->persist($regle);
                 $resume = \sprintf('regle_code_type %s : ∅ → %s', self::cle($regle), $regle->codeMatricule);
                 $this->versions->creer(rtrim($resume."\n".trim((string) $saisie->commentaire)));

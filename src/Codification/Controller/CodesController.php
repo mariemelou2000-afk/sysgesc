@@ -38,13 +38,13 @@ final readonly class CodesController
         return new JsonResponse($this->codes->decrire($this->regles->ajouter($saisie)), 201);
     }
 
-    #[Route('/{liste}/{id<\d+>}', name: '_lire', methods: ['GET'])]
+    #[Route('/{liste}/{id<\d{1,9}>}', name: '_lire', methods: ['GET'])]
     public function lire(string $liste, int $id): JsonResponse
     {
         return new JsonResponse($this->codes->decrire($this->codes->trouver($liste, $id)));
     }
 
-    #[Route('/{liste}/{id<\d+>}', name: '_changer', methods: ['PUT'])]
+    #[Route('/{liste}/{id<\d{1,9}>}', name: '_changer', methods: ['PUT'])]
     public function changer(string $liste, int $id, #[MapRequestPayload] ChangementCode $changement): JsonResponse
     {
         $element = $this->codes->trouver($liste, $id);

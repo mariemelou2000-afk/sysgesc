@@ -29,6 +29,7 @@ regle_code_type:
     existe: "A rule already exists for this combination."
     natures_requises: "Choose at least one technical field, or the general rule, but not both."
     sans_natures: "This education type has no technical fields."
+    type_avec_regles: "This choice can no longer be changed: this education type already has registration number code rules."
 classement:
     nature_desactivee: "A deactivated technical field can no longer be added."
     natures_requises: "Choose at least one technical field."

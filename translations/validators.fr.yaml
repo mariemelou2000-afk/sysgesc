@@ -29,6 +29,7 @@ regle_code_type:
     existe: "Il existe déjà une règle pour cette combinaison."
     natures_requises: "Choisissez au moins une nature, ou bien la règle générale, mais pas les deux."
     sans_natures: "Ce type d'enseignement n'a pas de natures techniques."
+    type_avec_regles: "Ce choix ne se modifie plus : ce type d'enseignement a déjà des règles de code du matricule."
 classement:
     nature_desactivee: "Une nature désactivée ne peut plus être ajoutée."
     natures_requises: "Choisissez au moins une nature."

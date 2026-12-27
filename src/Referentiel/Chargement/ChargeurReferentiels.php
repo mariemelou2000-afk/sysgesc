@@ -45,6 +45,9 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final class ChargeurReferentiels
 {
+    /** Repris par l'historique des codes, qui l'affiche dans la langue de l'utilisateur. */
+    public const string COMMENTAIRE_VERSION = 'app:referentiels:charger';
+
     /** @var array<class-string, array<array-key, object>> éléments connus, par classe et par clé */
     private array $connus = [];
     private BilanChargement $bilan;
@@ -66,6 +69,7 @@ final class ChargeurReferentiels
         $this->codesAjoutes = false;
 
         $this->em->wrapInTransaction(function (): void {
+            $this->versions->verrouiller();
             $this->geographie();
             $this->enseignement();
             $this->niveauxEtSpecialites();
@@ -293,7 +297,7 @@ final class ChargeurReferentiels
         if (!$this->codesAjoutes) {
             return;
         }
-        $this->versions->creer('app:referentiels:charger');
+        $this->versions->creer(self::COMMENTAIRE_VERSION);
     }
 
     /** @param class-string<Direction|FamilleNiveau|NatureTechnique|Regime|Zone|RaisonNonFonctionnel> $classe */

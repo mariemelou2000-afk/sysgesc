@@ -166,6 +166,28 @@ final class ReglesCodeTypeTest extends ApiTestCase
         self::assertSame([], $this->sansRegle());
     }
 
+    /** Sinon la règle simple du type deviendrait une règle générale, et RG-14 ne bloquerait plus rien. */
+    public function testLesNaturesDUnTypeAvecReglesNeChangentPlus(): void
+    {
+        $this->preparer();
+        $modifier = function (TypeEnseignement $type, bool $natures): void {
+            $this->envoyer('PUT', '/api/admin/referentiels/type_enseignement/elements/'.$type->getId(), [
+                'code' => $type->getCode(),
+                'libelle_fr' => 'Nouveau libellé',
+                'champs' => ['direction' => $type->direction->getId(), 'familles' => [], 'necessite_natures' => $natures, 'necessite_branche' => false],
+            ]);
+        };
+
+        $modifier($this->technique, false);
+        $this->verifierRefus(['champs.necessite_natures' => 'regle_code_type.type_avec_regles']);
+        // Le reste de la fiche se modifie, et un type sans règle est libre.
+        $modifier($this->technique, true);
+        self::assertResponseIsSuccessful();
+        $modifier($this->general, true);
+        self::assertResponseIsSuccessful();
+        self::assertContains('Nouveau libellé : Agricole', $this->sansRegle());
+    }
+
     private function preparer(): void
     {
         $direction = new Direction('D', 'Direction');

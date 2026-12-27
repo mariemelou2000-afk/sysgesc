@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Codification;
 
 use App\Codification\Entity\CodificationVersion;
+use App\Codification\Entity\SequenceMatricule;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,10 +28,23 @@ final readonly class Versions
         return $this->em->getRepository(CodificationVersion::class)->findOneBy([], ['numero' => 'DESC'])?->getNumero() ?? 0;
     }
 
+    /**
+     * Fait attendre tout autre changement de code jusqu'à la fin de la transaction. À appeler en
+     * premier : la base donne alors les valeurs à jour, et non celles du début de l'attente.
+     *
+     * Le verrou porte sur la ligne de la séquence, qui existe toujours. Verrouiller la dernière
+     * version provoquerait des interblocages, puisque chaque changement en ajoute une.
+     */
+    public function verrouiller(): void
+    {
+        $this->em->getConnection()->executeQuery('SELECT id FROM sequence_matricule WHERE id = ? FOR UPDATE', [SequenceMatricule::ID])->free();
+    }
+
     /** À appeler dans la transaction qui change les codes ; l'écriture est faite par l'appelant. */
     public function creer(?string $commentaire): CodificationVersion
     {
-        // Verrou : deux changements simultanés reçoivent deux numéros successifs.
+        // Deux changements simultanés reçoivent deux numéros successifs.
+        $this->verrouiller();
         $derniere = $this->em->createQuery('SELECT v FROM '.CodificationVersion::class.' v ORDER BY v.numero DESC')
             ->setMaxResults(1)
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)

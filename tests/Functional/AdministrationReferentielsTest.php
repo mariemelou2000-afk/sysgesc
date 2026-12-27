@@ -8,7 +8,9 @@ use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
 use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\RegleCodeType;
+use App\Commun\Erreur\ErreurMetier;
 use App\Referentiel\Catalogue\Catalogue;
+use App\Referentiel\Dto\SaisieElement;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Departement;
 use App\Referentiel\Entity\Direction;
@@ -20,6 +22,7 @@ use App\Referentiel\Entity\Specialite;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\Zone;
+use App\Referentiel\GestionReferentiels;
 use App\Referentiel\Secteur;
 use App\Tests\ApiTestCase;
 use App\Utilisateur\Role;
@@ -256,6 +259,31 @@ final class AdministrationReferentielsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(201);
         self::assertNull($this->champs()['code_matricule']);
         self::assertSame(1, $this->em()->getRepository(CodificationVersion::class)->count());
+    }
+
+    /** @param array<string, mixed> $saisie */
+    #[TestWith([['code' => 'A', 'libelle_fr' => 'A', 'champs' => null]])]
+    #[TestWith([['code' => ['A'], 'libelle_fr' => 'A']])]
+    #[TestWith([['code' => 'A', 'libelle_fr' => 12]])]
+    public function testUnContenuIllisibleEstUneDemandeInvalide(array $saisie): void
+    {
+        $this->administrer();
+        $this->envoyer('POST', self::ADRESSE.'/zone/elements', $saisie);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame('erreur.requete_invalide', $this->corps()['cle']);
+    }
+
+    /** Un autre administrateur vient de donner ce code à un ordre du secteur opposé. */
+    public function testLeSecteurDUnOrdreEstRecontroleAvantLEcriture(): void
+    {
+        $prive = new Ordre('PRIVE', 'Privé', null, Secteur::Prive, '2');
+        $public = new Ordre('PUBLIC', 'Public', null, Secteur::Public, '1');
+        $this->ajouter($prive, $public);
+        $this->em()->getConnection()->executeStatement("UPDATE ordre SET code_matricule = '1' WHERE code = 'PRIVE'");
+        $liste = self::getContainer()->get(Catalogue::class)->liste('ordre');
+
+        $this->expectExceptionObject(new ErreurMetier('erreur.conflit', statut: 409));
+        self::getContainer()->get(GestionReferentiels::class)->modifier($liste, $prive, new SaisieElement('PRIVE', 'Privé', champs: ['secteur' => 'PRIVE']));
     }
 
     public function testUnCodeDOrdreNeSePartagePasEntreSecteurs(): void

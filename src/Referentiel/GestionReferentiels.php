@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Referentiel;
 
+use App\Codification\Entity\RegleCodeType;
 use App\Codification\ValidateurCode;
 use App\Codification\Versions;
 use App\Commun\Erreur\ErreurMetier;
@@ -17,6 +18,7 @@ use App\Referentiel\Entity\OptionNiveau;
 use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Referentiel;
 use App\Referentiel\Entity\StatutEtablissement;
+use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Usage\Usages;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
@@ -56,6 +58,7 @@ final readonly class GestionReferentiels
         $element = $classe->newInstanceArgs($arguments);
 
         $this->enregistrer(function () use ($liste, $element, $saisie, $valeurs): void {
+            $this->verrouillerCodes($liste, null, $valeurs);
             $this->remplir($liste, $element, $saisie, $valeurs);
             $element->setRang($this->dernierRang($liste, $element) + 1);
             $this->em->persist($element);
@@ -72,6 +75,7 @@ final readonly class GestionReferentiels
         $valeurs = $this->controler($liste, $saisie, $element);
 
         $this->enregistrer(function () use ($liste, $element, $saisie, $valeurs): void {
+            $this->verrouillerCodes($liste, $element, $valeurs);
             $portee = $this->portee($liste, $element);
             $this->remplir($liste, $element, $saisie, $valeurs);
             if ($portee !== $this->portee($liste, $element)) {
@@ -118,6 +122,33 @@ final readonly class GestionReferentiels
                 $voisin->setRang($rangs[$i]);
             }
         });
+    }
+
+    /**
+     * Attend la fin de tout autre changement de code. La base ne garantit pas qu'un code d'ordre
+     * reste dans un seul secteur : ce contrôle est refait ici, sur les valeurs à jour.
+     *
+     * @param array<string, mixed> $valeurs
+     */
+    private function verrouillerCodes(Definition $liste, ?Referentiel $element, array $valeurs): void
+    {
+        $ordre = Ordre::class === $liste->classe;
+        // Une modification ne touche au code que par le secteur d'un ordre.
+        if (!isset($liste->champs[Champ::CODE_MATRICULE]) || (null !== $element && !$ordre)) {
+            return;
+        }
+        $this->versions->verrouiller();
+        if (!$ordre) {
+            return; // La base garantit l'unicité des autres codes.
+        }
+        if (null !== $element) {
+            $this->em->refresh($element);
+        }
+        $refus = new ConstraintViolationList();
+        $this->controlerCodeMatricule($liste, $element, $valeurs, $refus);
+        if ($refus->count() > 0) {
+            throw new ErreurMetier('erreur.conflit', statut: 409);
+        }
     }
 
     /** @param \Closure(): mixed $ecriture */
@@ -212,6 +243,12 @@ final readonly class GestionReferentiels
             if (null !== $cle) {
                 $this->refuser($refus, "champs.$champ->nom", $cle, ['{{ limit }}' => (string) $champ->longueur]);
                 continue;
+            }
+            // Sa règle simple deviendrait une règle générale, valable pour toutes les natures (RG-14).
+            if ($element instanceof TypeEnseignement && 'necessite_natures' === $champ->nom && $valeur !== $actuelle
+                && null !== $this->em->getRepository(RegleCodeType::class)->findOneBy(['typeEnseignement' => $element])
+            ) {
+                $this->refuser($refus, "champs.$champ->nom", 'regle_code_type.type_avec_regles');
             }
             // Le nom de la liste fait partie de la clé d'un choix, comme son code.
             if ($verrouille && $element instanceof ListeDiverse && 'liste' === $champ->nom && $valeur !== $actuelle) {

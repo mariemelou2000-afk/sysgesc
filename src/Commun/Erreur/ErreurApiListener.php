@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Serializer\Exception\UnexpectedValueException;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -54,6 +55,8 @@ final readonly class ErreurApiListener
         $statut = match (true) {
             $erreur instanceof HttpExceptionInterface => $erreur->getStatusCode(),
             null !== $violations => 422,
+            // Contenu reçu impossible à lire. En lecture, ce serait notre réponse qui est fautive : 500.
+            $erreur instanceof UnexpectedValueException && !$requete->isMethodSafe() => 400,
             default => 500,
         };
 

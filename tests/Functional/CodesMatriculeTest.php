@@ -7,8 +7,10 @@ namespace App\Tests\Functional;
 use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
 use App\Codification\CompteurEtablissements;
+use App\Codification\Dto\ChangementCode;
 use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\RegleCodeType;
+use App\Codification\GestionCodes;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\Departement;
@@ -204,12 +206,45 @@ final class CodesMatriculeTest extends ApiTestCase
         self::assertSame(['agent@minesec.test'], array_column($versions, 'auteur'));
     }
 
+    /** RG-93 : l'historique ne montre pas les noms techniques ; le motif saisi reste tel quel (RG-95). */
+    #[TestWith(['fr', 'Régions R : X → Y', "Code du type d'enseignement T", 'Chargement des listes de référence', 'Zones : Z'])]
+    #[TestWith(['en', 'Regions R : X → Y', 'Education type code T', 'Loading of the reference lists', 'Areas : Z'])]
+    public function testHistoriqueDansLaLangue(string $langue, string $region, string $regle, string $chargement, string $ajout): void
+    {
+        $this->administrer();
+        $this->envoyer('PUT', '/api/session/langue', ['langue' => $langue]);
+        foreach (["region R : X → Y\nregion mal saisie", 'regle_code_type T : T1 → Q', 'app:referentiels:charger', 'zone : Z', 'inconnu : Z', null] as $i => $commentaire) {
+            $this->em()->persist(new CodificationVersion($i + 1, $commentaire, null, new \DateTimeImmutable()));
+        }
+        $this->em()->flush();
+
+        $this->client->request('GET', self::ADRESSE);
+        self::assertSame(
+            [null, 'inconnu : Z', $ajout, $chargement, $regle.' : T1 → Q', "$region\nregion mal saisie"],
+            array_column((array) $this->corps()['versions'], 'commentaire'),
+        );
+    }
+
+    /** Deux administrateurs en même temps : le journal reçoit la vraie ancienne valeur. */
+    public function testAncienneValeurRelueAvantLEcriture(): void
+    {
+        $this->ajouter($region = new Region('R', 'Région', null, 'X'));
+        $this->em()->getConnection()->executeStatement("UPDATE region SET code_matricule = 'Y' WHERE id = ?", [$region->getId()]);
+        self::assertSame('X', $region->codeMatricule);
+
+        self::getContainer()->get(GestionCodes::class)->changer($region, new ChangementCode('Z'));
+
+        self::assertSame('region R : Y → Z', $this->em()->getRepository(CodificationVersion::class)->findOneBy([])?->getCommentaire());
+        $entree = $this->em()->getRepository(JournalAudit::class)->findOneBy(['entite' => 'region', 'action' => ActionAudit::Modification]);
+        self::assertSame(['code_matricule' => 'Y'], $entree?->getAvant());
+    }
+
     public function testListeSansCodeOuElementInconnu(): void
     {
         $this->administrer();
         $this->ajouter($zone = new Zone('Z', 'Zone'));
 
-        foreach (["/zone/{$zone->getId()}", '/region/999999', '/regle_code_type/999999', '/utilisateur/1'] as $adresse) {
+        foreach (["/zone/{$zone->getId()}", '/region/999999', '/region/99999999999999999999', '/regle_code_type/999999', '/utilisateur/1'] as $adresse) {
             $this->client->request('GET', self::ADRESSE.$adresse);
             self::assertResponseStatusCodeSame(404, $adresse);
         }

@@ -11,6 +11,7 @@ use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Langue\Libelleur;
 use App\Referentiel\Catalogue\Catalogue;
 use App\Referentiel\Catalogue\Champ;
+use App\Referentiel\Chargement\ChargeurReferentiels;
 use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Referentiel;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -60,9 +61,9 @@ final readonly class GestionCodes
 
         return [
             'listes' => $listes,
-            'versions' => array_map(static fn (CodificationVersion $v): array => [
+            'versions' => array_map(fn (CodificationVersion $v): array => [
                 'numero' => $v->getNumero(),
-                'commentaire' => $v->getCommentaire(),
+                'commentaire' => $this->presenter($v->getCommentaire()),
                 'auteur' => $v->getCreePar()?->getEmail(),
                 'cree_le' => $v->getCreeLe()->format(\DATE_ATOM),
             ], $versions),
@@ -101,11 +102,28 @@ final readonly class GestionCodes
 
     public function changer(Referentiel|RegleCodeType $element, ChangementCode $changement): void
     {
+        try {
+            $this->em->wrapInTransaction(function () use ($element, $changement): void {
+                // Un autre administrateur a pu changer ce code depuis la lecture : le journal doit
+                // recevoir la vraie ancienne valeur, et l'unicité se contrôler sur l'état actuel.
+                $this->versions->verrouiller();
+                $this->em->refresh($element);
+                $this->ecrire($element, $changement);
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Même code donné ailleurs, par un ajout dans la liste.
+            throw new ErreurMetier('erreur.conflit', statut: 409);
+        }
+    }
+
+    private function ecrire(Referentiel|RegleCodeType $element, ChangementCode $changement): void
+    {
         $nouveau = trim($changement->codeMatricule);
         $ancien = $this->code($element);
+        $meta = $this->em->getClassMetadata($element::class);
         [$minimum, $maximum] = $this->longueurs($element);
         /** @var class-string<Referentiel|RegleCodeType> $classe */
-        $classe = $this->em->getClassMetadata($element::class)->getName();
+        $classe = $meta->getName();
         $refus = $nouveau === $ancien ? 'code_matricule.inchange' : $this->validateur->refus(
             $classe,
             $nouveau,
@@ -119,20 +137,29 @@ final readonly class GestionCodes
             throw new ValidationFailedException($changement, new ConstraintViolationList([new ConstraintViolation($message, $refus, [], null, 'codeMatricule', $nouveau)]));
         }
 
-        try {
-            $this->em->wrapInTransaction(function () use ($element, $ancien, $nouveau, $changement): void {
-                $meta = $this->em->getClassMetadata($element::class);
-                $meta->setFieldValue($element, 'codeMatricule', $nouveau);
-                $code = $element instanceof RegleCodeType
-                    ? ReglesCodeType::cle($element)
-                    : $element->getCode();
-                $resume = \sprintf('%s %s : %s → %s', $meta->getTableName(), $code, $ancien ?? '∅', $nouveau);
-                $this->versions->creer(rtrim($resume."\n".trim((string) $changement->commentaire)));
-            });
-        } catch (UniqueConstraintViolationException) {
-            // Contrôlé avant l'écriture : un autre administrateur vient de prendre ce code.
-            throw new ErreurMetier('erreur.conflit', statut: 409);
+        $meta->setFieldValue($element, 'codeMatricule', $nouveau);
+        $code = $element instanceof RegleCodeType ? ReglesCodeType::cle($element) : $element->getCode();
+        $resume = \sprintf('%s %s : %s → %s', $meta->getTableName(), $code, $ancien ?? '∅', $nouveau);
+        $this->versions->creer(rtrim($resume."\n".trim((string) $changement->commentaire)));
+    }
+
+    /**
+     * La première ligne est écrite par la plateforme et commence par le nom technique de la liste
+     * ou de la commande : il est remplacé par son libellé. La suite est le motif saisi (RG-95).
+     */
+    private function presenter(?string $commentaire): ?string
+    {
+        if (null === $commentaire || 1 !== preg_match('/^[a-z_:]+(?=\s|$)/', $commentaire, $trouve)) {
+            return $commentaire;
         }
+        $cle = match ($trouve[0]) {
+            self::REGLES => 'codification.historique.regle',
+            ChargeurReferentiels::COMMENTAIRE_VERSION => 'codification.historique.chargement',
+            default => 'referentiel.liste.'.$trouve[0],
+        };
+        $libelle = $this->traducteur->trans($cle);
+
+        return $libelle === $cle ? $commentaire : $libelle.substr($commentaire, \strlen($trouve[0]));
     }
 
     private function code(Referentiel|RegleCodeType $element): ?string
