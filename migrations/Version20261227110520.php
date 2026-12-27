@@ -45,6 +45,7 @@ final class Version20261227110520 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        $this->addSql('ALTER TABLE utilisateur DROP FOREIGN KEY FK_1D1C63B3EC4A74AB');
         $this->addSql('ALTER TABLE perimetre_utilisateur DROP FOREIGN KEY FK_F03FFAF3FB88E14F');
         $this->addSql('ALTER TABLE perimetre_utilisateur DROP FOREIGN KEY FK_F03FFAF3AF73D997');
         $this->addSql('ALTER TABLE perimetre_utilisateur DROP FOREIGN KEY FK_F03FFAF39DDF9A9E');
@@ -52,7 +53,6 @@ final class Version20261227110520 extends AbstractMigration
         $this->addSql('ALTER TABLE unite_organisationnelle DROP FOREIGN KEY FK_86C3C7D3AF73D997');
         $this->addSql('DROP TABLE perimetre_utilisateur');
         $this->addSql('DROP TABLE unite_organisationnelle');
-        $this->addSql('ALTER TABLE utilisateur DROP FOREIGN KEY FK_1D1C63B3EC4A74AB');
         $this->addSql('ALTER TABLE utilisateur DROP FOREIGN KEY FK_1D1C63B3FC29C013');
         $this->addSql('DROP INDEX UNIQ_1D1C63B3FF631228 ON utilisateur');
         $this->addSql('DROP INDEX IDX_1D1C63B3EC4A74AB ON utilisateur');
