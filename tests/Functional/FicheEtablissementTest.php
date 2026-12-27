@@ -153,6 +153,8 @@ final class FicheEtablissementTest extends ApiTestCase
         $autre = $this->idDe(RaisonNonFonctionnel::class, 'AUTRE');
         $this->envoyer('POST', self::ADRESSE, $statut('NON_FONCTIONNEL', ['depuis' => '2024-02-30', 'raison' => $autre]));
         $this->verifierRefus(['statut.depuis' => 'date.invalide', 'statut.raison_autre' => 'referentiel.requis']);
+        $this->envoyer('POST', self::ADRESSE, $statut('NON_FONCTIONNEL', ['raison' => $autre, 'raison_autre' => str_repeat('a', 501)]));
+        $this->verifierRefus(['statut.raison_autre' => 'referentiel.trop_long']);
         $this->envoyer('POST', self::ADRESSE, $statut('NON_FONCTIONNEL', ['depuis' => '2024-02-28', 'raison' => $autre, 'raison_autre' => 'Inondation']));
         self::assertResponseStatusCodeSame(201);
         self::assertSame(['2024-02-28', 'AUTRE', 'Inondation'], [$this->lu('statut.depuis'), $this->lu('statut.raison.code'), $this->lu('statut.raison_autre')]);
