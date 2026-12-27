@@ -15,6 +15,9 @@
         "doctrine/doctrine-bundle": "^2.19",
         "doctrine/doctrine-migrations-bundle": "^3.7",
         "doctrine/orm": "^3.8",
+        "phpdocumentor/type-resolver": "^2.1",
+        "phpoffice/phpspreadsheet": "^5.14",
+        "phpstan/phpdoc-parser": "^2.6",
         "symfony/asset": "^7.4",
         "symfony/console": "^7.4",
         "symfony/doctrine-messenger": "^7.4",
@@ -67,7 +70,7 @@
         "serveur": [
             "Composer\\Config::disableProcessTimeout",
             "@putenv APP_ENV=dev",
-            "@php -S localhost:8000 -t public"
+            "@php -d upload_max_filesize=20M -d post_max_size=25M -S localhost:8000 -t public"
         ],
         "format": "@php vendor/bin/php-cs-fixer fix"
     },

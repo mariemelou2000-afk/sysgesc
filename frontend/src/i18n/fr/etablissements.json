@@ -1,0 +1,205 @@
+{
+  "titre": "Établissements",
+  "chargement": "Chargement…",
+  "choisir": "Choisir…",
+  "a_completer": "À compléter plus tard",
+  "annuler": "Annuler",
+  "enregistrer": "Enregistrer",
+  "actes": {
+    "CREATION": "Arrêté de création",
+    "EXTENSION": "Arrêté d'extension",
+    "OUVERTURE": "Arrêté d'ouverture",
+    "a_appliquer": "Effet à appliquer",
+    "ajouter_extension": "Ajouter une extension",
+    "avant_creation": "La date de cette extension précède celle de l'arrêté de création. Vérifiez-la.",
+    "explication": "La référence et la date vont ensemble. Un acte peut être complété plus tard.",
+    "piece_desactivee": "L'envoi d'un fichier n'est pas proposé ici : ce type de pièce est désactivé. Un super-administrateur peut le réactiver.",
+    "piece_seule": "Le fichier est conservé. L'arrêté sera enregistré quand sa référence et sa date seront saisies.",
+    "reference_date": "{{reference}}, du {{date}}",
+    "retirer": "Retirer cette extension"
+  },
+  "champ": {
+    "adresse": "Adresse",
+    "arrondissement": "Arrondissement",
+    "branche": "Branche",
+    "chefferie": "Chefferie",
+    "cycle": "Cycles",
+    "date_acte": "Date de l'arrêté",
+    "departement": "Département",
+    "direction": "Direction",
+    "email": "Adresse électronique",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "matricule": "Matricule",
+    "mode_fonctionnement": "Mode de fonctionnement",
+    "natures": "Natures techniques",
+    "nom": "Nom de l'établissement",
+    "objet": "Objet (facultatif)",
+    "ordre": "Ordre",
+    "raison": "Raison",
+    "raison_autre": "Précisez la raison",
+    "reference": "Référence",
+    "regime": "Régime",
+    "region": "Région",
+    "site_web": "Site web",
+    "sous_systeme": "Sous-système",
+    "statut": "Statut",
+    "statut_depuis": "Depuis le",
+    "superficie_m2": "Superficie (m²)",
+    "telephone": "Téléphone",
+    "titre_propriete": "Titre de propriété",
+    "type_enseignement": "Type d'enseignement",
+    "type_extension": "Type d'extension",
+    "ville": "Ville",
+    "zone": "Zone"
+  },
+  "chefs": {
+    "ajouter": "Ajouter un chef d'établissement",
+    "date_prise_fonction": "Date de prise de fonction",
+    "depuis": "Depuis le {{date}}",
+    "en_cours": "En fonction",
+    "explication": "Un nouveau chef s'ajoute à l'historique : les précédents sont conservés.",
+    "nom": "Nom et prénom",
+    "nouveau": "Nouveau chef d'établissement"
+  },
+  "contacts": {
+    "site_web_aide": "Adresse complète, par exemple https://www.lycee.cm."
+  },
+  "dossier": {
+    "A_VALIDER": "À valider",
+    "BROUILLON": "Brouillon",
+    "INCOMPLET": "Incomplet",
+    "REJETE": "Rejeté",
+    "VALIDE": "Validé"
+  },
+  "export": {
+    "csv": "Exporter en CSV",
+    "excel": "Exporter en Excel",
+    "excel_limite": "L'export Excel est limité à {{maximum}} établissements. Ajoutez des filtres pour l'utiliser.",
+    "explication": "Le fichier contient les établissements trouvés avec vos filtres.",
+    "titre": "Exporter la liste"
+  },
+  "fiche": {
+    "donnees_reservees": "Votre compte n'a pas accès à ces informations.",
+    "lecture_seule": "Vous pouvez consulter cette fiche, sans modifier cette rubrique.",
+    "modifiee": "Modifiée le {{date}}",
+    "modifier": "Modifier",
+    "modifier_rubrique": "Modifier : {{rubrique}}",
+    "retour_fiche": "Retour à la fiche",
+    "retour_liste": "Retour à la liste",
+    "sans_matricule": "Pas encore immatriculé"
+  },
+  "fondateur": {
+    "F": "Féminin",
+    "M": "Masculin",
+    "MORALE": "Une personne morale",
+    "PHYSIQUE": "Une personne physique",
+    "email_groupe": "Adresse électronique du groupe",
+    "nom": "Nom et prénom",
+    "profession": "Profession",
+    "raison_sociale": "Raison sociale",
+    "representant_legal": "Représentant légal",
+    "sexe": "Sexe",
+    "telephone_groupe": "Téléphone du groupe",
+    "type_aide": "Pour un établissement public, choisissez une personne morale.",
+    "type_personne": "Le fondateur est"
+  },
+  "identite": {
+    "natures_aide": "Une ou plusieurs.",
+    "type_deduit": "Type d'enseignement : {{type}}"
+  },
+  "liste": {
+    "ajouter": "Nouvel établissement",
+    "non_renseigne": "Non renseigné",
+    "recherche": "Nom ou matricule",
+    "resultats": "Établissements trouvés : {{nombre}}",
+    "tous": "Tous",
+    "vide": "Aucun établissement ne correspond."
+  },
+  "localisation": {
+    "chefferie_aide": "Chefferie de 3e degré ou quartier.",
+    "homonymes": "Un établissement du même nom existe déjà dans cet arrondissement. Vérifiez qu'il ne s'agit pas d'un doublon.",
+    "recherche": "Trouver un arrondissement",
+    "recherche_aide": "Tapez son nom : la région et le département se remplissent.",
+    "tous_arrondissements": "Tous les arrondissements",
+    "tous_departements": "Tous les départements",
+    "toutes_regions": "Toutes les régions",
+    "trop": "Arrondissements trouvés : {{nombre}}. Précisez le nom pour les voir tous.",
+    "trouves": "Arrondissements trouvés : {{nombre}}"
+  },
+  "message": {
+    "enregistre": "Modifications enregistrées.",
+    "supprime": "Fiche supprimée.",
+    "inchange": "Aucun changement à enregistrer."
+  },
+  "nouveau": {
+    "explication": "Chaque étape est enregistrée : vous pouvez vous arrêter et compléter la fiche plus tard.",
+    "terminer": "Enregistrer et voir la fiche",
+    "titre": "Nouvel établissement"
+  },
+  "pieces": {
+    "ajouter": "Ajouter un fichier : {{type}}",
+    "bouton_ajouter": "Ajouter un fichier",
+    "bouton_remplacer": "Remplacer",
+    "envoi": "Envoi du fichier…",
+    "formats": "Fichiers acceptés : PDF (20 Mo au plus), photo JPEG ou PNG.",
+    "recue": "Fichier enregistré : {{nom}}",
+    "remplacer": "Remplacer : {{nom}}"
+  },
+  "position": {
+    "a_valider": "Position à valider",
+    "carte": "Carte",
+    "carte_absente": "La carte n'a pas pu être chargée. Vous pouvez saisir les coordonnées.",
+    "coordonnees": "Latitude {{latitude}}, longitude {{longitude}}",
+    "courante": "Position validée",
+    "exemple": "Par exemple {{valeur}}.",
+    "explication": "Touchez l'emplacement de l'établissement sur la carte, ou saisissez ses coordonnées. Un agent validera la position.",
+    "explication_agent": "Touchez l'emplacement de l'établissement sur la carte, ou saisissez ses coordonnées.",
+    "historique": "Historique des positions",
+    "ma_position": "Utiliser ma position",
+    "motif": "Motif : {{motif}}",
+    "motif_aide": "L'auteur de la proposition pourra le lire.",
+    "motif_rejet": "Motif du rejet",
+    "recherche_echec": "Votre position n'est pas disponible. Autorisez la localisation dans votre navigateur, ou utilisez la carte.",
+    "recherche_en_cours": "Recherche de votre position…",
+    "rejeter": "Rejeter la position",
+    "source": {
+      "AGENT": "Saisie par un agent",
+      "ETABLISSEMENT": "Proposée par l'établissement"
+    },
+    "statut": {
+      "EN_ATTENTE": "À valider",
+      "REJETEE": "Rejetée",
+      "VALIDEE": "Validée"
+    },
+    "valider": "Valider la position",
+    "valider_maintenant": "Valider cette position maintenant",
+    "zoom_moins": "Réduire la carte",
+    "zoom_plus": "Agrandir la carte"
+  },
+  "profil": {
+    "titre_aide": "Référence du titre foncier ou du bail."
+  },
+  "rubrique": {
+    "actes": "Actes",
+    "chefs": "Chefs d'établissement",
+    "contacts": "Contacts",
+    "fondateur": "Fondateur",
+    "identite": "Identité",
+    "localisation": "Localisation",
+    "pieces": "Pièces jointes",
+    "position": "Position GPS",
+    "profil": "Profil d'immatriculation",
+    "statut": "Statut"
+  },
+  "statut": {
+    "depuis": "Depuis le {{date}}"
+  },
+  "suppression": {
+    "confirmer": "Supprimer cette fiche",
+    "demander": "Supprimer la fiche",
+    "explication": "Réservé aux fiches créées par erreur, par exemple un doublon. Ce n'est plus possible une fois le matricule attribué.",
+    "question": "« {{nom}} » n'apparaîtra plus dans la plateforme. Vous ne pourrez pas annuler.",
+    "titre": "Fiche créée par erreur"
+  }
+}

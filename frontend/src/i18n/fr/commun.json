@@ -1,4 +1,5 @@
 {
+  "non_renseigne": "Non renseigné",
   "application": {
     "nom": "MINESEC - Établissements d'enseignement secondaire",
     "sigle": "MINESEC"
@@ -73,7 +74,8 @@
     "contenu": "Aller au contenu",
     "formulaire": "Formulaire",
     "liste": "Liste",
-    "principale": "Navigation principale"
+    "principale": "Navigation principale",
+    "etablissements": "Établissements"
   },
   "notifications": {
     "non_lues": "Notifications non lues : {{nombre}}",

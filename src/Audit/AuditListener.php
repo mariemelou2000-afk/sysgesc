@@ -33,11 +33,15 @@ final class AuditListener
     /** @var \WeakMap<object, array{string, array<string, mixed>}> identifiant et état avant suppression */
     private \WeakMap $supprimees;
 
+    /** @var \WeakMap<object, array{array<string, mixed>, array<string, mixed>}> liaisons à joindre à la modification qui suit */
+    private \WeakMap $liaisons;
+
     public function __construct(
         private readonly ContexteAudit $contexte,
         private readonly ClockInterface $horloge,
     ) {
         $this->supprimees = new \WeakMap();
+        $this->liaisons = new \WeakMap();
     }
 
     public function onFlush(OnFlushEventArgs $evenement): void
@@ -75,7 +79,8 @@ final class AuditListener
 
         $etat = new EtatEntite($em);
         $meta = $em->getClassMetadata($entite::class);
-        $avant = $apres = [];
+        [$avant, $apres] = $this->liaisons[$entite] ?? [[], []];
+        unset($this->liaisons[$entite]);
         foreach ($em->getUnitOfWork()->getEntityChangeSet($entite) as $champ => $changement) {
             if ($changement instanceof PersistentCollection) {
                 continue; // Voir journaliserLiaisons().
@@ -103,7 +108,8 @@ final class AuditListener
 
     /**
      * Ajouts et retraits dans une relation plusieurs-à-plusieurs d'une entité existante.
-     * Doctrine n'émet aucun événement pendant leur écriture : l'entrée est ajoutée au même flush.
+     * Doctrine n'émet aucun événement pendant leur écriture : elles rejoignent l'entrée de l'entité si elle
+     * change aussi, sinon une entrée est ajoutée au même flush.
      */
     private function journaliserLiaisons(EntityManagerInterface $em, EtatEntite $etat): void
     {
@@ -136,7 +142,13 @@ final class AuditListener
         }
 
         foreach ($changements as [$proprietaire, $champ, $avant, $apres]) {
-            if ($avant !== $apres) {
+            if ($avant === $apres) {
+                continue;
+            }
+            if ($uow->isScheduledForUpdate($proprietaire)) {
+                [$dejaAvant, $dejaApres] = $this->liaisons[$proprietaire] ?? [[], []];
+                $this->liaisons[$proprietaire] = [[...$dejaAvant, $champ => $avant], [...$dejaApres, $champ => $apres]];
+            } else {
                 $entree = $this->entree($em, ActionAudit::Modification, $proprietaire, $etat->identifiant($proprietaire), [$champ => $avant], [$champ => $apres]);
                 $em->persist($entree);
                 $uow->computeChangeSet($em->getClassMetadata(JournalAudit::class), $entree);

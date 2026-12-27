@@ -72,6 +72,33 @@ const administration: RouteObject = {
   ],
 };
 
+const etablissements: RouteObject[] = [
+  {
+    path: '/etablissements',
+    lazy: async () => ({
+      Component: (await import('../etablissements/Etablissements')).Etablissements,
+    }),
+  },
+  {
+    path: '/etablissements/nouveau',
+    lazy: async () => ({
+      Component: (await import('../etablissements/NouvelEtablissement')).NouvelEtablissement,
+    }),
+  },
+  {
+    path: '/etablissements/:id',
+    lazy: async () => ({
+      Component: (await import('../etablissements/FicheEtablissement')).FicheEtablissement,
+    }),
+  },
+  {
+    path: '/etablissements/:id/modifier/:rubrique',
+    lazy: async () => ({
+      Component: (await import('../etablissements/ModifierRubrique')).ModifierRubrique,
+    }),
+  },
+];
+
 const comptes: RouteObject[] = [
   {
     path: '/notifications',
@@ -106,6 +133,7 @@ export const routes: RouteObject[] = [
       { path: '/mot-de-passe/oublie', element: <MotDePasseOublie /> },
       { path: '/mot-de-passe/reinitialiser', element: <ReinitialiserMotDePasse /> },
       administration,
+      ...etablissements,
       ...comptes,
       ...demonstration,
       { path: '*', element: <Accueil /> },

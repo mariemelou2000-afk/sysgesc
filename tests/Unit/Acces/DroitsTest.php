@@ -35,6 +35,7 @@ final class DroitsTest extends TestCase
         'etablissement.voir' => 'SDRACE',
         'etablissement.creer' => 'SDRA',
         'etablissement.modifier' => 'SDRAE',
+        'etablissement.supprimer' => 'SDR',
         'etablissement.exporter' => 'SDRAC',
         'immatriculation.soumettre' => 'SDRA',
         'immatriculation.valider' => 'SDR',

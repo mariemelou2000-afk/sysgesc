@@ -582,6 +582,67 @@ legend {
   margin-top: 2rem;
 }
 
+/* --- Résultats d'une recherche dans un formulaire --- */
+
+.propositions {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.propositions button {
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  text-align: left;
+}
+
+/* --- Fiche en lecture --- */
+
+.titre-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.titre-section h2 {
+  margin: 0;
+}
+
+.definitions dd p {
+  margin: 0;
+}
+
+.definitions {
+  margin: 0.5rem 0 0;
+  padding: 0 1rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+}
+
+.definitions > div {
+  padding: 0.5rem 0;
+}
+
+.definitions > div + div {
+  border-top: 1px solid var(--couleur-trait);
+}
+
+.definitions dt {
+  color: var(--couleur-discret);
+}
+
+.definitions dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 /* --- Administration --- */
 
 .banniere {
@@ -601,6 +662,77 @@ aside.banniere {
 
 section + section {
   margin-top: 2rem;
+}
+
+.choix-fichier {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding: 0 1rem;
+  border: 1px solid var(--couleur-principale);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  color: var(--couleur-principale);
+}
+
+.choix-fichier input {
+  position: absolute;
+  /* Bordure comprise : toute la surface visible est tactile. */
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choix-fichier:focus-within {
+  outline: 3px solid var(--couleur-principale);
+  outline-offset: 2px;
+}
+
+.choix-fichier[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+.piece {
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+}
+
+.piece .lien {
+  overflow-wrap: anywhere;
+}
+
+/* Leaflet empile ses calques très haut : isolés, ils passent sous les barres fixes. */
+.carte {
+  position: relative;
+  isolation: isolate;
+  height: 18rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-principale-claire);
+}
+
+.carte .leaflet-control-zoom.leaflet-bar a {
+  width: var(--cible);
+  height: var(--cible);
+  line-height: var(--cible);
+}
+
+/* Goutte dont la pointe est l'emplacement exact. */
+.repere::before {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--couleur-erreur);
+  box-shadow: 0 0 2px #000;
+  content: '';
+  transform: translateY(-5px) rotate(-45deg);
 }
 
 .cartes {
@@ -823,6 +955,12 @@ section + section {
   .barre-selection > button {
     width: auto;
     min-width: 16rem;
+  }
+
+  .definitions > div {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 1rem;
   }
 
   .tableau {

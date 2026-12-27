@@ -1,0 +1,244 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { ecrire, lire } from '../api/client';
+import type { Lien } from '../api/types';
+
+export type StatutDossier = 'BROUILLON' | 'INCOMPLET' | 'A_VALIDER' | 'VALIDE' | 'REJETE';
+
+export interface Piece {
+  id: number;
+  type: Lien;
+  nom: string;
+  /** En octets. */
+  taille: number;
+  mime: string;
+  ajoutee_le: string;
+}
+
+export interface Acte {
+  id: number;
+  type: Lien;
+  /** Renseigné pour une extension. */
+  type_extension: Lien | null;
+  reference: string;
+  date: string;
+  objet: string | null;
+  /** Identifiant dans `pieces`. */
+  piece: number | null;
+  applique: boolean;
+  /** Extension dont l'effet reste à déclencher. */
+  a_appliquer: boolean;
+}
+
+export interface Fondateur {
+  type_personne: 'PHYSIQUE' | 'MORALE';
+  nom: string | null;
+  sexe: 'F' | 'M' | null;
+  profession: string | null;
+  raison_sociale: string | null;
+  representant_legal: string | null;
+  telephone: string | null;
+  email: string | null;
+  adresse: string | null;
+}
+
+export interface Chef {
+  id: number;
+  nom: string;
+  date_prise_fonction: string;
+  telephone: string | null;
+  email: string | null;
+  en_cours: boolean;
+}
+
+export interface Position {
+  id: number;
+  latitude: number;
+  longitude: number;
+  source: 'ETABLISSEMENT' | 'AGENT';
+  statut: 'EN_ATTENTE' | 'VALIDEE' | 'REJETEE';
+  proposee_le: string;
+  motif_rejet: string | null;
+}
+
+/** Réglés par le serveur : config/services.yaml, « app.carte.* » et « app.gps.emprise ». */
+export interface ReglagesCarte {
+  tuiles: string;
+  source: string;
+  source_adresse: string;
+  emprise: Record<'latitude' | 'longitude', [minimum: number, maximum: number]>;
+}
+
+export interface Fiche {
+  id: number;
+  nom: string;
+  matricule: string | null;
+  statut_dossier: StatutDossier;
+  direction: Lien;
+  type_enseignement: Lien;
+  ordre: Lien;
+  branche: Lien | null;
+  natures: Lien[];
+  statut: { statut: Lien; depuis: string; raison: Lien | null; raison_autre: string | null };
+  /** Du plus récent au plus ancien ; le premier est l'actuel. */
+  statuts: { id: number; statut: Lien; depuis: string; raison: Lien | null; raison_autre: string | null }[];
+  localisation: {
+    region: Lien | null;
+    departement: Lien | null;
+    arrondissement: Lien | null;
+    zone: Lien | null;
+    ville: string | null;
+    chefferie: string | null;
+  };
+  /** Dernière position validée. */
+  position: { latitude: number; longitude: number } | null;
+  /** De la plus récente à la plus ancienne ; `null` : réservé à ceux qui proposent ou valident. */
+  positions: Position[] | null;
+  /** Du plus ancien au plus récent. */
+  actes: Acte[];
+  /** Même nom dans le même arrondissement, parmi les fiches visibles par l'utilisateur. */
+  homonymes: { id: number; nom: string }[];
+  /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
+  contacts: Record<'adresse' | 'telephone' | 'email' | 'site_web', string | null> | null;
+  profil: {
+    sous_systeme: Lien | null;
+    cycle: Lien | null;
+    mode_fonctionnement: Lien | null;
+    regime: Lien | null;
+    titre_propriete: string | null;
+    superficie_m2: number | null;
+  };
+  /** Du plus récent au plus ancien ; `null` : même accès que les contacts. */
+  chefs: Chef[] | null;
+  /** `null` : pas encore saisi, ou caché (`droits.personnelles`). */
+  fondateur: Fondateur | null;
+  /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
+  pieces: Piece[] | null;
+  modifie_le: string;
+  /** Par rubrique : à renvoyer avec la modification, pour ne pas écraser celle d'un autre. */
+  empreintes: Partial<Record<string, string>>;
+  /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
+  droits: { modifier: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean };
+}
+
+export type TypeEnseignement = Lien & {
+  direction: Lien;
+  necessite_natures: boolean;
+  necessite_branche: boolean;
+};
+
+export type Statut = Lien & {
+  defaut_creation: boolean;
+  selectionnable_creation: boolean;
+  raison_requise: boolean;
+};
+
+export interface OptionsSaisie {
+  /** Ordre et branche doivent tenir dans une ligne de la direction du type ; `null` : aucune limite. */
+  limites: { direction: number; secteur: string | null; branche: number | null }[] | null;
+  types_enseignement: TypeEnseignement[];
+  ordres: (Lien & { secteur: string })[];
+  branches: (Lien & { type_enseignement: number })[];
+  natures: Lien[];
+  statuts: Statut[];
+  raisons: Lien[];
+  sous_systemes: Lien[];
+  cycles: Lien[];
+  modes_fonctionnement: Lien[];
+  regimes: Lien[];
+  zones: Lien[];
+  types_extension: Lien[];
+  types_piece: Lien[];
+}
+
+export interface LigneListe {
+  id: number;
+  nom: string;
+  matricule: string | null;
+  statut_dossier: StatutDossier;
+  type_enseignement: Lien;
+  ordre: Lien;
+  arrondissement: Lien | null;
+  region: Lien | null;
+  statut: Lien;
+}
+
+export interface Liste {
+  etablissements: LigneListe[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+export interface Filtres {
+  types_enseignement: Lien[];
+  ordres: Lien[];
+  sous_systemes: Lien[];
+  statuts: Lien[];
+  /** Au-delà de ce nombre de lignes, seul le CSV est proposé. */
+  excel_maximum: number;
+}
+
+export interface Geographie {
+  regions: Lien[];
+  departements: (Lien & { region: number })[];
+  arrondissements: (Lien & { departement: number })[];
+}
+
+/** Simple avertissement : un arrêté ancien peut être mal daté. Dates AAAA-MM-JJ, vides si inconnues. */
+export const precedeCreation = (extension: string, creation: string) =>
+  extension !== '' && creation !== '' && extension < creation;
+
+export const RACINE = '/etablissements';
+export const CLE_ETABLISSEMENTS = ['etablissements'];
+
+/** `lue` : la fiche telle que le formulaire l'a affichée ; refusé si la rubrique a changé depuis. */
+export function enregistrerRubrique(lue: Fiche, cle: string, saisie: unknown) {
+  const empreinte = lue.empreintes[cle];
+  return ecrire<Fiche>('PUT', `${RACINE}/${String(lue.id)}/${cle}`, saisie, empreinte ? { 'X-Empreinte': empreinte } : undefined);
+}
+
+export function useListe(parametres: string) {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, 'liste', parametres],
+    queryFn: () => lire<Liste>(parametres ? `${RACINE}?${parametres}` : RACINE),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useFiltres() {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, 'filtres'],
+    queryFn: () => lire<Filtres>(`${RACINE}/filtres`),
+  });
+}
+
+export function useFiche(id: string) {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, id],
+    queryFn: () => lire<Fiche>(`${RACINE}/${id}`),
+    // Toujours relue à l'ouverture : un formulaire ne doit pas partir de valeurs dépassées.
+    gcTime: 0,
+  });
+}
+
+export function useOptionsSaisie(utiles = true) {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, 'options'],
+    queryFn: () => lire<OptionsSaisie>(`${RACINE}/options`),
+    enabled: utiles,
+  });
+}
+
+export function useCarte() {
+  return useQuery({ queryKey: ['carte'], queryFn: () => lire<ReglagesCarte>('/carte'), staleTime: Infinity });
+}
+
+export function useGeographie() {
+  const { i18n } = useTranslation();
+  return useQuery({
+    queryKey: ['geographie', i18n.language],
+    queryFn: () => lire<Geographie>('/geographie'),
+    staleTime: 60 * 60 * 1000,
+  });
+}

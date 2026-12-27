@@ -22,16 +22,18 @@ Les établissements importés reçoivent un dossier `VALIDE` (source `IMPORT`). 
 ## 3. Écrans du dossier (formulaire en étapes, enregistrement à chaque étape)
 1. **Identité** : nom ; ordre ; type (déduit ou choisi) ; branche (normal) ; natures techniques (technique/polyvalent).
 2. **Actes** : création (référence, date, pièce) ; ouverture (référence, date, pièce) ; transformation/extension (facultatif).
-3. **Localisation** : arrondissement (ou département puis arrondissement) ; zone ; ville ; chefferie ; adresse ; position GPS (coordonnées ou carte).
-4. **Contacts** : téléphone, email, site web.
-5. **Profil d'immatriculation** : sous-système ; cycles ; régime ; mode de fonctionnement ; titre de propriété et superficie.
-6. **Fondateur** : personne physique ou morale ; chef d'établissement (nom, prise de fonction, contacts).
-7. **Pièces** : demande d'immatriculation, arrêtés, diplôme du fondateur.
-8. **Récapitulatif** : liste des champs manquants, bouton « Soumettre à validation ».
+3. **Localisation** : arrondissement (ou département puis arrondissement) ; zone ; ville ; chefferie.
+4. **Position GPS** : coordonnées, carte ou position de l'appareil (facultatif).
+5. **Contacts** : adresse, téléphone, email, site web.
+6. **Profil d'immatriculation** : sous-système ; cycles ; régime ; mode de fonctionnement ; titre de propriété et superficie.
+7. **Fondateur** : personne physique ou morale.
+8. **Chefs d'établissement** : nom, prise de fonction, contacts.
+9. **Pièces** : demande d'immatriculation, arrêtés, diplôme du fondateur.
+10. **Récapitulatif** : liste des champs manquants, bouton « Soumettre à validation ».
 
 Une barre d'état affiche à tout moment ce qui manque pour soumettre.
 
-À l'étape **Localisation**, dès qu'une position est saisie, la **vérification de proximité** s'exécute (`13` §7.5) : le nombre d'établissements voisins et leur liste s'affichent, sans bloquer la saisie. Le résultat est visible du validateur sur l'écran de validation.
+À l'étape **Position GPS**, dès qu'une position est saisie, la **vérification de proximité** s'exécute (`13` §7.5) : le nombre d'établissements voisins et leur liste s'affichent, sans bloquer la saisie. Le résultat est visible du validateur sur l'écran de validation.
 
 ## 4. Correspondance avec la « Demande d'immatriculation » papier
 | Rubrique de la demande | Champ de la plateforme |

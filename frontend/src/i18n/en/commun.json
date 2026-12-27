@@ -1,4 +1,5 @@
 {
+  "non_renseigne": "Not provided",
   "application": {
     "nom": "MINESEC - Secondary education schools",
     "sigle": "MINESEC"
@@ -73,7 +74,8 @@
     "contenu": "Skip to content",
     "formulaire": "Form",
     "liste": "List",
-    "principale": "Main navigation"
+    "principale": "Main navigation",
+    "etablissements": "Schools"
   },
   "notifications": {
     "non_lues": "Unread notifications: {{nombre}}",

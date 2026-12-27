@@ -37,6 +37,7 @@ Exemples :
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
 | `etablissement.voir` | ✔ | ✔ | ✔ | ✔ | ✔ | son établissement |
 | `etablissement.creer` / `modifier` | ✔ | ✔ | ✔ | ✔ | ✘ | profil seulement |
+| `etablissement.supprimer` (fiche créée par erreur, sans matricule) | ✔ | ✔ | ✔ | ✘ | ✘ | ✘ |
 | `immatriculation.soumettre` | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
 | `immatriculation.valider` (génère matricule) | ✔ | ✔ | ✔ | ✘ | ✘ | ✘ |
 | `acte.saisir` (créer/modifier un acte et ses pièces) | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |

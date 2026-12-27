@@ -7,6 +7,7 @@ namespace App\Codification;
 use App\Codification\Dto\InitialisationSequence;
 use App\Codification\Entity\SequenceMatricule;
 use App\Commun\Erreur\ErreurMetier;
+use App\Etablissement\Entity\Etablissement;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -57,7 +58,8 @@ final readonly class Sequence
         $this->em->wrapInTransaction(function () use ($saisie): void {
             // Verrou et relecture : la valeur a pu monter depuis l'affichage de l'écran.
             $sequence = $this->lire(LockMode::PESSIMISTIC_WRITE);
-            $courante = $sequence->getDerniereValeur();
+            // Un numéro d'ordre existant peut dépasser la séquence, par exemple après une reprise de données.
+            $courante = max($sequence->getDerniereValeur(), (int) $this->em->createQuery('SELECT MAX(e.numeroOrdre) FROM '.Etablissement::class.' e')->getSingleScalarResult());
             if (null === $saisie->valeur || $saisie->valeur < $courante) {
                 $cle = 'sequence.inferieure';
                 $message = $this->traducteur->trans($cle, ['{{ valeur }}' => (string) $courante], 'validators');

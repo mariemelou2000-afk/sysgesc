@@ -73,6 +73,29 @@ erreur:
     trop_de_requetes: 'Too many requests. Please wait before trying again.'
     trop_volumineux: 'The submitted content is too large.'
     valeur_invalide: 'This value is invalid.'
+etablissement:
+    modifie_ailleurs: "Someone else changed this section while you were editing. Your changes are not saved: reload the page to see the new values."
+    immatricule: "This school has a registration number: its record can no longer be deleted."
+    colonne:
+        arrondissement: "Subdivision"
+        branche: "Branch"
+        cycle: "Cycles"
+        departement: "Division"
+        direction: "Directorate"
+        matricule: "Registration number"
+        mode_fonctionnement: "Mode of operation"
+        nom: "Name of the school"
+        ordre: "Ownership"
+        regime: "Boarding arrangements"
+        region: "Region"
+        sous_systeme: "Sub-system"
+        statut: "Status"
+        statut_depuis: "Status since"
+        type_enseignement: "Type of education"
+        ville: "Town"
+        zone: "Area type"
+    export_excel_trop_grand: "The Excel export is limited to %maximum% schools and your selection has %nombre%. Choose the CSV format or add filters."
+    fichier_export: schools
 mot_de_passe:
     lien_invalide: 'This link is invalid, expired or already used. Request a new one.'
 referentiel:
@@ -178,3 +201,13 @@ referentiel:
 utilisateur:
     etat_incompatible: "This action does not match the current state of the account: reload the page."
     soi_meme: "You cannot do this to your own account."
+notification:
+    GPS_A_VALIDER:
+        libelle: "GPS position to validate"
+        message: "A GPS position needs validation for the school %nom%."
+    GPS_VALIDEE:
+        libelle: "GPS position validated"
+        message: "The GPS position proposed for the school %nom% has been validated."
+    GPS_REJETEE:
+        libelle: "GPS position rejected"
+        message: "The GPS position proposed for the school %nom% has been rejected. The reason is given on its record."

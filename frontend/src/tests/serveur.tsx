@@ -20,7 +20,10 @@ export function simulerServeur(reponses: Record<string, Reponse | (() => Reponse
     appels.push({
       cle,
       entetes: options.headers as Record<string, string>,
-      donnees: options.body ? JSON.parse(options.body as string) : undefined,
+      donnees:
+        options.body instanceof FormData
+          ? Object.fromEntries(options.body)
+          : options.body && JSON.parse(options.body as string),
     });
     const trouvee = reponses[cle] ?? defaut[cle] ?? [404, {}];
     const [statut, corps] = typeof trouvee === 'function' ? trouvee() : trouvee;

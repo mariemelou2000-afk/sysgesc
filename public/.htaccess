@@ -16,6 +16,12 @@ Options -Indexes -MultiViews
     RewriteRule ^ index.php [L]
 </IfModule>
 
+# Téléversement avec mod_php ; en CGI ou FPM, voir .user.ini.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 25M
+</IfModule>
+
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest
 </IfModule>

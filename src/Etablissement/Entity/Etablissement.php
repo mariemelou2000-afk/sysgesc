@@ -1,0 +1,367 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Etablissement\Entity;
+
+use App\Acces\CibleProtegee;
+use App\Etablissement\StatutDossier;
+use App\Referentiel\Entity\Arrondissement;
+use App\Referentiel\Entity\Branche;
+use App\Referentiel\Entity\Cycle;
+use App\Referentiel\Entity\Direction;
+use App\Referentiel\Entity\ModeFonctionnement;
+use App\Referentiel\Entity\NatureTechnique;
+use App\Referentiel\Entity\Ordre;
+use App\Referentiel\Entity\RaisonNonFonctionnel;
+use App\Referentiel\Entity\Regime;
+use App\Referentiel\Entity\SousSysteme;
+use App\Referentiel\Entity\StatutEtablissement;
+use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\Zone;
+use App\Referentiel\Secteur;
+use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+/**
+ * Fiche d'un établissement (docs/04 §4). Les champs publics sont de simples données, contrôlées par
+ * les services de saisie ; ce qui porte une règle ne change que par une méthode.
+ * Un champ exigé par RG-01 peut rester vide jusqu'à la soumission (docs/12, 27/12/2026).
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'etablissement')]
+#[ORM\Index(fields: ['directionCourante', 'ordre', 'branche'])]
+#[ORM\Index(fields: ['statutDossier'])]
+#[ORM\Index(fields: ['nom'])]
+#[ORM\Index(fields: ['latitudeCourante'])]
+#[ORM\Index(fields: ['longitudeCourante'])]
+class Etablissement implements CibleProtegee
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    private ?Branche $branche = null;
+
+    /** @var Collection<int, NatureTechnique> */
+    #[ORM\ManyToMany(targetEntity: NatureTechnique::class)]
+    #[ORM\JoinTable(name: 'etablissement_nature')]
+    #[ORM\JoinColumn(name: 'etablissement_id')]
+    #[ORM\InverseJoinColumn(name: 'nature_technique_id', onDelete: 'RESTRICT')]
+    private Collection $natures;
+
+    /** Origine, jamais modifiée : elle garde la lecture après un transfert (docs/03 §4). */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private Direction $directionCreation;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private Direction $directionCourante;
+
+    #[ORM\ManyToOne]
+    public ?SousSysteme $sousSysteme = null;
+
+    #[ORM\ManyToOne]
+    public ?Cycle $cycle = null;
+
+    #[ORM\ManyToOne]
+    public ?ModeFonctionnement $modeFonctionnement = null;
+
+    #[ORM\ManyToOne]
+    public ?Regime $regime = null;
+
+    /** Département et région s'en déduisent (RG-30). */
+    #[ORM\ManyToOne]
+    public ?Arrondissement $arrondissement = null;
+
+    #[ORM\ManyToOne]
+    public ?Zone $zone = null;
+
+    #[ORM\Column(length: 150, nullable: true)]
+    public ?string $ville = null;
+
+    /** Chefferie de 3e degré ou quartier (RG-31). */
+    #[ORM\Column(length: 150, nullable: true)]
+    public ?string $chefferie = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    public ?string $adresse = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    public ?string $telephone = null;
+
+    #[ORM\Column(length: 180, nullable: true)]
+    public ?string $email = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    public ?string $siteWeb = null;
+
+    /** Référence du titre ; renseignée, elle vaut « titre foncier présent ». */
+    #[ORM\Column(length: 255, nullable: true)]
+    public ?string $titrePropriete = null;
+
+    #[ORM\Column(name: 'superficie_m2', nullable: true)]
+    public ?int $superficieM2 = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private StatutEtablissement $statut;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    private \DateTimeImmutable $statutDepuis;
+
+    #[ORM\ManyToOne]
+    private ?RaisonNonFonctionnel $raisonNonFonctionnel = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $raisonAutre = null;
+
+    /**
+     * Copie de la dernière position validée (docs/04 §4) ; l'historique est dans PositionGps.
+     *
+     * @var numeric-string|null
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 9, scale: 6, nullable: true)]
+    private ?string $latitudeCourante = null;
+
+    /** @var numeric-string|null */
+    #[ORM\Column(type: Types::DECIMAL, precision: 9, scale: 6, nullable: true)]
+    private ?string $longitudeCourante = null;
+
+    /** Vide jusqu'à la génération (US-041) ou l'import (US-053). */
+    #[ORM\Column(length: 20, unique: true, nullable: true)]
+    private ?string $matricule = null;
+
+    #[ORM\Column(type: Types::SMALLINT, unique: true, nullable: true)]
+    private ?int $numeroOrdre = null;
+
+    /** Miroir en lecture seule de dossier_immatriculation.statut (RG-84), alimenté par US-040. */
+    #[ORM\Column(length: 20)]
+    private StatutDossier $statutDossier = StatutDossier::Brouillon;
+
+    /** Fiche créée par erreur : SansFichesSupprimees l'écarte de toutes les lectures. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $supprimeLe = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'modifie_par_id')]
+    private ?Utilisateur $modifiePar = null;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $modifieLe;
+
+    /** @param list<NatureTechnique> $natures */
+    public function __construct(
+        #[ORM\Column(length: 255)]
+        private string $nom,
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(nullable: false)]
+        private TypeEnseignement $typeEnseignement,
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(nullable: false)]
+        private Ordre $ordre,
+        ?Branche $branche,
+        array $natures,
+        StatutEtablissement $statut,
+        \DateTimeImmutable $statutDepuis,
+        /** Vide : créé hors de l'écran (import). */
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(name: 'cree_par_id')]
+        private ?Utilisateur $creePar,
+        #[ORM\Column]
+        private \DateTimeImmutable $creeLe,
+    ) {
+        $this->natures = new ArrayCollection();
+        $this->directionCreation = $this->directionCourante = $typeEnseignement->direction;
+        $this->statut = $statut;
+        $this->statutDepuis = $statutDepuis;
+        $this->modifieLe = $creeLe;
+        $this->definirIdentite($nom, $typeEnseignement, $ordre, $branche, $natures);
+    }
+
+    /**
+     * Le type reste dans la direction courante : en changer est un transfert (RG-45, jalon 8).
+     *
+     * @param list<NatureTechnique> $natures
+     */
+    public function definirIdentite(string $nom, TypeEnseignement $type, Ordre $ordre, ?Branche $branche, array $natures): void
+    {
+        if ($type->direction !== $this->directionCourante) {
+            throw new \LogicException("Le type d'enseignement relève d'une autre direction.");
+        }
+        $this->nom = $nom;
+        $this->typeEnseignement = $type;
+        $this->ordre = $ordre;
+        $this->branche = $branche;
+        foreach ($this->getNatures() as $ancienne) {
+            if (!\in_array($ancienne, $natures, true)) {
+                $this->natures->removeElement($ancienne);
+            }
+        }
+        foreach ($natures as $nature) {
+            if (!$this->natures->contains($nature)) {
+                $this->natures->add($nature);
+            }
+        }
+    }
+
+    public function changerStatut(StatutEtablissement $statut, \DateTimeImmutable $depuis, ?RaisonNonFonctionnel $raison = null, ?string $raisonAutre = null): void
+    {
+        $this->statut = $statut;
+        $this->statutDepuis = $depuis;
+        $this->raisonNonFonctionnel = $raison;
+        $this->raisonAutre = $raisonAutre;
+    }
+
+    /**
+     * Réservé à PositionGps::valider().
+     *
+     * @param numeric-string $latitude
+     * @param numeric-string $longitude
+     */
+    public function placer(string $latitude, string $longitude): void
+    {
+        $this->latitudeCourante = $latitude;
+        $this->longitudeCourante = $longitude;
+    }
+
+    /** Avec six décimales, comme en base. */
+    public function estPlaceEn(string $latitude, string $longitude): bool
+    {
+        return $this->latitudeCourante === $latitude && $this->longitudeCourante === $longitude;
+    }
+
+    /** @return array{latitude: float, longitude: float}|null */
+    public function getPosition(): ?array
+    {
+        return null === $this->latitudeCourante ? null : ['latitude' => (float) $this->latitudeCourante, 'longitude' => (float) $this->longitudeCourante];
+    }
+
+    public function marquerModifie(Utilisateur $auteur, \DateTimeImmutable $date): void
+    {
+        $this->modifiePar = $auteur;
+        $this->modifieLe = $date;
+    }
+
+    /** Un matricule est définitif, et sa fiche avec lui ; la base le garantit aussi. */
+    public function estSupprimable(): bool
+    {
+        return null === $this->matricule && null === $this->numeroOrdre;
+    }
+
+    public function supprimer(Utilisateur $auteur, \DateTimeImmutable $date): void
+    {
+        if (!$this->estSupprimable()) {
+            throw new \LogicException('Un établissement immatriculé ne se supprime pas.');
+        }
+        $this->supprimeLe = $date;
+        $this->marquerModifie($auteur, $date);
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getNom(): string
+    {
+        return $this->nom;
+    }
+
+    public function getTypeEnseignement(): TypeEnseignement
+    {
+        return $this->typeEnseignement;
+    }
+
+    public function getOrdre(): Ordre
+    {
+        return $this->ordre;
+    }
+
+    public function getSecteur(): Secteur
+    {
+        return $this->ordre->secteur;
+    }
+
+    public function getBranche(): ?Branche
+    {
+        return $this->branche;
+    }
+
+    /** @return list<NatureTechnique> */
+    public function getNatures(): array
+    {
+        return array_values($this->natures->toArray());
+    }
+
+    public function getDirectionCreation(): Direction
+    {
+        return $this->directionCreation;
+    }
+
+    public function getDirectionCourante(): Direction
+    {
+        return $this->directionCourante;
+    }
+
+    public function getStatut(): StatutEtablissement
+    {
+        return $this->statut;
+    }
+
+    public function getStatutDepuis(): \DateTimeImmutable
+    {
+        return $this->statutDepuis;
+    }
+
+    public function getRaisonNonFonctionnel(): ?RaisonNonFonctionnel
+    {
+        return $this->raisonNonFonctionnel;
+    }
+
+    public function getRaisonAutre(): ?string
+    {
+        return $this->raisonAutre;
+    }
+
+    public function getMatricule(): ?string
+    {
+        return $this->matricule;
+    }
+
+    public function getNumeroOrdre(): ?int
+    {
+        return $this->numeroOrdre;
+    }
+
+    public function getStatutDossier(): StatutDossier
+    {
+        return $this->statutDossier;
+    }
+
+    public function getCreePar(): ?Utilisateur
+    {
+        return $this->creePar;
+    }
+
+    public function getCreeLe(): \DateTimeImmutable
+    {
+        return $this->creeLe;
+    }
+
+    public function getModifiePar(): ?Utilisateur
+    {
+        return $this->modifiePar;
+    }
+
+    public function getModifieLe(): \DateTimeImmutable
+    {
+        return $this->modifieLe;
+    }
+}

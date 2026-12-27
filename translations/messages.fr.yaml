@@ -73,6 +73,29 @@ erreur:
     trop_de_requetes: 'Trop de requêtes. Patientez avant de réessayer.'
     trop_volumineux: 'Le contenu envoyé est trop volumineux.'
     valeur_invalide: 'Cette valeur est invalide.'
+etablissement:
+    modifie_ailleurs: "Cette rubrique a été modifiée par quelqu'un d'autre pendant votre saisie. Votre saisie n'est pas enregistrée : rechargez la page pour voir les nouvelles valeurs."
+    immatricule: "Cet établissement a un matricule : sa fiche ne peut plus être supprimée."
+    colonne:
+        arrondissement: "Arrondissement"
+        branche: "Branche"
+        cycle: "Cycles"
+        departement: "Département"
+        direction: "Direction"
+        matricule: "Matricule"
+        mode_fonctionnement: "Mode de fonctionnement"
+        nom: "Nom de l'établissement"
+        ordre: "Ordre"
+        regime: "Régime"
+        region: "Région"
+        sous_systeme: "Sous-système"
+        statut: "Statut"
+        statut_depuis: "Statut depuis le"
+        type_enseignement: "Type d'enseignement"
+        ville: "Ville"
+        zone: "Zone"
+    export_excel_trop_grand: "L'export Excel est limité à %maximum% établissements et votre sélection en compte %nombre%. Choisissez le format CSV ou ajoutez des filtres."
+    fichier_export: etablissements
 mot_de_passe:
     lien_invalide: 'Ce lien est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.'
 referentiel:
@@ -178,3 +201,13 @@ referentiel:
 utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
+notification:
+    GPS_A_VALIDER:
+        libelle: "Position GPS à valider"
+        message: "Une position GPS est à valider pour l'établissement %nom%."
+    GPS_VALIDEE:
+        libelle: "Position GPS validée"
+        message: "La position GPS proposée pour l'établissement %nom% est validée."
+    GPS_REJETEE:
+        libelle: "Position GPS rejetée"
+        message: "La position GPS proposée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."

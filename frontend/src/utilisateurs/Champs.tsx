@@ -4,7 +4,8 @@ import { texte } from '../administration/saisie';
 import { CaseACocher, Champ, ChampChoix } from '../composants/Champ';
 import { erreurDuChamp } from '../composants/MessageErreur';
 import { LANGUES } from '../i18n/langue';
-import type { Compte, Lien, Options, Role } from './api';
+import type { Lien } from '../api/types';
+import type { Compte, Options, Role } from './api';
 import './textes';
 
 /** Valeur du choix « toutes les directions, en consultation ». */

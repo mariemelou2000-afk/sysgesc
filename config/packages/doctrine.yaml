@@ -14,6 +14,8 @@ doctrine:
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: false
         controller_resolver: { auto_mapping: false }
+        filters:
+            fiches_supprimees: { class: App\Etablissement\Base\SansFichesSupprimees, enabled: true }
         mappings:
             App: { type: attribute, is_bundle: false, dir: '%kernel.project_dir%/src', prefix: App }
 

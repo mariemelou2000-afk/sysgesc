@@ -1,0 +1,163 @@
+import type { Fiche, Filtres, Geographie, Liste, OptionsSaisie, ReglagesCarte } from './api';
+
+/** Données fictives des tests de l'interface et des captures. */
+const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
+const destp = { id: 2, code: 'DESTP', libelle: 'Enseignement technique' };
+const den = { id: 3, code: 'DEN', libelle: 'Enseignement normal' };
+const type = (id: number, code: string, libelle: string, direction = desg) => ({
+  id, code, libelle, direction, necessite_natures: direction === destp, necessite_branche: direction === den,
+});
+
+export const options: OptionsSaisie = {
+  limites: null,
+  types_enseignement: [
+    type(11, 'GENERAL', 'Général'),
+    type(12, 'TECHNIQUE', 'Technique', destp),
+    type(13, 'POLYVALENT', 'Polyvalent', destp),
+    type(14, 'NORMAL', 'Normal', den),
+  ],
+  ordres: [
+    { id: 21, code: 'PUBLIC', libelle: 'Public', secteur: 'PUBLIC' },
+    { id: 22, code: 'PRIVE_LAIC', libelle: 'Privé laïc', secteur: 'PRIVE' },
+  ],
+  branches: [
+    { id: 61, code: 'NORMAL_GENERAL', libelle: 'Normal général', type_enseignement: 14 },
+    { id: 62, code: 'NORMAL_TECHNIQUE', libelle: 'Normal technique', type_enseignement: 14 },
+  ],
+  natures: [
+    { id: 71, code: 'COMMERCIAL', libelle: 'Commercial' },
+    { id: 72, code: 'INDUSTRIEL', libelle: 'Industriel' },
+  ],
+  statuts: [
+    { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel', defaut_creation: true, selectionnable_creation: true, raison_requise: false },
+    { id: 32, code: 'NON_FONCTIONNEL', libelle: 'Non fonctionnel', defaut_creation: false, selectionnable_creation: true, raison_requise: true },
+    { id: 33, code: 'CLANDESTIN', libelle: 'Clandestin', defaut_creation: false, selectionnable_creation: false, raison_requise: false },
+  ],
+  raisons: [{ id: 41, code: 'AUTRE', libelle: 'Autres' }],
+  sous_systemes: [{ id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' }],
+  cycles: [{ id: 52, code: 'PREMIER_CYCLE', libelle: 'Premier cycle' }],
+  modes_fonctionnement: [{ id: 53, code: 'JOUR', libelle: 'Cours du jour' }],
+  zones: [{ id: 55, code: 'URBAINE', libelle: 'Urbaine' }],
+  regimes: [{ id: 54, code: 'EXTERNAT', libelle: 'Externat' }],
+  types_extension: [{ id: 121, code: 'NOUVEAU_CYCLE', libelle: "Adoption d'un nouveau cycle" }],
+  types_piece: [
+    { id: 101, code: 'ARRETE_CREATION', libelle: "Copie de l'arrêté de création" },
+    { id: 102, code: 'ARRETE_OUVERTURE', libelle: "Copie de l'arrêté d'ouverture" },
+    { id: 103, code: 'ARRETE_EXTENSION', libelle: "Copie de l'arrêté d'extension" },
+  ],
+};
+
+export const geographie: Geographie = {
+  regions: [{ id: 81, code: 'CENTRE', libelle: 'Centre' }, { id: 91, code: 'LITTORAL', libelle: 'Littoral' }],
+  departements: [
+    { id: 82, code: 'MFOUNDI', libelle: 'Mfoundi', region: 81 },
+    { id: 92, code: 'WOURI', libelle: 'Wouri', region: 91 },
+  ],
+  arrondissements: [
+    { id: 93, code: 'DOUALA_1', libelle: 'Douala 1', departement: 92 },
+    { id: 83, code: 'YAOUNDE_1', libelle: 'Yaoundé 1', departement: 82 },
+    { id: 84, code: 'YAOUNDE_2', libelle: 'Yaoundé 2', departement: 82 },
+  ],
+};
+
+export const fiche: Fiche = {
+  id: 7,
+  nom: 'Lycée de Test',
+  matricule: null,
+  statut_dossier: 'BROUILLON',
+  direction: desg,
+  type_enseignement: { id: 11, code: 'GENERAL', libelle: 'Général' },
+  ordre: { id: 22, code: 'PRIVE_LAIC', libelle: 'Privé laïc' },
+  branche: null,
+  natures: [],
+  statut: {
+    statut: { id: 32, code: 'NON_FONCTIONNEL', libelle: 'Non fonctionnel' },
+    depuis: '2024-02-28',
+    raison: { id: 41, code: 'AUTRE', libelle: 'Autres' },
+    raison_autre: 'Inondation',
+  },
+  statuts: [
+    { id: 162, statut: { id: 32, code: 'NON_FONCTIONNEL', libelle: 'Non fonctionnel' }, depuis: '2024-02-28', raison: { id: 41, code: 'AUTRE', libelle: 'Autres' }, raison_autre: 'Inondation' },
+    { id: 161, statut: { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel' }, depuis: '2001-09-03', raison: null, raison_autre: null },
+  ],
+  position: { latitude: 3.8667, longitude: 11.5167 },
+  positions: [
+    { id: 173, latitude: 3.871234, longitude: 11.52, source: 'ETABLISSEMENT', statut: 'EN_ATTENTE', proposee_le: '2026-12-26T10:00:00+00:00', motif_rejet: null },
+    { id: 172, latitude: 4.05, longitude: 9.7, source: 'ETABLISSEMENT', statut: 'REJETEE', proposee_le: '2026-12-20T10:00:00+00:00', motif_rejet: 'Cette position est à Douala.' },
+    { id: 171, latitude: 3.8667, longitude: 11.5167, source: 'AGENT', statut: 'VALIDEE', proposee_le: '2026-12-01T10:00:00+00:00', motif_rejet: null },
+  ],
+  localisation: {
+    region: { id: 81, code: 'CENTRE', libelle: 'Centre' },
+    departement: { id: 82, code: 'MFOUNDI', libelle: 'Mfoundi' },
+    arrondissement: { id: 83, code: 'YAOUNDE_1', libelle: 'Yaoundé 1' },
+    zone: { id: 55, code: 'URBAINE', libelle: 'Urbaine' },
+    ville: 'Yaoundé',
+    chefferie: null,
+  },
+  actes: [
+    {
+      id: 131, type: { id: 141, code: 'CREATION', libelle: 'Arrêté de création' }, type_extension: null,
+      reference: 'N° 12/MINESEC', date: '2001-09-03', objet: null, piece: 111, applique: false, a_appliquer: false,
+    },
+    {
+      id: 132, type: { id: 143, code: 'EXTENSION', libelle: "Arrêté d'extension" },
+      type_extension: { id: 121, code: 'NOUVEAU_CYCLE', libelle: "Adoption d'un nouveau cycle" },
+      reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null, applique: false, a_appliquer: true,
+    },
+  ],
+  homonymes: [],
+  contacts: { adresse: 'BP 12\nYaoundé', telephone: '+237 600 00 00 00', email: 'lycee@minesec.test', site_web: 'https://lycee.cm' },
+  profil: {
+    sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },
+    cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: null,
+  },
+  chefs: [
+    { id: 151, nom: 'Marthe Test', date_prise_fonction: '2023-09-04', telephone: '+237 600 00 00 02', email: null, en_cours: true },
+    { id: 152, nom: 'Paul Test', date_prise_fonction: '2018-09-03', telephone: null, email: null, en_cours: false },
+  ],
+  fondateur: {
+    type_personne: 'MORALE', nom: null, sexe: null, profession: null, raison_sociale: 'Groupe scolaire de Test',
+    representant_legal: 'Marthe Test', telephone: '+237 600 00 00 01', email: 'groupe@minesec.test', adresse: null,
+  },
+  pieces: [
+    {
+      id: 111, type: { id: 101, code: 'ARRETE_CREATION', libelle: "Copie de l'arrêté de création" },
+      nom: 'arrete-creation-lycee-de-test-2019.pdf', taille: 1_840_000, mime: 'application/pdf', ajoutee_le: '2026-12-27T10:00:00+00:00',
+    },
+  ],
+  modifie_le: '2026-12-27T10:00:00+00:00',
+  empreintes: { identite: 'e-identite', contacts: 'e-contacts' },
+  droits: { modifier: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true },
+};
+
+export const aucunDroit = { modifier: false, supprimer: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false };
+
+export const carte: ReglagesCarte = {
+  tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',
+  emprise: { latitude: [1.6, 13.1], longitude: [8.4, 16.3] },
+};
+
+export const filtres: Filtres = { ...options, excel_maximum: 5000 };
+
+export const liste: Liste = {
+  etablissements: [
+    {
+      id: 7, nom: fiche.nom, matricule: null, statut_dossier: 'BROUILLON', type_enseignement: fiche.type_enseignement,
+      ordre: fiche.ordre, arrondissement: fiche.localisation.arrondissement, region: fiche.localisation.region, statut: fiche.statut.statut,
+    },
+    {
+      id: 8, nom: 'Collège Bilingue Privé de la Fraternité de Douala', matricule: '5BA2PJ1260042', statut_dossier: 'VALIDE',
+      type_enseignement: { id: 13, code: 'POLYVALENT', libelle: 'Polyvalent' }, ordre: fiche.ordre, arrondissement: null, region: null,
+      statut: { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel' },
+    },
+  ],
+  total: 6200, page: 1, pages: 248,
+};
+
+export const session = {
+  utilisateur: {
+    email: 'agent@minesec.test', role: 'AGENT', langue: 'fr',
+    permissions: ['etablissement.voir', 'etablissement.creer', 'etablissement.modifier', 'etablissement.exporter'],
+  },
+  jeton_csrf: 'jeton',
+};

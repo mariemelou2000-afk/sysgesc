@@ -1,0 +1,480 @@
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { ouvrir, simulerServeur } from '../tests/serveur';
+import type Carte from './Carte';
+import { aucunDroit, carte, fiche, filtres, geographie, liste, options, session } from './jeu';
+
+// Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
+vi.mock('./Carte', () => ({
+  default: ({ point, onPointer }: ComponentProps<typeof Carte>) => (
+    <button
+      type="button"
+      data-point={point && `${String(point.latitude)};${String(point.longitude)}`}
+      onClick={() => onPointer?.({ latitude: 3.12345678, longitude: 11.1 })}
+    >
+      carte simulée
+    </button>
+  ),
+}));
+
+const API = '/api/etablissements';
+const enregistree = { ...fiche, modifie_le: '2026-12-27T10:05:00+00:00' };
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+});
+
+function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
+  return simulerServeur({
+    'GET /api/session': [200, session],
+    [`GET ${API}/options`]: [200, options],
+    [`GET ${API}/7`]: [200, fiche],
+    [`GET ${API}/filtres`]: [200, filtres],
+    [`GET ${API}`]: [200, liste],
+    'GET /api/geographie': [200, geographie],
+    'GET /api/carte': [200, carte],
+    ...autres,
+  });
+}
+const cliquer = (nom: string) => {
+  fireEvent.click(screen.getByRole('button', { name: nom }));
+};
+const saisir = (libelle: string, value: string) => {
+  fireEvent.change(screen.getByLabelText(libelle), { target: { value } });
+};
+const choix = (libelle: string) =>
+  within(screen.getByLabelText(libelle)).getAllByRole('option').map(({ textContent }) => textContent);
+
+test('un seul type possible : il est déduit, et seuls les ordres permis sont proposés', async () => {
+  const appels = serveur({
+    [`GET ${API}/options`]: [200, {
+      ...options,
+      types_enseignement: [options.types_enseignement[0]],
+      limites: [{ direction: 1, secteur: 'PRIVE', branche: null }],
+    }],
+    [`POST ${API}`]: [201, fiche],
+    [`PUT ${API}/7/identite`]: [200, enregistree],
+  });
+  ouvrir('/etablissements/nouveau');
+  await screen.findByLabelText("Nom de l'établissement");
+  saisir("Nom de l'établissement", ' Collège A ');
+  expect(screen.getByText("Type d'enseignement : Général")).toBeInTheDocument();
+  expect(choix('Ordre')).toEqual(['Choisir…', 'Privé laïc']);
+  expect(choix('Statut')).toEqual(['Choisir…', 'Ouvert et fonctionnel', 'Non fonctionnel']);
+  saisir('Ordre', '22');
+  saisir('Statut', '32');
+  saisir('Raison', '41');
+  saisir('Précisez la raison', 'Inondation');
+  saisir('Depuis le', '2024-02-28');
+  cliquer('Enregistrer et continuer');
+  await screen.findByRole('heading', { name: 'Actes' });
+  expect(appels.findLast(({ cle }) => cle.startsWith('POST'))).toMatchObject({
+    cle: `POST ${API}`,
+    donnees: {
+      nom: 'Collège A', type_enseignement: 11, ordre: 22, branche: null, natures: [],
+      statut: { statut: 32, depuis: '2024-02-28', raison: 41, raison_autre: 'Inondation' },
+    },
+  });
+
+  // Revenir corriger la première étape modifie la fiche, statut compris, sans en créer une seconde.
+  cliquer('Précédent');
+  saisir('Statut', '31');
+  cliquer('Enregistrer et continuer');
+  await screen.findByRole('heading', { name: 'Actes' });
+  expect(appels.findLast(({ cle }) => !cle.startsWith('GET'))).toMatchObject({
+    cle: `PUT ${API}/7/identite`,
+    donnees: { statut: { statut: 31, depuis: '2024-02-28', raison: null, raison_autre: null } },
+  });
+});
+
+test('plusieurs directions : la direction commande le type, puis la branche ou les natures', async () => {
+  serveur();
+  ouvrir('/etablissements/nouveau');
+  await screen.findByLabelText('Direction');
+  expect(screen.queryByLabelText("Type d'enseignement")).not.toBeInTheDocument();
+  saisir('Direction', '2');
+  expect(choix("Type d'enseignement")).toEqual(['Choisir…', 'Technique', 'Polyvalent']);
+  saisir("Type d'enseignement", '13');
+  expect(within(screen.getByRole('group', { name: 'Natures techniques' })).getAllByRole('checkbox')).toHaveLength(2);
+  saisir('Direction', '3');
+  expect(screen.queryByRole('group', { name: 'Natures techniques' })).not.toBeInTheDocument();
+  expect(choix('Branche')).toEqual(['Choisir…', 'Normal général', 'Normal technique']);
+});
+
+test('la fiche montre les rubriques et mène à leur modification', async () => {
+  const appels = serveur({ [`PUT ${API}/7/profil`]: [200, enregistree] });
+  const routeur = ouvrir('/etablissements/7');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  expect(screen.getByText('Brouillon')).toBeInTheDocument();
+  expect(screen.getByText('Depuis le 28/02/2024')).toBeInTheDocument();
+  expect(screen.getAllByText('Non renseigné').length).toBeGreaterThan(0);
+
+  fireEvent.click(screen.getByRole('link', { name: "Modifier : Profil d'immatriculation" }));
+  expect(await screen.findByLabelText('Sous-système')).toHaveValue('51');
+  saisir('Superficie (m²)', '12 500');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(routeur.state.location.pathname).toBe('/etablissements/7');
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    sous_systeme: 51, cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: 12500,
+  });
+});
+
+test('un refus du serveur s’affiche sous le champ, la saisie reste', async () => {
+  serveur({
+    [`PUT ${API}/7/contacts`]: [422, { message: 'Invalide.', violations: [{ champ: 'telephone', cle: 'x', message: 'Numéro refusé.' }] }],
+  });
+  ouvrir('/etablissements/7/modifier/contacts');
+  await screen.findByLabelText('Téléphone');
+  saisir('Téléphone', '12');
+  cliquer('Enregistrer');
+  expect(await screen.findByText('Numéro refusé.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Téléphone')).toHaveValue('12');
+});
+
+test('sans droit : ni bouton, ni formulaire, ni contacts', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, { ...fiche, contacts: null, chefs: null, droits: aucunDroit }],
+  });
+  ouvrir('/etablissements/7');
+  // Contacts, fondateur et chefs.
+  expect(await screen.findAllByText("Votre compte n'a pas accès à ces informations.")).toHaveLength(3);
+  expect(screen.queryByRole('link', { name: /Modifier/ })).not.toBeInTheDocument();
+  ouvrir('/etablissements/7/modifier/contacts');
+  await screen.findByText(/sans modifier cette rubrique/);
+  expect(screen.queryByLabelText('Téléphone')).not.toBeInTheDocument();
+  expect(appels.some(({ cle }) => cle.endsWith('/options'))).toBe(false);
+});
+
+test('un arrondissement trouvé par son nom remplit région et département', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, { ...fiche, homonymes: [{ id: 9, nom: 'LYCEE DE TEST' }] }],
+    [`PUT ${API}/7/localisation`]: [200, enregistree],
+  });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByRole('link', { name: 'LYCEE DE TEST' })).toHaveAttribute('href', '/etablissements/9');
+  fireEvent.click(screen.getByRole('link', { name: 'Modifier : Localisation' }));
+  expect(await screen.findByLabelText('Arrondissement')).toHaveValue('83');
+  expect(choix('Arrondissement')).toEqual(['À compléter plus tard', 'Yaoundé 1', 'Yaoundé 2']);
+
+  saisir('Trouver un arrondissement', 'YAOUNDE');
+  expect(screen.getByText('Arrondissements trouvés : 2')).toBeInTheDocument();
+  saisir('Trouver un arrondissement', 'douala');
+  cliquer('Douala 1 Wouri, Littoral');
+  expect(screen.getByLabelText('Région')).toHaveValue('91');
+  expect(screen.getByLabelText('Département')).toHaveValue('92');
+  expect(screen.getByLabelText('Arrondissement')).toHaveValue('93');
+
+  // Changer de région vide ce qui en dépend et filtre les listes.
+  saisir('Région', '81');
+  expect(screen.getByLabelText('Arrondissement')).toHaveValue('');
+  expect(choix('Département')).toEqual(['Tous les départements', 'Mfoundi']);
+  saisir('Arrondissement', '84');
+  expect(screen.getByLabelText('Département')).toHaveValue('82');
+  saisir('Chefferie', 'Quartier A');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ arrondissement: 84, zone: 55, ville: 'Yaoundé', chefferie: 'Quartier A' });
+});
+
+test('liste : les filtres sont dans l’adresse, dans l’export et au retour de la fiche', async () => {
+  const courte: [number, unknown] = [200, { ...liste, total: 2, pages: 1 }];
+  serveur({
+    [`GET ${API}?ordre=22`]: courte,
+    [`GET ${API}?recherche=lyc%C3%A9e&region=91&ordre=22`]: courte,
+  });
+  ouvrir('/etablissements?ordre=22');
+  await screen.findByText('Établissements trouvés : 2');
+  await screen.findByRole('heading', { name: 'Exporter la liste' });
+  cliquer('Filtres (1)');
+  await screen.findByLabelText('Région');
+  expect(screen.getByLabelText('Ordre')).toHaveValue('22');
+  saisir('Nom ou matricule', ' lycée ');
+  saisir('Région', '91');
+  expect(choix('Arrondissement')).toEqual(['Tous les arrondissements', 'Douala 1']);
+  cliquer('Afficher');
+  await vi.waitFor(() => {
+    expect(screen.getByRole('link', { name: 'Exporter en Excel' })).toHaveAttribute(
+      'href', `${API}/export.xlsx?recherche=lyc%C3%A9e&region=91&ordre=22`,
+    );
+  });
+
+  fireEvent.click(screen.getByRole('link', { name: 'Lycée de Test' }));
+  expect(await screen.findByRole('link', { name: 'Retour à la liste' })).toHaveAttribute(
+    'href', '/etablissements?recherche=lyc%C3%A9e&region=91&ordre=22',
+  );
+});
+
+test('liste : au-delà de la limite, Excel laisse la place au CSV ; sans droit, ni création ni export', async () => {
+  serveur();
+  ouvrir('/etablissements');
+  expect(await screen.findByRole('link', { name: 'Exporter en CSV' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Exporter en Excel' })).not.toBeInTheDocument();
+  expect(screen.getByText(/limité à 5.000/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Nouvel établissement' })).toBeInTheDocument();
+
+  cleanup();
+  serveur({
+    'GET /api/session': [200, { ...session, utilisateur: { ...session.utilisateur, permissions: ['etablissement.voir'] } }],
+  });
+  ouvrir('/etablissements');
+  await screen.findByRole('link', { name: 'Lycée de Test' });
+  expect(screen.queryByRole('link', { name: 'Exporter en CSV' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Nouvel établissement' })).not.toBeInTheDocument();
+});
+
+test('pièces : le fichier part dès qu’il est choisi, un refus s’affiche sous le champ', async () => {
+  const recue = { ...fiche.pieces?.[0], id: 112, type: options.types_piece[1], nom: 'ouverture.pdf' };
+  const appels = serveur({
+    [`POST ${API}/7/pieces`]: [201, recue],
+    [`POST ${API}/7/pieces/111/remplacement`]: [422, {
+      cle: 'erreur.donnees_invalides', message: 'Invalide',
+      violations: [{ champ: 'fichier', cle: 'fichier.type', message: 'Choisissez un fichier PDF, JPEG ou PNG.' }],
+    }],
+  });
+  ouvrir('/etablissements/7/modifier/pieces');
+  const choisir = (libelle: string) => {
+    fireEvent.change(screen.getByLabelText(libelle), {
+      target: { files: [new File(['%PDF-'], 'ouverture.pdf', { type: 'application/pdf' })] },
+    });
+  };
+  await screen.findByRole('heading', { name: 'Copie de l’arrêté d’ouverture'.replaceAll('’', "'") });
+  choisir("Ajouter un fichier : Copie de l'arrêté d'ouverture");
+  expect(await screen.findByRole('link', { name: /^ouverture.pdf/ })).toHaveAttribute('href', `${API}/7/pieces/112/fichier`);
+  expect(appels.at(-1)).toMatchObject({ donnees: { type_piece: '102', fichier: expect.any(File) as File } });
+  expect(appels.at(-1)?.entetes).not.toHaveProperty('Content-Type');
+
+  choisir('Remplacer : arrete-creation-lycee-de-test-2019.pdf');
+  expect(await screen.findByText('Choisissez un fichier PDF, JPEG ou PNG.')).toBeInTheDocument();
+});
+
+test('actes : tout part ensemble, avec la pièce envoyée et les nouvelles extensions', async () => {
+  const appels = serveur({
+    [`POST ${API}/7/pieces`]: [201, { ...fiche.pieces?.[0], id: 112, type: options.types_piece[1], nom: 'ouverture.pdf' }],
+    [`PUT ${API}/7/actes`]: [422, {
+      cle: 'erreur.donnees_invalides', message: 'Invalide',
+      violations: [{ champ: 'extensions[1].reference', cle: 'referentiel.requis', message: 'Référence requise' }],
+    }],
+  });
+  ouvrir('/etablissements/7/modifier/actes');
+  const groupe = async (nom: string, rang = 0) => within((await screen.findAllByRole('group', { name: nom }))[rang] as HTMLElement);
+  const ouverture = await groupe("Arrêté d'ouverture");
+  fireEvent.change(ouverture.getByLabelText('Référence'), { target: { value: 'N° 45' } });
+  fireEvent.change(ouverture.getByLabelText("Date de l'arrêté"), { target: { value: '2001-09-03' } });
+  fireEvent.change(ouverture.getByLabelText(/^Ajouter un fichier/), { target: { files: [new File(['%PDF-'], 'ouverture.pdf')] } });
+  await ouverture.findByRole('link', { name: /^ouverture.pdf/ });
+  cliquer('Ajouter une extension');
+  cliquer('Ajouter une extension');
+  fireEvent.click((await groupe("Arrêté d'extension", 2)).getByRole('button', { name: 'Retirer cette extension' }));
+  cliquer('Enregistrer');
+
+  expect(await (await groupe("Arrêté d'extension", 1)).findByText('Référence requise')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    creation: { reference: 'N° 12/MINESEC', date: '2001-09-03', objet: null, piece: 111 },
+    ouverture: { reference: 'N° 45', date: '2001-09-03', objet: null, piece: 112 },
+    extensions: [
+      { id: 132, type_extension: 121, reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null },
+      { id: null, type_extension: null, reference: null, date: null, objet: null, piece: null },
+    ],
+  });
+});
+
+test('actes : un arrêté envoyé sans sa référence est repris plus tard', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, actes: [] }] });
+  ouvrir('/etablissements/7/modifier/actes');
+  const creation = within(await screen.findByRole('group', { name: 'Arrêté de création' }));
+  expect(creation.getByRole('link', { name: /^arrete-creation/ })).toBeInTheDocument();
+  expect(creation.getByText(/^Le fichier est conservé/)).toBeInTheDocument();
+  expect(within(screen.getByRole('group', { name: "Arrêté d'ouverture" })).queryByText(/^Le fichier est conservé/)).not.toBeInTheDocument();
+});
+
+test('actes : une extension datée d’avant la création est signalée, sans bloquer', async () => {
+  serveur({ [`GET ${API}/7`]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/actes');
+  const avertissement = /précède celle de l'arrêté de création/;
+  const extension = within(await screen.findByRole('group', { name: "Arrêté d'extension" }));
+  const creation = within(screen.getByRole('group', { name: 'Arrêté de création' }));
+  const dater = (groupe: typeof extension, value: string) => {
+    fireEvent.change(groupe.getByLabelText("Date de l'arrêté"), { target: { value } });
+  };
+  expect(extension.queryByText(avertissement)).not.toBeInTheDocument();
+  dater(extension, '1999-01-10');
+  expect(extension.getByText(avertissement)).toBeInTheDocument();
+  dater(creation, '1998-09-01');
+  expect(extension.queryByText(avertissement)).not.toBeInTheDocument();
+});
+
+test('fiche : l’extension mal datée y est signalée aussi', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, actes: fiche.actes.map((acte) => (acte.type_extension ? { ...acte, date: '1999-01-10' } : acte)) }] });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText(/précède celle de l'arrêté de création/)).toBeInTheDocument();
+});
+
+test('suppression : confirmée, puis retour à la liste ; absente sans le droit', async () => {
+  const appels = serveur({ [`DELETE ${API}/7`]: [204] });
+  const routeur = ouvrir('/etablissements/7');
+  fireEvent.click(await screen.findByRole('button', { name: 'Supprimer la fiche' }));
+  expect(screen.getByText(/« Lycée de Test » n'apparaîtra plus/)).toBeInTheDocument();
+  cliquer('Annuler');
+  cliquer('Supprimer la fiche');
+  expect(appels.some(({ cle }) => cle.startsWith('DELETE'))).toBe(false);
+  cliquer('Supprimer cette fiche');
+  expect(await screen.findByText('Fiche supprimée.')).toBeInTheDocument();
+  expect(routeur.state.location.pathname).toBe('/etablissements');
+
+  cleanup();
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, droits: aucunDroit }] });
+  ouvrir('/etablissements/7');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  expect(screen.queryByRole('button', { name: 'Supprimer la fiche' })).not.toBeInTheDocument();
+});
+
+test('modification : l’empreinte affichée est renvoyée, une saisie sans effet est dite', async () => {
+  const appels = serveur({ [`PUT ${API}/7/contacts`]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/contacts');
+  await screen.findByLabelText('Téléphone');
+  cliquer('Enregistrer');
+  expect(await screen.findByText('Aucun changement à enregistrer.')).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.entetes).toMatchObject({ 'X-Empreinte': 'e-contacts' });
+});
+
+test('actes : un type de pièce désactivé est expliqué', async () => {
+  serveur({ [`GET ${API}/options`]: [200, { ...options, types_piece: options.types_piece.filter(({ code }) => code !== 'ARRETE_OUVERTURE') }] });
+  ouvrir('/etablissements/7/modifier/actes');
+  const ouverture = within(await screen.findByRole('group', { name: "Arrêté d'ouverture" }));
+  expect(ouverture.getByText(/ce type de pièce est désactivé/)).toBeInTheDocument();
+});
+
+test('fondateur : le type de personne commande les champs', async () => {
+  const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, enregistree] });
+  ouvrir('/etablissements/7/modifier/fondateur');
+  expect(await screen.findByLabelText('Raison sociale')).toHaveValue('Groupe scolaire de Test');
+  expect(screen.queryByLabelText('Profession')).not.toBeInTheDocument();
+  saisir('Le fondateur est', 'PHYSIQUE');
+  expect(screen.queryByLabelText('Raison sociale')).not.toBeInTheDocument();
+  saisir('Nom et prénom', 'Ngo Marthe');
+  saisir('Sexe', 'F');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    type_personne: 'PHYSIQUE', nom: 'Ngo Marthe', sexe: 'F', profession: null, raison_sociale: null,
+    representant_legal: null, telephone: '+237 600 00 00 01', email: 'groupe@minesec.test', adresse: null,
+  });
+});
+
+test('chefs : un nouveau s’ajoute aux précédents, qu’un compte d’établissement ne corrige pas', async () => {
+  const envoi = `PUT ${API}/7/chefs`;
+  let appels = serveur({ [envoi]: [200, enregistree] });
+  ouvrir('/etablissements/7/modifier/chefs');
+  expect(await screen.findAllByLabelText('Nom et prénom')).toHaveLength(2);
+  cliquer("Ajouter un chef d'établissement");
+  const nouveau = within(screen.getByRole('group', { name: "Nouveau chef d'établissement" }));
+  fireEvent.change(nouveau.getByLabelText('Nom et prénom'), { target: { value: 'Jean Test' } });
+  fireEvent.change(nouveau.getByLabelText('Date de prise de fonction'), { target: { value: '2027-01-04' } });
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle === envoi)?.donnees).toEqual({
+    chefs: [
+      { id: null, nom: 'Jean Test', date_prise_fonction: '2027-01-04', telephone: null, email: null },
+      { id: 151, nom: 'Marthe Test', date_prise_fonction: '2023-09-04', telephone: '+237 600 00 00 02', email: null },
+      { id: 152, nom: 'Paul Test', date_prise_fonction: '2018-09-03', telephone: null, email: null },
+    ],
+  });
+
+  cleanup();
+  appels = serveur({ [`GET ${API}/7`]: [200, { ...fiche, droits: { ...aucunDroit, contacts: true, chefs: true } }] });
+  ouvrir('/etablissements/7/modifier/chefs');
+  expect(await screen.findAllByLabelText('Nom et prénom')).toHaveLength(1);
+  expect(screen.queryByDisplayValue('Marthe Test')).not.toBeInTheDocument();
+  expect(appels.some(({ cle }) => cle.endsWith('/options'))).toBe(false);
+});
+
+test('statut : le formulaire part du statut actuel, la fiche montre l’historique', async () => {
+  const appels = serveur({ [`PUT ${API}/7/statut`]: [200, enregistree] });
+  ouvrir('/etablissements/7/modifier/statut');
+  expect(await screen.findByLabelText('Précisez la raison')).toHaveValue('Inondation');
+  // Interdit à la création seulement.
+  expect(choix('Statut')).toContain('Clandestin');
+  expect(screen.getByLabelText('Depuis le')).toHaveAttribute('min', '2024-02-28');
+  saisir('Statut', '31');
+  expect(screen.queryByLabelText('Raison')).not.toBeInTheDocument();
+  saisir('Depuis le', '2024-06-01');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ statut: 31, depuis: '2024-06-01', raison: null, raison_autre: null });
+  expect(screen.getByText('Depuis le 28/02/2024')).toBeInTheDocument();
+  expect(screen.getByText('Depuis le 03/09/2001')).toBeInTheDocument();
+});
+
+test('position : la carte, l’appareil ou les coordonnées, avec une virgule', async () => {
+  const appels = serveur({ [`PUT ${API}/7/position`]: [200, enregistree] });
+  ouvrir('/etablissements/7/modifier/position');
+  // La proposition d'un établissement se traite sur la fiche : la saisie part de la position validée.
+  expect(await screen.findByLabelText('Latitude')).toHaveValue('3,8667');
+  fireEvent.click(await screen.findByText('carte simulée'));
+  expect(screen.getByLabelText('Latitude')).toHaveValue('3,123457');
+
+  cliquer('Utiliser ma position');
+  expect(screen.getByText(/Votre position n'est pas disponible/)).toBeInTheDocument();
+  const getCurrentPosition = vi.fn((reussite: PositionCallback) => {
+    reussite({ coords: { latitude: 4, longitude: 9.75 } } as GeolocationPosition);
+  });
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  cliquer('Utiliser ma position');
+  Reflect.deleteProperty(navigator, 'geolocation');
+  expect(screen.getByLabelText('Longitude')).toHaveValue('9,75');
+
+  saisir('Latitude', 'abc');
+  expect(screen.getByLabelText('Latitude')).toBeInvalid();
+  expect(screen.getByText('carte simulée')).not.toHaveAttribute('data-point');
+  saisir('Latitude', ' 4,05 ');
+  expect(screen.getByText('carte simulée')).toHaveAttribute('data-point', '4.05;9.75');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ latitude: 4.05, longitude: 9.75, valider: true });
+});
+
+test('position : un établissement propose sans pouvoir valider', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, { ...fiche, droits: { ...aucunDroit, position: true } }],
+    [`PUT ${API}/7/position`]: [200, enregistree],
+  });
+  ouvrir('/etablissements/7/modifier/position');
+  expect(await screen.findByLabelText('Latitude')).toHaveValue('3,871234');
+  expect(screen.queryByLabelText('Valider cette position maintenant')).not.toBeInTheDocument();
+  cliquer('Enregistrer');
+  await screen.findByText('Position GPS');
+  await vi.waitFor(() => {
+    expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ latitude: 3.871234, longitude: 11.52, valider: false });
+  });
+  expect(screen.queryByRole('button', { name: 'Valider la position' })).not.toBeInTheDocument();
+});
+
+test('position : rejet avec motif, puis validation, depuis la fiche', async () => {
+  const [proposee, ...autres] = fiche.positions ?? [];
+  const rejetee = { ...fiche, positions: [{ ...proposee, statut: 'REJETEE', motif_rejet: 'Au milieu du fleuve' }, ...autres] };
+  const appels = serveur({
+    [`POST ${API}/7/positions/173/rejet`]: [200, rejetee],
+    [`POST ${API}/7/positions/173/validation`]: [409, { cle: 'erreur.conflit', message: 'Conflit.' }],
+  });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText('carte simulée')).toHaveAttribute('data-point', '3.871234;11.52');
+  expect(screen.getAllByText('Latitude 3,8667, longitude 11,5167')).toHaveLength(2);
+  cliquer('Valider la position');
+  expect(await screen.findByText('Conflit.')).toBeInTheDocument();
+
+  cliquer('Rejeter la position');
+  const tiroir = within(screen.getByRole('dialog'));
+  fireEvent.change(tiroir.getByLabelText('Motif du rejet'), { target: { value: 'Au milieu du fleuve' } });
+  fireEvent.click(tiroir.getByRole('button', { name: 'Rejeter la position' }));
+  expect(await screen.findByText('Motif : Au milieu du fleuve')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.endsWith('/rejet'))?.donnees).toEqual({ motif: 'Au milieu du fleuve' });
+  expect(screen.queryByRole('button', { name: 'Valider la position' })).not.toBeInTheDocument();
+});

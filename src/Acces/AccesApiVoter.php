@@ -22,11 +22,14 @@ final class AccesApiVoter extends Voter
 {
     public const string ACCES = 'API';
 
-    /** Ces routes ne donnent que ce qui appartient au compte connecté. */
+    /** Ces routes ne donnent que ce qui appartient au compte ou à son établissement. */
     private const array ROUTES_ETABLISSEMENT = [
         'api_session_langue',
         'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
         'api_notifications_preferences', 'api_notifications_regler',
+        // Sa fiche : LectureEtablissements limite à son établissement, ChampsEtablissement à ses rubriques.
+        'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_chefs',
+        'api_etablissements_position', 'api_carte',
     ];
 
     protected function supports(string $attribute, mixed $subject): bool

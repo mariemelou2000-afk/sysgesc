@@ -13,7 +13,8 @@ import { SessionExpiree } from './SessionExpiree';
 export function Coque() {
   useLangueDuCompte();
   const { t } = useTranslation();
-  const permissions = useSession().data?.utilisateur?.permissions ?? [];
+  const compte = useSession().data?.utilisateur;
+  const permissions = compte?.permissions ?? [];
   const appareilConnecte = useAppareilConnecte();
   const { horsLigne, essaiEnCours, reessayer } = useOuvertHorsLigne();
 
@@ -21,6 +22,14 @@ export function Coque() {
     { adresse: '/', libelle: t('navigation.accueil'), icone: <path d="M3 11l9-8 9 8v10H3z" /> },
   ];
   // Confort seulement : le serveur vérifie chaque adresse.
+  // Un compte d'établissement n'a que sa propre fiche.
+  if (permissions.includes('etablissement.voir') && compte?.role !== 'ETABLISSEMENT') {
+    entrees.push({
+      adresse: '/etablissements',
+      libelle: t('navigation.etablissements'),
+      icone: <path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6" />,
+    });
+  }
   if (permissions.includes('utilisateur.deleguer')) {
     entrees.push({
       adresse: '/utilisateurs',

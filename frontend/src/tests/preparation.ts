@@ -18,3 +18,6 @@ afterEach(() => {
 
 // jsdom ne sait pas faire défiler la page ; vérifié dans les tests visuels.
 window.scrollTo = () => undefined;
+
+// Comme sur http://sysgesc.local : absent hors HTTPS, alors que Node le fournit.
+Object.defineProperty(globalThis.crypto, 'randomUUID', { value: undefined });

@@ -1,0 +1,205 @@
+{
+  "titre": "Schools",
+  "chargement": "Loading…",
+  "choisir": "Choose…",
+  "a_completer": "To be completed later",
+  "annuler": "Cancel",
+  "enregistrer": "Save",
+  "actes": {
+    "CREATION": "Creation order",
+    "EXTENSION": "Extension order",
+    "OUVERTURE": "Opening order",
+    "a_appliquer": "Effect to be applied",
+    "ajouter_extension": "Add an extension",
+    "avant_creation": "This extension is dated before the creation order. Check the date.",
+    "explication": "The reference and the date go together. An order can be completed later.",
+    "piece_desactivee": "File upload is not available here: this document type is deactivated. A super administrator can reactivate it.",
+    "piece_seule": "The file is kept. The order will be recorded once its reference and date are entered.",
+    "reference_date": "{{reference}}, dated {{date}}",
+    "retirer": "Remove this extension"
+  },
+  "champ": {
+    "adresse": "Address",
+    "arrondissement": "Subdivision",
+    "branche": "Branch",
+    "chefferie": "Chiefdom",
+    "cycle": "Cycles",
+    "date_acte": "Date of the order",
+    "departement": "Division",
+    "direction": "Directorate",
+    "email": "Email address",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "matricule": "Registration number",
+    "mode_fonctionnement": "Mode of operation",
+    "natures": "Technical fields",
+    "nom": "Name of the school",
+    "objet": "Subject (optional)",
+    "ordre": "Ownership",
+    "raison": "Reason",
+    "raison_autre": "Specify the reason",
+    "reference": "Reference",
+    "regime": "Boarding arrangements",
+    "region": "Region",
+    "site_web": "Website",
+    "sous_systeme": "Sub-system",
+    "statut": "Status",
+    "statut_depuis": "Since",
+    "superficie_m2": "Area (m²)",
+    "telephone": "Telephone",
+    "titre_propriete": "Property title",
+    "type_enseignement": "Type of education",
+    "type_extension": "Type of extension",
+    "ville": "Town",
+    "zone": "Area type"
+  },
+  "chefs": {
+    "ajouter": "Add a head of school",
+    "date_prise_fonction": "Start date",
+    "depuis": "Since {{date}}",
+    "en_cours": "In office",
+    "explication": "A new head is added to the history: previous ones are kept.",
+    "nom": "Full name",
+    "nouveau": "New head of school"
+  },
+  "contacts": {
+    "site_web_aide": "Full address, for example https://www.school.cm."
+  },
+  "dossier": {
+    "A_VALIDER": "Awaiting validation",
+    "BROUILLON": "Draft",
+    "INCOMPLET": "Incomplete",
+    "REJETE": "Rejected",
+    "VALIDE": "Validated"
+  },
+  "export": {
+    "csv": "Export as CSV",
+    "excel": "Export as Excel",
+    "excel_limite": "The Excel export is limited to {{maximum}} schools. Add filters to use it.",
+    "explication": "The file contains the schools found with your filters.",
+    "titre": "Export the list"
+  },
+  "fiche": {
+    "donnees_reservees": "Your account does not have access to this information.",
+    "lecture_seule": "You can view this record but not change this section.",
+    "modifiee": "Updated on {{date}}",
+    "modifier": "Edit",
+    "modifier_rubrique": "Edit: {{rubrique}}",
+    "retour_fiche": "Back to the record",
+    "retour_liste": "Back to the list",
+    "sans_matricule": "Not registered yet"
+  },
+  "fondateur": {
+    "F": "Female",
+    "M": "Male",
+    "MORALE": "An organisation",
+    "PHYSIQUE": "An individual",
+    "email_groupe": "Organisation's email address",
+    "nom": "Full name",
+    "profession": "Occupation",
+    "raison_sociale": "Registered name",
+    "representant_legal": "Legal representative",
+    "sexe": "Sex",
+    "telephone_groupe": "Organisation's telephone",
+    "type_aide": "For a government school, choose an organisation.",
+    "type_personne": "The founder is"
+  },
+  "identite": {
+    "natures_aide": "One or more.",
+    "type_deduit": "Type of education: {{type}}"
+  },
+  "liste": {
+    "ajouter": "New school",
+    "non_renseigne": "Not provided",
+    "recherche": "Name or registration number",
+    "resultats": "Schools found: {{nombre}}",
+    "tous": "All",
+    "vide": "No matching school."
+  },
+  "localisation": {
+    "chefferie_aide": "Third-class chiefdom or neighbourhood.",
+    "homonymes": "A school with the same name already exists in this subdivision. Check that it is not a duplicate.",
+    "recherche": "Find a subdivision",
+    "recherche_aide": "Type its name: the region and division are filled in.",
+    "tous_arrondissements": "All subdivisions",
+    "tous_departements": "All divisions",
+    "toutes_regions": "All regions",
+    "trop": "Subdivisions found: {{nombre}}. Refine the name to see them all.",
+    "trouves": "Subdivisions found: {{nombre}}"
+  },
+  "message": {
+    "enregistre": "Changes saved.",
+    "supprime": "Record deleted.",
+    "inchange": "No changes to save."
+  },
+  "nouveau": {
+    "explication": "Each step is saved: you can stop and complete the record later.",
+    "terminer": "Save and view the record",
+    "titre": "New school"
+  },
+  "pieces": {
+    "ajouter": "Add a file: {{type}}",
+    "bouton_ajouter": "Add a file",
+    "bouton_remplacer": "Replace",
+    "envoi": "Sending the file…",
+    "formats": "Accepted files: PDF (20 MB at most), JPEG or PNG photo.",
+    "recue": "File saved: {{nom}}",
+    "remplacer": "Replace: {{nom}}"
+  },
+  "position": {
+    "a_valider": "Position to validate",
+    "carte": "Map",
+    "carte_absente": "The map could not be loaded. You can enter the coordinates.",
+    "coordonnees": "Latitude {{latitude}}, longitude {{longitude}}",
+    "courante": "Validated position",
+    "exemple": "For example {{valeur}}.",
+    "explication": "Tap the location of the school on the map, or enter its coordinates. An officer will validate the position.",
+    "explication_agent": "Tap the location of the school on the map, or enter its coordinates.",
+    "historique": "Position history",
+    "ma_position": "Use my position",
+    "motif": "Reason: {{motif}}",
+    "motif_aide": "The person who proposed the position will be able to read it.",
+    "motif_rejet": "Reason for rejection",
+    "recherche_echec": "Your position is not available. Allow location access in your browser, or use the map.",
+    "recherche_en_cours": "Finding your position…",
+    "rejeter": "Reject the position",
+    "source": {
+      "AGENT": "Entered by an officer",
+      "ETABLISSEMENT": "Proposed by the school"
+    },
+    "statut": {
+      "EN_ATTENTE": "To validate",
+      "REJETEE": "Rejected",
+      "VALIDEE": "Validated"
+    },
+    "valider": "Validate the position",
+    "valider_maintenant": "Validate this position now",
+    "zoom_moins": "Zoom out",
+    "zoom_plus": "Zoom in"
+  },
+  "profil": {
+    "titre_aide": "Reference of the land title or lease."
+  },
+  "rubrique": {
+    "actes": "Orders",
+    "chefs": "Heads of school",
+    "contacts": "Contacts",
+    "fondateur": "Founder",
+    "identite": "Identity",
+    "localisation": "Location",
+    "pieces": "Attached documents",
+    "position": "GPS position",
+    "profil": "Registration profile",
+    "statut": "Status"
+  },
+  "statut": {
+    "depuis": "Since {{date}}"
+  },
+  "suppression": {
+    "confirmer": "Delete this record",
+    "demander": "Delete the record",
+    "explication": "Only for records created by mistake, such as a duplicate. This is no longer possible once a registration number is assigned.",
+    "question": "“{{nom}}” will no longer appear on the platform. You cannot undo this.",
+    "titre": "Record created by mistake"
+  }
+}

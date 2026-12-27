@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { lire } from '../api/client';
+import type { Lien } from '../api/types';
 
 export type Role =
   | 'SUPER_ADMIN'
@@ -10,12 +11,6 @@ export type Role =
   | 'ETABLISSEMENT';
 
 export const ETATS = ['ACTIF', 'SUSPENDU', 'DESACTIVE'] as const;
-
-export interface Lien {
-  id: number;
-  code: string;
-  libelle: string;
-}
 
 export interface LignePerimetre {
   direction: Lien | null;

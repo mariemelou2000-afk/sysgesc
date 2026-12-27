@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Etablissement;
+
+use App\Audit\ActionAudit;
+use App\Audit\Journal;
+use App\Commun\Calendrier;
+use App\Commun\Saisie\Controles;
+use App\Etablissement\Entity\Etablissement;
+use App\Etablissement\Entity\PieceJointe;
+use App\Fichier\FichierDepose;
+use App\Fichier\Stockage;
+use App\Referentiel\Entity\TypePiece;
+use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/** Pièces d'un établissement (US-037). Le droit est vérifié par le contrôleur. */
+final readonly class PiecesJointes
+{
+    public function __construct(
+        private EntityManagerInterface $em,
+        private Controles $controles,
+        private Stockage $stockage,
+        private Calendrier $calendrier,
+        private Journal $journal,
+        private Liens $liens,
+    ) {
+    }
+
+    public function ajouter(Etablissement $etablissement, ?int $type, ?UploadedFile $recu, Utilisateur $auteur): PieceJointe
+    {
+        $controle = $this->controles->ouvrir();
+        $typePiece = $controle->choisir(TypePiece::class, $type, 'type_piece', requis: true);
+        $controle->terminer($type);
+        if (null === $typePiece) {
+            throw new \LogicException('Type de pièce absent après contrôle.');
+        }
+
+        return $this->enregistrer($etablissement, $recu, function (FichierDepose $depose) use ($etablissement, $typePiece, $auteur): PieceJointe {
+            $piece = new PieceJointe($etablissement, $typePiece, $depose, $auteur, $this->calendrier->maintenant());
+            $this->em->persist($piece);
+
+            return $piece;
+        });
+    }
+
+    public function remplacer(PieceJointe $piece, ?UploadedFile $recu, Utilisateur $auteur): void
+    {
+        $this->enregistrer($piece->getEtablissement(), $recu, function (FichierDepose $depose) use ($piece, $auteur): PieceJointe {
+            $piece->remplacer($depose, $auteur, $this->calendrier->maintenant());
+
+            return $piece;
+        });
+    }
+
+    /** Une pièce d'un autre établissement est introuvable. */
+    public function trouver(Etablissement $etablissement, int $id): PieceJointe
+    {
+        return $this->em->getRepository(PieceJointe::class)->findOneBy(['id' => $id, 'etablissement' => $etablissement]) ?? throw new NotFoundHttpException();
+    }
+
+    public function telecharger(PieceJointe $piece): Response
+    {
+        $reponse = $this->stockage->servir($piece->getFichier(), $piece->getNomOriginal(), $piece->getMime());
+        $this->journal->noter(ActionAudit::Telechargement, 'piece_jointe', (string) $piece->getId(), [
+            'etablissement' => $piece->getEtablissement()->getId(), 'empreinte' => $piece->getEmpreinte(),
+        ]);
+
+        return $reponse;
+    }
+
+    /** @return list<array<string, mixed>> dans l'ordre de la liste des types, puis d'ajout */
+    public function lister(Etablissement $etablissement): array
+    {
+        /** @var list<PieceJointe> $pieces */
+        $pieces = $this->em->createQuery('SELECT p, t FROM '.PieceJointe::class.' p JOIN p.typePiece t WHERE p.etablissement = :fiche ORDER BY t.rang, t.id, p.id')
+            ->setParameter('fiche', $etablissement)->getResult();
+
+        return array_map($this->presenter(...), $pieces);
+    }
+
+    /** @return array<string, mixed> */
+    public function presenter(PieceJointe $piece): array
+    {
+        return [
+            'id' => $piece->getId(),
+            'type' => $this->liens->lien($piece->getTypePiece()),
+            'nom' => $piece->getNomOriginal(),
+            'taille' => $piece->getTaille(),
+            'mime' => $piece->getMime(),
+            'ajoutee_le' => $piece->getCreeLe()->format(\DATE_ATOM),
+        ];
+    }
+
+    /** @param \Closure(FichierDepose): PieceJointe $ecrire */
+    private function enregistrer(Etablissement $etablissement, ?UploadedFile $recu, \Closure $ecrire): PieceJointe
+    {
+        $depose = $this->stockage->deposer($recu, 'pieces/'.$etablissement->getId());
+        try {
+            $piece = $ecrire($depose);
+            $this->em->flush();
+        } catch (\Throwable $erreur) {
+            $this->stockage->abandonner($depose);
+            throw $erreur;
+        }
+
+        return $piece;
+    }
+}
