@@ -20,6 +20,8 @@ const eniet = { id: 8, code: 'NORMAL_TECHNIQUE', libelle: 'Normal technique (ENI
 const options = {
   roles: ['DIRECTEUR', 'RESPONSABLE', 'AGENT', 'CONSULTATION'],
   global_lecture: true,
+  peut_habiliter: true,
+  limites: null,
   secteurs: [
     { code: 'PUBLIC', libelle: 'Public' },
     { code: 'PRIVE', libelle: 'Privé' },
@@ -37,11 +39,12 @@ const compte = {
   ],
   etat: 'ACTIF', motif_suspension: null, cree_par: 'admin@minesec.test',
   cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: null,
+  droits: { modifier: true, suspendre: true, retablir: true },
 };
 
 function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
   return simulerServeur({
-    'GET /api/session': [200, { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr' }, jeton_csrf: 'jeton' }],
+    'GET /api/session': [200, { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr', permissions: ['utilisateur.deleguer', 'referentiel.gerer'] }, jeton_csrf: 'jeton' }],
     [`GET ${API}?`]: [200, { utilisateurs: [compte], total: 1, page: 1, pages: 1 }],
     [`GET ${API}/options`]: [200, options],
     [`GET ${API}/7`]: [200, compte],
@@ -154,11 +157,48 @@ test('un courriel qui ne part pas est signalé', async () => {
 
 test('son propre compte : aucune action sur l’accès, rôle fixe', async () => {
   serveur({
-    [`GET ${API}/1`]: [200, { ...compte, id: 1, email: 'admin@minesec.test', role: 'SUPER_ADMIN', perimetres: [] }],
+    [`GET ${API}/1`]: [200, { ...compte, id: 1, email: 'admin@minesec.test', role: 'SUPER_ADMIN', perimetres: [], droits: { modifier: true, suspendre: false, retablir: false } }],
   });
   ouvrir('/utilisateurs/1');
   const role = await screen.findByLabelText('Rôle');
   expect(within(role).getAllByRole('option')).toHaveLength(1);
   expect(screen.queryByText('Accès au compte')).not.toBeInTheDocument();
   expect(screen.queryByRole('group', { name: /Périmètre/ })).not.toBeInTheDocument();
+});
+
+test('le périmètre proposé tient dans celui de l’utilisateur connecté', async () => {
+  serveur({
+    [`GET ${API}/options`]: [200, {
+      ...options, roles: ['AGENT', 'RESPONSABLE'], global_lecture: false, peut_habiliter: false,
+      limites: [{ direction: 1, secteur: 'PRIVE', branche: null }, { direction: 3, secteur: null, branche: 8 }],
+    }],
+  });
+  ouvrir('/utilisateurs/nouveau');
+  saisir(await screen.findByLabelText('Nom'), 'Mbarga');
+  saisir(screen.getByLabelText('Adresse électronique'), 'cadre@minesec.test');
+  cliquer('Enregistrer et continuer');
+  saisir(await screen.findByLabelText('Rôle'), 'RESPONSABLE');
+  expect(screen.queryByLabelText(/Peut gérer les listes/)).not.toBeInTheDocument();
+
+  const choix = (champ: string) =>
+    within(screen.getByLabelText(champ)).getAllByRole('option').map(({ textContent }) => textContent);
+  expect(choix('Direction')).not.toContain('Toutes les directions, en consultation');
+  saisir(screen.getByLabelText('Direction'), '1');
+  expect(choix('Secteur')).toEqual(['Privé']);
+  expect(screen.getByLabelText('Secteur')).toHaveValue('PRIVE');
+  saisir(screen.getByLabelText('Direction'), '3');
+  expect(choix('Secteur')).toEqual(['Public et privé', 'Public', 'Privé']);
+  expect(choix('Branche')).toEqual(['Normal technique (ENIET)']);
+  expect(screen.getByLabelText('Branche')).toHaveValue('8');
+});
+
+test('un compte créé puis élargi par un autre : lecture seule, mais il se suspend', async () => {
+  serveur({
+    [`GET ${API}/7`]: [200, { ...compte, droits: { modifier: false, suspendre: true, retablir: false } }],
+  });
+  ouvrir('/utilisateurs/7');
+  await screen.findByText('Vous ne pouvez pas modifier ce compte.');
+  expect(screen.getByLabelText('Nom')).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Suspendre le compte' })).toBeEnabled();
 });

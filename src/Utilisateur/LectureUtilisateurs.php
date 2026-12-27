@@ -33,6 +33,7 @@ final readonly class LectureUtilisateurs
         private EntityManagerInterface $em,
         private Libelleur $libelleur,
         private TranslatorInterface $traducteur,
+        private Delegation $delegation,
         #[Autowire(param: 'app.administration.lignes_par_page')]
         private int $parPage,
     ) {
@@ -43,10 +44,11 @@ final readonly class LectureUtilisateurs
      *
      * @return array{utilisateurs: list<array<string, mixed>>, total: int, page: int, pages: int}
      */
-    public function page(array $filtres): array
+    public function page(array $filtres, Utilisateur $auteur): array
     {
         $requete = $this->em->createQueryBuilder()->select('u')->from(Utilisateur::class, 'u')
             ->orderBy('u.nom')->addOrderBy('u.prenom')->addOrderBy('u.id');
+        $this->delegation->filtrer($requete, 'u', $auteur);
         $this->filtrer($requete, array_filter($filtres, is_string(...)));
 
         $total = \count(new Paginator($requete, fetchJoinCollection: false));
@@ -59,16 +61,19 @@ final readonly class LectureUtilisateurs
                 ->setParameter('comptes', $comptes)->getResult();
         }
 
-        return ['utilisateurs' => array_map($this->presenter(...), $comptes), 'total' => $total, 'page' => $page, 'pages' => $pages];
+        return ['utilisateurs' => array_map(fn (Utilisateur $compte): array => $this->presenter($compte, $auteur), $comptes), 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
 
-    public function trouver(int $id): Utilisateur
+    /** Un compte que l'auteur ne gère pas est introuvable pour lui. */
+    public function trouver(int $id, Utilisateur $auteur): Utilisateur
     {
-        return $this->em->find(Utilisateur::class, $id) ?? throw new NotFoundHttpException();
+        $compte = $this->em->find(Utilisateur::class, $id);
+
+        return null !== $compte && $this->delegation->voit($auteur, $compte) ? $compte : throw new NotFoundHttpException();
     }
 
     /** @return array<string, mixed> */
-    public function presenter(Utilisateur $compte): array
+    public function presenter(Utilisateur $compte, Utilisateur $auteur): array
     {
         return [
             'id' => $compte->getId(),
@@ -96,19 +101,33 @@ final readonly class LectureUtilisateurs
             'cree_par' => $compte->getCreePar()?->getEmail(),
             'cree_le' => $compte->getCreeLe()->format(\DATE_ATOM),
             'derniere_connexion_le' => $compte->getDerniereConnexionLe()?->format(\DATE_ATOM),
+            // Ce que l'auteur peut faire sur ce compte ; GestionUtilisateurs le vérifie de nouveau.
+            'droits' => [
+                'modifier' => $this->delegation->peutModifier($auteur, $compte),
+                'suspendre' => $this->delegation->peutSuspendre($auteur, $compte),
+                'retablir' => $this->delegation->peutRetablir($auteur, $compte),
+            ],
         ];
     }
 
-    /** @return array<string, mixed> choix proposés par le formulaire */
-    public function options(): array
+    /** @return array<string, mixed> choix proposés par le formulaire, limités à ce que l'auteur peut accorder */
+    public function options(Utilisateur $auteur): array
     {
+        $lignes = Role::SuperAdmin === $auteur->getRole() ? null : $auteur->getPerimetres();
+        $dansSesDirections = fn (Direction $d): bool => $this->delegation->agitDans($auteur, $d);
+
         return [
-            'roles' => array_column(GestionUtilisateurs::ROLES, 'value'),
-            'global_lecture' => true,
+            'roles' => array_column($this->delegation->rolesAttribuables($auteur), 'value'),
+            'global_lecture' => null === $lignes || array_any($lignes, static fn (PerimetreUtilisateur $l) => $l->estGlobalLecture()),
+            'peut_habiliter' => $this->delegation->peutHabiliter($auteur),
+            // Vide : aucune limite. Sinon, chaque ligne accordée doit tenir dans l'une de celles-ci.
+            'limites' => null === $lignes ? null : array_map(static fn (PerimetreUtilisateur $l): array => [
+                'direction' => $l->getDirection()?->getId(), 'secteur' => $l->getSecteur()?->value, 'branche' => $l->getBranche()?->getId(),
+            ], array_values(array_filter($lignes, static fn (PerimetreUtilisateur $l) => !$l->estGlobalLecture()))),
             'secteurs' => array_map(fn (Secteur $s): array => ['code' => $s->value, 'libelle' => $this->traducteur->trans("referentiel.choix.secteur.$s->value")], Secteur::cases()),
-            'directions' => array_map($this->lien(...), $this->actifs(Direction::class)),
-            'branches' => array_map(fn (Branche $b): array => [...$this->lien($b) ?? [], 'direction' => $b->typeEnseignement->direction->getId()], $this->actifs(Branche::class)),
-            'unites' => array_map(fn (UniteOrganisationnelle $u): array => [...$this->lien($u) ?? [], 'direction' => $u->direction->getId()], $this->actifs(UniteOrganisationnelle::class)),
+            'directions' => array_map($this->lien(...), array_values(array_filter($this->actifs(Direction::class), $dansSesDirections))),
+            'branches' => array_map(fn (Branche $b): array => [...$this->lien($b) ?? [], 'direction' => $b->typeEnseignement->direction->getId()], array_values(array_filter($this->actifs(Branche::class), static fn (Branche $b) => $dansSesDirections($b->typeEnseignement->direction)))),
+            'unites' => array_map(fn (UniteOrganisationnelle $u): array => [...$this->lien($u) ?? [], 'direction' => $u->direction->getId()], array_values(array_filter($this->actifs(UniteOrganisationnelle::class), static fn (UniteOrganisationnelle $u) => $dansSesDirections($u->direction)))),
         ];
     }
 

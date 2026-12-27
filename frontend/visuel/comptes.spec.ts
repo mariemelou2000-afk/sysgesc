@@ -12,7 +12,8 @@ const compte = (id: number, prenom: string, nom: string, autres = {}) => ({
     { direction: den, secteur: 'PUBLIC', branche: eniet, global_lecture: false },
   ],
   etat: 'ACTIF', motif_suspension: null, cree_par: 'admin@minesec.test',
-  cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: '2026-12-27T12:00:00+00:00', ...autres,
+  cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: '2026-12-27T12:00:00+00:00',
+  droits: { modifier: true, suspendre: true, retablir: true }, ...autres,
 });
 const comptes = [
   compte(7, 'Personne', 'Essai'),
@@ -22,11 +23,11 @@ const comptes = [
 
 test.beforeEach(async ({ page }) => {
   const reponses: Record<string, unknown> = {
-    '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr' }, jeton_csrf: 'jeton' },
+    '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr', permissions: ['utilisateur.deleguer', 'referentiel.gerer'] }, jeton_csrf: 'jeton' },
     '/api/admin/utilisateurs': { utilisateurs: comptes, total: 28, page: 1, pages: 2 },
     '/api/admin/utilisateurs/7': comptes[0],
     '/api/admin/utilisateurs/options': {
-      roles: ['DIRECTEUR', 'RESPONSABLE', 'AGENT', 'CONSULTATION'], global_lecture: true,
+      roles: ['DIRECTEUR', 'RESPONSABLE', 'AGENT', 'CONSULTATION'], global_lecture: true, peut_habiliter: true, limites: null,
       secteurs: [{ code: 'PUBLIC', libelle: 'Public' }, { code: 'PRIVE', libelle: 'Privé' }],
       directions: [desg, den], branches: [{ ...eniet, direction: 3 }], unites: [],
     },

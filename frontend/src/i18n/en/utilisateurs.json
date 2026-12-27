@@ -84,6 +84,7 @@
     "console": "the server command",
     "creation": "Account created on {{date}} by {{auteur}}.",
     "enregistrer": "Save",
+    "lecture_seule": "You cannot edit this account.",
     "motif": "Reason for the suspension: {{motif}}",
     "retour": "Back to accounts"
   },

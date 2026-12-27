@@ -9,7 +9,6 @@ import { Page } from '../composants/Page';
 import { Tiroir } from '../composants/Tiroir';
 import { formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
-import { useSession } from '../session/useSession';
 import { Etat } from './Affichage';
 import {
   CLE_UTILISATEURS,
@@ -61,7 +60,7 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
   const date = (valeur: string) => formaterDate(new Date(valeur), i18n.language as Langue);
   const requetes = useQueryClient();
   const adresse = `${RACINE}/${String(compte.id)}`;
-  const soiMeme = useSession().data?.utilisateur?.email === compte.email;
+  const { modifier, suspendre, retablir } = compte.droits;
 
   async function actualiser(recu: Compte) {
     requetes.setQueryData([...CLE_UTILISATEURS, String(compte.id)], recu);
@@ -111,23 +110,28 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
         {compte.derniere_connexion_le &&
           ` ${t('fiche.connexion', { date: date(compte.derniere_connexion_le) })}`}
       </p>
+      {!modifier && <p>{t('fiche.lecture_seule')}</p>}
       <form onSubmit={enregistrer}>
-        <h2>{t('etape.identite')}</h2>
-        <Identite compte={compte} erreur={enregistrement.error} />
-        <h2>{t('etape.droits')}</h2>
-        <Droits compte={compte} erreur={enregistrement.error} options={options} />
-        <MessageErreur erreur={enregistrement.error} />
-        <div className="actions">
-          <button type="submit" disabled={enregistrement.isPending}>
-            {t('fiche.enregistrer')}
-          </button>
-        </div>
+        <fieldset className="neutre" disabled={!modifier}>
+          <h2>{t('etape.identite')}</h2>
+          <Identite compte={compte} erreur={enregistrement.error} />
+          <h2>{t('etape.droits')}</h2>
+          <Droits compte={compte} erreur={enregistrement.error} options={options} />
+          <MessageErreur erreur={enregistrement.error} />
+        </fieldset>
+        {modifier && (
+          <div className="actions">
+            <button type="submit" disabled={enregistrement.isPending}>
+              {t('fiche.enregistrer')}
+            </button>
+          </div>
+        )}
       </form>
-      {!soiMeme && (
+      {(compte.etat === 'DESACTIVE' ? retablir : suspendre) && (
         <section className="suppression">
           <h2>{t('acces.titre')}</h2>
           <MessageErreur erreur={action.error} />
-          {compte.etat === 'ACTIF' && (
+          {suspendre && compte.etat === 'ACTIF' && (
             <>
               <Tiroir
                 titre={t('acces.reinitialiser')}
@@ -150,7 +154,7 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
               </Tiroir>
             </>
           )}
-          {compte.etat === 'SUSPENDU' && (
+          {retablir && compte.etat === 'SUSPENDU' && (
             <Tiroir
               titre={t('acces.lever')}
               bouton={t('acces.lever')}
@@ -161,7 +165,7 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
               <p>{t('acces.lever_aide')}</p>
             </Tiroir>
           )}
-          {compte.etat === 'DESACTIVE' ? (
+          {retablir && compte.etat === 'DESACTIVE' && (
             <Tiroir
               titre={t('acces.reactiver')}
               bouton={t('acces.reactiver')}
@@ -171,7 +175,8 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
             >
               <p>{t('acces.reactiver_aide')}</p>
             </Tiroir>
-          ) : (
+          )}
+          {suspendre && compte.etat !== 'DESACTIVE' && (
             <Tiroir
               titre={t('acces.desactiver')}
               bouton={t('acces.desactiver')}

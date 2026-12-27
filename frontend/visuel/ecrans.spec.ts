@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
     route.fulfill({
       json: route.request().url().endsWith('/api/session')
-        ? { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr' }, jeton_csrf: 'jeton' }
+        ? { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr', permissions: [] }, jeton_csrf: 'jeton' }
         : {},
     }),
   );
@@ -139,7 +139,7 @@ test('session expirée pendant la saisie', async ({ page }) => {
 
   await page.route('**/api/connexion', (route) =>
     route.fulfill({
-      json: { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr' }, jeton_csrf: 'j' },
+      json: { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr', permissions: [] }, jeton_csrf: 'j' },
     }),
   );
   await page.unroute('**/api/session');
@@ -175,7 +175,7 @@ test.describe('administration des listes', () => {
 
   test.beforeEach(async ({ page }) => {
     const reponses: Record<string, unknown> = {
-      '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr' }, jeton_csrf: 'jeton' },
+      '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr', permissions: ['utilisateur.deleguer', 'referentiel.gerer'] }, jeton_csrf: 'jeton' },
       '/api/admin/referentiels': [liste, { ...liste, nom: 'zone', libelle: 'Zones', nombre: 2, a_verifier: 0, traductions_manquantes: 0 }],
       '/api/admin/referentiels/arrondissement': { liste, elements, total: 353, page: 1, pages: 15 },
       '/api/admin/referentiels/departement/choix': [{ ...departement, actif: true }],

@@ -43,6 +43,7 @@ sequence:
     hors_limites: "Enter a number from {{ min }} to {{ max }}."
     inferieure: "The value cannot be lower than the current value: {{ valeur }}."
 utilisateur:
+    autorisation_non_detenue: "You cannot grant an authorisation you do not have."
     autorisation_responsable: "This authorisation is reserved for heads of unit."
     branche_autre_direction: "This branch does not belong to the chosen department."
     email_pris: "An account already exists for this address."
@@ -50,8 +51,10 @@ utilisateur:
     motif_requis: "Enter the reason for the suspension."
     perimetre_direction: "Choose a department, or read-only access to all departments."
     perimetre_double: "This scope line is already present."
+    perimetre_hors: "This scope goes beyond yours."
     perimetre_inutile: "This account has no scope to define."
     perimetre_requis: "Enter at least one scope."
     role_fixe: "The role of this account cannot be changed."
     role_refuse: "This role cannot be assigned here."
     telephone: "Enter a phone number: digits, spaces and \"+\" only."
+    unite_hors: "This unit does not belong to your departments."

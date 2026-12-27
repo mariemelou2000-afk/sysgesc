@@ -348,6 +348,13 @@ fieldset {
   border-radius: var(--rayon);
 }
 
+/* Regroupe sans se voir : pour désactiver tout un formulaire. */
+fieldset.neutre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 legend {
   padding: 0 0.25rem;
   font-weight: 600;

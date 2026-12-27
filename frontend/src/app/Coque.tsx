@@ -12,20 +12,22 @@ import { SessionExpiree } from './SessionExpiree';
 export function Coque() {
   useLangueDuCompte();
   const { t } = useTranslation();
-  const role = useSession().data?.utilisateur?.role;
+  const permissions = useSession().data?.utilisateur?.permissions ?? [];
   const appareilConnecte = useAppareilConnecte();
   const { horsLigne, essaiEnCours, reessayer } = useOuvertHorsLigne();
 
   const entrees: EntreeNavigation[] = [
     { adresse: '/', libelle: t('navigation.accueil'), icone: <path d="M3 11l9-8 9 8v10H3z" /> },
   ];
-  // Confort seulement : le serveur refuse l'administration aux autres rôles.
-  if (role === 'SUPER_ADMIN') {
+  // Confort seulement : le serveur vérifie chaque adresse.
+  if (permissions.includes('utilisateur.deleguer')) {
     entrees.push({
       adresse: '/utilisateurs',
       libelle: t('navigation.comptes'),
       icone: <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7" />,
     });
+  }
+  if (permissions.includes('referentiel.gerer')) {
     entrees.push({
       adresse: '/administration',
       libelle: t('navigation.administration'),

@@ -41,6 +41,8 @@ export interface Compte {
   cree_par: string | null;
   cree_le: string;
   derniere_connexion_le: string | null;
+  /** Ce que l'utilisateur connecté peut faire sur ce compte. */
+  droits: { modifier: boolean; suspendre: boolean; retablir: boolean };
 }
 
 export interface Envoi extends Compte {
@@ -52,6 +54,10 @@ export interface Options {
   roles: Role[];
   /** Peut-il accorder la consultation de toutes les directions ? */
   global_lecture: boolean;
+  /** Peut-il habiliter un responsable à gérer des listes ? */
+  peut_habiliter: boolean;
+  /** Une ligne accordée doit tenir dans l'une de celles-ci ; `null` : aucune limite. */
+  limites: { direction: number; secteur: string | null; branche: number | null }[] | null;
   secteurs: { code: string; libelle: string }[];
   directions: Lien[];
   branches: (Lien & { direction: number })[];

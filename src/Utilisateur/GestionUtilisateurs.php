@@ -17,24 +17,20 @@ use App\Utilisateur\Repository\UtilisateurRepository;
 use App\Utilisateur\Securite\Invitation;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** Création, modification et suspension des comptes (US-020). */
+/** Création, modification et suspension des comptes (US-020), dans la limite des droits de l'auteur (US-022). */
 final readonly class GestionUtilisateurs
 {
-    /**
-     * Rôles attribuables à l'écran. SUPER_ADMIN : commande console seulement (docs/03 §6).
-     * ETABLISSEMENT : inscription par l'établissement lui-même (RG-120).
-     */
-    public const array ROLES = [Role::Directeur, Role::Responsable, Role::Agent, Role::Consultation];
-
     public function __construct(
         private EntityManagerInterface $em,
         private UtilisateurRepository $utilisateurs,
         private Invitation $invitation,
+        private Delegation $delegation,
         private TranslatorInterface $traducteur,
     ) {
     }
@@ -43,7 +39,7 @@ final readonly class GestionUtilisateurs
     {
         $refus = new ConstraintViolationList();
         $role = Role::tryFrom($saisie->role);
-        if (!\in_array($role, self::ROLES, true)) {
+        if (!\in_array($role, $this->delegation->rolesAttribuables($auteur), true)) {
             $this->refuser($refus, 'role', 'utilisateur.role_refuse');
             throw new ValidationFailedException($saisie, $refus);
         }
@@ -51,29 +47,30 @@ final readonly class GestionUtilisateurs
         $compte = new Utilisateur($saisie->email, trim($saisie->nom), $role, $saisie->langue);
         $compte->setCreePar($auteur);
         $this->invitation->bloquerMotDePasse($compte);
-        $this->remplir($compte, $saisie, $role, $refus);
+        $this->remplir($compte, $saisie, $role, $refus, $auteur);
         $this->enregistrer(fn () => $this->em->persist($compte));
 
         return $compte;
     }
 
-    public function modifier(Utilisateur $compte, SaisieUtilisateur $saisie): void
+    public function modifier(Utilisateur $compte, SaisieUtilisateur $saisie, Utilisateur $auteur): void
     {
+        $this->exigerDroit($this->delegation->peutModifier($auteur, $compte));
         $refus = new ConstraintViolationList();
         $role = Role::tryFrom($saisie->role);
-        if (!\in_array($compte->getRole(), self::ROLES, true)) {
+        if (!\in_array($compte->getRole(), Delegation::ROLES, true)) {
             if ($role !== $compte->getRole()) {
                 $this->refuser($refus, 'role', 'utilisateur.role_fixe');
             }
             $role = $compte->getRole();
-        } elseif (!\in_array($role, self::ROLES, true)) {
+        } elseif (!\in_array($role, $this->delegation->rolesAttribuables($auteur), true)) {
             $this->refuser($refus, 'role', 'utilisateur.role_refuse');
             $role = $compte->getRole();
         }
 
-        $this->enregistrer(function () use ($compte, $saisie, $role, $refus): void {
+        $this->enregistrer(function () use ($compte, $saisie, $role, $refus, $auteur): void {
             $ancienneAdresse = $compte->getEmail();
-            $this->remplir($compte, $saisie, $role, $refus);
+            $this->remplir($compte, $saisie, $role, $refus, $auteur);
             if ($ancienneAdresse !== $compte->getEmail()) {
                 $this->invitation->annulerLiens($compte);
             }
@@ -83,6 +80,7 @@ final readonly class GestionUtilisateurs
     public function suspendre(Utilisateur $compte, string $motif, Utilisateur $auteur): void
     {
         $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerDroit($this->delegation->peutSuspendre($auteur, $compte));
         $this->exigerEtat($compte->peutSeConnecter());
         $compte->suspendre(trim($motif));
         $this->em->flush();
@@ -91,6 +89,7 @@ final readonly class GestionUtilisateurs
     public function leverSuspension(Utilisateur $compte, Utilisateur $auteur): void
     {
         $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerDroit($this->delegation->peutRetablir($auteur, $compte));
         $this->exigerEtat($compte->estSuspendu());
         $compte->leverSuspension();
         $this->em->flush();
@@ -100,6 +99,7 @@ final readonly class GestionUtilisateurs
     public function changerActivation(Utilisateur $compte, bool $actif, Utilisateur $auteur): void
     {
         $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerDroit($actif ? $this->delegation->peutRetablir($auteur, $compte) : $this->delegation->peutSuspendre($auteur, $compte));
         $this->exigerEtat($compte->estActif() !== $actif);
         $compte->setActif($actif);
         $this->em->flush();
@@ -109,6 +109,7 @@ final readonly class GestionUtilisateurs
     public function reinitialiser(Utilisateur $compte, Utilisateur $auteur): bool
     {
         $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerDroit($this->delegation->peutSuspendre($auteur, $compte));
         $this->exigerEtat($compte->peutSeConnecter());
         $this->invitation->bloquerMotDePasse($compte);
         $this->em->flush();
@@ -117,7 +118,7 @@ final readonly class GestionUtilisateurs
     }
 
     /** Contrôle toute la saisie avant de modifier le compte. */
-    private function remplir(Utilisateur $compte, SaisieUtilisateur $saisie, Role $role, ConstraintViolationList $refus): void
+    private function remplir(Utilisateur $compte, SaisieUtilisateur $saisie, Role $role, ConstraintViolationList $refus, Utilisateur $auteur): void
     {
         $homonyme = $this->utilisateurs->parEmail($saisie->email);
         if (null !== $homonyme && $homonyme !== $compte) {
@@ -130,14 +131,19 @@ final readonly class GestionUtilisateurs
                 }
             }
         }
+        if ($saisie->peutGererReferentiels && !$this->delegation->peutHabiliter($auteur)) {
+            $this->refuser($refus, 'peut_gerer_referentiels', 'utilisateur.autorisation_non_detenue');
+        }
         $unite = null;
         if (null !== $saisie->unite) {
             $unite = $this->choisi(UniteOrganisationnelle::class, $saisie->unite, $compte->getUnite());
             if (null === $unite) {
                 $this->refuser($refus, 'unite', 'referentiel.valeur_inconnue');
+            } elseif ($unite !== $compte->getUnite() && !$this->delegation->agitDans($auteur, $unite->direction)) {
+                $this->refuser($refus, 'unite', 'utilisateur.unite_hors');
             }
         }
-        $lignes = $this->lirePerimetres($compte, $saisie, $role, $refus);
+        $lignes = $this->lirePerimetres($compte, $saisie, $role, $refus, $auteur);
         if ($refus->count() > 0) {
             throw new ValidationFailedException($saisie, $refus);
         }
@@ -151,9 +157,9 @@ final readonly class GestionUtilisateurs
     }
 
     /** @return list<PerimetreUtilisateur> */
-    private function lirePerimetres(Utilisateur $compte, SaisieUtilisateur $saisie, Role $role, ConstraintViolationList $refus): array
+    private function lirePerimetres(Utilisateur $compte, SaisieUtilisateur $saisie, Role $role, ConstraintViolationList $refus, Utilisateur $auteur): array
     {
-        $attendus = \in_array($role, self::ROLES, true);
+        $attendus = \in_array($role, Delegation::ROLES, true);
         if ($attendus !== ([] !== $saisie->perimetres)) {
             $this->refuser($refus, 'perimetres', $attendus ? 'utilisateur.perimetre_requis' : 'utilisateur.perimetre_inutile');
 
@@ -165,6 +171,9 @@ final readonly class GestionUtilisateurs
             [$ligne, $champ, $cle] = $this->lireLigne($compte, \is_array($recue) ? $recue : []);
             if (null !== $ligne && array_any($lignes, static fn (PerimetreUtilisateur $l) => $l->memeEtendue($ligne))) {
                 [$ligne, $champ, $cle] = [null, 'direction', 'utilisateur.perimetre_double'];
+            }
+            if (null !== $ligne && !$this->delegation->couvre($auteur, $ligne)) {
+                [$ligne, $champ, $cle] = [null, 'direction', 'utilisateur.perimetre_hors'];
             }
             if (null === $ligne) {
                 $this->refuser($refus, "perimetres.$rang.$champ", $cle);
@@ -230,6 +239,13 @@ final readonly class GestionUtilisateurs
     {
         if ($compte->getId() === $auteur->getId()) {
             throw new ErreurMetier('utilisateur.soi_meme', statut: 409);
+        }
+    }
+
+    private function exigerDroit(bool $accorde): void
+    {
+        if (!$accorde) {
+            throw new AccessDeniedException();
         }
     }
 

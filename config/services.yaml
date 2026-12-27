@@ -10,6 +10,8 @@ parameters:
     # Permissions « selon configuration » de docs/03 §3.
     app.permissions.consultation_donnees_personnelles: false
     app.permissions.import_delegue: true
+    # Rôles qui peuvent accorder leur propre rang ; les autres, un rang strictement inférieur (docs/03 §6).
+    app.delegation.rang_egal: [DIRECTEUR]
     app.administration.lignes_par_page: 25
 
 services:

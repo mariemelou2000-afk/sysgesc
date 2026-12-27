@@ -84,6 +84,7 @@
     "console": "la commande du serveur",
     "creation": "Compte créé le {{date}} par {{auteur}}.",
     "enregistrer": "Enregistrer",
+    "lecture_seule": "Vous ne pouvez pas modifier ce compte.",
     "motif": "Motif de la suspension : {{motif}}",
     "retour": "Retour aux comptes"
   },

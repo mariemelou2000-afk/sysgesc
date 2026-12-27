@@ -55,6 +55,18 @@ class PerimetreUtilisateur
             && $this->globalLecture === $autre->globalLecture;
     }
 
+    /** Tout ce que voit et modifie $autre l'est aussi par cette ligne. */
+    public function contient(self $autre): bool
+    {
+        if ($this->globalLecture || $autre->globalLecture) {
+            return $this->globalLecture && $autre->globalLecture;
+        }
+
+        return $this->direction === $autre->direction
+            && (null === $this->secteur || $this->secteur === $autre->secteur)
+            && (null === $this->branche || $this->branche === $autre->branche);
+    }
+
     public function getId(): ?int
     {
         return $this->id;

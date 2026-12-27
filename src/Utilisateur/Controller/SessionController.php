@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Utilisateur\Controller;
 
+use App\Acces\Droits;
+use App\Acces\Permission;
 use App\Commun\Langue\Langue;
 use App\Commun\Langue\LangueListener;
 use App\Utilisateur\Dto\ChoixLangue;
@@ -20,7 +22,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 final readonly class SessionController
 {
-    public function __construct(private CsrfTokenManagerInterface $jetons)
+    public function __construct(private CsrfTokenManagerInterface $jetons, private Droits $droits)
     {
     }
 
@@ -32,6 +34,8 @@ final readonly class SessionController
                 'email' => $utilisateur->getEmail(),
                 'role' => $utilisateur->getRole()->value,
                 'langue' => $utilisateur->getLangue()->value,
+                // Pour les menus seulement : chaque adresse vérifie elle-même le droit.
+                'permissions' => array_column(array_filter(Permission::cases(), fn (Permission $p) => $this->droits->possede($utilisateur, $p)), 'value'),
             ],
             'jeton_csrf' => $this->jetons->getToken(JetonCsrfListener::IDENTIFIANT)->getValue(),
         ], headers: ['Cache-Control' => 'no-store']);

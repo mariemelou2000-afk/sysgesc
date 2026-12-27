@@ -43,6 +43,7 @@ sequence:
     hors_limites: "Indiquez un nombre de {{ min }} à {{ max }}."
     inferieure: "La valeur ne peut pas être inférieure à la valeur actuelle : {{ valeur }}."
 utilisateur:
+    autorisation_non_detenue: "Vous ne pouvez pas accorder une autorisation que vous n'avez pas."
     autorisation_responsable: "Cette autorisation est réservée aux responsables."
     branche_autre_direction: "Cette branche ne relève pas de la direction choisie."
     email_pris: "Un compte existe déjà pour cette adresse."
@@ -50,8 +51,10 @@ utilisateur:
     motif_requis: "Indiquez le motif de la suspension."
     perimetre_direction: "Choisissez une direction, ou la consultation de toutes les directions."
     perimetre_double: "Cette ligne de périmètre est déjà présente."
+    perimetre_hors: "Ce périmètre dépasse le vôtre."
     perimetre_inutile: "Ce compte n'a pas de périmètre à définir."
     perimetre_requis: "Indiquez au moins un périmètre."
     role_fixe: "Le rôle de ce compte ne se modifie pas."
     role_refuse: "Ce rôle ne peut pas être attribué ici."
     telephone: "Indiquez un numéro de téléphone : chiffres, espaces et « + » seulement."
+    unite_hors: "Cette unité ne fait pas partie de vos directions."

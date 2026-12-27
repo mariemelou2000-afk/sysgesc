@@ -15,7 +15,7 @@ beforeEach(() => {
 
 const API = '/api/admin/referentiels';
 const session = (role: string) => ({
-  utilisateur: { email: 'admin@minesec.test', role, langue: 'fr' },
+  utilisateur: { email: 'admin@minesec.test', role, langue: 'fr', permissions: role === 'SUPER_ADMIN' ? ['referentiel.gerer'] : [] },
   jeton_csrf: 'jeton',
 });
 const champ = { requis: true, longueur: null, liste: null, choix: [] };

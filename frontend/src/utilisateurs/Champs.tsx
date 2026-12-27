@@ -128,12 +128,14 @@ export function Droits({ compte, erreur, options }: Proprietes & { options: Opti
             defaultChecked={compte?.peut_deleguer}
             erreur={erreurDuChamp(erreur, 'peut_deleguer')}
           />
-          <CaseACocher
-            libelle={t('champ.peut_gerer_referentiels')}
-            name="peut_gerer_referentiels"
-            defaultChecked={compte?.peut_gerer_referentiels}
-            erreur={erreurDuChamp(erreur, 'peut_gerer_referentiels')}
-          />
+          {(options.peut_habiliter || compte?.peut_gerer_referentiels) && (
+            <CaseACocher
+              libelle={t('champ.peut_gerer_referentiels')}
+              name="peut_gerer_referentiels"
+              defaultChecked={compte?.peut_gerer_referentiels}
+              erreur={erreurDuChamp(erreur, 'peut_gerer_referentiels')}
+            />
+          )}
         </fieldset>
       )}
       {!fixe && <SaisiePerimetres compte={compte} erreur={erreur} options={options} />}
@@ -157,6 +159,22 @@ export function Droits({ compte, erreur, options }: Proprietes & { options: Opti
 /** Un élément désactivé reste proposé s'il est déjà choisi. */
 function avecActuel(choix: Lien[], actuel: Lien | null | undefined): Lien[] {
   return actuel && !choix.some(({ id }) => id === actuel.id) ? [actuel, ...choix] : choix;
+}
+
+/** Choix qui tiennent dans le périmètre de l'utilisateur connecté ; '' : les deux secteurs, toutes les branches. */
+function choixPossibles(options: Options, direction: string) {
+  const limites = options.limites?.filter((l) => String(l.direction) === direction);
+  const permis = (valeurs: (string | null)[] | undefined, valeur: string) =>
+    !valeurs || valeurs.includes(null) || valeurs.includes(valeur);
+  const secteurs = limites?.map((l) => l.secteur);
+  const branches = limites?.map((l) => (l.branche === null ? null : String(l.branche)));
+  return {
+    secteurs: ['', ...options.secteurs.map(({ code }) => code)].filter((s) => permis(secteurs, s)),
+    branches: [
+      '',
+      ...options.branches.filter((b) => String(b.direction) === direction).map(({ id }) => String(id)),
+    ].filter((b) => permis(branches, b)),
+  };
 }
 
 function SaisiePerimetres({ compte, erreur, options }: Proprietes & { options: Options }) {
@@ -184,7 +202,8 @@ function SaisiePerimetres({ compte, erreur, options }: Proprietes & { options: O
       {erreurGenerale && <p className="erreur">{erreurGenerale}</p>}
       {lignes.map(({ cle, direction, secteur, branche }, rang) => {
         const actuelle = compte?.perimetres[cle];
-        const branches = options.branches.filter((b) => String(b.direction) === direction);
+        const possibles = choixPossibles(options, direction);
+        const branches = options.branches.filter(({ id }) => possibles.branches.includes(String(id)));
         return (
           <fieldset key={cle}>
             <legend>{t('perimetre.ligne', { rang: rang + 1 })}</legend>
@@ -193,7 +212,12 @@ function SaisiePerimetres({ compte, erreur, options }: Proprietes & { options: O
               name="perimetre_direction"
               value={direction}
               onChange={({ target }) => {
-                changer(cle, { direction: target.value, secteur: '', branche: '' });
+                const choix = choixPossibles(options, target.value);
+                changer(cle, {
+                  direction: target.value,
+                  secteur: choix.secteurs[0] ?? '',
+                  branche: choix.branches[0] ?? '',
+                });
               }}
               required
               erreur={erreurLigne(rang, 'direction') ?? erreurLigne(rang, 'global_lecture')}
@@ -219,12 +243,16 @@ function SaisiePerimetres({ compte, erreur, options }: Proprietes & { options: O
                 }}
                 erreur={erreurLigne(rang, 'secteur')}
               >
-                <option value="">{t('perimetre.deux_secteurs')}</option>
-                {options.secteurs.map(({ code, libelle }) => (
-                  <option key={code} value={code}>
-                    {libelle}
-                  </option>
-                ))}
+                {(possibles.secteurs.includes('') || secteur === '') && (
+                  <option value="">{t('perimetre.deux_secteurs')}</option>
+                )}
+                {options.secteurs
+                  .filter(({ code }) => possibles.secteurs.includes(code) || code === secteur)
+                  .map(({ code, libelle }) => (
+                    <option key={code} value={code}>
+                      {libelle}
+                    </option>
+                  ))}
               </ChampChoix>
             </div>
             <div hidden={branches.length === 0 && branche === ''}>
@@ -237,7 +265,9 @@ function SaisiePerimetres({ compte, erreur, options }: Proprietes & { options: O
                 }}
                 erreur={erreurLigne(rang, 'branche')}
               >
-                <option value="">{t('liste.toutes')}</option>
+                {(possibles.branches.includes('') || branche === '') && (
+                  <option value="">{t('liste.toutes')}</option>
+                )}
                 {avecActuel(branches, branche === '' ? null : actuelle?.branche).map(
                   ({ id, libelle }) => (
                     <option key={id} value={id}>

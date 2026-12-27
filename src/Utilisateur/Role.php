@@ -13,4 +13,17 @@ enum Role: string
     case Agent = 'AGENT';
     case Consultation = 'CONSULTATION';
     case Etablissement = 'ETABLISSEMENT';
+
+    /** Ordre des rôles pour la délégation (docs/03 §6) : chacun détient au moins les permissions du précédent. */
+    public function rang(): int
+    {
+        return match ($this) {
+            self::Etablissement => 0,
+            self::Consultation => 1,
+            self::Agent => 2,
+            self::Responsable => 3,
+            self::Directeur => 4,
+            self::SuperAdmin => 5,
+        };
+    }
 }

@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { ecrire } from '../api/client';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 
-const de = (email: string) => ({ utilisateur: { email, role: 'AGENT', langue: 'fr' }, jeton_csrf: 'j' });
+const de = (email: string) => ({ utilisateur: { email, role: 'AGENT', langue: 'fr', permissions: [] }, jeton_csrf: 'j' });
 const anonyme = { utilisateur: null, jeton_csrf: 'k' };
 
 beforeEach(() => {
