@@ -10,6 +10,9 @@ import type { Acte, Fiche, OptionsSaisie } from './api';
 import type { ProprietesSaisie } from './rubriques';
 import './textes';
 
+/** Donne une clé à chaque extension ajoutée ; crypto.randomUUID n'existe pas hors HTTPS. */
+let ajouts = 0;
+
 /** Création, ouverture, puis les extensions : tout s'enregistre ensemble. */
 export function SaisieActes({ fiche, options, erreur, onFiche }: ProprietesSaisie) {
   const { t } = useTranslation('etablissements');
@@ -65,7 +68,7 @@ export function SaisieActes({ fiche, options, erreur, onFiche }: ProprietesSaisi
         <button
           type="button"
           onClick={() => {
-            setExtensions([...extensions, { cle: crypto.randomUUID() }]);
+            setExtensions([...extensions, { cle: `nouvelle-${String((ajouts += 1))}` }]);
           }}
         >
           {t('actes.ajouter_extension')}

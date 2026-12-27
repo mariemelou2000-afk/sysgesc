@@ -7,7 +7,8 @@ import type { Chef } from './api';
 import type { ProprietesSaisie } from './rubriques';
 import './textes';
 
-const nouveau = (): { cle: string; chef?: Chef } => ({ cle: crypto.randomUUID() });
+/** Un seul à la fois : la clé n'a pas à varier. */
+const nouveau = (): { cle: string; chef?: Chef } => ({ cle: 'nouveau' });
 
 /** Un nouveau chef s'ajoute aux précédents ; un agent peut aussi corriger ceux-ci (docs/03 §3 bis). */
 export function SaisieChefs({ fiche, erreur }: ProprietesSaisie) {
