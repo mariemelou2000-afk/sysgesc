@@ -12,6 +12,9 @@ use App\Referentiel\Dto\ElementListe;
 use App\Referentiel\Dto\SaisieElement;
 use App\Referentiel\GestionReferentiels;
 use App\Referentiel\LectureReferentiels;
+use App\Referentiel\LimiteCourante;
+use App\Utilisateur\Entity\Utilisateur;
+use Symfony\Bundle\SecurityBundle\Security;
 
 /** @implements ProcessorInterface<mixed, ElementListe|null> */
 final readonly class ReferentielProcessor implements ProcessorInterface
@@ -20,12 +23,15 @@ final readonly class ReferentielProcessor implements ProcessorInterface
         private Catalogue $catalogue,
         private LectureReferentiels $lecture,
         private GestionReferentiels $gestion,
+        private LimiteCourante $limites,
+        private Security $securite,
     ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ?ElementListe
     {
-        $liste = $this->catalogue->liste(Variables::liste($uriVariables));
+        $compte = $this->securite->getUser();
+        $liste = $this->catalogue->liste(Variables::liste($uriVariables))->limitee($this->limites->pour($compte instanceof Utilisateur ? $compte : null));
         if (RessourceReferentiel::CREER === $operation->getName()) {
             \assert($data instanceof SaisieElement);
 

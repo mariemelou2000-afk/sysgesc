@@ -19,7 +19,7 @@ use App\Referentiel\Dto\SaisieElement;
 
 /**
  * Administration de toutes les listes (US-012). Une seule ressource : le catalogue décrit chaque liste.
- * Accès : garde /api/admin (config/packages/security.yaml).
+ * Accès : garde /api/admin ; AdministrationFamilleVoter ouvre les listes déléguées.
  */
 #[ApiResource(
     shortName: 'Referentiel',

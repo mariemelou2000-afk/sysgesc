@@ -58,7 +58,7 @@ final readonly class MotDePasseController
         } catch (ResetPasswordExceptionInterface) {
             throw new ErreurMetier('mot_de_passe.lien_invalide');
         }
-        if (!$utilisateur instanceof Utilisateur || !$utilisateur->estActif()) {
+        if (!$utilisateur instanceof Utilisateur || !$utilisateur->peutSeConnecter()) {
             throw new ErreurMetier('mot_de_passe.lien_invalide');
         }
 

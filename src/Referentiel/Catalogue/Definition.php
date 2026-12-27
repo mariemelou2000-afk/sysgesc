@@ -20,7 +20,14 @@ final readonly class Definition
         public string $classe,
         public array $champs,
         public array $portee,
+        /** Éléments accessibles à l'utilisateur ; vide : tous. */
+        public ?Limite $limite = null,
     ) {
+    }
+
+    public function limitee(?Limite $limite): self
+    {
+        return new self($this->nom, $this->groupe, $this->classe, $this->champs, $this->portee, $limite);
     }
 
     public function champ(string $propriete): Champ

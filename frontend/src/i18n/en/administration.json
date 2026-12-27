@@ -5,7 +5,8 @@
     "chargement": "Loading…",
     "nombre": "Items: {{nombre}}",
     "a_verifier": "To check: {{nombre}}",
-    "sans_traduction": "Without English translation: {{nombre}}"
+    "sans_traduction": "Without English translation: {{nombre}}",
+    "deleguees": "You manage the lists entrusted to your department."
   },
   "liste": {
     "ajouter": "Add",
@@ -16,12 +17,8 @@
     "haut": "Move up: {{nom}}",
     "libelle": "Label",
     "ordre": "Order",
-    "page": "Page {{page}} of {{pages}}",
-    "pages": "Pages",
-    "precedente": "Previous page",
     "resultats": "Items: {{nombre}}",
     "retour": "All lists",
-    "suivante": "Next page",
     "vide": "No matching item."
   },
   "filtre": {
@@ -155,5 +152,12 @@
     "titre": "Registration number sequence",
     "valeur": "Last order number already assigned",
     "valeur_aide": "A number from {{minimum}} to {{maximum}}."
+  },
+  "delegations": {
+    "titre": "Lists entrusted to departments",
+    "aide": "An authorised department manages the levels, the options and, for technical education, the specialities of its own family. It cannot change registration number codes or other lists.",
+    "legende": "Authorised departments",
+    "ligne": "{{direction}}: {{famille}}",
+    "enregistre": "Change saved."
   }
 }

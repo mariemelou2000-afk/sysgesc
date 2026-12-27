@@ -17,11 +17,12 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Créer la base | `php bin/console doctrine:database:create --if-not-exists --env=dev` |
 | Migrer la base | `php bin/console doctrine:migrations:migrate --env=dev` |
 | Charger les listes de référence (à relancer sans risque : ajoute seulement ce qui manque) | `php bin/console app:referentiels:charger` |
-| Créer un super-administrateur | `php bin/console app:utilisateur:creer-super-admin` (demande l'adresse et le mot de passe) |
+| Créer un super-administrateur | `php bin/console app:utilisateur:creer-super-admin` (demande l'adresse, le nom et le mot de passe) |
 | Construire le front dans `public/` | `npm run build` |
 | Ouvrir l'application | `http://sysgesc.local` (hôte virtuel WAMP dont la racine est le dossier du projet) |
 | Lancer sans hôte virtuel | `composer serveur` (`http://localhost:8000`) |
 | Développer le front | `npm run dev` (relaie `/api` vers `sysgesc.local`, ou vers `API_URL`) |
+| Envoyer les courriels des notifications (tâche planifiée, chaque minute) | `php bin/console messenger:consume courriels --time-limit=50 --memory-limit=128M` |
 | Tests PHP (base `sysgesc_test`) | `composer test` |
 | Tests front | `npm test` |
 | Installer le navigateur des tests visuels (une fois) | `npx playwright install --only-shell chromium` |

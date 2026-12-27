@@ -14,6 +14,15 @@ export function formaterDate(date: Date, langue: Langue): string {
   }).format(date);
 }
 
+export function formaterDateHeure(date: Date, langue: Langue): string {
+  const heure = new Intl.DateTimeFormat(REGIONS[langue], {
+    timeZone: FUSEAU,
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+  return `${formaterDate(date, langue)} ${heure}`;
+}
+
 export function formaterNombre(nombre: number, langue: Langue): string {
   return new Intl.NumberFormat(REGIONS[langue]).format(nombre);
 }

@@ -1,0 +1,4 @@
+notification:
+    NOTIFICATION_TEST:
+        libelle: "Test notification"
+        message: "Test for %nom%."

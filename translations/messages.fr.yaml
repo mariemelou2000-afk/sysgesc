@@ -28,15 +28,35 @@ commande:
         existe: 'Un compte existe déjà pour %email%.'
         interactif: 'Cette commande demande le mot de passe : lancez-la dans un terminal interactif.'
         mot_de_passe: 'Mot de passe (la saisie reste invisible)'
+        nom: "Nom de la personne"
 connexion:
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:
+    adresse_changee:
+        explication: "Un administrateur a remplacé l'adresse électronique de votre compte sur la plateforme des établissements d'enseignement secondaire (MINESEC). Cette adresse-ci ne permet plus de se connecter."
+        objet: "L'adresse de votre compte a été changée"
+        reagir: "Si vous n'attendiez pas ce changement, prévenez sans attendre l'administrateur de votre direction ou un super-administrateur."
+    invitation:
+        bouton: "Choisir mon mot de passe"
+        duree: "Ce lien est valable %nombre% jours et ne sert qu'une fois."
+        explication: "Un compte vous a été ouvert sur la plateforme des établissements d'enseignement secondaire (MINESEC). Votre identifiant est cette adresse électronique."
+        ignorer: "Si vous ne vous attendiez pas à ce message, ignorez-le."
+        objet: "Votre compte sur la plateforme du MINESEC"
+    notification:
+        bouton: "Ouvrir l'application"
+        preferences: "Vous choisissez les courriels que vous recevez dans vos notifications, sur la plateforme."
     reinitialisation:
         bouton: 'Choisir un nouveau mot de passe'
-        duree: 'Ce lien est valable %minutes% minutes et ne sert qu''une fois.'
+        duree: 'Ce lien est valable %nombre% minutes et ne sert qu''une fois.'
         explication: 'Une réinitialisation de votre mot de passe a été demandée sur la plateforme des établissements d''enseignement secondaire (MINESEC).'
         ignorer: 'Si vous n''êtes pas à l''origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.'
         objet: 'Réinitialisation de votre mot de passe'
+    reinitialisation_admin:
+        bouton: "Choisir un nouveau mot de passe"
+        duree: "Ce lien est valable %nombre% jours et ne sert qu'une fois."
+        explication: "Un administrateur a réinitialisé votre compte sur la plateforme des établissements d'enseignement secondaire (MINESEC). Votre ancien mot de passe ne fonctionne plus."
+        ignorer: "En cas de doute, contactez l'administrateur de votre direction."
+        objet: "Votre compte a été réinitialisé"
     salutation: 'Bonjour,'
 erreur:
     acces_refuse: "Vous n'avez pas le droit d'effectuer cette action."
@@ -83,10 +103,12 @@ referentiel:
         niveau: "Niveau"
         obligatoire_immatriculation: "Obligatoire à l'immatriculation"
         obligatoire_validation: "Obligatoire à la validation"
+        parent: "Unité parente"
         raison_requise: "Raison obligatoire"
         region: "Région"
         secteur: "Secteur"
         selectionnable_creation: "Proposé à la création"
+        sigle: "Sigle"
         sous_systeme: "Sous-système"
         type_enseignement: "Type d'enseignement"
         type_valeur: "Type de réponse"
@@ -123,6 +145,7 @@ referentiel:
         enseignement: "Enseignement"
         etablissement: "Établissement"
         geographie: "Géographie"
+        organisation: "Organisation"
         profil: "Profil"
     liste:
         arrondissement: "Arrondissements"
@@ -150,4 +173,8 @@ referentiel:
         type_extension: "Types d'extension"
         type_local: "Types de local"
         type_piece: "Types de pièce"
+        unite_organisationnelle: "Unités organisationnelles"
         zone: "Zones"
+utilisateur:
+    etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
+    soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."

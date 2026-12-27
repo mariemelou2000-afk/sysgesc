@@ -32,8 +32,11 @@ abstract class ApiTestCase extends WebTestCase
 
     protected function creerUtilisateur(string $email = 'agent@minesec.test', Langue $langue = Langue::Francais, bool $actif = true, Role $role = Role::Agent): Utilisateur
     {
-        $utilisateur = new Utilisateur($email, $role, $langue);
+        $utilisateur = new Utilisateur($email, 'Essai', $role, $langue);
         $utilisateur->setActif($actif);
+        if (Role::Etablissement === $role) {
+            $utilisateur->lierEtablissement(crc32($email) % 1_000_000 + 1);
+        }
         $utilisateur->definirMotDePasse(self::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($utilisateur, self::MOT_DE_PASSE));
         $this->em()->persist($utilisateur);
         $this->em()->flush();

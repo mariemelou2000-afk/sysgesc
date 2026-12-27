@@ -19,6 +19,7 @@ use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Referentiel;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\UniteOrganisationnelle;
 use App\Referentiel\Usage\Usages;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
@@ -274,8 +275,12 @@ final readonly class GestionReferentiels
         if (OptionNiveau::class === $liste->classe && (null === $valeurs['niveau']) === (null === $valeurs['familleNiveau'])) {
             $this->refuser($refus, 'champs.niveau', 'referentiel.option_portee');
         }
+        $this->controlerFamille($liste, $valeurs, $refus);
         if (Commodite::class === $liste->classe && (TypeValeur::Choix->value === $valeurs['typeValeur']) !== (null !== $valeurs['liste'])) {
             $this->refuser($refus, 'champs.liste', 'referentiel.commodite_liste');
+        }
+        if (UniteOrganisationnelle::class === $liste->classe) {
+            $this->controlerUnite($element, $valeurs, $refus);
         }
         if (StatutEtablissement::class === $liste->classe) {
             $etaitDefaut = $element instanceof StatutEtablissement && $element->defautCreation;
@@ -291,6 +296,52 @@ final readonly class GestionReferentiels
         }
 
         return $valeurs;
+    }
+
+    /**
+     * Une gestion déléguée n'envoie rien dans une autre famille (RG-111).
+     *
+     * @param array<string, mixed> $valeurs
+     */
+    private function controlerFamille(Definition $liste, array $valeurs, ConstraintViolationList $refus): void
+    {
+        if (null === $liste->limite) {
+            return;
+        }
+        foreach (['niveau', 'familleNiveau'] as $propriete) {
+            $lie = $valeurs[$propriete] ?? null;
+            if ($lie instanceof Referentiel && !$liste->limite->contient($lie)) {
+                $this->refuser($refus, 'champs.'.$liste->champ($propriete)->nom, 'referentiel.famille_non_deleguee');
+            }
+        }
+    }
+
+    /**
+     * Une unité et ses subdivisions sont dans la même direction, sans boucle.
+     *
+     * @param array<string, mixed> $valeurs
+     */
+    private function controlerUnite(?Referentiel $unite, array $valeurs, ConstraintViolationList $refus): void
+    {
+        $parent = $valeurs['parent'];
+        if ($parent instanceof UniteOrganisationnelle && $parent->direction !== $valeurs['direction']) {
+            $this->refuser($refus, 'champs.parent', 'referentiel.unite_autre_direction');
+        }
+        if (null === $unite) {
+            return;
+        }
+        for ($ancetre = $parent; $ancetre instanceof UniteOrganisationnelle; $ancetre = $ancetre->parent) {
+            if ($ancetre === $unite) {
+                $this->refuser($refus, 'champs.parent', 'referentiel.unite_boucle');
+                break;
+            }
+        }
+        foreach ($this->em->getRepository(UniteOrganisationnelle::class)->findBy(['parent' => $unite]) as $subdivision) {
+            if ($subdivision->direction !== $valeurs['direction']) {
+                $this->refuser($refus, 'champs.direction', 'referentiel.unite_subdivisions');
+                break;
+            }
+        }
     }
 
     /** @param array<string, mixed> $valeurs */

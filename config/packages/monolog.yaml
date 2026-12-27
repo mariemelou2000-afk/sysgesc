@@ -6,6 +6,7 @@ when@dev:
 when@test:
     monolog:
         handlers:
+            memoire: { type: test, level: error }
             fichier: { type: stream, path: '%kernel.logs_dir%/%kernel.environment%.log', level: warning }
 
 when@prod:

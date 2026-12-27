@@ -7,6 +7,7 @@ namespace App\Tests\Functional;
 use App\Commun\Langue\Langue;
 use App\Tests\ApiTestCase;
 use App\Utilisateur\Repository\UtilisateurRepository;
+use App\Utilisateur\Securite\CourrielLien;
 use App\Utilisateur\Securite\EnvoiLienReinitialisation;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -139,9 +140,7 @@ final class MotDePasseTest extends ApiTestCase
         $envoi = new EnvoiLienReinitialisation(
             self::getContainer()->get(UtilisateurRepository::class),
             self::getContainer()->get(ResetPasswordHelperInterface::class),
-            $panne,
-            self::getContainer()->get(TranslatorInterface::class),
-            'https://sysgesc.test',
+            new CourrielLien($panne, self::getContainer()->get(TranslatorInterface::class), 'https://sysgesc.test'),
         );
 
         try {

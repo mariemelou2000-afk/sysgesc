@@ -1,0 +1,10 @@
+{% autoescape false %}
+{{ 'courriel.salutation'|trans }}
+
+{{ ('courriel.' ~ modele ~ '.explication')|trans }}
+
+{{ lien }}
+
+{{ ('courriel.' ~ modele ~ '.duree')|trans({'%nombre%': duree}) }}
+{{ ('courriel.' ~ modele ~ '.ignorer')|trans }}
+{% endautoescape %}

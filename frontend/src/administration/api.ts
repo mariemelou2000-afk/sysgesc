@@ -122,8 +122,12 @@ export interface EtatSequence {
 export const ADRESSE_SEQUENCE = '/admin/sequence';
 export const CLE_SEQUENCE = ['sequence'];
 
-export function useSequence() {
-  return useQuery({ queryKey: CLE_SEQUENCE, queryFn: () => lire<EtatSequence>(ADRESSE_SEQUENCE) });
+export function useSequence(active = true) {
+  return useQuery({
+    queryKey: CLE_SEQUENCE,
+    queryFn: () => lire<EtatSequence>(ADRESSE_SEQUENCE),
+    enabled: active,
+  });
 }
 
 export interface Combinaison {

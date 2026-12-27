@@ -348,6 +348,13 @@ fieldset {
   border-radius: var(--rayon);
 }
 
+/* Regroupe sans se voir : pour désactiver tout un formulaire. */
+fieldset.neutre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 legend {
   padding: 0 0.25rem;
   font-weight: 600;
@@ -503,6 +510,78 @@ legend {
   margin-top: auto;
 }
 
+/* --- Notifications --- */
+
+.cloche {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cible);
+  height: var(--cible);
+  color: var(--couleur-principale);
+}
+
+.cloche svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 1rem;
+  background: var(--couleur-erreur);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.notifications {
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.notifications li {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--couleur-trait);
+  border-left-width: 4px;
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+}
+
+.notifications .non-lue {
+  border-left-color: var(--couleur-principale);
+}
+
+.notifications p {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.notifications .etiquette {
+  margin-left: 0.5rem;
+}
+
+.notifications .bouton {
+  margin-right: 0.5rem;
+}
+
+.pagination + section {
+  margin-top: 2rem;
+}
+
 /* --- Administration --- */
 
 .banniere {
@@ -600,6 +679,11 @@ section + section {
   align-items: center;
   justify-content: space-between;
   margin-top: 1rem;
+}
+
+.suppression > button {
+  display: block;
+  margin-bottom: 0.75rem;
 }
 
 .suppression {

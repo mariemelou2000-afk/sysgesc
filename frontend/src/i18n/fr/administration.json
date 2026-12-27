@@ -5,7 +5,8 @@
     "chargement": "Chargement…",
     "nombre": "Éléments : {{nombre}}",
     "a_verifier": "À vérifier : {{nombre}}",
-    "sans_traduction": "Sans traduction anglaise : {{nombre}}"
+    "sans_traduction": "Sans traduction anglaise : {{nombre}}",
+    "deleguees": "Vous gérez les listes confiées à votre direction."
   },
   "liste": {
     "ajouter": "Ajouter",
@@ -16,12 +17,8 @@
     "haut": "Monter : {{nom}}",
     "libelle": "Libellé",
     "ordre": "Ordre",
-    "page": "Page {{page}} sur {{pages}}",
-    "pages": "Pages",
-    "precedente": "Page précédente",
     "resultats": "Éléments : {{nombre}}",
     "retour": "Toutes les listes",
-    "suivante": "Page suivante",
     "vide": "Aucun élément ne correspond."
   },
   "filtre": {
@@ -155,5 +152,12 @@
     "titre": "Séquence des matricules",
     "valeur": "Dernier numéro d'ordre déjà attribué",
     "valeur_aide": "Nombre de {{minimum}} à {{maximum}}."
+  },
+  "delegations": {
+    "titre": "Listes confiées aux directions",
+    "aide": "Une direction autorisée gère elle-même les niveaux, les options et, pour l'enseignement technique, les spécialités de sa famille. Elle ne touche ni aux codes du matricule ni aux autres listes.",
+    "legende": "Directions autorisées",
+    "ligne": "{{direction}} : {{famille}}",
+    "enregistre": "Modification enregistrée."
   }
 }

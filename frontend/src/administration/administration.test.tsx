@@ -15,7 +15,7 @@ beforeEach(() => {
 
 const API = '/api/admin/referentiels';
 const session = (role: string) => ({
-  utilisateur: { email: 'admin@minesec.test', role, langue: 'fr' },
+  utilisateur: { email: 'admin@minesec.test', role, langue: 'fr', permissions: role === 'SUPER_ADMIN' ? ['referentiel.gerer', 'codification.gerer'] : [] },
   jeton_csrf: 'jeton',
 });
 const champ = { requis: true, longueur: null, liste: null, choix: [] };
@@ -463,4 +463,37 @@ test('séquence : un refus du serveur ramène au formulaire, saisie conservée',
   cliquer('Confirmer définitivement');
   expect(await screen.findByText(/valeur actuelle : 50/)).toBeInTheDocument();
   expect(screen.getByLabelText("Dernier numéro d'ordre déjà attribué")).toHaveValue(9999);
+});
+
+test('une direction ne voit que les listes qui lui sont confiées', async () => {
+  const directeur = session('DIRECTEUR');
+  const appels = serveur({
+    'GET /api/session': [200, { ...directeur, utilisateur: { ...directeur.utilisateur, permissions: ['referentiel.gerer_famille'] } }],
+  });
+  ouvrir('/');
+  fireEvent.click(await screen.findByRole('link', { name: 'Administration' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Spécialités' }));
+  await screen.findByRole('link', { name: 'Couture' });
+  expect(screen.queryByRole('link', { name: /Classer/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: 'Toutes les listes' }));
+  await screen.findByText('Vous gérez les listes confiées à votre direction.');
+  expect(screen.queryByRole('link', { name: 'Listes confiées aux directions' })).not.toBeInTheDocument();
+  // Réservé au super-administrateur : l'appel serait refusé.
+  expect(appels.map(({ cle }) => cle)).not.toContain('GET /api/admin/sequence');
+});
+
+test('activer la délégation d’une direction', async () => {
+  const delegation = { id: 2, direction: 'DESTP', famille: 'Enseignement technique', actif: false };
+  const appels = serveur({
+    'GET /api/admin/delegations': [200, [delegation]],
+    'PUT /api/admin/delegations/2': [200, [{ ...delegation, actif: true }]],
+  });
+  ouvrir('/administration');
+  fireEvent.click(await screen.findByRole('link', { name: 'Listes confiées aux directions' }));
+  const choix = await screen.findByRole('checkbox', { name: 'DESTP : Enseignement technique' });
+  expect(choix).not.toBeChecked();
+  fireEvent.click(choix);
+  await screen.findByText('Modification enregistrée.');
+  expect(choix).toBeChecked();
+  expect(appels.at(-1)?.donnees).toEqual({ actif: true });
 });

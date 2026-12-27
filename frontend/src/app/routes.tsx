@@ -19,7 +19,7 @@ const demonstration: RouteObject[] = import.meta.env.DEV
     ]
   : [];
 
-// Chargés à la demande : réservés au super-administrateur, hors du budget initial (docs/10 §4.2).
+// Chargés à la demande : réservés à quelques rôles, hors du budget initial (docs/10 §4.2).
 const administration: RouteObject = {
   lazy: async () => ({ Component: (await import('../administration/Cadre')).Cadre }),
   children: [
@@ -46,6 +46,10 @@ const administration: RouteObject = {
         lazy: async () => ({ Component: (await import('../administration/ChangerCode')).ChangerCode }),
       },
       {
+        path: '/administration/delegations',
+        lazy: async () => ({ Component: (await import('../administration/Delegations')).Delegations }),
+      },
+      {
         path: '/administration/specialites',
         lazy: async () => ({ Component: (await import('../administration/Classement')).Classement }),
       },
@@ -68,6 +72,31 @@ const administration: RouteObject = {
   ],
 };
 
+const comptes: RouteObject[] = [
+  {
+    path: '/notifications',
+    lazy: async () => ({
+      Component: (await import('../notifications/Notifications')).Notifications,
+    }),
+  },
+  {
+    path: '/utilisateurs',
+    lazy: async () => ({ Component: (await import('../utilisateurs/Utilisateurs')).Utilisateurs }),
+  },
+  {
+    path: '/utilisateurs/nouveau',
+    lazy: async () => ({
+      Component: (await import('../utilisateurs/NouvelUtilisateur')).NouvelUtilisateur,
+    }),
+  },
+  {
+    path: '/utilisateurs/:id',
+    lazy: async () => ({
+      Component: (await import('../utilisateurs/FicheUtilisateur')).FicheUtilisateur,
+    }),
+  },
+];
+
 export const routes: RouteObject[] = [
   {
     element: <Coque />,
@@ -77,6 +106,7 @@ export const routes: RouteObject[] = [
       { path: '/mot-de-passe/oublie', element: <MotDePasseOublie /> },
       { path: '/mot-de-passe/reinitialiser', element: <ReinitialiserMotDePasse /> },
       administration,
+      ...comptes,
       ...demonstration,
       { path: '*', element: <Accueil /> },
     ],

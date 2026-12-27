@@ -60,13 +60,24 @@
     "fermer": "Fermer",
     "titre": "Filtres"
   },
+  "pagination": {
+    "position": "Page {{page}} sur {{pages}}",
+    "precedente": "Page précédente",
+    "suivante": "Page suivante",
+    "titre": "Pages"
+  },
   "navigation": {
+    "comptes": "Comptes",
     "administration": "Administration",
     "accueil": "Accueil",
     "contenu": "Aller au contenu",
     "formulaire": "Formulaire",
     "liste": "Liste",
     "principale": "Navigation principale"
+  },
+  "notifications": {
+    "non_lues": "Notifications non lues : {{nombre}}",
+    "titre": "Notifications"
   },
   "hors_ligne": {
     "coupure": "Connexion interrompue. Votre saisie reste à l'écran : attendez le retour du réseau pour l'envoyer.",

@@ -1,14 +1,11 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-
-// 320 px est toléré, sans être une largeur de référence : contrôles seulement, sans capture.
-const LARGEUR_SANS_CAPTURE = '320';
+import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
     route.fulfill({
       json: route.request().url().endsWith('/api/session')
-        ? { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr' }, jeton_csrf: 'jeton' }
+        ? { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr', permissions: [] }, jeton_csrf: 'jeton' }
         : {},
     }),
   );
@@ -18,36 +15,6 @@ async function anonyme(page: Page) {
   await page.route('**/api/session', (route) =>
     route.fulfill({ json: { utilisateur: null, jeton_csrf: 'jeton' } }),
   );
-}
-
-async function controler(page: Page, nom: string) {
-  const debordement = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(debordement, `${nom} : défilement horizontal`).toBe(0);
-
-  const tropPetits = await page
-    .locator('a, button, input, select')
-    .filter({ visible: true })
-    .evaluateAll((elements) =>
-      elements
-        .map((element) => ({ texte: element.outerHTML.slice(0, 80), cadre: element.getBoundingClientRect() }))
-        .filter(({ cadre }) => cadre.width < 44 || cadre.height < 44)
-        .map(({ texte }) => texte),
-    );
-  expect(tropPetits, `${nom} : zones tactiles de moins de 44 px`).toEqual([]);
-
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
-  expect(
-    violations.map(({ id, nodes }) => `${id} : ${nodes.map((n) => n.html).join(' | ')}`),
-    `${nom} : accessibilité`,
-  ).toEqual([]);
-
-  if (test.info().project.name !== LARGEUR_SANS_CAPTURE) {
-    await expect(page).toHaveScreenshot(`${nom}.png`);
-  }
 }
 
 test('connexion', async ({ page }) => {
@@ -172,7 +139,7 @@ test('session expirée pendant la saisie', async ({ page }) => {
 
   await page.route('**/api/connexion', (route) =>
     route.fulfill({
-      json: { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr' }, jeton_csrf: 'j' },
+      json: { utilisateur: { email: 'agent@minesec.test', role: 'AGENT', langue: 'fr', permissions: [] }, jeton_csrf: 'j' },
     }),
   );
   await page.unroute('**/api/session');
@@ -208,7 +175,11 @@ test.describe('administration des listes', () => {
 
   test.beforeEach(async ({ page }) => {
     const reponses: Record<string, unknown> = {
-      '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr' }, jeton_csrf: 'jeton' },
+      '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr', permissions: ['utilisateur.deleguer', 'referentiel.gerer', 'codification.gerer'] }, jeton_csrf: 'jeton' },
+      '/api/admin/delegations': [
+        { id: 1, direction: "Direction de l'enseignement normal", famille: 'Enseignement normal', actif: true },
+        { id: 2, direction: "Direction de l'enseignement secondaire technique et professionnel", famille: 'Enseignement technique', actif: false },
+      ],
       '/api/admin/referentiels': [liste, { ...liste, nom: 'zone', libelle: 'Zones', nombre: 2, a_verifier: 0, traductions_manquantes: 0 }],
       '/api/admin/referentiels/arrondissement': { liste, elements, total: 353, page: 1, pages: 15 },
       '/api/admin/referentiels/departement/choix': [{ ...departement, actif: true }],
@@ -258,6 +229,12 @@ test.describe('administration des listes', () => {
     await page.goto('/administration');
     await expect(page.getByRole('link', { name: 'Arrondissements' })).toBeVisible();
     await controler(page, 'administration-listes');
+  });
+
+  test('délégations', async ({ page }) => {
+    await page.goto('/administration/delegations');
+    await expect(page.getByRole('checkbox')).toHaveCount(2);
+    await controler(page, 'administration-delegations');
   });
 
   test('une liste et ses filtres', async ({ page }) => {
