@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fiche, options, session } from '../src/etablissements/jeu';
+import { fiche, geographie, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
     '/api/etablissements': fiche,
     '/api/etablissements/options': options,
     '/api/etablissements/7': fiche,
+    '/api/geographie': geographie,
   };
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
     route.fulfill({ json: reponses[new URL(route.request().url()).pathname] ?? {} }),
@@ -28,6 +29,13 @@ test('création, identité', async ({ page }) => {
   await page.getByLabel("Type d'enseignement").selectOption('13');
   await page.getByLabel('Statut').selectOption('32');
   await controler(page, 'etablissement-nouveau');
+});
+
+test('localisation, recherche', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/localisation');
+  await page.getByLabel('Trouver un arrondissement').fill('yaounde');
+  await expect(page.getByText('Arrondissements trouvés : 2')).toBeVisible();
+  await controler(page, 'etablissement-localisation');
 });
 
 test('modification du profil', async ({ page }) => {

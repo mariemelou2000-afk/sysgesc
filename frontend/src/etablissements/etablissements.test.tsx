@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
-import { fiche, liste, options, session } from './jeu';
+import { fiche, geographie, liste, options, session } from './jeu';
 
 const API = '/api/etablissements';
 
@@ -20,6 +20,7 @@ function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
     'GET /api/session': [200, session],
     [`GET ${API}/options`]: [200, options],
     [`GET ${API}/7`]: [200, fiche],
+    'GET /api/geographie': [200, geographie],
     ...autres,
   });
 }
@@ -54,8 +55,8 @@ test('un seul type possible : il est déduit, et seuls les ordres permis sont pr
   saisir('Précisez la raison', 'Inondation');
   saisir('Depuis le', '2024-02-28');
   cliquer('Enregistrer et continuer');
-  await screen.findByRole('heading', { name: 'Contacts' });
-  expect(appels.at(-1)).toMatchObject({
+  await screen.findByRole('heading', { name: 'Localisation' });
+  expect(appels.findLast(({ cle }) => cle.startsWith('POST'))).toMatchObject({
     cle: `POST ${API}`,
     donnees: {
       nom: 'Collège A', type_enseignement: 11, ordre: 22, branche: null, natures: [],
@@ -66,8 +67,8 @@ test('un seul type possible : il est déduit, et seuls les ordres permis sont pr
   // Revenir corriger la première étape modifie la fiche, sans en créer une seconde.
   cliquer('Précédent');
   cliquer('Enregistrer et continuer');
-  await screen.findByRole('heading', { name: 'Contacts' });
-  expect(appels.at(-1)?.cle).toBe(`PUT ${API}/7/identite`);
+  await screen.findByRole('heading', { name: 'Localisation' });
+  expect(appels.findLast(({ cle }) => !cle.startsWith('GET'))?.cle).toBe(`PUT ${API}/7/identite`);
 });
 
 test('plusieurs directions : la direction commande le type, puis la branche ou les natures', async () => {
@@ -126,4 +127,35 @@ test('sans droit : ni bouton, ni formulaire, ni contacts', async () => {
   await screen.findByText(/sans modifier cette rubrique/);
   expect(screen.queryByLabelText('Téléphone')).not.toBeInTheDocument();
   expect(appels.some(({ cle }) => cle.endsWith('/options'))).toBe(false);
+});
+
+test('un arrondissement trouvé par son nom remplit région et département', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, { ...fiche, homonymes: [{ id: 9, nom: 'LYCEE DE TEST' }] }],
+    [`PUT ${API}/7/localisation`]: [200, fiche],
+  });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByRole('link', { name: 'LYCEE DE TEST' })).toHaveAttribute('href', '/etablissements/9');
+  fireEvent.click(screen.getByRole('link', { name: 'Modifier : Localisation' }));
+  expect(await screen.findByLabelText('Arrondissement')).toHaveValue('83');
+  expect(choix('Arrondissement')).toEqual(['À compléter plus tard', 'Yaoundé 1', 'Yaoundé 2']);
+
+  saisir('Trouver un arrondissement', 'YAOUNDE');
+  expect(screen.getByText('Arrondissements trouvés : 2')).toBeInTheDocument();
+  saisir('Trouver un arrondissement', 'douala');
+  cliquer('Douala 1 Wouri, Littoral');
+  expect(screen.getByLabelText('Région')).toHaveValue('91');
+  expect(screen.getByLabelText('Département')).toHaveValue('92');
+  expect(screen.getByLabelText('Arrondissement')).toHaveValue('93');
+
+  // Changer de région vide ce qui en dépend et filtre les listes.
+  saisir('Région', '81');
+  expect(screen.getByLabelText('Arrondissement')).toHaveValue('');
+  expect(choix('Département')).toEqual(['Tous les départements', 'Mfoundi']);
+  saisir('Arrondissement', '84');
+  expect(screen.getByLabelText('Département')).toHaveValue('82');
+  saisir('Chefferie', 'Quartier A');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ arrondissement: 84, zone: 55, ville: 'Yaoundé', chefferie: 'Quartier A' });
 });

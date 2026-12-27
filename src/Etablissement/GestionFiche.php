@@ -8,12 +8,15 @@ use App\Commun\Calendrier;
 use App\Commun\Saisie\Controle;
 use App\Commun\Saisie\Controles;
 use App\Etablissement\Dto\SaisieContacts;
+use App\Etablissement\Dto\SaisieLocalisation;
 use App\Etablissement\Dto\SaisieProfil;
 use App\Etablissement\Entity\Etablissement;
+use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\ModeFonctionnement;
 use App\Referentiel\Entity\Regime;
 use App\Referentiel\Entity\SousSysteme;
+use App\Referentiel\Entity\Zone;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -33,6 +36,20 @@ final readonly class GestionFiche
         $etablissement->telephone = Controle::texte($saisie->telephone);
         $etablissement->email = null === $saisie->email ? null : Controle::texte(mb_strtolower($saisie->email));
         $etablissement->siteWeb = Controle::texte($saisie->siteWeb);
+        $this->enregistrer($etablissement, $auteur);
+    }
+
+    public function localisation(Etablissement $etablissement, SaisieLocalisation $saisie, Utilisateur $auteur): void
+    {
+        $controle = $this->controles->ouvrir();
+        $arrondissement = $controle->choisir(Arrondissement::class, $saisie->arrondissement, 'arrondissement', $etablissement->arrondissement);
+        $zone = $controle->choisir(Zone::class, $saisie->zone, 'zone', $etablissement->zone);
+        $controle->terminer($saisie);
+
+        $etablissement->arrondissement = $arrondissement;
+        $etablissement->zone = $zone;
+        $etablissement->ville = Controle::texte($saisie->ville);
+        $etablissement->chefferie = Controle::texte($saisie->chefferie);
         $this->enregistrer($etablissement, $auteur);
     }
 

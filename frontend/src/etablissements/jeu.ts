@@ -1,4 +1,4 @@
-import type { Fiche, OptionsSaisie } from './api';
+import type { Fiche, Geographie, OptionsSaisie } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
@@ -37,7 +37,21 @@ export const options: OptionsSaisie = {
   sous_systemes: [{ id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' }],
   cycles: [{ id: 52, code: 'PREMIER_CYCLE', libelle: 'Premier cycle' }],
   modes_fonctionnement: [{ id: 53, code: 'JOUR', libelle: 'Cours du jour' }],
+  zones: [{ id: 55, code: 'URBAINE', libelle: 'Urbaine' }],
   regimes: [{ id: 54, code: 'EXTERNAT', libelle: 'Externat' }],
+};
+
+export const geographie: Geographie = {
+  regions: [{ id: 81, code: 'CENTRE', libelle: 'Centre' }, { id: 91, code: 'LITTORAL', libelle: 'Littoral' }],
+  departements: [
+    { id: 82, code: 'MFOUNDI', libelle: 'Mfoundi', region: 81 },
+    { id: 92, code: 'WOURI', libelle: 'Wouri', region: 91 },
+  ],
+  arrondissements: [
+    { id: 93, code: 'DOUALA_1', libelle: 'Douala 1', departement: 92 },
+    { id: 83, code: 'YAOUNDE_1', libelle: 'Yaoundé 1', departement: 82 },
+    { id: 84, code: 'YAOUNDE_2', libelle: 'Yaoundé 2', departement: 82 },
+  ],
 };
 
 export const fiche: Fiche = {
@@ -56,6 +70,15 @@ export const fiche: Fiche = {
     raison: { id: 41, code: 'AUTRE', libelle: 'Autres' },
     raison_autre: 'Inondation',
   },
+  localisation: {
+    region: { id: 81, code: 'CENTRE', libelle: 'Centre' },
+    departement: { id: 82, code: 'MFOUNDI', libelle: 'Mfoundi' },
+    arrondissement: { id: 83, code: 'YAOUNDE_1', libelle: 'Yaoundé 1' },
+    zone: { id: 55, code: 'URBAINE', libelle: 'Urbaine' },
+    ville: 'Yaoundé',
+    chefferie: null,
+  },
+  homonymes: [],
   contacts: { adresse: 'BP 12\nYaoundé', telephone: '+237 600 00 00 00', email: 'lycee@minesec.test', site_web: 'https://lycee.cm' },
   profil: {
     sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },

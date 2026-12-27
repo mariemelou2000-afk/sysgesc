@@ -30,7 +30,7 @@ export function FicheEtablissement() {
 function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
-  const { statut, contacts, profil, droits } = fiche;
+  const { statut, localisation, homonymes, contacts, profil, droits } = fiche;
 
   return (
     <>
@@ -68,6 +68,33 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           ]}
         />
       </section>
+
+      <Section fiche={fiche} cle="localisation" modifiable={droits.modifier}>
+        {homonymes.length > 0 && (
+          <div className="banniere">
+            <p>{t('localisation.homonymes')}</p>
+            <ul>
+              {homonymes.map(({ id, nom }) => (
+                <li key={id}>
+                  <Link className="lien" to={`/etablissements/${String(id)}`}>
+                    {nom}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <Definitions
+          lignes={[
+            [t('champ.region'), localisation.region?.libelle],
+            [t('champ.departement'), localisation.departement?.libelle],
+            [t('champ.arrondissement'), localisation.arrondissement?.libelle],
+            [t('champ.zone'), localisation.zone?.libelle],
+            [t('champ.ville'), localisation.ville],
+            [t('champ.chefferie'), localisation.chefferie],
+          ]}
+        />
+      </Section>
 
       <Section fiche={fiche} cle="contacts" modifiable={droits.contacts}>
         {contacts ? (

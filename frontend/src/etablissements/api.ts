@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { lire } from '../api/client';
 import type { Lien } from '../api/types';
 
@@ -15,6 +16,16 @@ export interface Fiche {
   branche: Lien | null;
   natures: Lien[];
   statut: { statut: Lien; depuis: string; raison: Lien | null; raison_autre: string | null };
+  localisation: {
+    region: Lien | null;
+    departement: Lien | null;
+    arrondissement: Lien | null;
+    zone: Lien | null;
+    ville: string | null;
+    chefferie: string | null;
+  };
+  /** Même nom dans le même arrondissement, parmi les fiches visibles par l'utilisateur. */
+  homonymes: { id: number; nom: string }[];
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
   contacts: Record<'adresse' | 'telephone' | 'email' | 'site_web', string | null> | null;
   profil: {
@@ -55,6 +66,13 @@ export interface OptionsSaisie {
   cycles: Lien[];
   modes_fonctionnement: Lien[];
   regimes: Lien[];
+  zones: Lien[];
+}
+
+export interface Geographie {
+  regions: Lien[];
+  departements: (Lien & { region: number })[];
+  arrondissements: (Lien & { departement: number })[];
 }
 
 export const RACINE = '/etablissements';
@@ -74,5 +92,14 @@ export function useOptionsSaisie(utiles = true) {
     queryKey: [...CLE_ETABLISSEMENTS, 'options'],
     queryFn: () => lire<OptionsSaisie>(`${RACINE}/options`),
     enabled: utiles,
+  });
+}
+
+export function useGeographie() {
+  const { i18n } = useTranslation();
+  return useQuery({
+    queryKey: ['geographie', i18n.language],
+    queryFn: () => lire<Geographie>('/geographie'),
+    staleTime: 60 * 60 * 1000,
   });
 }

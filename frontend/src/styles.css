@@ -582,6 +582,24 @@ legend {
   margin-top: 2rem;
 }
 
+/* --- Résultats d'une recherche dans un formulaire --- */
+
+.propositions {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.propositions button {
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  text-align: left;
+}
+
 /* --- Fiche en lecture --- */
 
 .titre-section {

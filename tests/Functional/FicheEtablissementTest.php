@@ -10,6 +10,7 @@ use App\Acces\Permission;
 use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
 use App\Etablissement\Entity\Etablissement;
+use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\ModeFonctionnement;
@@ -17,9 +18,11 @@ use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\RaisonNonFonctionnel;
 use App\Referentiel\Entity\Regime;
+use App\Referentiel\Entity\Region;
 use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\Zone;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuEtablissements;
 use App\Utilisateur\Role;
@@ -189,6 +192,40 @@ final class FicheEtablissementTest extends ApiTestCase
         self::assertNull($this->lu('profil.sous_systeme'));
     }
 
+    /** US-031, RG-30, RG-31 : l'arrondissement suffit. */
+    public function testLocalisation(): void
+    {
+        $fiche = $this->creerFiche();
+        $adresse = self::ADRESSE.'/'.$fiche->getId().'/localisation';
+        $this->agir(Role::Agent, 'DESG');
+        $this->client->request('GET', '/api/geographie');
+        self::assertSame(['Douala 1', 'Yaoundé 1', 'Yaoundé 2'], $this->colonne('arrondissements', 'libelle'));
+        self::assertSame([$this->idDe(Region::class, 'CENTRE'), $this->idDe(Region::class, 'LITTORAL')], $this->colonne('departements', 'region'));
+
+        $this->envoyer('PUT', $adresse, ['arrondissement' => $this->idDe(Arrondissement::class, 'DOUALA_1'), 'zone' => $this->idDe(Zone::class, 'URBAINE'), 'ville' => ' Douala ', 'chefferie' => 'Akwa']);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['DOUALA_1', 'WOURI', 'LITTORAL', 'URBAINE', 'Douala', 'Akwa'], [
+            $this->lu('localisation.arrondissement.code'), $this->lu('localisation.departement.code'), $this->lu('localisation.region.code'),
+            $this->lu('localisation.zone.code'), $this->lu('localisation.ville'), $this->lu('localisation.chefferie'),
+        ]);
+        $this->envoyer('PUT', $adresse, ['arrondissement' => 0, 'zone' => 0]);
+        $this->verifierRefus(['arrondissement' => 'referentiel.valeur_inconnue', 'zone' => 'referentiel.valeur_inconnue']);
+    }
+
+    /** Doublon probable signalé, sans jamais révéler un établissement hors du périmètre. */
+    public function testHomonymes(): void
+    {
+        $fiche = $this->creerFiche('GENERAL/PUBLIC', 'Lycée de la Paix', 'YAOUNDE_1');
+        $double = $this->creerFiche('GENERAL/PRIVE_LAIC', 'LYCEE DE LA PAIX', 'YAOUNDE_1');
+        $this->creerFiche('GENERAL/PUBLIC', 'Lycée de la Paix', 'YAOUNDE_2');
+        $this->creerFiche('GENERAL/PUBLIC', 'Lycée de la Joie', 'YAOUNDE_1');
+        foreach (['DESG' => [$double->getId()], 'DESG/PUBLIC' => []] as $perimetre => $attendus) {
+            $this->agir(Role::Agent, $perimetre);
+            $this->client->request('GET', self::ADRESSE.'/'.$fiche->getId());
+            self::assertSame($attendus, $this->colonne('homonymes', 'id'));
+        }
+    }
+
     /**
      * Test réel de US-021 : mêmes réponses sur une vraie fiche, par l'API.
      *
@@ -206,7 +243,7 @@ final class FicheEtablissementTest extends ApiTestCase
             self::assertSame(200 === $modifier, $this->lu('droits.modifier'));
             self::assertSame(Role::Consultation === $role, null === $this->lu('contacts'), 'données personnelles');
         }
-        foreach (['contacts', 'profil'] as $rubrique) {
+        foreach (['contacts', 'profil', 'localisation'] as $rubrique) {
             $this->envoyer('PUT', "$adresse/$rubrique");
             self::assertResponseStatusCodeSame($modifier);
         }
@@ -280,7 +317,7 @@ final class FicheEtablissementTest extends ApiTestCase
         $this->envoyer('PUT', self::ADRESSE.'/'.$sienne->getId().'/contacts', ['telephone' => '600000000']);
         self::assertResponseIsSuccessful();
         self::assertSame('600000000', $this->lu('contacts.telephone'));
-        foreach (['identite', 'profil'] as $rubrique) {
+        foreach (['identite', 'profil', 'localisation'] as $rubrique) {
             $this->envoyer('PUT', self::ADRESSE.'/'.$sienne->getId()."/$rubrique", ['nom' => 'X']);
             self::assertResponseStatusCodeSame(403);
         }

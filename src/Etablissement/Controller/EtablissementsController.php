@@ -9,6 +9,7 @@ use App\Acces\Droits;
 use App\Acces\Permission;
 use App\Etablissement\Dto\SaisieContacts;
 use App\Etablissement\Dto\SaisieIdentite;
+use App\Etablissement\Dto\SaisieLocalisation;
 use App\Etablissement\Dto\SaisieProfil;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\GestionFiche;
@@ -59,6 +60,15 @@ final readonly class EtablissementsController
     {
         $etablissement = $this->modifiable($id, $compte, 'nom', 'ordre', 'type_enseignement', 'branche', 'natures_techniques');
         $this->identite->modifier($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    #[Route('/{id}/localisation', name: '_localisation', methods: ['PUT'])]
+    public function localisation(int $id, #[MapRequestPayload] SaisieLocalisation $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'arrondissement', 'zone', 'ville', 'chefferie');
+        $this->fiche->localisation($etablissement, $saisie, $compte);
 
         return $this->reponse($etablissement, $compte);
     }

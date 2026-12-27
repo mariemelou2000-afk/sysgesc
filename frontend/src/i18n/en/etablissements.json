@@ -7,8 +7,11 @@
   "enregistrer": "Save",
   "champ": {
     "adresse": "Address",
+    "arrondissement": "Subdivision",
     "branche": "Branch",
+    "chefferie": "Chiefdom",
     "cycle": "Cycles",
+    "departement": "Division",
     "direction": "Directorate",
     "email": "Email address",
     "mode_fonctionnement": "Mode of operation",
@@ -18,6 +21,7 @@
     "raison": "Reason",
     "raison_autre": "Specify the reason",
     "regime": "Boarding arrangements",
+    "region": "Region",
     "site_web": "Website",
     "sous_systeme": "Sub-system",
     "statut": "Status",
@@ -25,7 +29,9 @@
     "superficie_m2": "Area (m²)",
     "telephone": "Telephone",
     "titre_propriete": "Property title",
-    "type_enseignement": "Type of education"
+    "type_enseignement": "Type of education",
+    "ville": "Town",
+    "zone": "Area type"
   },
   "contacts": {
     "site_web_aide": "Full address, for example https://www.school.cm."
@@ -50,6 +56,16 @@
     "natures_aide": "One or more.",
     "type_deduit": "Type of education: {{type}}"
   },
+  "localisation": {
+    "chefferie_aide": "Third-class chiefdom or neighbourhood.",
+    "homonymes": "A school with the same name already exists in this subdivision. Check that it is not a duplicate.",
+    "recherche": "Find a subdivision",
+    "recherche_aide": "Type its name: the region and division are filled in.",
+    "tous_departements": "All divisions",
+    "toutes_regions": "All regions",
+    "trop": "Subdivisions found: {{nombre}}. Refine the name to see them all.",
+    "trouves": "Subdivisions found: {{nombre}}"
+  },
   "message": {
     "enregistre": "Changes saved."
   },
@@ -64,6 +80,7 @@
   "rubrique": {
     "contacts": "Contacts",
     "identite": "Identity",
+    "localisation": "Location",
     "profil": "Registration profile",
     "statut": "Status"
   }

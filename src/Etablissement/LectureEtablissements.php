@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Etablissement;
 
 use App\Acces\Droits;
+use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
 use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\NatureTechnique;
@@ -21,6 +22,7 @@ final readonly class LectureEtablissements
         private EntityManagerInterface $em,
         private Droits $droits,
         private Liens $liens,
+        private FiltrePerimetre $perimetre,
     ) {
     }
 
@@ -59,6 +61,15 @@ final readonly class LectureEtablissements
                 'raison' => $this->liens->lien($e->getRaisonNonFonctionnel()),
                 'raison_autre' => $e->getRaisonAutre(),
             ],
+            'localisation' => [
+                'region' => $this->liens->lien($e->arrondissement?->departement->region),
+                'departement' => $this->liens->lien($e->arrondissement?->departement),
+                'arrondissement' => $this->liens->lien($e->arrondissement),
+                'zone' => $this->liens->lien($e->zone),
+                'ville' => $e->ville,
+                'chefferie' => $e->chefferie,
+            ],
+            'homonymes' => $this->homonymes($e, $compte),
             // Vide : le compte n'a pas accès aux données personnelles.
             'contacts' => $this->voitContacts($compte, $e) ? [
                 'adresse' => $e->adresse, 'telephone' => $e->telephone, 'email' => $e->email, 'site_web' => $e->siteWeb,
@@ -78,6 +89,28 @@ final readonly class LectureEtablissements
                 'contacts' => $modifiable,
             ],
         ];
+    }
+
+    /**
+     * Même nom, aux accents et majuscules près, dans le même arrondissement : simple avertissement (docs/04 §4),
+     * limité à ce que le compte peut lire pour ne rien révéler au-delà.
+     *
+     * @return list<array{id: int|null, nom: string}>
+     */
+    private function homonymes(Etablissement $e, Utilisateur $compte): array
+    {
+        if (null === $e->arrondissement) {
+            return [];
+        }
+        $requete = $this->em->createQueryBuilder()->select('h')->from(Etablissement::class, 'h')
+            ->where('h.nom = :nom AND h.arrondissement = :arrondissement AND h <> :fiche')
+            ->setParameter('nom', $e->getNom())->setParameter('arrondissement', $e->arrondissement)->setParameter('fiche', $e)
+            ->orderBy('h.id')->setMaxResults(5);
+        $this->perimetre->appliquer($requete, 'h', $compte, Permission::EtablissementVoir);
+        /** @var list<Etablissement> $homonymes */
+        $homonymes = $requete->getQuery()->getResult();
+
+        return array_map(static fn (Etablissement $h): array => ['id' => $h->getId(), 'nom' => $h->getNom()], $homonymes);
     }
 
     /** Un établissement voit les contacts qu'il tient à jour lui-même (docs/12, 27/12/2026). */
