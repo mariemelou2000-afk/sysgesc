@@ -13,6 +13,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'type_enseignement')]
 class TypeEnseignement extends Referentiel
 {
+    /** Code cité par une règle (RG-45) ; élément livré, donc de code figé. */
+    public const string GENERAL = 'GENERAL';
+
     #[ORM\Column(options: ['default' => false])]
     public bool $necessiteNatures = false;
 

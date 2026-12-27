@@ -11,4 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'direction')]
 class Direction extends Referentiel
 {
+    /** Codes cités par une règle (RG-45) ; éléments livrés, donc de code figé. */
+    public const string DESG = 'DESG';
+    public const string DESTP = 'DESTP';
 }
