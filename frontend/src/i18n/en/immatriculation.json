@@ -2,9 +2,12 @@
   "action": {
     "confirmer_attente": "Put on hold",
     "mettre_en_attente": "Put on hold for missing items",
+    "rejeter": "Reject",
+    "renvoyer": "Send back for correction",
     "reprendre": "Resume editing",
     "rouvrir": "Reopen the application",
-    "soumettre": "Submit for approval"
+    "soumettre": "Submit for approval",
+    "valider": "Approve"
   },
   "attente_aide": "Optional. For example: diploma expected.",
   "commentaire": "Comment",
@@ -35,5 +38,18 @@
   "progression": "Sections complete: {{faites}} of {{total}}",
   "rejete": "The application has been rejected. Reopen it to correct it.",
   "soumis": "Submitted on {{date}} by {{nom}}",
+  "validation": {
+    "aide": "The registration number is assigned immediately and never changes. Check the record first.",
+    "annee": "Opening year encoded in the registration number",
+    "annee_aide": "Taken from the opening order. Change it only if the order states another year.",
+    "attribue": "Registration number assigned: {{matricule}}",
+    "commentaire": "What needs correcting",
+    "confirmer": "Approve and assign the registration number",
+    "confirmer_rejet": "Reject the application",
+    "confirmer_renvoi": "Send the application back",
+    "motif": "Reason for rejection",
+    "par_un_autre": "You submitted this application: someone else within your scope must approve it.",
+    "visible": "The officer will read this text on the record."
+  },
   "valide": "Approved on {{date}} by {{nom}}"
 }

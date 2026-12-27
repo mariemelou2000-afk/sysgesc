@@ -76,6 +76,8 @@ export const fiche: Fiche = {
     conseils: [{ rubrique: 'chefs', champ: 'chefs', message: "Le chef d'établissement n'est pas renseigné." }],
     avertissements: [],
     actions: ['mettre_en_attente', 'soumettre'],
+    validation_par_un_autre: false,
+    annee_ouverture: 2026,
   },
   direction: desg,
   type_enseignement: { id: 11, code: 'GENERAL', libelle: 'Général' },
@@ -149,7 +151,7 @@ export const carte: ReglagesCarte = {
   emprise: { latitude: [1.6, 13.1], longitude: [8.4, 16.3] },
 };
 
-export const filtres: Filtres = { ...options, excel_maximum: 5000 };
+export const filtres: Filtres = { ...options, statuts_dossier: ['BROUILLON', 'INCOMPLET', 'A_VALIDER', 'VALIDE', 'REJETE'], excel_maximum: 5000 };
 
 export const liste: Liste = {
   etablissements: [

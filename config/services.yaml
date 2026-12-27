@@ -49,6 +49,13 @@ parameters:
         # À l'auteur de la proposition.
         GPS_VALIDEE: { permission: gps.proposer }
         GPS_REJETEE: { permission: gps.proposer }
+        DOSSIER_A_VALIDER: { permission: immatriculation.valider }
+        # Aux autres validateurs, quand l'un d'eux a traité le dossier.
+        DOSSIER_TRAITE: { permission: immatriculation.valider }
+        # À l'agent qui a soumis.
+        DOSSIER_VALIDE: { permission: immatriculation.soumettre }
+        DOSSIER_RENVOYE: { permission: immatriculation.soumettre }
+        DOSSIER_REJETE: { permission: immatriculation.soumettre }
         # Aux super-administrateurs, seuls à détenir cette permission.
         SEQUENCE_SEUIL: &sequence { permission: matricule.correction_exceptionnelle, super_admin: true }
         SEQUENCE_EPUISEE: *sequence
@@ -74,8 +81,6 @@ when@test:
             <<: *types
             NOTIFICATION_TEST: { permission: gps.valider }
     services:
-        # Sans adresse avant US-044 : appelé directement par les tests.
-        App\Immatriculation\Validation: { autowire: true, autoconfigure: true, public: true }
         App\Tests\Command\: { resource: '../tests/Command/', autowire: true, autoconfigure: true }
         App\Tests\Controller\:
             resource: '../tests/Controller/'

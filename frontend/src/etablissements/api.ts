@@ -76,7 +76,7 @@ export interface Manque {
   message: string;
 }
 
-export type ActionDossier = 'mettre_en_attente' | 'reprendre' | 'soumettre' | 'rouvrir';
+export type ActionDossier = 'mettre_en_attente' | 'reprendre' | 'soumettre' | 'rouvrir' | 'valider' | 'renvoyer' | 'rejeter';
 
 export interface Dossier {
   statut: StatutDossier;
@@ -94,6 +94,10 @@ export interface Dossier {
   /** Codes absents : la validation sera refusée tant qu'un super-administrateur ne les a pas ajoutés. */
   avertissements: string[];
   actions: ActionDossier[];
+  /** L'utilisateur a soumis ce dossier : il ne peut pas le valider lui-même. */
+  validation_par_un_autre: boolean;
+  /** Année de l'arrêté d'ouverture, proposée au validateur. */
+  annee_ouverture: number | null;
 }
 
 export interface Fiche {
@@ -204,6 +208,7 @@ export interface Filtres {
   ordres: Lien[];
   sous_systemes: Lien[];
   statuts: Lien[];
+  statuts_dossier: StatutDossier[];
   /** Au-delà de ce nombre de lignes, seul le CSV est proposé. */
   excel_maximum: number;
 }

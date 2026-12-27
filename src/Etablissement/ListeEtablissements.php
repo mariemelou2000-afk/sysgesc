@@ -123,6 +123,7 @@ final readonly class ListeEtablissements
             'ordres' => $this->choix(Ordre::class),
             'sous_systemes' => $this->choix(SousSysteme::class),
             'statuts' => $this->choix(StatutEtablissement::class),
+            'statuts_dossier' => array_column(StatutDossier::cases(), 'value'),
             'excel_maximum' => $this->excelMaximum,
         ];
     }
@@ -188,7 +189,7 @@ final readonly class ListeEtablissements
     private function utiles(array $filtres): array
     {
         $utiles = [];
-        foreach (['recherche', ...array_keys(self::FILTRES)] as $nom) {
+        foreach (['recherche', 'statut_dossier', 'a_valider', ...array_keys(self::FILTRES)] as $nom) {
             $valeur = $filtres[$nom] ?? null;
             if (\is_string($valeur) && '' !== trim($valeur)) {
                 $utiles[$nom] = trim($valeur);
@@ -201,6 +202,11 @@ final readonly class ListeEtablissements
     /** @param array<string, string> $filtres */
     private function requete(array $filtres, Utilisateur $compte, Permission $permission): QueryBuilder
     {
+        if (isset($filtres['a_valider'])) {
+            // Là où le compte valide, et non partout où il lit (US-044).
+            $filtres['statut_dossier'] = StatutDossier::AValider->value;
+            $permission = Permission::ImmatriculationValider;
+        }
         $requete = $this->em->createQueryBuilder()->select('e')->from(Etablissement::class, 'e')
             ->leftJoin('e.arrondissement', 'a')->leftJoin('a.departement', 'd')
             ->orderBy('e.nom')->addOrderBy('e.id');
@@ -216,6 +222,10 @@ final readonly class ListeEtablissements
                 // Une valeur inconnue ne trouve rien, plutôt que d'élargir la liste.
                 $requete->andWhere("$champ = :$nom")->setParameter($nom, ctype_digit($filtres[$nom]) ? (int) $filtres[$nom] : 0);
             }
+        }
+
+        if (isset($filtres['statut_dossier'])) {
+            $requete->andWhere('e.statutDossier = :statut_dossier')->setParameter('statut_dossier', $filtres['statut_dossier']);
         }
 
         return $requete;

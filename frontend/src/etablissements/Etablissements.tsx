@@ -17,7 +17,7 @@ import './textes';
 
 const LISTES = { type_enseignement: 'types_enseignement', ordre: 'ordres', sous_systeme: 'sous_systemes', statut: 'statuts' } as const;
 const CHOIX = Object.keys(LISTES) as (keyof typeof LISTES)[];
-const FILTRES = ['recherche', 'region', 'departement', 'arrondissement', ...CHOIX];
+const FILTRES = ['recherche', 'region', 'departement', 'arrondissement', 'statut_dossier', ...CHOIX];
 
 export function Etablissements() {
   const { t, i18n } = useTranslation('etablissements');
@@ -29,12 +29,14 @@ export function Etablissements() {
   const filtres = useFiltres().data;
   const geographie = useGeographie().data;
   const peutCreer = usePermission('etablissement.creer');
+  const peutValider = usePermission('immatriculation.valider');
+  const aValider = parametres.has('a_valider');
   const peutExporter = usePermission('etablissement.exporter');
   const filtre = (nom: string) => parametres.get(nom) ?? '';
   const etatRetour = { filtres: parametres.toString() };
 
   function filtrer(saisie?: FormData) {
-    const nouveaux = new URLSearchParams();
+    const nouveaux = new URLSearchParams(aValider ? { a_valider: '1' } : undefined);
     for (const [nom, valeur] of saisie ?? []) {
       if (typeof valeur === 'string' && valeur.trim() !== '') {
         nouveaux.set(nom, valeur.trim());
@@ -44,7 +46,7 @@ export function Etablissements() {
   }
 
   return (
-    <Page titre={t('titre')} large>
+    <Page titre={t(aValider ? 'liste.a_valider' : 'titre')} large>
       <MessageErreur erreur={error} />
       {state?.message && <p role="status">{t(`message.${state.message}`)}</p>}
       <div className="barre-outils">
@@ -72,7 +74,22 @@ export function Etablissements() {
                 <Options choix={filtres[LISTES[nom]]} vide={t('liste.tous')} />
               </ChampChoix>
             ))}
+          {filtres && !aValider && (
+            <ChampChoix libelle={t('rubrique.dossier')} name="statut_dossier" defaultValue={filtre('statut_dossier')}>
+              <option value="">{t('liste.tous')}</option>
+              {filtres.statuts_dossier.map((statut) => (
+                <option key={statut} value={statut}>
+                  {t(`dossier.${statut}`)}
+                </option>
+              ))}
+            </ChampChoix>
+          )}
         </TiroirFiltres>
+        {peutValider && (
+          <Link className="lien bouton" to={aValider ? '/etablissements' : '/etablissements?a_valider=1'}>
+            {t(aValider ? 'liste.toutes' : 'liste.a_valider')}
+          </Link>
+        )}
         {peutCreer && (
           <Link className="lien bouton" to="/etablissements/nouveau">
             {t('liste.ajouter')}

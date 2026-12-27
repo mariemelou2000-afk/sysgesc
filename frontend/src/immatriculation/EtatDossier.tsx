@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { ZoneTexte } from '../composants/Champ';
-import { MessageErreur } from '../composants/MessageErreur';
+import { Champ, ZoneTexte } from '../composants/Champ';
+import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Tiroir } from '../composants/Tiroir';
 import { agirSurDossier, type ActionDossier, type Dossier, type Fiche, type Manque } from '../etablissements/api';
 import { formaterDate } from '../i18n/formats';
@@ -15,7 +15,13 @@ const ADRESSES: Record<ActionDossier, string> = {
   reprendre: 'reprise',
   soumettre: 'soumission',
   rouvrir: 'reouverture',
+  valider: 'validation',
+  renvoyer: 'renvoi',
+  rejeter: 'rejet',
 };
+
+/** Champs des tiroirs : leurs refus s'affichent ici, une fois le tiroir refermé. */
+const CHAMPS = ['annee', 'motif'];
 
 interface Proprietes {
   fiche: Fiche;
@@ -42,6 +48,10 @@ export function EtatDossier({ fiche, dossier, onFiche }: Proprietes) {
         dossier.soumis_le && <p>{t('soumis', { date: date(dossier.soumis_le), nom: dossier.soumis_par ?? '' })}</p>
       )}
       {dossier.statut === 'A_VALIDER' && <p>{t('en_attente')}</p>}
+      {dossier.validation_par_un_autre && <p className="banniere">{t('validation.par_un_autre')}</p>}
+      <div role="status">
+        {transition.isSuccess && dossier.statut === 'VALIDE' && <p>{t('validation.attribue', { matricule: fiche.matricule })}</p>}
+      </div>
       {dossier.statut === 'REJETE' && <p>{t('rejete')}</p>}
       {dossier.motif_rejet && <Texte titre={t('motif_rejet')} texte={dossier.motif_rejet} />}
       {dossier.commentaire && <Texte titre={t('commentaire')} texte={dossier.commentaire} />}
@@ -62,36 +72,82 @@ export function EtatDossier({ fiche, dossier, onFiche }: Proprietes) {
         </p>
       ))}
       <MessageErreur erreur={transition.error} />
+      {CHAMPS.map((champ) => {
+        const erreur = erreurDuChamp(transition.error, champ);
+        return erreur && <p key={champ} className="erreur">{erreur}</p>;
+      })}
       {dossier.actions.length > 0 && (
         <div className="barre-outils">
-          {dossier.actions.map((action) =>
-            action === 'mettre_en_attente' ? (
-              <Tiroir
-                key={action}
-                titre={t('action.mettre_en_attente')}
-                bouton={t('action.mettre_en_attente')}
-                valider={t('action.confirmer_attente')}
-                desactive={transition.isPending}
-                onValider={(donnees) => {
-                  transition.mutate({ action, saisie: Object.fromEntries(donnees) });
-                }}
-              >
-                <ZoneTexte libelle={t('motif_attente')} aide={t('attente_aide')} name="commentaire" maxLength={1000} />
-              </Tiroir>
-            ) : (
-              <button
-                key={action}
-                type="button"
-                className={action === 'soumettre' ? 'principal' : undefined}
-                disabled={transition.isPending || (action === 'soumettre' && dossier.manques.length > 0)}
-                onClick={() => {
-                  transition.mutate({ action });
-                }}
-              >
-                {t(`action.${action}`)}
-              </button>
-            ),
-          )}
+          {dossier.actions.map((action) => {
+            const tiroir = {
+              titre: t(`action.${action}`),
+              bouton: t(`action.${action}`),
+              desactive: transition.isPending,
+              onValider: (donnees: FormData) => {
+                transition.mutate({ action, saisie: Object.fromEntries(donnees) });
+              },
+            };
+            switch (action) {
+              case 'mettre_en_attente':
+                return (
+                  <Tiroir key={action} {...tiroir} valider={t('action.confirmer_attente')}>
+                    <ZoneTexte libelle={t('motif_attente')} aide={t('attente_aide')} name="commentaire" maxLength={1000} />
+                  </Tiroir>
+                );
+              case 'valider':
+                return (
+                  <Tiroir
+                    key={action}
+                    {...tiroir}
+                    valider={t('validation.confirmer')}
+                    onValider={(donnees) => {
+                      transition.mutate({ action, saisie: { annee: Number(donnees.get('annee')) } });
+                    }}
+                  >
+                    <p>{t('validation.aide')}</p>
+                    <Champ
+                      libelle={t('validation.annee')}
+                      aide={t('validation.annee_aide')}
+                      name="annee"
+                      type="number"
+                      inputMode="numeric"
+                      min={1900}
+                      step={1}
+                      autoComplete="off"
+                      defaultValue={dossier.annee_ouverture ?? undefined}
+                      required
+                    />
+                  </Tiroir>
+                );
+              case 'renvoyer':
+              case 'rejeter':
+                return (
+                  <Tiroir key={action} {...tiroir} valider={t(action === 'rejeter' ? 'validation.confirmer_rejet' : 'validation.confirmer_renvoi')}>
+                    <ZoneTexte
+                      libelle={t(action === 'rejeter' ? 'validation.motif' : 'validation.commentaire')}
+                      aide={t('validation.visible')}
+                      name="motif"
+                      maxLength={1000}
+                      required
+                    />
+                  </Tiroir>
+                );
+              default:
+                return (
+                  <button
+                    key={action}
+                    type="button"
+                    className={action === 'soumettre' ? 'principal' : undefined}
+                    disabled={transition.isPending || (action === 'soumettre' && dossier.manques.length > 0)}
+                    onClick={() => {
+                      transition.mutate({ action });
+                    }}
+                  >
+                    {t(`action.${action}`)}
+                  </button>
+                );
+            }
+          })}
         </div>
       )}
     </>

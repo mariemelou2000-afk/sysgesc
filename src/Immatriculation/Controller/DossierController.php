@@ -10,6 +10,9 @@ use App\Etablissement\LectureEtablissements;
 use App\Etablissement\Rubriques;
 use App\Immatriculation\Dossiers;
 use App\Immatriculation\Dto\Commentaire;
+use App\Immatriculation\Dto\DemandeValidation;
+use App\Immatriculation\Dto\Motif;
+use App\Immatriculation\Validation;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -24,6 +27,7 @@ final readonly class DossierController
         private LectureEtablissements $lecture,
         private Rubriques $rubriques,
         private Dossiers $dossiers,
+        private Validation $validation,
     ) {
     }
 
@@ -49,6 +53,28 @@ final readonly class DossierController
     public function rouvrir(int $id, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         return $this->agir($id, $compte, Permission::ImmatriculationSoumettre, fn (Etablissement $e) => $this->dossiers->rouvrir($e, $compte));
+    }
+
+    /** Attribue le matricule : une transaction particulière, tenue par Validation. */
+    #[Route('/validation', name: '_validation')]
+    public function valider(int $id, #[MapRequestPayload] DemandeValidation $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        $etablissement = $this->lecture->trouver($id, $compte, Permission::ImmatriculationValider);
+        $this->validation->valider($etablissement, $saisie->annee, $compte);
+
+        return new JsonResponse($this->lecture->presenter($etablissement, $compte));
+    }
+
+    #[Route('/renvoi', name: '_renvoi')]
+    public function renvoyer(int $id, #[MapRequestPayload] Motif $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        return $this->agir($id, $compte, Permission::ImmatriculationValider, fn (Etablissement $e) => $this->dossiers->renvoyer($e, $saisie->motif, $compte));
+    }
+
+    #[Route('/rejet', name: '_rejet')]
+    public function rejeter(int $id, #[MapRequestPayload] Motif $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        return $this->agir($id, $compte, Permission::ImmatriculationValider, fn (Etablissement $e) => $this->dossiers->rejeter($e, $saisie->motif, $compte));
     }
 
     /** @param \Closure(Etablissement): void $action */

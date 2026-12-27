@@ -211,6 +211,21 @@ notification:
     GPS_REJETEE:
         libelle: "Position GPS rejetée"
         message: "La position GPS proposée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."
+    DOSSIER_A_VALIDER:
+        libelle: "Dossier d'immatriculation à valider"
+        message: "%nom% : le dossier d'immatriculation attend une validation."
+    DOSSIER_TRAITE:
+        libelle: "Dossier traité par un autre validateur"
+        message: "%nom% : un autre validateur a traité le dossier d'immatriculation."
+    DOSSIER_VALIDE:
+        libelle: "Dossier d'immatriculation validé"
+        message: "%nom% est immatriculé sous le numéro %matricule%."
+    DOSSIER_RENVOYE:
+        libelle: "Dossier d'immatriculation renvoyé"
+        message: "%nom% : le dossier est renvoyé pour correction. Le commentaire est sur la fiche."
+    DOSSIER_REJETE:
+        libelle: "Dossier d'immatriculation rejeté"
+        message: "%nom% : le dossier est rejeté. Le motif est sur la fiche."
     SEQUENCE_SEUIL:
         libelle: "Séquence des matricules bientôt épuisée"
         message: "Le numéro d'ordre %valeur% vient d'être attribué, sur %maximum% possibles. Une décision est à prendre avant la fin de la séquence."

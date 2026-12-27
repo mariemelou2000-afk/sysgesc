@@ -22,8 +22,12 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /** Vie du dossier (US-040, docs/07 §2). L'appelant vérifie le droit et tient le verrou de la fiche. */
 final readonly class Dossiers
 {
-    /** Transitions de l'agent ; celles du validateur ont le droit « immatriculation.valider ». */
-    private const array AGENT = ['mettre_en_attente', 'reprendre', 'soumettre', 'rouvrir'];
+    /** Droit exigé par chaque transition. */
+    private const array TRANSITIONS = [
+        'mettre_en_attente' => Permission::ImmatriculationSoumettre, 'reprendre' => Permission::ImmatriculationSoumettre,
+        'soumettre' => Permission::ImmatriculationSoumettre, 'rouvrir' => Permission::ImmatriculationSoumettre,
+        'valider' => Permission::ImmatriculationValider, 'renvoyer' => Permission::ImmatriculationValider, 'rejeter' => Permission::ImmatriculationValider,
+    ];
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -32,6 +36,7 @@ final readonly class Dossiers
         private ControlesDossier $controlesDossier,
         private GenerationMatricule $generation,
         private SeparationTaches $separation,
+        private Avis $avis,
         private Controles $controles,
         private Droits $droits,
         private Calendrier $calendrier,
@@ -64,6 +69,7 @@ final readonly class Dossiers
         $dossier->noterSoumission($auteur, $this->calendrier->maintenant());
         $dossier->commentaireInterne = $dossier->motifRejet = null;
         $this->passer($e, 'soumettre', $auteur);
+        $this->avis->soumis($e, $auteur);
     }
 
     /** Appelé par Validation, dans sa transaction. */
@@ -81,6 +87,24 @@ final readonly class Dossiers
         $dossier->anneeOuvertureProposee = $e->getAnneeOuvertureMatricule();
         $dossier->noterValidation($auteur, $this->calendrier->maintenant());
         $this->passer($e, 'valider', $auteur);
+        $this->avis->traite('DOSSIER_VALIDE', $e, $auteur);
+    }
+
+    /** L'agent corrige puis soumet de nouveau. */
+    public function renvoyer(Etablissement $e, string $commentaire, Utilisateur $auteur): void
+    {
+        $this->exigerPossible($e->getDossier(), 'renvoyer');
+        $e->getDossier()->commentaireInterne = Controle::texte($commentaire);
+        $this->passer($e, 'renvoyer', $auteur);
+        $this->avis->traite('DOSSIER_RENVOYE', $e, $auteur);
+    }
+
+    public function rejeter(Etablissement $e, string $motif, Utilisateur $auteur): void
+    {
+        $this->exigerPossible($e->getDossier(), 'rejeter');
+        $e->getDossier()->motifRejet = Controle::texte($motif);
+        $this->passer($e, 'rejeter', $auteur);
+        $this->avis->traite('DOSSIER_REJETE', $e, $auteur);
     }
 
     /** Refuse avec un message par champ (RG-01 à RG-03). */
@@ -96,11 +120,13 @@ final readonly class Dossiers
     /** @return array<string, mixed>|null vide : le compte ne traite pas les dossiers */
     public function presenter(Etablissement $e, Utilisateur $compte): ?array
     {
-        $agent = $this->droits->permet($compte, Permission::ImmatriculationSoumettre, $e);
-        if (!$agent && !$this->droits->permet($compte, Permission::ImmatriculationValider, $e)) {
+        $permises = array_filter(self::TRANSITIONS, fn (Permission $permission): bool => $this->droits->permet($compte, $permission, $e));
+        if ([] === $permises) {
             return null;
         }
         $dossier = $e->getDossier();
+        $actions = array_values(array_filter(array_keys($permises), fn (string $t): bool => $this->workflow->can($dossier, $t)));
+        $unAutre = \in_array('valider', $actions, true) && $this->separation->empeche($compte, $dossier);
         $ouvert = StatutDossier::Valide !== $dossier->getStatut();
 
         return [
@@ -117,7 +143,11 @@ final readonly class Dossiers
             // Codes à créer par le super-administrateur : la soumission est possible, pas la validation (RG-14).
             'avertissements' => $ouvert ? array_map($this->traduire(...), $this->generation->obstacles($e, $this->generation->anneeOuverture($e))) : [],
             // Pour l'affichage des boutons ; chaque adresse vérifie le droit de nouveau.
-            'actions' => array_values(array_filter(self::AGENT, fn (string $t): bool => $agent && $this->workflow->can($dossier, $t))),
+            'actions' => $unAutre ? array_values(array_diff($actions, ['valider'])) : $actions,
+            // Vrai : le compte a soumis ce dossier, une autre personne doit le valider (US-043).
+            'validation_par_un_autre' => $unAutre,
+            // Proposée au validateur, qui peut la corriger (docs/06 §2).
+            'annee_ouverture' => $this->generation->anneeOuverture($e),
         ];
     }
 

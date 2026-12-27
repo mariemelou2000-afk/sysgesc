@@ -1,13 +1,78 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
-import { fiche, session } from '../etablissements/jeu';
+import { beforeEach, expect, test } from 'vitest';
+import { fiche, filtres, geographie, liste, session } from '../etablissements/jeu';
 import { ouvrir, simulerServeur } from '../tests/serveur';
-import { apercuCorrection } from './jeu';
+import { apercuCorrection, aValider } from './jeu';
 
 const API = '/api/etablissements';
 const serveur = (reponses: Parameters<typeof simulerServeur>[0]) =>
   simulerServeur({ 'GET /api/session': [200, session], ...reponses });
 const cliquer = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+});
+
+test('valider : année proposée, corrigée, puis matricule affiché', async () => {
+  const validee = { ...aValider, statut_dossier: 'VALIDE', matricule: '2FA1GSFJP14526099', dossier: { ...aValider.dossier, statut: 'VALIDE', actions: [], valide_le: '2026-12-28T10:00:00+00:00', valide_par: 'Paul Test' } };
+  const appels = serveur({ [`GET ${API}/7`]: [200, aValider], [`POST ${API}/7/dossier/validation`]: [200, validee] });
+  ouvrir('/etablissements/7');
+  fireEvent.click(await screen.findByRole('button', { name: 'Valider' }));
+  const annee = screen.getByLabelText("Année d'ouverture codée dans le matricule");
+  expect(annee).toHaveValue(2026);
+  fireEvent.change(annee, { target: { value: '1999' } });
+  cliquer('Valider et attribuer le matricule');
+  expect(await screen.findByText('Matricule attribué : 2FA1GSFJP14526099')).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle.startsWith('POST'))).toMatchObject({ donnees: { annee: 1999 }, entetes: { 'X-Empreinte': 'd0' } });
+});
+
+test('renvoyer et rejeter : texte obligatoire ; un refus du serveur est expliqué', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, aValider],
+    [`POST ${API}/7/dossier/renvoi`]: [409, { cle: 'x', message: 'Un autre utilisateur a modifié la fiche.' }],
+    [`POST ${API}/7/dossier/rejet`]: [200, { ...aValider, statut_dossier: 'REJETE', dossier: { ...aValider.dossier, statut: 'REJETE', actions: [], motif_rejet: 'Arrêté non conforme' } }],
+  });
+  ouvrir('/etablissements/7');
+  fireEvent.click(await screen.findByRole('button', { name: 'Renvoyer pour correction' }));
+  expect(screen.getByLabelText("Ce qu'il faut corriger")).toBeRequired();
+  fireEvent.change(screen.getByLabelText("Ce qu'il faut corriger"), { target: { value: 'La date' } });
+  cliquer('Renvoyer le dossier');
+  expect(await screen.findByText('Un autre utilisateur a modifié la fiche.')).toBeInTheDocument();
+
+  cliquer('Rejeter');
+  fireEvent.change(screen.getByLabelText('Motif du rejet'), { target: { value: 'Arrêté non conforme' } });
+  cliquer('Rejeter le dossier');
+  expect(await screen.findByText('Arrêté non conforme')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.startsWith('POST'))?.donnees).toEqual({ motif: 'Arrêté non conforme' });
+});
+
+test('dossier soumis par soi-même : la validation revient à un autre', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...aValider, dossier: { ...aValider.dossier, actions: ['renvoyer', 'rejeter'], validation_par_un_autre: true } }] });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText(/une autre personne de votre périmètre doit le valider/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
+});
+
+test('la liste des dossiers à valider est réservée aux validateurs', async () => {
+  const reponses = { [`GET ${API}`]: [200, liste], [`GET ${API}?a_valider=1`]: [200, { ...liste, total: 1 }], [`GET ${API}/filtres`]: [200, filtres], 'GET /api/geographie': [200, geographie] } as Parameters<typeof serveur>[0];
+  const validateur = { ...session, utilisateur: { ...session.utilisateur, permissions: ['etablissement.voir', 'immatriculation.valider'] } };
+  serveur({ ...reponses, 'GET /api/session': [200, validateur] });
+  ouvrir('/etablissements');
+  fireEvent.click(await screen.findByRole('link', { name: 'Dossiers à valider' }));
+  expect(await screen.findByRole('heading', { name: 'Dossiers à valider' })).toBeInTheDocument();
+
+  cleanup();
+  serveur({ ...reponses, 'GET /api/session': [200, { ...session, utilisateur: { ...session.utilisateur, permissions: ['etablissement.voir'] } }] });
+  ouvrir('/etablissements');
+  await screen.findByText(/Établissements trouvés/);
+  expect(screen.queryByRole('link', { name: 'Dossiers à valider' })).not.toBeInTheDocument();
+});
 
 test('correction du matricule : aperçu, année, motif puis envoi du matricule affiché', async () => {
   const immatriculee = { ...fiche, matricule: apercuCorrection.matricule, droits: { ...fiche.droits, matricule_corriger: true } };

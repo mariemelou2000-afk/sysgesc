@@ -211,6 +211,21 @@ notification:
     GPS_REJETEE:
         libelle: "GPS position rejected"
         message: "The GPS position proposed for the school %nom% has been rejected. The reason is given on its record."
+    DOSSIER_A_VALIDER:
+        libelle: "Registration application to approve"
+        message: "%nom%: the registration application is waiting for approval."
+    DOSSIER_TRAITE:
+        libelle: "Application handled by another approver"
+        message: "%nom%: another approver has handled the registration application."
+    DOSSIER_VALIDE:
+        libelle: "Registration application approved"
+        message: "%nom% is registered under number %matricule%."
+    DOSSIER_RENVOYE:
+        libelle: "Registration application sent back"
+        message: "%nom%: the application was sent back for correction. The comment is on the record."
+    DOSSIER_REJETE:
+        libelle: "Registration application rejected"
+        message: "%nom%: the application was rejected. The reason is on the record."
     SEQUENCE_SEUIL:
         libelle: "Registration number sequence almost exhausted"
         message: "Serial number %valeur% has just been assigned, out of %maximum%. A decision is needed before the sequence ends."

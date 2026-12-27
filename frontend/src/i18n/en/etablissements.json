@@ -109,6 +109,8 @@
     "type_deduit": "Type of education: {{type}}"
   },
   "liste": {
+    "a_valider": "Applications to approve",
+    "toutes": "All schools",
     "ajouter": "New school",
     "non_renseigne": "Not provided",
     "recherche": "Name or registration number",

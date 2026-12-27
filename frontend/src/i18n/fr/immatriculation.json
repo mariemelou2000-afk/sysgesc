@@ -2,9 +2,12 @@
   "action": {
     "confirmer_attente": "Mettre en attente",
     "mettre_en_attente": "Mettre en attente d'un complément",
+    "rejeter": "Rejeter",
+    "renvoyer": "Renvoyer pour correction",
     "reprendre": "Reprendre la saisie",
     "rouvrir": "Rouvrir le dossier",
-    "soumettre": "Soumettre à validation"
+    "soumettre": "Soumettre à validation",
+    "valider": "Valider"
   },
   "attente_aide": "Facultatif. Par exemple : diplôme attendu.",
   "commentaire": "Commentaire",
@@ -35,5 +38,18 @@
   "progression": "Rubriques complètes : {{faites}} sur {{total}}",
   "rejete": "Le dossier est rejeté. Rouvrez-le pour le corriger.",
   "soumis": "Soumis le {{date}} par {{nom}}",
+  "validation": {
+    "aide": "Le matricule est attribué aussitôt et ne change plus. Vérifiez d'abord la fiche.",
+    "annee": "Année d'ouverture codée dans le matricule",
+    "annee_aide": "Celle de l'arrêté d'ouverture. Corrigez-la seulement si l'arrêté indique une autre année.",
+    "attribue": "Matricule attribué : {{matricule}}",
+    "commentaire": "Ce qu'il faut corriger",
+    "confirmer": "Valider et attribuer le matricule",
+    "confirmer_rejet": "Rejeter le dossier",
+    "confirmer_renvoi": "Renvoyer le dossier",
+    "motif": "Motif du rejet",
+    "par_un_autre": "Vous avez soumis ce dossier : une autre personne de votre périmètre doit le valider.",
+    "visible": "L'agent lira ce texte sur la fiche."
+  },
   "valide": "Validé le {{date}} par {{nom}}"
 }

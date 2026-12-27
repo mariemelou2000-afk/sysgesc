@@ -109,6 +109,8 @@
     "type_deduit": "Type d'enseignement : {{type}}"
   },
   "liste": {
+    "a_valider": "Dossiers à valider",
+    "toutes": "Tous les établissements",
     "ajouter": "Nouvel établissement",
     "non_renseigne": "Non renseigné",
     "recherche": "Nom ou matricule",
