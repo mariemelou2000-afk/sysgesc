@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
+use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
+use App\Etablissement\Entity\Fondateur;
+use App\Etablissement\Entity\PieceJointe;
+use App\Fichier\FichierDepose;
 use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
@@ -108,6 +112,33 @@ trait JeuEtablissements
             $fiche->arrondissement = $this->element(Arrondissement::class, $arrondissement);
         }
         $this->em()->persist($fiche);
+        $this->em()->flush();
+
+        return $fiche;
+    }
+
+    /** Fiche à laquelle rien ne manque pour être soumise ; l'arrêté de création est la seule pièce exigée. */
+    protected function creerFicheComplete(string $genre = 'GENERAL/PUBLIC', string $nom = 'Lycée Complet', string $ouverture = '2026-09-01'): Etablissement
+    {
+        $fiche = $this->creerFiche($genre, $nom, 'YAOUNDE_1');
+        \assert(null !== $fiche->arrondissement);
+        $fiche->arrondissement->codeMatricule ??= '2FA';
+        $fiche->sousSysteme = $this->element(SousSysteme::class, 'FRANCOPHONE');
+        $fiche->cycle = $this->element(Cycle::class, 'PREMIER_CYCLE');
+        $fiche->modeFonctionnement = $this->element(ModeFonctionnement::class, 'JOUR');
+        $fiche->regime = $this->element(Regime::class, 'EXTERNAT');
+        $fondateur = new Fondateur($fiche);
+        $fondateur->definirPersonneMorale('État du Cameroun', null);
+        $type = $this->element(TypePiece::class, 'ARRETE_CREATION');
+        $type->obligatoireValidation = true;
+        $deposant = $this->em()->getRepository(Utilisateur::class)->findOneBy(['email' => 'depot@minesec.test']) ?? $this->creerUtilisateur('depot@minesec.test');
+        $piece = new PieceJointe($fiche, $type, new FichierDepose('pieces/essai.pdf', 'essai.pdf', 1, 'application/pdf', str_repeat('0', 64)), $deposant, new \DateTimeImmutable());
+        $direction = $fiche->getDirectionCourante();
+        array_map($this->em()->persist(...), [
+            $fondateur, $piece,
+            new Acte($fiche, $this->element(TypeActe::class, 'CREATION'), null, $direction, 'N° 1', new \DateTimeImmutable('1890-09-01'), null, $piece),
+            new Acte($fiche, $this->element(TypeActe::class, 'OUVERTURE'), null, $direction, 'N° 2', new \DateTimeImmutable($ouverture), null, null),
+        ]);
         $this->em()->flush();
 
         return $fiche;

@@ -88,3 +88,17 @@ chef:
     date_deja_prise: "Another head of school already has this start date."
 gps:
     hors_emprise: "This value must be between {{ min }} and {{ max }}: the position is outside Cameroon."
+dossier:
+    arrondissement: "Choose the subdivision."
+    branche: "Choose the branch."
+    chef: "The head of school is not recorded. The school will need this to create its account."
+    creation: "Fill in the creation order: reference and date."
+    cycle: "Choose the cycles."
+    fondateur: "Fill in the founder."
+    mode_fonctionnement: "Choose the operating mode."
+    natures: "Choose at least one technical field."
+    ouverture: "Fill in the opening order: reference and date."
+    piece: "Add the document: {{ type }}."
+    position: "The GPS position is not validated yet."
+    regime: "Choose the boarding arrangement."
+    sous_systeme: "Choose the subsystem."

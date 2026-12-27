@@ -7,6 +7,7 @@ import { ecrire } from '../api/client';
 import { Definitions } from '../composants/Definitions';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
+import { EtatDossier } from '../immatriculation/EtatDossier';
 import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
@@ -47,6 +48,7 @@ export function FicheEtablissement() {
 function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
+  const requetes = useQueryClient();
   const { statuts, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
 
   return (
@@ -58,6 +60,19 @@ function Contenu({ fiche }: { fiche: Fiche }) {
       <p className="discret">
         {t('fiche.modifiee', { date: formaterDate(new Date(fiche.modifie_le), langue) })}
       </p>
+
+      {fiche.dossier && (
+        <section>
+          <h2>{t('rubrique.dossier')}</h2>
+          <EtatDossier
+            fiche={fiche}
+            dossier={fiche.dossier}
+            onFiche={(recue) => {
+              requetes.setQueryData([...CLE_ETABLISSEMENTS, String(fiche.id)], recue);
+            }}
+          />
+        </section>
+      )}
 
       <Section fiche={fiche} cle="identite" modifiable={droits.modifier}>
         <Definitions

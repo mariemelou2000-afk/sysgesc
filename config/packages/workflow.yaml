@@ -1,0 +1,17 @@
+# États et transitions du dossier d'immatriculation (docs/07 §2).
+framework:
+    workflows:
+        dossier:
+            type: state_machine
+            marking_store: { type: method, property: statut }
+            supports: [App\Immatriculation\Entity\DossierImmatriculation]
+            initial_marking: BROUILLON
+            places: [BROUILLON, INCOMPLET, A_VALIDER, VALIDE, REJETE]
+            transitions:
+                mettre_en_attente: { from: BROUILLON, to: INCOMPLET }
+                reprendre: { from: INCOMPLET, to: BROUILLON }
+                soumettre: { from: [BROUILLON, INCOMPLET], to: A_VALIDER }
+                valider: { from: A_VALIDER, to: VALIDE }
+                renvoyer: { from: A_VALIDER, to: INCOMPLET }
+                rejeter: { from: A_VALIDER, to: REJETE }
+                rouvrir: { from: REJETE, to: INCOMPLET }

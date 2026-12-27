@@ -55,6 +55,8 @@ final readonly class Positions
         }
 
         $this->seul($etablissement, function () use ($etablissement, $saisie, $latitude, $longitude, $auteur): void {
+            $this->em->refresh($etablissement);
+            Rubriques::exigerModifiable($etablissement);
             $attente = $this->enAttente($etablissement);
             // Renvoyée sans changement, par exemple au retour sur l'étape : rien de nouveau.
             $inchangee = $saisie->valider || null === $attente

@@ -211,3 +211,6 @@ notification:
     GPS_REJETEE:
         libelle: "GPS position rejected"
         message: "The GPS position proposed for the school %nom% has been rejected. The reason is given on its record."
+dossier:
+    etat_incompatible: "This action does not match the current state of the application: reload the page."
+    verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."

@@ -1,0 +1,22 @@
+{
+  "action": {
+    "confirmer_attente": "Mettre en attente",
+    "mettre_en_attente": "Mettre en attente d'un complément",
+    "reprendre": "Reprendre la saisie",
+    "rouvrir": "Rouvrir le dossier",
+    "soumettre": "Soumettre à validation"
+  },
+  "attente_aide": "Facultatif. Par exemple : diplôme attendu.",
+  "commentaire": "Commentaire",
+  "complet": "Rien ne manque : le dossier peut être soumis.",
+  "complet_soumettre": "Après l'envoi, la fiche ne se modifie plus tant que le dossier n'est pas renvoyé.",
+  "conseils": "Conseillé, sans bloquer la soumission",
+  "en_attente": "Le dossier attend un validateur. La fiche ne se modifie plus, sauf la validation de sa position GPS.",
+  "motif_attente": "Ce qui est attendu",
+  "motif_rejet": "Motif du rejet",
+  "pour_soumettre": "Il manque, pour soumettre",
+  "progression": "Rubriques complètes : {{faites}} sur {{total}}",
+  "rejete": "Le dossier est rejeté. Rouvrez-le pour le corriger.",
+  "soumis": "Soumis le {{date}} par {{nom}}",
+  "valide": "Validé le {{date}} par {{nom}}"
+}

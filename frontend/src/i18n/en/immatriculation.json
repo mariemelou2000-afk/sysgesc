@@ -1,0 +1,22 @@
+{
+  "action": {
+    "confirmer_attente": "Put on hold",
+    "mettre_en_attente": "Put on hold for missing items",
+    "reprendre": "Resume editing",
+    "rouvrir": "Reopen the application",
+    "soumettre": "Submit for approval"
+  },
+  "attente_aide": "Optional. For example: diploma expected.",
+  "commentaire": "Comment",
+  "complet": "Nothing is missing: the application can be submitted.",
+  "complet_soumettre": "Once sent, the record cannot be changed unless the application is returned.",
+  "conseils": "Recommended, but does not block submission",
+  "en_attente": "The application is awaiting approval. The record can no longer be changed, except to validate its GPS position.",
+  "motif_attente": "What is expected",
+  "motif_rejet": "Reason for rejection",
+  "pour_soumettre": "Missing before you can submit",
+  "progression": "Sections complete: {{faites}} of {{total}}",
+  "rejete": "The application has been rejected. Reopen it to correct it.",
+  "soumis": "Submitted on {{date}} by {{nom}}",
+  "valide": "Approved on {{date}} by {{nom}}"
+}

@@ -6,6 +6,7 @@ namespace App\Etablissement\Entity;
 
 use App\Acces\CibleProtegee;
 use App\Etablissement\StatutDossier;
+use App\Immatriculation\Entity\DossierImmatriculation;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\Cycle;
@@ -141,9 +142,17 @@ class Etablissement implements CibleProtegee
     #[ORM\Column(type: Types::SMALLINT, unique: true, nullable: true)]
     private ?int $numeroOrdre = null;
 
-    /** Miroir en lecture seule de dossier_immatriculation.statut (RG-84), alimenté par US-040. */
+    /** Miroir en lecture seule de dossier_immatriculation.statut (RG-84) : voir refleter(). */
     #[ORM\Column(length: 20)]
     private StatutDossier $statutDossier = StatutDossier::Brouillon;
+
+    /**
+     * Un seul au module 1. Une collection n'est lue qu'au besoin, donc jamais pour une liste.
+     *
+     * @var Collection<int, DossierImmatriculation>
+     */
+    #[ORM\OneToMany(targetEntity: DossierImmatriculation::class, mappedBy: 'etablissement', cascade: ['persist', 'refresh'])]
+    private Collection $dossiers;
 
     /** Fiche créée par erreur : SansFichesSupprimees l'écarte de toutes les lectures. */
     #[ORM\Column(nullable: true)]
@@ -178,6 +187,7 @@ class Etablissement implements CibleProtegee
         private \DateTimeImmutable $creeLe,
     ) {
         $this->natures = new ArrayCollection();
+        $this->dossiers = new ArrayCollection([new DossierImmatriculation($this)]);
         $this->directionCreation = $this->directionCourante = $typeEnseignement->direction;
         $this->statut = $statut;
         $this->statutDepuis = $statutDepuis;
@@ -343,6 +353,23 @@ class Etablissement implements CibleProtegee
     public function getStatutDossier(): StatutDossier
     {
         return $this->statutDossier;
+    }
+
+    public function getDossier(): DossierImmatriculation
+    {
+        return $this->dossiers->first() ?: throw new \LogicException('Établissement sans dossier.');
+    }
+
+    /** Réservé à DossierImmatriculation::setStatut(). */
+    public function refleter(DossierImmatriculation $dossier): void
+    {
+        $this->statutDossier = $dossier->getStatut();
+    }
+
+    /** Relue par un validateur, ou rejetée : rien ne change avant un renvoi ou une réouverture (docs/12, 27/12/2026). */
+    public function estVerrouille(): bool
+    {
+        return \in_array($this->statutDossier, [StatutDossier::AValider, StatutDossier::Rejete], true);
     }
 
     public function getCreePar(): ?Utilisateur

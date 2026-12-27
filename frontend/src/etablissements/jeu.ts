@@ -65,6 +65,17 @@ export const fiche: Fiche = {
   nom: 'Lycée de Test',
   matricule: null,
   statut_dossier: 'BROUILLON',
+  dossier: {
+    statut: 'BROUILLON', soumis_le: null, soumis_par: null, valide_le: null, valide_par: null, motif_rejet: null, commentaire: null,
+    rubriques: ['identite', 'actes', 'localisation', 'profil', 'fondateur', 'pieces'],
+    manques: [
+      { rubrique: 'actes', champ: 'ouverture', message: "Renseignez l'arrêté d'ouverture : référence et date." },
+      { rubrique: 'profil', champ: 'cycle', message: 'Choisissez les cycles.' },
+      { rubrique: 'pieces', champ: 'pieces.arrete_ouverture', message: "Ajoutez la pièce : Copie de l'arrêté d'ouverture." },
+    ],
+    conseils: [{ rubrique: 'chefs', champ: 'chefs', message: "Le chef d'établissement n'est pas renseigné." }],
+    actions: ['mettre_en_attente', 'soumettre'],
+  },
   direction: desg,
   type_enseignement: { id: 11, code: 'GENERAL', libelle: 'Général' },
   ordre: { id: 22, code: 'PRIVE_LAIC', libelle: 'Privé laïc' },
@@ -126,7 +137,7 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  empreintes: { identite: 'e-identite', contacts: 'e-contacts' },
+  empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
   droits: { modifier: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true },
 };
 

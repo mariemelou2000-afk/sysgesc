@@ -14,6 +14,7 @@ use App\Fichier\FichierDepose;
 use App\Fichier\Stockage;
 use App\Referentiel\Entity\TypePiece;
 use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
@@ -102,8 +103,14 @@ final readonly class PiecesJointes
     {
         $depose = $this->stockage->deposer($recu, 'pieces/'.$etablissement->getId());
         try {
-            $piece = $ecrire($depose);
-            $this->em->flush();
+            $piece = $this->em->getConnection()->transactional(function () use ($etablissement, $ecrire, $depose): PieceJointe {
+                $this->em->refresh($etablissement, LockMode::PESSIMISTIC_WRITE);
+                Rubriques::exigerModifiable($etablissement);
+                $piece = $ecrire($depose);
+                $this->em->flush();
+
+                return $piece;
+            });
         } catch (\Throwable $erreur) {
             $this->stockage->abandonner($depose);
             throw $erreur;

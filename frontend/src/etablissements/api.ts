@@ -69,11 +69,38 @@ export interface ReglagesCarte {
   emprise: Record<'latitude' | 'longitude', [minimum: number, maximum: number]>;
 }
 
+/** Élément à compléter, avec la rubrique où le saisir. */
+export interface Manque {
+  rubrique: string;
+  champ: string;
+  message: string;
+}
+
+export type ActionDossier = 'mettre_en_attente' | 'reprendre' | 'soumettre' | 'rouvrir';
+
+export interface Dossier {
+  statut: StatutDossier;
+  soumis_le: string | null;
+  soumis_par: string | null;
+  valide_le: string | null;
+  valide_par: string | null;
+  motif_rejet: string | null;
+  commentaire: string | null;
+  /** Rubriques où il peut manquer quelque chose. */
+  rubriques: string[];
+  manques: Manque[];
+  /** Utiles, jamais bloquants. */
+  conseils: Manque[];
+  actions: ActionDossier[];
+}
+
 export interface Fiche {
   id: number;
   nom: string;
   matricule: string | null;
   statut_dossier: StatutDossier;
+  /** `null` : l'utilisateur ne traite pas les dossiers. */
+  dossier: Dossier | null;
   direction: Lien;
   type_enseignement: Lien;
   ordre: Lien;
@@ -196,6 +223,11 @@ export const CLE_ETABLISSEMENTS = ['etablissements'];
 export function enregistrerRubrique(lue: Fiche, cle: string, saisie: unknown) {
   const empreinte = lue.empreintes[cle];
   return ecrire<Fiche>('PUT', `${RACINE}/${String(lue.id)}/${cle}`, saisie, empreinte ? { 'X-Empreinte': empreinte } : undefined);
+}
+
+/** Transition du dossier ; refusée si un autre l'a déjà fait changer d'état. */
+export function agirSurDossier(lue: Fiche, adresse: string, saisie?: unknown) {
+  return ecrire<Fiche>('POST', `${RACINE}/${String(lue.id)}/dossier/${adresse}`, saisie, { 'X-Empreinte': lue.empreintes['dossier'] ?? '' });
 }
 
 export function useListe(parametres: string) {

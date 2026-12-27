@@ -478,3 +478,33 @@ test('position : rejet avec motif, puis validation, depuis la fiche', async () =
   expect(appels.findLast(({ cle }) => cle.endsWith('/rejet'))?.donnees).toEqual({ motif: 'Au milieu du fleuve' });
   expect(screen.queryByRole('button', { name: 'Valider la position' })).not.toBeInTheDocument();
 });
+
+test('dossier incomplet : ce qui manque mène à la rubrique, et la soumission attend', async () => {
+  const appels = serveur({ [`POST ${API}/7/dossier/attente`]: [200, { ...fiche, statut_dossier: 'INCOMPLET', dossier: { ...fiche.dossier, statut: 'INCOMPLET', commentaire: 'Diplôme attendu', actions: ['reprendre', 'soumettre'] } }] });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText('Rubriques complètes : 3 sur 6')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Choisissez les cycles.' })).toHaveAttribute('href', '/etablissements/7/modifier/profil');
+  expect(screen.getByRole('button', { name: 'Soumettre à validation' })).toBeDisabled();
+
+  cliquer("Mettre en attente d'un complément");
+  saisir('Ce qui est attendu', 'Diplôme attendu');
+  cliquer('Mettre en attente');
+  expect(await screen.findByRole('button', { name: 'Reprendre la saisie' })).toBeInTheDocument();
+  expect(screen.getByText('Diplôme attendu')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.startsWith('POST'))).toMatchObject({ donnees: { commentaire: 'Diplôme attendu' } });
+});
+
+test('dossier complet : soumis, il se verrouille', async () => {
+  const complet = { ...fiche, dossier: { ...fiche.dossier, manques: [], conseils: [] } };
+  const soumis = {
+    ...fiche, statut_dossier: 'A_VALIDER', droits: aucunDroit,
+    dossier: { ...complet.dossier, statut: 'A_VALIDER', soumis_le: '2026-12-27T10:00:00+00:00', soumis_par: 'Marthe Test', actions: [] },
+  };
+  serveur({ [`GET ${API}/7`]: [200, complet], [`POST ${API}/7/dossier/soumission`]: [200, soumis] });
+  ouvrir('/etablissements/7');
+  await screen.findByText('Rien ne manque : le dossier peut être soumis.');
+  cliquer('Soumettre à validation');
+  expect(await screen.findByText(/Le dossier attend un validateur/)).toBeInTheDocument();
+  expect(screen.getByText(/par Marthe Test/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Soumettre à validation' })).not.toBeInTheDocument();
+});

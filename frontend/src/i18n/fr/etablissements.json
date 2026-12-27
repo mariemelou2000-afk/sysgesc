@@ -184,12 +184,14 @@
     "actes": "Actes",
     "chefs": "Chefs d'établissement",
     "contacts": "Contacts",
+    "dossier": "Dossier d'immatriculation",
     "fondateur": "Fondateur",
     "identite": "Identité",
     "localisation": "Localisation",
     "pieces": "Pièces jointes",
     "position": "Position GPS",
     "profil": "Profil d'immatriculation",
+    "recapitulatif": "Récapitulatif",
     "statut": "Statut"
   },
   "statut": {

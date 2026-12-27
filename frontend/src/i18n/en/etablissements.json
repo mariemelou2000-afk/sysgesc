@@ -184,12 +184,14 @@
     "actes": "Orders",
     "chefs": "Heads of school",
     "contacts": "Contacts",
+    "dossier": "Registration application",
     "fondateur": "Founder",
     "identite": "Identity",
     "localisation": "Location",
     "pieces": "Attached documents",
     "position": "GPS position",
     "profil": "Registration profile",
+    "recapitulatif": "Summary",
     "statut": "Status"
   },
   "statut": {

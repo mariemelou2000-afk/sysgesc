@@ -51,12 +51,13 @@ while ([] !== $attente || [] !== $enCours) {
             [$nom, $processus] = $enCours[$file];
             unset($enCours[$file]);
             $sortie = $processus->getOutput().$processus->getErrorOutput();
-            $reussi = 0 === $processus->getExitCode() && 1 === preg_match('/OK \((\d+) tests?,/', $sortie, $trouve);
-            $total += (int) ($trouve[1] ?? 0);
+            $nombre = 1 === preg_match('/OK \((\d+) tests?,/', $sortie, $trouve) ? (int) $trouve[1] : 0;
+            $reussi = 0 === $processus->getExitCode() && $nombre > 0;
+            $total += $nombre;
             if (!$reussi) {
                 $echecs[$nom] = $sortie;
             }
-            echo $reussi ? 'OK     ' : 'ÉCHEC  ', $nom, ' (', $trouve[1] ?? '?', ")\n";
+            echo $reussi ? 'OK     ' : 'ÉCHEC  ', $nom, ' (', $nombre, ")\n";
         }
         if (!isset($enCours[$file]) && [] !== $attente) {
             $chemin = (string) array_shift($attente);

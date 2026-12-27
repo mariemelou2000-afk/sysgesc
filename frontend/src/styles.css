@@ -1017,3 +1017,23 @@ section + section {
     max-width: 90rem;
   }
 }
+
+/* Dossier d'immatriculation : part des rubriques complètes, et ce qui manque. */
+.avancement progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--couleur-principale);
+}
+
+.manques {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manques a {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible);
+}

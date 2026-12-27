@@ -211,3 +211,6 @@ notification:
     GPS_REJETEE:
         libelle: "Position GPS rejetée"
         message: "La position GPS proposée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."
+dossier:
+    etat_incompatible: "Cette action ne correspond pas à l'état actuel du dossier : rechargez la page."
+    verrouille: "Ce dossier est en attente de validation ou rejeté : la fiche ne peut pas être modifiée."
