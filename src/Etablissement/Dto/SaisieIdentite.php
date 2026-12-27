@@ -19,6 +19,7 @@ final readonly class SaisieIdentite
         public ?int $branche = null,
         /** @var list<int> */
         #[Assert\Count(max: 50, maxMessage: 'referentiel.valeur_inconnue')]
+        #[Assert\All([new Assert\Type('int', message: 'referentiel.valeur_inconnue')])]
         public array $natures = [],
         /** À la création seulement ; vide : statut par défaut (RG-20). Ensuite, voir US-035. */
         #[Assert\Valid]

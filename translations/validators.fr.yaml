@@ -78,3 +78,7 @@ fichier:
     requis: "Choisissez un fichier."
     trop_lourd: "Ce fichier dépasse {{ maximum }} Mo."
     type: "Choisissez un fichier PDF, JPEG ou PNG."
+acte:
+    applique: "Cette extension est appliquée : elle ne se modifie plus."
+    ouverture_avant_creation: "La date d'ouverture doit être la même que la date de création, ou plus récente."
+    passage_polyvalent: "L'ajout de l'enseignement technique suit un parcours propre à la direction de l'enseignement technique."

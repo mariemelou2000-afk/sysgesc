@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Fiche, OptionsSaisie } from './api';
+import { lireActes, SaisieActes } from './SaisieActes';
 import { lireContacts, SaisieContacts } from './SaisieContacts';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
 import { lireLocalisation, SaisieLocalisation } from './SaisieLocalisation';
@@ -25,6 +26,12 @@ interface Rubrique {
 /** Rubriques communes à la création par étapes et à la modification. */
 export const RUBRIQUES = {
   identite: { droit: 'modifier', saisie: (p) => <SaisieIdentite {...p} />, lire: lireIdentite },
+  // Repart de la fiche dès qu'un acte est créé : le renvoyer ne doit pas en ajouter un second.
+  actes: {
+    droit: 'actes',
+    saisie: (p) => <SaisieActes key={p.fiche?.actes.map(({ id }) => id).join()} {...p} />,
+    lire: lireActes,
+  },
   localisation: {
     droit: 'modifier',
     saisie: (p) => <SaisieLocalisation {...p} />,
@@ -32,7 +39,7 @@ export const RUBRIQUES = {
   },
   contacts: { droit: 'contacts', saisie: (p) => <SaisieContacts {...p} />, lire: lireContacts },
   profil: { droit: 'modifier', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
-  pieces: { droit: 'pieces', saisie: (p) => <SaisiePieces {...p} /> },
+  pieces: { droit: 'actes', saisie: (p) => <SaisiePieces {...p} /> },
 } satisfies Record<string, Rubrique>;
 
 export type CleRubrique = keyof typeof RUBRIQUES;

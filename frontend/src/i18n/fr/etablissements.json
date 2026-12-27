@@ -5,12 +5,23 @@
   "a_completer": "À compléter plus tard",
   "annuler": "Annuler",
   "enregistrer": "Enregistrer",
+  "actes": {
+    "CREATION": "Arrêté de création",
+    "EXTENSION": "Arrêté d'extension",
+    "OUVERTURE": "Arrêté d'ouverture",
+    "a_appliquer": "Effet à appliquer",
+    "ajouter_extension": "Ajouter une extension",
+    "explication": "La référence et la date vont ensemble. Un acte peut être complété plus tard.",
+    "reference_date": "{{reference}}, du {{date}}",
+    "retirer": "Retirer cette extension"
+  },
   "champ": {
     "adresse": "Adresse",
     "arrondissement": "Arrondissement",
     "branche": "Branche",
     "chefferie": "Chefferie",
     "cycle": "Cycles",
+    "date_acte": "Date de l'arrêté",
     "departement": "Département",
     "direction": "Direction",
     "email": "Adresse électronique",
@@ -18,9 +29,11 @@
     "mode_fonctionnement": "Mode de fonctionnement",
     "natures": "Natures techniques",
     "nom": "Nom de l'établissement",
+    "objet": "Objet (facultatif)",
     "ordre": "Ordre",
     "raison": "Raison",
     "raison_autre": "Précisez la raison",
+    "reference": "Référence",
     "regime": "Régime",
     "region": "Région",
     "site_web": "Site web",
@@ -31,6 +44,7 @@
     "telephone": "Téléphone",
     "titre_propriete": "Titre de propriété",
     "type_enseignement": "Type d'enseignement",
+    "type_extension": "Type d'extension",
     "ville": "Ville",
     "zone": "Zone"
   },
@@ -105,6 +119,7 @@
     "titre_aide": "Référence du titre foncier ou du bail."
   },
   "rubrique": {
+    "actes": "Actes",
     "contacts": "Contacts",
     "identite": "Identité",
     "localisation": "Localisation",

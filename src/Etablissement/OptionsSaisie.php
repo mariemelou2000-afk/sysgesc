@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Etablissement;
 
+use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\ModeFonctionnement;
@@ -15,6 +16,7 @@ use App\Referentiel\Entity\Regime;
 use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\TypeExtension;
 use App\Referentiel\Entity\TypePiece;
 use App\Referentiel\Entity\Zone;
 use App\Utilisateur\Entity\Utilisateur;
@@ -55,6 +57,10 @@ final readonly class OptionsSaisie
             'modes_fonctionnement' => $this->simples(ModeFonctionnement::class),
             'zones' => $this->simples(Zone::class),
             'regimes' => $this->simples(Regime::class),
+            // Le passage au polyvalent a son propre parcours (RG-45, jalon 8).
+            'types_extension' => array_map($this->liens->lien(...), array_values(array_filter(
+                $this->actifs(TypeExtension::class), static fn (TypeExtension $t): bool => EffetExtension::PassagePolyvalent !== $t->effet,
+            ))),
             'types_piece' => $this->simples(TypePiece::class),
         ];
     }

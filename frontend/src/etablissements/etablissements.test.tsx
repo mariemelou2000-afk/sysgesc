@@ -57,7 +57,7 @@ test('un seul type possible : il est déduit, et seuls les ordres permis sont pr
   saisir('Précisez la raison', 'Inondation');
   saisir('Depuis le', '2024-02-28');
   cliquer('Enregistrer et continuer');
-  await screen.findByRole('heading', { name: 'Localisation' });
+  await screen.findByRole('heading', { name: 'Actes' });
   expect(appels.findLast(({ cle }) => cle.startsWith('POST'))).toMatchObject({
     cle: `POST ${API}`,
     donnees: {
@@ -69,7 +69,7 @@ test('un seul type possible : il est déduit, et seuls les ordres permis sont pr
   // Revenir corriger la première étape modifie la fiche, sans en créer une seconde.
   cliquer('Précédent');
   cliquer('Enregistrer et continuer');
-  await screen.findByRole('heading', { name: 'Localisation' });
+  await screen.findByRole('heading', { name: 'Actes' });
   expect(appels.findLast(({ cle }) => !cle.startsWith('GET'))?.cle).toBe(`PUT ${API}/7/identite`);
 });
 
@@ -231,4 +231,35 @@ test('pièces : le fichier part dès qu’il est choisi, un refus s’affiche so
 
   choisir('Remplacer : arrete-creation-lycee-de-test-2019.pdf');
   expect(await screen.findByText('Choisissez un fichier PDF, JPEG ou PNG.')).toBeInTheDocument();
+});
+
+test('actes : tout part ensemble, avec la pièce envoyée et les nouvelles extensions', async () => {
+  const appels = serveur({
+    [`POST ${API}/7/pieces`]: [201, { ...fiche.pieces?.[0], id: 112, type: options.types_piece[1], nom: 'ouverture.pdf' }],
+    [`PUT ${API}/7/actes`]: [422, {
+      cle: 'erreur.donnees_invalides', message: 'Invalide',
+      violations: [{ champ: 'extensions[1].reference', cle: 'referentiel.requis', message: 'Référence requise' }],
+    }],
+  });
+  ouvrir('/etablissements/7/modifier/actes');
+  const groupe = async (nom: string, rang = 0) => within((await screen.findAllByRole('group', { name: nom }))[rang] as HTMLElement);
+  const ouverture = await groupe("Arrêté d'ouverture");
+  fireEvent.change(ouverture.getByLabelText('Référence'), { target: { value: 'N° 45' } });
+  fireEvent.change(ouverture.getByLabelText("Date de l'arrêté"), { target: { value: '2001-09-03' } });
+  fireEvent.change(ouverture.getByLabelText(/^Ajouter un fichier/), { target: { files: [new File(['%PDF-'], 'ouverture.pdf')] } });
+  await ouverture.findByRole('link', { name: /^ouverture.pdf/ });
+  cliquer('Ajouter une extension');
+  cliquer('Ajouter une extension');
+  fireEvent.click((await groupe("Arrêté d'extension", 2)).getByRole('button', { name: 'Retirer cette extension' }));
+  cliquer('Enregistrer');
+
+  expect(await (await groupe("Arrêté d'extension", 1)).findByText('Référence requise')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    creation: { reference: 'N° 12/MINESEC', date: '2001-09-03', objet: null, piece: 111 },
+    ouverture: { reference: 'N° 45', date: '2001-09-03', objet: null, piece: 112 },
+    extensions: [
+      { id: 132, type_extension: 121, reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null },
+      { id: null, type_extension: null, reference: null, date: null, objet: null, piece: null },
+    ],
+  });
 });

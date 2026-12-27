@@ -7,6 +7,8 @@ namespace App\Etablissement\Controller;
 use App\Acces\ChampsEtablissement;
 use App\Acces\Droits;
 use App\Acces\Permission;
+use App\Etablissement\Actes;
+use App\Etablissement\Dto\SaisieActes;
 use App\Etablissement\Dto\SaisieContacts;
 use App\Etablissement\Dto\SaisieIdentite;
 use App\Etablissement\Dto\SaisieLocalisation;
@@ -108,6 +110,16 @@ final readonly class EtablissementsController
     {
         $etablissement = $this->modifiable($id, $compte, 'sous_systeme', 'cycle', 'mode_fonctionnement', 'regime', 'titre_propriete', 'superficie_m2');
         $this->fiche->profil($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    /** Droit propre aux actes, distinct de la modification de la fiche. */
+    #[Route('/{id}/actes', name: '_actes', methods: ['PUT'])]
+    public function actes(int $id, #[MapRequestPayload] SaisieActes $saisie, #[CurrentUser] Utilisateur $compte, Actes $actes): JsonResponse
+    {
+        $etablissement = $this->lecture->trouver($id, $compte, Permission::ActeSaisir);
+        $actes->enregistrer($etablissement, $saisie, $compte);
 
         return $this->reponse($etablissement, $compte);
     }

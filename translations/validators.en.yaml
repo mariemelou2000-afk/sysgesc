@@ -78,3 +78,7 @@ fichier:
     requis: "Choose a file."
     trop_lourd: "This file is larger than {{ maximum }} MB."
     type: "Choose a PDF, JPEG or PNG file."
+acte:
+    applique: "This extension has been applied and can no longer be changed."
+    ouverture_avant_creation: "The opening date must be the same as the creation date, or later."
+    passage_polyvalent: "Adding technical education follows a separate process run by the technical education directorate."

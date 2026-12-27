@@ -7,7 +7,7 @@ import { Page } from '../composants/Page';
 import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
-import { useFiche, type Fiche } from './api';
+import { useFiche, type Acte, type Fiche } from './api';
 import { LienPiece } from './ChampPiece';
 import type { CleRubrique } from './rubriques';
 import './textes';
@@ -42,7 +42,7 @@ export function FicheEtablissement() {
 function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
-  const { statut, localisation, homonymes, contacts, profil, pieces, droits } = fiche;
+  const { statut, localisation, homonymes, contacts, profil, pieces, actes, droits } = fiche;
 
   return (
     <>
@@ -80,6 +80,16 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           ]}
         />
       </section>
+
+      <Section fiche={fiche} cle="actes" modifiable={droits.actes}>
+        <Definitions
+          lignes={
+            actes.length > 0
+              ? actes.map((acte) => [(acte.type_extension ?? acte.type).libelle, <DetailActe key={acte.id} fiche={fiche} acte={acte} />])
+              : [[t('rubrique.actes'), null]]
+          }
+        />
+      </Section>
 
       <Section fiche={fiche} cle="localisation" modifiable={droits.modifier}>
         {homonymes.length > 0 && (
@@ -136,7 +146,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
-      <Section fiche={fiche} cle="pieces" modifiable={droits.pieces}>
+      <Section fiche={fiche} cle="pieces" modifiable={droits.actes}>
         {pieces ? (
           <Definitions
             lignes={
@@ -149,6 +159,19 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           <p>{t('fiche.donnees_reservees')}</p>
         )}
       </Section>
+    </>
+  );
+}
+
+function DetailActe({ fiche, acte }: { fiche: Fiche; acte: Acte }) {
+  const { t, i18n } = useTranslation('etablissements');
+  const piece = fiche.pieces?.find(({ id }) => id === acte.piece);
+  return (
+    <>
+      <p>{t('actes.reference_date', { reference: acte.reference, date: formaterJour(acte.date, i18n.language as Langue) })}</p>
+      {acte.objet && <p>{acte.objet}</p>}
+      {piece && <LienPiece idFiche={fiche.id} piece={piece} />}
+      {acte.a_appliquer && <p className="etiquette">{t('actes.a_appliquer')}</p>}
     </>
   );
 }

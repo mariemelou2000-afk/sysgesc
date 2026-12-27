@@ -64,7 +64,7 @@ final class PiecesJointesTest extends ApiTestCase
 
         $this->client->request('GET', self::ADRESSE.'/'.$this->fiche->getId());
         self::assertSame(['corrige.pdf'], $this->colonne('pieces', 'nom'));
-        self::assertTrue($this->lu('droits.pieces'));
+        self::assertTrue($this->lu('droits.actes'));
     }
 
     /** Une photo est redressée, réduite, et perd le lieu de prise de vue. */

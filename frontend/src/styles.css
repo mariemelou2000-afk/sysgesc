@@ -614,6 +614,10 @@ legend {
   margin: 0;
 }
 
+.definitions dd p {
+  margin: 0;
+}
+
 .definitions {
   margin: 0.5rem 0 0;
   padding: 0 1rem;

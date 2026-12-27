@@ -73,6 +73,8 @@ final class FicheEtablissementTest extends ApiTestCase
         $saisie['type_enseignement'] = $this->idDe(TypeEnseignement::class, 'POLYVALENT');
         $this->envoyer('POST', self::ADRESSE, $saisie);
         $this->verifierRefus(['natures' => 'etablissement.natures_requises']);
+        $this->envoyer('POST', self::ADRESSE, ['nom' => 'Mal formé', 'type_enseignement' => $this->idDe(TypeEnseignement::class, 'TECHNIQUE'), 'ordre' => $this->idDe(Ordre::class, 'PUBLIC'), 'natures' => ['x']]);
+        $this->verifierRefus(['natures[0]' => 'referentiel.valeur_inconnue']);
 
         $natures = [$this->idDe(NatureTechnique::class, 'COMMERCIAL'), $this->idDe(NatureTechnique::class, 'INDUSTRIEL')];
         $this->envoyer('POST', self::ADRESSE, [...$saisie, 'natures' => [...$natures, $natures[0]]]);

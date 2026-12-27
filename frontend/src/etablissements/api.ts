@@ -15,6 +15,21 @@ export interface Piece {
   ajoutee_le: string;
 }
 
+export interface Acte {
+  id: number;
+  type: Lien;
+  /** Renseigné pour une extension. */
+  type_extension: Lien | null;
+  reference: string;
+  date: string;
+  objet: string | null;
+  /** Identifiant dans `pieces`. */
+  piece: number | null;
+  applique: boolean;
+  /** Extension dont l'effet reste à déclencher. */
+  a_appliquer: boolean;
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -34,6 +49,8 @@ export interface Fiche {
     ville: string | null;
     chefferie: string | null;
   };
+  /** Du plus ancien au plus récent. */
+  actes: Acte[];
   /** Même nom dans le même arrondissement, parmi les fiches visibles par l'utilisateur. */
   homonymes: { id: number; nom: string }[];
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
@@ -50,7 +67,7 @@ export interface Fiche {
   pieces: Piece[] | null;
   modifie_le: string;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; contacts: boolean; pieces: boolean };
+  droits: { modifier: boolean; contacts: boolean; actes: boolean };
 }
 
 export type TypeEnseignement = Lien & {
@@ -79,6 +96,7 @@ export interface OptionsSaisie {
   modes_fonctionnement: Lien[];
   regimes: Lien[];
   zones: Lien[];
+  types_extension: Lien[];
   types_piece: Lien[];
 }
 

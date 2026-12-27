@@ -39,9 +39,11 @@ export const options: OptionsSaisie = {
   modes_fonctionnement: [{ id: 53, code: 'JOUR', libelle: 'Cours du jour' }],
   zones: [{ id: 55, code: 'URBAINE', libelle: 'Urbaine' }],
   regimes: [{ id: 54, code: 'EXTERNAT', libelle: 'Externat' }],
+  types_extension: [{ id: 121, code: 'NOUVEAU_CYCLE', libelle: "Adoption d'un nouveau cycle" }],
   types_piece: [
     { id: 101, code: 'ARRETE_CREATION', libelle: "Copie de l'arrêté de création" },
     { id: 102, code: 'ARRETE_OUVERTURE', libelle: "Copie de l'arrêté d'ouverture" },
+    { id: 103, code: 'ARRETE_EXTENSION', libelle: "Copie de l'arrêté d'extension" },
   ],
 };
 
@@ -82,6 +84,17 @@ export const fiche: Fiche = {
     ville: 'Yaoundé',
     chefferie: null,
   },
+  actes: [
+    {
+      id: 131, type: { id: 141, code: 'CREATION', libelle: 'Arrêté de création' }, type_extension: null,
+      reference: 'N° 12/MINESEC', date: '2001-09-03', objet: null, piece: 111, applique: false, a_appliquer: false,
+    },
+    {
+      id: 132, type: { id: 143, code: 'EXTENSION', libelle: "Arrêté d'extension" },
+      type_extension: { id: 121, code: 'NOUVEAU_CYCLE', libelle: "Adoption d'un nouveau cycle" },
+      reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null, applique: false, a_appliquer: true,
+    },
+  ],
   homonymes: [],
   contacts: { adresse: 'BP 12\nYaoundé', telephone: '+237 600 00 00 00', email: 'lycee@minesec.test', site_web: 'https://lycee.cm' },
   profil: {
@@ -95,10 +108,10 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  droits: { modifier: true, contacts: true, pieces: true },
+  droits: { modifier: true, contacts: true, actes: true },
 };
 
-export const aucunDroit = { modifier: false, contacts: false, pieces: false };
+export const aucunDroit = { modifier: false, contacts: false, actes: false };
 
 export const filtres: Filtres = { ...options, excel_maximum: 5000 };
 

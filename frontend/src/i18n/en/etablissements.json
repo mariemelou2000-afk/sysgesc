@@ -5,12 +5,23 @@
   "a_completer": "To be completed later",
   "annuler": "Cancel",
   "enregistrer": "Save",
+  "actes": {
+    "CREATION": "Creation order",
+    "EXTENSION": "Extension order",
+    "OUVERTURE": "Opening order",
+    "a_appliquer": "Effect to be applied",
+    "ajouter_extension": "Add an extension",
+    "explication": "The reference and the date go together. An order can be completed later.",
+    "reference_date": "{{reference}}, dated {{date}}",
+    "retirer": "Remove this extension"
+  },
   "champ": {
     "adresse": "Address",
     "arrondissement": "Subdivision",
     "branche": "Branch",
     "chefferie": "Chiefdom",
     "cycle": "Cycles",
+    "date_acte": "Date of the order",
     "departement": "Division",
     "direction": "Directorate",
     "email": "Email address",
@@ -18,9 +29,11 @@
     "mode_fonctionnement": "Mode of operation",
     "natures": "Technical fields",
     "nom": "Name of the school",
+    "objet": "Subject (optional)",
     "ordre": "Ownership",
     "raison": "Reason",
     "raison_autre": "Specify the reason",
+    "reference": "Reference",
     "regime": "Boarding arrangements",
     "region": "Region",
     "site_web": "Website",
@@ -31,6 +44,7 @@
     "telephone": "Telephone",
     "titre_propriete": "Property title",
     "type_enseignement": "Type of education",
+    "type_extension": "Type of extension",
     "ville": "Town",
     "zone": "Area type"
   },
@@ -105,6 +119,7 @@
     "titre_aide": "Reference of the land title or lease."
   },
   "rubrique": {
+    "actes": "Orders",
     "contacts": "Contacts",
     "identite": "Identity",
     "localisation": "Location",

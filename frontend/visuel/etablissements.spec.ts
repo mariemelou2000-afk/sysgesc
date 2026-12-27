@@ -64,3 +64,9 @@ test('pièces jointes', async ({ page }) => {
   await expect(page.getByLabel(/^Remplacer/)).toBeVisible();
   await controler(page, 'etablissement-pieces');
 });
+
+test('actes', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/actes');
+  await expect(page.getByRole('group', { name: "Arrêté d'extension" })).toBeVisible();
+  await controler(page, 'etablissement-actes');
+});

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Etablissement\Entity\Etablissement;
+use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\Cycle;
@@ -18,7 +19,9 @@ use App\Referentiel\Entity\Regime;
 use App\Referentiel\Entity\Region;
 use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\StatutEtablissement;
+use App\Referentiel\Entity\TypeActe;
 use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\TypeExtension;
 use App\Referentiel\Entity\TypePiece;
 use App\Referentiel\Entity\Zone;
 use App\Referentiel\Secteur;
@@ -60,6 +63,9 @@ trait JeuEtablissements
             new Cycle('PREMIER_CYCLE', 'Premier cycle', 'First cycle', 'P1'), new ModeFonctionnement('JOUR', 'Cours du jour', 'Day', 'J'),
             new Regime('EXTERNAT', 'Externat', 'Day school'), new Zone('URBAINE', 'Urbaine', 'Urban'),
             new TypePiece('ARRETE_CREATION', 'Arrêté de création', 'Creation order'), new TypePiece('ARRETE_OUVERTURE', "Arrêté d'ouverture", 'Opening order'),
+            new TypeActe('CREATION', 'Arrêté de création', 'Creation order'), new TypeActe('OUVERTURE', "Arrêté d'ouverture", 'Opening order'), new TypeActe('EXTENSION', "Arrêté d'extension", 'Extension order'),
+            new TypeExtension('NOUVEAU_CYCLE', 'Nouveau cycle', 'New cycle', EffetExtension::Cycles), new TypeExtension('AUTRE', 'Autre extension', 'Other extension', EffetExtension::Aucun),
+            new TypeExtension('AJOUT_ENSEIGNEMENT_TECHNIQUE', "Ajout de l'enseignement technique", 'Addition of technical education', EffetExtension::PassagePolyvalent),
             $centre, $littoral, $mfoundi, $wouri,
             new Arrondissement('YAOUNDE_1', 'Yaoundé 1', 'Yaoundé 1', $mfoundi), new Arrondissement('YAOUNDE_2', 'Yaoundé 2', 'Yaoundé 2', $mfoundi),
             new Arrondissement('DOUALA_1', 'Douala 1', 'Douala 1', $wouri),

@@ -24,6 +24,7 @@ final readonly class LectureEtablissements
         private Liens $liens,
         private FiltrePerimetre $perimetre,
         private PiecesJointes $pieces,
+        private Actes $actes,
     ) {
     }
 
@@ -70,6 +71,7 @@ final readonly class LectureEtablissements
                 'ville' => $e->ville,
                 'chefferie' => $e->chefferie,
             ],
+            'actes' => $this->actes->lister($e),
             'homonymes' => $this->homonymes($e, $compte),
             // Vide : le compte n'a pas accès aux données personnelles.
             'contacts' => $this->voitContacts($compte, $e) ? [
@@ -90,7 +92,8 @@ final readonly class LectureEtablissements
             'droits' => [
                 'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
                 'contacts' => $modifiable,
-                'pieces' => $this->droits->permet($compte, Permission::ActeSaisir, $e),
+                // Les actes et leurs pièces ont le même droit (docs/03 §3).
+                'actes' => $this->droits->permet($compte, Permission::ActeSaisir, $e),
             ],
         ];
     }

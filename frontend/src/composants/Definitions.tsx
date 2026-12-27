@@ -6,8 +6,9 @@ export function Definitions({ lignes }: { lignes: [titre: string, contenu: React
   const { t } = useTranslation();
   return (
     <dl className="definitions">
-      {lignes.map(([titre, contenu]) => (
-        <div key={titre}>
+      {lignes.map(([titre, contenu], rang) => (
+        // Deux lignes peuvent avoir le même titre : deux pièces du même type.
+        <div key={rang}>
           <dt>{titre}</dt>
           <dd>
             {contenu === null || contenu === undefined || contenu === '' ? (
