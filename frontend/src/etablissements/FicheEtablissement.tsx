@@ -43,7 +43,7 @@ export function FicheEtablissement() {
 function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
-  const { statut, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
+  const { statuts, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
 
   return (
     <>
@@ -69,18 +69,17 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
-      <section>
-        <h2>{t('rubrique.statut')}</h2>
+      <Section fiche={fiche} cle="statut" modifiable={droits.modifier}>
         <Definitions
-          lignes={[
-            [t('champ.statut'), statut.statut.libelle],
-            [t('champ.statut_depuis'), formaterJour(statut.depuis, langue)],
-            ...(statut.raison
-              ? [[t('champ.raison'), statut.raison_autre ?? statut.raison.libelle] as [string, string]]
-              : []),
-          ]}
+          lignes={statuts.map(({ id, statut, depuis, raison, raison_autre }) => [
+            t('statut.depuis', { date: formaterJour(depuis, langue) }),
+            <Fragment key={id}>
+              <p>{statut.libelle}</p>
+              {raison && <p>{raison_autre ?? raison.libelle}</p>}
+            </Fragment>,
+          ])}
         />
-      </section>
+      </Section>
 
       <Section fiche={fiche} cle="actes" modifiable={droits.actes}>
         <Definitions

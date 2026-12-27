@@ -29,6 +29,7 @@ final readonly class GestionIdentite
         private Controles $controles,
         private ChoixPermis $choix,
         private ReglesStatut $reglesStatut,
+        private Statuts $statuts,
         private Droits $droits,
         private Calendrier $calendrier,
     ) {
@@ -61,6 +62,7 @@ final readonly class GestionIdentite
         $etablissement->changerStatut($statut, $depuis, ...$raison);
         $this->exiger($auteur, Permission::EtablissementCreer, $etablissement);
         $this->em->persist($etablissement);
+        $this->statuts->historiser($etablissement, $auteur);
         $this->em->flush();
 
         return $etablissement;

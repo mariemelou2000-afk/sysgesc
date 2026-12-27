@@ -8,6 +8,7 @@ import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
 import { lireLocalisation, SaisieLocalisation } from './SaisieLocalisation';
 import { SaisiePieces } from './SaisiePieces';
 import { lireProfil, SaisieProfil } from './SaisieProfil';
+import { lireStatut, SaisieStatut } from './SaisieStatut';
 
 export interface ProprietesSaisie {
   /** Absente : la fiche n'est pas encore créée. */
@@ -30,6 +31,13 @@ interface Rubrique {
 /** Rubriques communes à la création par étapes et à la modification. */
 export const RUBRIQUES = {
   identite: { droit: 'modifier', saisie: (p) => <SaisieIdentite {...p} />, lire: lireIdentite },
+  statut: {
+    droit: 'modifier',
+    saisie: ({ fiche, options, erreur }) => (
+      <SaisieStatut statuts={options.statuts} raisons={options.raisons} actuel={fiche?.statut} erreur={erreur} />
+    ),
+    lire: lireStatut,
+  },
   // Repart de la fiche dès qu'un acte est créé : le renvoyer ne doit pas en ajouter un second.
   actes: {
     droit: 'actes',

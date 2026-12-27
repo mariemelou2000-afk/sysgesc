@@ -28,6 +28,7 @@ final readonly class LectureEtablissements
         private Actes $actes,
         private Fondateurs $fondateurs,
         private Chefs $chefs,
+        private Statuts $statuts,
         private ChampsEtablissement $champs,
     ) {
     }
@@ -69,6 +70,7 @@ final readonly class LectureEtablissements
                 'raison' => $this->liens->lien($e->getRaisonNonFonctionnel()),
                 'raison_autre' => $e->getRaisonAutre(),
             ],
+            'statuts' => $this->statuts->lister($e),
             'localisation' => [
                 'region' => $this->liens->lien($e->arrondissement?->departement->region),
                 'departement' => $this->liens->lien($e->arrondissement?->departement),

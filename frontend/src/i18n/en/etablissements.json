@@ -152,5 +152,8 @@
     "pieces": "Attached documents",
     "profil": "Registration profile",
     "statut": "Status"
+  },
+  "statut": {
+    "depuis": "Since {{date}}"
   }
 }

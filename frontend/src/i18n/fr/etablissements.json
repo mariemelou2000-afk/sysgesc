@@ -152,5 +152,8 @@
     "pieces": "Pièces jointes",
     "profil": "Profil d'immatriculation",
     "statut": "Statut"
+  },
+  "statut": {
+    "depuis": "Depuis le {{date}}"
   }
 }

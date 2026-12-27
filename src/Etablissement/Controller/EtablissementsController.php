@@ -16,6 +16,7 @@ use App\Etablissement\Dto\SaisieFondateur;
 use App\Etablissement\Dto\SaisieIdentite;
 use App\Etablissement\Dto\SaisieLocalisation;
 use App\Etablissement\Dto\SaisieProfil;
+use App\Etablissement\Dto\SaisieStatut;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Fondateurs;
 use App\Etablissement\GestionFiche;
@@ -23,6 +24,7 @@ use App\Etablissement\GestionIdentite;
 use App\Etablissement\LectureEtablissements;
 use App\Etablissement\ListeEtablissements;
 use App\Etablissement\OptionsSaisie;
+use App\Etablissement\Statuts;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -143,6 +145,15 @@ final readonly class EtablissementsController
     {
         $etablissement = $this->modifiable($id, $compte, 'chef_etablissement', ...($saisie->corrige() ? ['chefs_precedents'] : []));
         $chefs->enregistrer($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    #[Route('/{id}/statut', name: '_statut', methods: ['PUT'])]
+    public function statut(int $id, #[MapRequestPayload] SaisieStatut $saisie, #[CurrentUser] Utilisateur $compte, Statuts $statuts): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'statut');
+        $statuts->changer($etablissement, $saisie, $compte);
 
         return $this->reponse($etablissement, $compte);
     }

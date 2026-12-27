@@ -62,6 +62,8 @@ export interface Fiche {
   branche: Lien | null;
   natures: Lien[];
   statut: { statut: Lien; depuis: string; raison: Lien | null; raison_autre: string | null };
+  /** Du plus récent au plus ancien ; le premier est l'actuel. */
+  statuts: { id: number; statut: Lien; depuis: string; raison: Lien | null; raison_autre: string | null }[];
   localisation: {
     region: Lien | null;
     departement: Lien | null;

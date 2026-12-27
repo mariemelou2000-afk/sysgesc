@@ -72,6 +72,8 @@ etablissement:
     statut_creation: "This status cannot be chosen when creating a school."
     superficie: "Enter an area in square metres, from {{ min }} to {{ max }}."
     type_autre_direction: "This type of education belongs to another directorate."
+    statut_anterieur: "This date is before the date of the current status."
+    statut_inchange: "This is already the current status."
 fichier:
     dimensions: "This image has more than {{ maximum }} million pixels. Make it smaller before sending it."
     illisible: "This file is damaged or incomplete. Choose another one."

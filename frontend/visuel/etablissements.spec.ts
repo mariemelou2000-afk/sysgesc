@@ -82,3 +82,9 @@ test('chefs', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Marthe Test' })).toBeVisible();
   await controler(page, 'etablissement-chefs');
 });
+
+test('statut', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/statut');
+  await expect(page.getByLabel('Précisez la raison')).toHaveValue('Inondation');
+  await controler(page, 'etablissement-statut');
+});

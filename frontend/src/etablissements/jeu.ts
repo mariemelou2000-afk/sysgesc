@@ -76,6 +76,10 @@ export const fiche: Fiche = {
     raison: { id: 41, code: 'AUTRE', libelle: 'Autres' },
     raison_autre: 'Inondation',
   },
+  statuts: [
+    { id: 162, statut: { id: 32, code: 'NON_FONCTIONNEL', libelle: 'Non fonctionnel' }, depuis: '2024-02-28', raison: { id: 41, code: 'AUTRE', libelle: 'Autres' }, raison_autre: 'Inondation' },
+    { id: 161, statut: { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel' }, depuis: '2001-09-03', raison: null, raison_autre: null },
+  ],
   localisation: {
     region: { id: 81, code: 'CENTRE', libelle: 'Centre' },
     departement: { id: 82, code: 'MFOUNDI', libelle: 'Mfoundi' },

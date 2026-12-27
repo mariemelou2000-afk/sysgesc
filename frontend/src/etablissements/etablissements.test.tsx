@@ -92,7 +92,7 @@ test('la fiche montre les rubriques et mène à leur modification', async () => 
   const routeur = ouvrir('/etablissements/7');
   await screen.findByRole('heading', { name: 'Lycée de Test' });
   expect(screen.getByText('Brouillon')).toBeInTheDocument();
-  expect(screen.getByText('28/02/2024')).toBeInTheDocument();
+  expect(screen.getByText('Depuis le 28/02/2024')).toBeInTheDocument();
   expect(screen.getAllByText('Non renseigné').length).toBeGreaterThan(0);
 
   fireEvent.click(screen.getByRole('link', { name: "Modifier : Profil d'immatriculation" }));
@@ -307,4 +307,21 @@ test('chefs : un nouveau s’ajoute aux précédents, qu’un compte d’établi
   expect(await screen.findAllByLabelText('Nom et prénom')).toHaveLength(1);
   expect(screen.queryByDisplayValue('Marthe Test')).not.toBeInTheDocument();
   expect(appels.some(({ cle }) => cle.endsWith('/options'))).toBe(false);
+});
+
+test('statut : le formulaire part du statut actuel, la fiche montre l’historique', async () => {
+  const appels = serveur({ [`PUT ${API}/7/statut`]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/statut');
+  expect(await screen.findByLabelText('Précisez la raison')).toHaveValue('Inondation');
+  // Interdit à la création seulement.
+  expect(choix('Statut')).toContain('Clandestin');
+  expect(screen.getByLabelText('Depuis le')).toHaveAttribute('min', '2024-02-28');
+  saisir('Statut', '31');
+  expect(screen.queryByLabelText('Raison')).not.toBeInTheDocument();
+  saisir('Depuis le', '2024-06-01');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ statut: 31, depuis: '2024-06-01', raison: null, raison_autre: null });
+  expect(screen.getByText('Depuis le 28/02/2024')).toBeInTheDocument();
+  expect(screen.getByText('Depuis le 03/09/2001')).toBeInTheDocument();
 });
