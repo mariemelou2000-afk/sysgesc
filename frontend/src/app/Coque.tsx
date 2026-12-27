@@ -28,7 +28,7 @@ export function Coque() {
       icone: <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7" />,
     });
   }
-  if (permissions.includes('referentiel.gerer')) {
+  if (permissions.includes('referentiel.gerer') || permissions.includes('referentiel.gerer_famille')) {
     entrees.push({
       adresse: '/administration',
       libelle: t('navigation.administration'),

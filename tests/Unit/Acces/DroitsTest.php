@@ -6,12 +6,14 @@ namespace App\Tests\Unit\Acces;
 
 use App\Acces\CibleProtegee;
 use App\Acces\Droits;
+use App\Acces\FamillesDeleguees;
 use App\Acces\Matrice;
 use App\Acces\Permission;
 use App\Acces\PermissionVoter;
 use App\Acces\Portee;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\Direction;
+use App\Referentiel\Entity\FamilleNiveau;
 use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Secteur;
@@ -88,7 +90,7 @@ final class DroitsTest extends TestCase
 
     public function testPermissionsSelonConfiguration(): void
     {
-        $ouverte = new Droits(new Matrice(true, false));
+        $ouverte = self::droits(new Matrice(true, false));
         self::assertTrue($ouverte->possede(self::compte(Role::Consultation, 'DESG'), Permission::DonneesPersonnellesVoir));
         self::assertFalse($ouverte->possede(self::compte(Role::Etablissement), Permission::DonneesPersonnellesVoir));
         foreach ([Role::Directeur, Role::Responsable] as $role) {
@@ -106,6 +108,7 @@ final class DroitsTest extends TestCase
         $responsable->definirRole(Role::Responsable, false, true);
         self::assertFalse(self::droits()->possede($responsable, Permission::UtilisateurDeleguer));
         self::assertTrue(self::droits()->possede($responsable, Permission::ReferentielGererFamille));
+        self::assertFalse(self::droits(delegation: false)->possede($responsable, Permission::ReferentielGererFamille), 'aucune famille confiée à sa direction');
         // Perdues avec le rôle.
         $responsable->definirRole(Role::Agent, true, true);
         self::assertFalse($responsable->peutDeleguer() || $responsable->peutGererReferentiels());
@@ -229,9 +232,18 @@ final class DroitsTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($jeton, null, ['ROLE_USER']));
     }
 
-    private static function droits(): Droits
+    private static function droits(Matrice $matrice = new Matrice(false, true), bool $delegation = true): Droits
     {
-        return new Droits(new Matrice(false, true));
+        return new Droits($matrice, new class($delegation) implements FamillesDeleguees {
+            public function __construct(private readonly bool $delegation)
+            {
+            }
+
+            public function pour(Utilisateur $compte): array
+            {
+                return $this->delegation ? [new FamilleNiveau('ESSAI', 'Essai', null)] : [];
+            }
+        });
     }
 
     private static function compte(Role $role, string ...$lignes): Utilisateur

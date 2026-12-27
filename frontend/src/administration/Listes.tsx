@@ -2,12 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
+import { usePermission } from '../session/useSession';
 import { useListes, type DescriptionListe } from './api';
 import './textes';
 
 export function Listes() {
   const { t } = useTranslation('administration');
   const { data, error } = useListes();
+  // Une direction ne gère que les listes de sa famille (RG-111).
+  const tout = usePermission('referentiel.gerer');
 
   const groupes = new Map<string, DescriptionListe[]>();
   for (const liste of data ?? []) {
@@ -16,16 +19,27 @@ export function Listes() {
 
   return (
     <Page titre={t('listes.titre')} surtitre={t('titre')} large>
-      <p>
-        <Link className="lien bouton" to="/administration/codes">
-          {t('codes.titre')}
-        </Link>
-      </p>
-      <p>
-        <Link className="lien bouton" to="/administration/sequence">
-          {t('sequence.titre')}
-        </Link>
-      </p>
+      {tout ? (
+        <>
+          <p>
+            <Link className="lien bouton" to="/administration/codes">
+              {t('codes.titre')}
+            </Link>
+          </p>
+          <p>
+            <Link className="lien bouton" to="/administration/sequence">
+              {t('sequence.titre')}
+            </Link>
+          </p>
+          <p>
+            <Link className="lien bouton" to="/administration/delegations">
+              {t('delegations.titre')}
+            </Link>
+          </p>
+        </>
+      ) : (
+        data && <p>{t('listes.deleguees')}</p>
+      )}
       <MessageErreur erreur={error} />
       {!data && !error && <p role="status">{t('listes.chargement')}</p>}
       {[...groupes].map(([groupe, listes]) => (

@@ -10,6 +10,11 @@ export function useSession() {
   return useQuery({ queryKey: CLE_SESSION, queryFn: lireSession, retry: false });
 }
 
+/** Pour l'affichage seulement : le serveur vérifie chaque droit. */
+export function usePermission(permission: string): boolean {
+  return useSession().data?.utilisateur?.permissions.includes(permission) ?? false;
+}
+
 /** La préférence du compte prime sur la langue du navigateur (RG-93). */
 export function useLangueDuCompte(): void {
   const langue = useSession().data?.utilisateur?.langue;

@@ -19,7 +19,7 @@ const demonstration: RouteObject[] = import.meta.env.DEV
     ]
   : [];
 
-// Chargés à la demande : réservés au super-administrateur, hors du budget initial (docs/10 §4.2).
+// Chargés à la demande : réservés à quelques rôles, hors du budget initial (docs/10 §4.2).
 const administration: RouteObject = {
   lazy: async () => ({ Component: (await import('../administration/Cadre')).Cadre }),
   children: [
@@ -44,6 +44,10 @@ const administration: RouteObject = {
       {
         path: '/administration/codes/:liste/:id',
         lazy: async () => ({ Component: (await import('../administration/ChangerCode')).ChangerCode }),
+      },
+      {
+        path: '/administration/delegations',
+        lazy: async () => ({ Component: (await import('../administration/Delegations')).Delegations }),
       },
       {
         path: '/administration/specialites',

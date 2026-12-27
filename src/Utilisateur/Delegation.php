@@ -101,8 +101,7 @@ final readonly class Delegation
         return !$this->memeCompte($auteur, $compte)
             && $this->voit($auteur, $compte)
             && \in_array($compte->getRole(), $this->rolesAttribuables($auteur), true)
-            && $this->couvreTout($auteur, $compte)
-            && (!$compte->peutGererReferentiels() || $this->peutHabiliter($auteur));
+            && $this->couvreTout($auteur, $compte);
     }
 
     /** Suspendre, désactiver ou réinitialiser : n'accorde rien, donc possible même si le périmètre du compte a grandi. */

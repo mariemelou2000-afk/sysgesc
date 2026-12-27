@@ -37,11 +37,11 @@ final readonly class LectureReferentiels
     public function decrire(Definition $liste): DescriptionListe
     {
         /** @var array{nombre: int, a_verifier: int|string|null, sans_traduction: int|string|null} $nombres */
-        $nombres = $this->em->createQuery(
-            "SELECT COUNT(e) AS nombre, SUM(CASE WHEN e.aVerifier = TRUE THEN 1 ELSE 0 END) AS a_verifier,
-                    SUM(CASE WHEN e.libelleEn IS NULL OR e.libelleEn = '' THEN 1 ELSE 0 END) AS sans_traduction
-             FROM $liste->classe e",
-        )->getSingleResult();
+        $nombres = $this->accessibles($liste)->select(
+            'COUNT(e) AS nombre',
+            'SUM(CASE WHEN e.aVerifier = TRUE THEN 1 ELSE 0 END) AS a_verifier',
+            "SUM(CASE WHEN e.libelleEn IS NULL OR e.libelleEn = '' THEN 1 ELSE 0 END) AS sans_traduction",
+        )->getQuery()->getSingleResult();
 
         return new DescriptionListe(
             $liste->nom,
@@ -87,7 +87,9 @@ final readonly class LectureReferentiels
 
     public function trouver(Definition $liste, int $id): Referentiel
     {
-        return $this->em->find($liste->classe, $id) ?? throw new NotFoundHttpException();
+        $element = $this->em->find($liste->classe, $id);
+
+        return null !== $element && ($liste->limite?->contient($element) ?? true) ? $element : throw new NotFoundHttpException();
     }
 
     /**
@@ -158,9 +160,18 @@ final readonly class LectureReferentiels
         return ['id' => (int) $element->getId(), 'code' => $element->getCode(), 'libelle' => $this->libelleur->libelle($element)];
     }
 
-    private function ordonnee(Definition $liste): QueryBuilder
+    /** Point de départ de toute requête sur une liste. */
+    private function accessibles(Definition $liste): QueryBuilder
     {
         $requete = $this->em->createQueryBuilder()->select('e')->from($liste->classe, 'e');
+        $liste->limite?->filtrer($requete, $liste->classe);
+
+        return $requete;
+    }
+
+    private function ordonnee(Definition $liste): QueryBuilder
+    {
+        $requete = $this->accessibles($liste);
         foreach ($liste->portee as $propriete) {
             if (TypeChamp::Lien === $liste->champ($propriete)->type) {
                 $requete->leftJoin("e.$propriete", $propriete)->addSelect($propriete)

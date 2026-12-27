@@ -275,6 +275,7 @@ final readonly class GestionReferentiels
         if (OptionNiveau::class === $liste->classe && (null === $valeurs['niveau']) === (null === $valeurs['familleNiveau'])) {
             $this->refuser($refus, 'champs.niveau', 'referentiel.option_portee');
         }
+        $this->controlerFamille($liste, $valeurs, $refus);
         if (Commodite::class === $liste->classe && (TypeValeur::Choix->value === $valeurs['typeValeur']) !== (null !== $valeurs['liste'])) {
             $this->refuser($refus, 'champs.liste', 'referentiel.commodite_liste');
         }
@@ -295,6 +296,24 @@ final readonly class GestionReferentiels
         }
 
         return $valeurs;
+    }
+
+    /**
+     * Une gestion déléguée n'envoie rien dans une autre famille (RG-111).
+     *
+     * @param array<string, mixed> $valeurs
+     */
+    private function controlerFamille(Definition $liste, array $valeurs, ConstraintViolationList $refus): void
+    {
+        if (null === $liste->limite) {
+            return;
+        }
+        foreach (['niveau', 'familleNiveau'] as $propriete) {
+            $lie = $valeurs[$propriete] ?? null;
+            if ($lie instanceof Referentiel && !$liste->limite->contient($lie)) {
+                $this->refuser($refus, 'champs.'.$liste->champ($propriete)->nom, 'referentiel.famille_non_deleguee');
+            }
+        }
     }
 
     /**

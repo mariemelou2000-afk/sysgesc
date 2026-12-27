@@ -8,6 +8,7 @@ import { Page } from '../composants/Page';
 import { Pagination } from '../composants/Pagination';
 import { Tableau, type Colonne } from '../composants/Tableau';
 import { TiroirFiltres } from '../composants/TiroirFiltres';
+import { usePermission } from '../session/useSession';
 import { CLE_REFERENTIELS, RACINE, usePageListe, type Champ, type Element, type PageListe } from './api';
 import { ChoixLien } from './ChoixLien';
 import './textes';
@@ -21,6 +22,7 @@ export function Liste() {
   const [parametres] = useSearchParams();
   const { t } = useTranslation('administration');
   const { data, error } = usePageListe(liste, parametres.toString());
+  const tout = usePermission('referentiel.gerer');
 
   return (
     <Page titre={data?.liste.libelle ?? t('listes.titre')} surtitre={t('titre')} large>
@@ -29,7 +31,7 @@ export function Liste() {
           {t('liste.retour')}
         </Link>
       </p>
-      {liste === 'specialite' && (
+      {liste === 'specialite' && tout && (
         <p>
           <Link className="lien bouton" to="/administration/specialites">
             {t('classement.titre')}

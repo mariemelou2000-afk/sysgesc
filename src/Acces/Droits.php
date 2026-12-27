@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 final readonly class Droits
 {
-    public function __construct(private Matrice $matrice)
+    public function __construct(private Matrice $matrice, private FamillesDeleguees $delegations)
     {
     }
 
@@ -31,7 +31,8 @@ final readonly class Droits
 
         return match ($permission) {
             Permission::UtilisateurDeleguer => Role::Responsable !== $compte->getRole() || $compte->peutDeleguer(),
-            Permission::ReferentielGererFamille => Role::Responsable !== $compte->getRole() || $compte->peutGererReferentiels(),
+            Permission::ReferentielGererFamille => Role::SuperAdmin === $compte->getRole()
+                || ((Role::Responsable !== $compte->getRole() || $compte->peutGererReferentiels()) && [] !== $this->delegations->pour($compte)),
             Permission::ExtensionTechniqueInitier => Role::SuperAdmin === $compte->getRole()
                 || array_any($compte->getPerimetres(), static fn (PerimetreUtilisateur $l) => Direction::DESTP === $l->getDirection()?->getCode()),
             default => true,

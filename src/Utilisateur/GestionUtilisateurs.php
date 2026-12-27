@@ -131,7 +131,8 @@ final readonly class GestionUtilisateurs
                 }
             }
         }
-        if ($saisie->peutGererReferentiels && !$this->delegation->peutHabiliter($auteur)) {
+        // Déjà accordée, elle peut rester : sans effet tant que la direction n'a pas de délégation active.
+        if ($saisie->peutGererReferentiels && !$compte->peutGererReferentiels() && !$this->delegation->peutHabiliter($auteur)) {
             $this->refuser($refus, 'peut_gerer_referentiels', 'utilisateur.autorisation_non_detenue');
         }
         $unite = null;

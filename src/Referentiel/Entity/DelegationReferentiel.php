@@ -6,7 +6,7 @@ namespace App\Referentiel\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/** Direction autorisée à gérer les listes d'une famille (RG-111). Aucun droit n'en découle avant US-025. */
+/** Direction autorisée à gérer les listes d'une famille (RG-111). */
 #[ORM\Entity]
 #[ORM\Table(name: 'delegation_referentiel')]
 #[ORM\UniqueConstraint(name: 'uniq_delegation_referentiel', columns: ['direction_id', 'famille_niveau_id'])]

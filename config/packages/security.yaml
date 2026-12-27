@@ -1,4 +1,5 @@
-# ADMINISTRATION : AdministrationVoter (US-007) et AdministrationComptesVoter (US-022).
+# ADMINISTRATION : AdministrationVoter (US-007), qui ouvre tout au super-administrateur ;
+#   AdministrationComptesVoter (US-022) et AdministrationFamilleVoter (US-025), quelques adresses à d'autres.
 # API : AccesApiVoter (US-023). Permissions sur un établissement : App\Acces\PermissionVoter (US-021).
 security:
     password_hashers:

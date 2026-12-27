@@ -19,6 +19,7 @@ referentiel:
     code_pris: "Ce code existe déjà dans la liste."
     code_verrouille: "Cette valeur ne se modifie plus : l'élément est utilisé ou livré avec la plateforme."
     commodite_liste: "Indiquez une liste si, et seulement si, la réponse est un choix dans une liste."
+    famille_non_deleguee: "Cette famille n'est pas confiée à votre direction."
     option_portee: "Choisissez un niveau ou une famille de niveaux, pas les deux."
     requis: "Renseignez ce champ."
     statut_defaut_actif: "Le statut par défaut doit rester actif : choisissez d'abord un autre statut par défaut."

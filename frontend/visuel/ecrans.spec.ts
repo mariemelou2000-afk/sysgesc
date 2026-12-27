@@ -175,7 +175,11 @@ test.describe('administration des listes', () => {
 
   test.beforeEach(async ({ page }) => {
     const reponses: Record<string, unknown> = {
-      '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr', permissions: ['utilisateur.deleguer', 'referentiel.gerer'] }, jeton_csrf: 'jeton' },
+      '/api/session': { utilisateur: { email: 'admin@minesec.test', role: 'SUPER_ADMIN', langue: 'fr', permissions: ['utilisateur.deleguer', 'referentiel.gerer', 'codification.gerer'] }, jeton_csrf: 'jeton' },
+      '/api/admin/delegations': [
+        { id: 1, direction: "Direction de l'enseignement normal", famille: 'Enseignement normal', actif: true },
+        { id: 2, direction: "Direction de l'enseignement secondaire technique et professionnel", famille: 'Enseignement technique', actif: false },
+      ],
       '/api/admin/referentiels': [liste, { ...liste, nom: 'zone', libelle: 'Zones', nombre: 2, a_verifier: 0, traductions_manquantes: 0 }],
       '/api/admin/referentiels/arrondissement': { liste, elements, total: 353, page: 1, pages: 15 },
       '/api/admin/referentiels/departement/choix': [{ ...departement, actif: true }],
@@ -225,6 +229,12 @@ test.describe('administration des listes', () => {
     await page.goto('/administration');
     await expect(page.getByRole('link', { name: 'Arrondissements' })).toBeVisible();
     await controler(page, 'administration-listes');
+  });
+
+  test('délégations', async ({ page }) => {
+    await page.goto('/administration/delegations');
+    await expect(page.getByRole('checkbox')).toHaveCount(2);
+    await controler(page, 'administration-delegations');
   });
 
   test('une liste et ses filtres', async ({ page }) => {
