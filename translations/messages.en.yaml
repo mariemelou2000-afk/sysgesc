@@ -221,6 +221,7 @@ notification:
         libelle: "Registration number sequence inconsistent"
         message: "An approval was refused: the number after %valeur% already belongs to a school. Raise the sequence."
 dossier:
+    validation_par_un_autre: "You submitted this application: someone else within your scope must approve it."
     etat_incompatible: "This action does not match the current state of the application: reload the page."
     verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."
 matricule:

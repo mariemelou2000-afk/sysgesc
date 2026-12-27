@@ -28,6 +28,8 @@ parameters:
     # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
     app.fichiers.image_cote_maximum: 2500
     app.fichiers.image_megapixels_maximum: 30
+    # Vrai : la personne qui a soumis un dossier ne peut pas le valider elle-même (US-043, docs/12 H8).
+    app.immatriculation.separation_des_taches: true
     # Numéro d'ordre à partir duquel les super-administrateurs sont prévenus, sur 9 999 (RG-13 bis).
     app.sequence.seuil_alerte: 9000
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.

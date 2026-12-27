@@ -221,6 +221,7 @@ notification:
         libelle: "Séquence des matricules incohérente"
         message: "Une validation a été refusée : le numéro qui suit %valeur% appartient déjà à un établissement. Relevez la séquence."
 dossier:
+    validation_par_un_autre: "Vous avez soumis ce dossier : une autre personne de votre périmètre doit le valider."
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du dossier : rechargez la page."
     verrouille: "Ce dossier est en attente de validation ou rejeté : la fiche ne peut pas être modifiée."
 matricule:

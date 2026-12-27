@@ -31,6 +31,7 @@ final readonly class Dossiers
         private WorkflowInterface $workflow,
         private ControlesDossier $controlesDossier,
         private GenerationMatricule $generation,
+        private SeparationTaches $separation,
         private Controles $controles,
         private Droits $droits,
         private Calendrier $calendrier,
@@ -72,6 +73,9 @@ final readonly class Dossiers
         $this->generation->exigerAnnee($annee);
         $this->generation->exigerSansMatricule($e);
         $this->exigerPossible($dossier, 'valider');
+        if ($this->separation->empeche($auteur, $dossier)) {
+            throw new ErreurMetier('dossier.validation_par_un_autre', statut: 403);
+        }
         $this->exigerComplet($e);
         $this->generation->generer($e, $annee);
         $dossier->anneeOuvertureProposee = $e->getAnneeOuvertureMatricule();
