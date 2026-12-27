@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
 import { Definitions } from '../composants/Definitions';
@@ -43,7 +43,7 @@ export function FicheEtablissement() {
 function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
-  const { statut, localisation, homonymes, contacts, profil, pieces, actes, fondateur, droits } = fiche;
+  const { statut, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
 
   return (
     <>
@@ -167,6 +167,27 @@ function Contenu({ fiche }: { fiche: Fiche }) {
                     [t('champ.adresse'), fondateur.adresse && <span className="multiligne">{fondateur.adresse}</span>],
                   ]
                 : [[t('rubrique.fondateur'), null]]
+            }
+          />
+        ) : (
+          <p>{t('fiche.donnees_reservees')}</p>
+        )}
+      </Section>
+
+      <Section fiche={fiche} cle="chefs" modifiable={droits.chefs}>
+        {chefs ? (
+          <Definitions
+            lignes={
+              chefs.length > 0
+                ? chefs.map((chef) => [
+                    t('chefs.depuis', { date: formaterJour(chef.date_prise_fonction, langue) }),
+                    <Fragment key={chef.id}>
+                      <p>{chef.nom}</p>
+                      {chef.en_cours && <p className="etiquette">{t('chefs.en_cours')}</p>}
+                      {coordonnees(t, chef).map(([titre, valeur]) => valeur && <p key={titre}>{valeur}</p>)}
+                    </Fragment>,
+                  ])
+                : [[t('rubrique.chefs'), null]]
             }
           />
         ) : (

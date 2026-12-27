@@ -82,3 +82,5 @@ acte:
     applique: "This extension has been applied and can no longer be changed."
     ouverture_avant_creation: "The opening date must be the same as the creation date, or later."
     passage_polyvalent: "Adding technical education follows a separate process run by the technical education directorate."
+chef:
+    date_deja_prise: "Another head of school already has this start date."

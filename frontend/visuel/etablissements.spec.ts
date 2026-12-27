@@ -76,3 +76,9 @@ test('fondateur', async ({ page }) => {
   await expect(page.getByLabel('Raison sociale')).toBeVisible();
   await controler(page, 'etablissement-fondateur');
 });
+
+test('chefs', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/chefs');
+  await expect(page.getByRole('group', { name: 'Marthe Test' })).toBeVisible();
+  await controler(page, 'etablissement-chefs');
+});

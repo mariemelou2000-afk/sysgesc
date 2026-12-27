@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Fiche, OptionsSaisie } from './api';
 import { lireActes, SaisieActes } from './SaisieActes';
+import { lireChefs, SaisieChefs } from './SaisieChefs';
 import { lireContacts, SaisieContacts } from './SaisieContacts';
 import { lireFondateur, SaisieFondateur } from './SaisieFondateur';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
@@ -19,6 +20,8 @@ export interface ProprietesSaisie {
 
 interface Rubrique {
   droit: keyof Fiche['droits'];
+  /** Ouverte aux comptes d'établissement, qui ne lisent pas les listes de choix. */
+  sansListes?: boolean;
   saisie: (proprietes: ProprietesSaisie) => ReactNode;
   /** Corps envoyé à PUT /etablissements/{id}/{rubrique} ; absent : chaque élément s'enregistre seul. */
   lire?: (donnees: FormData) => unknown;
@@ -38,9 +41,21 @@ export const RUBRIQUES = {
     saisie: (p) => <SaisieLocalisation {...p} />,
     lire: lireLocalisation,
   },
-  contacts: { droit: 'contacts', saisie: (p) => <SaisieContacts {...p} />, lire: lireContacts },
+  contacts: {
+    droit: 'contacts',
+    sansListes: true,
+    saisie: (p) => <SaisieContacts {...p} />,
+    lire: lireContacts,
+  },
   profil: { droit: 'modifier', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
   fondateur: { droit: 'modifier', saisie: (p) => <SaisieFondateur {...p} />, lire: lireFondateur },
+  // Repart de la fiche dès qu'un chef est créé, comme pour les actes.
+  chefs: {
+    droit: 'chefs',
+    sansListes: true,
+    saisie: (p) => <SaisieChefs key={p.fiche?.chefs?.map(({ id }) => id).join()} {...p} />,
+    lire: lireChefs,
+  },
   pieces: { droit: 'actes', saisie: (p) => <SaisiePieces {...p} /> },
 } satisfies Record<string, Rubrique>;
 

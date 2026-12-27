@@ -27,12 +27,14 @@ final readonly class ChampsEtablissement
     /** Refuse toute la saisie si un seul champ est réservé aux agents. */
     public function exiger(Utilisateur $compte, string ...$champs): void
     {
-        if (Role::Etablissement !== $compte->getRole()) {
-            return;
+        if (!$this->permet($compte, ...$champs)) {
+            throw new AccessDeniedException('Champs réservés aux agents : '.implode(', ', $champs));
         }
-        $interdits = array_diff($champs, self::MODIFIABLES, $this->chefParEtablissement ? [self::CHEF] : []);
-        if ([] !== $interdits) {
-            throw new AccessDeniedException('Champs réservés aux agents : '.implode(', ', $interdits));
-        }
+    }
+
+    public function permet(Utilisateur $compte, string ...$champs): bool
+    {
+        return Role::Etablissement !== $compte->getRole()
+            || [] === array_diff($champs, self::MODIFIABLES, $this->chefParEtablissement ? [self::CHEF] : []);
     }
 }

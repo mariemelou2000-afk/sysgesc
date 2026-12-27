@@ -101,6 +101,10 @@ export const fiche: Fiche = {
     sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },
     cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: null,
   },
+  chefs: [
+    { id: 151, nom: 'Marthe Test', date_prise_fonction: '2023-09-04', telephone: '+237 600 00 00 02', email: null, en_cours: true },
+    { id: 152, nom: 'Paul Test', date_prise_fonction: '2018-09-03', telephone: null, email: null, en_cours: false },
+  ],
   fondateur: {
     type_personne: 'MORALE', nom: null, sexe: null, profession: null, raison_sociale: 'Groupe scolaire de Test',
     representant_legal: 'Marthe Test', telephone: '+237 600 00 00 01', email: 'groupe@minesec.test', adresse: null,
@@ -112,10 +116,10 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  droits: { modifier: true, contacts: true, actes: true, personnelles: true },
+  droits: { modifier: true, contacts: true, chefs: true, actes: true, personnelles: true },
 };
 
-export const aucunDroit = { modifier: false, contacts: false, actes: false, personnelles: false };
+export const aucunDroit = { modifier: false, contacts: false, chefs: false, actes: false, personnelles: false };
 
 export const filtres: Filtres = { ...options, excel_maximum: 5000 };
 

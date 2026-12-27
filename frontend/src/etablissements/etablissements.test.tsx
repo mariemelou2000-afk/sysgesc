@@ -120,11 +120,11 @@ test('un refus du serveur s’affiche sous le champ, la saisie reste', async () 
 
 test('sans droit : ni bouton, ni formulaire, ni contacts', async () => {
   const appels = serveur({
-    [`GET ${API}/7`]: [200, { ...fiche, contacts: null, droits: aucunDroit }],
+    [`GET ${API}/7`]: [200, { ...fiche, contacts: null, chefs: null, droits: aucunDroit }],
   });
   ouvrir('/etablissements/7');
-  // Contacts et fondateur.
-  expect(await screen.findAllByText("Votre compte n'a pas accès à ces informations.")).toHaveLength(2);
+  // Contacts, fondateur et chefs.
+  expect(await screen.findAllByText("Votre compte n'a pas accès à ces informations.")).toHaveLength(3);
   expect(screen.queryByRole('link', { name: /Modifier/ })).not.toBeInTheDocument();
   ouvrir('/etablissements/7/modifier/contacts');
   await screen.findByText(/sans modifier cette rubrique/);
@@ -280,4 +280,31 @@ test('fondateur : le type de personne commande les champs', async () => {
     type_personne: 'PHYSIQUE', nom: 'Ngo Marthe', sexe: 'F', profession: null, raison_sociale: null,
     representant_legal: null, telephone: '+237 600 00 00 01', email: 'groupe@minesec.test', adresse: null,
   });
+});
+
+test('chefs : un nouveau s’ajoute aux précédents, qu’un compte d’établissement ne corrige pas', async () => {
+  const envoi = `PUT ${API}/7/chefs`;
+  let appels = serveur({ [envoi]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/chefs');
+  expect(await screen.findAllByLabelText('Nom et prénom')).toHaveLength(2);
+  cliquer("Ajouter un chef d'établissement");
+  const nouveau = within(screen.getByRole('group', { name: "Nouveau chef d'établissement" }));
+  fireEvent.change(nouveau.getByLabelText('Nom et prénom'), { target: { value: 'Jean Test' } });
+  fireEvent.change(nouveau.getByLabelText('Date de prise de fonction'), { target: { value: '2027-01-04' } });
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle === envoi)?.donnees).toEqual({
+    chefs: [
+      { id: null, nom: 'Jean Test', date_prise_fonction: '2027-01-04', telephone: null, email: null },
+      { id: 151, nom: 'Marthe Test', date_prise_fonction: '2023-09-04', telephone: '+237 600 00 00 02', email: null },
+      { id: 152, nom: 'Paul Test', date_prise_fonction: '2018-09-03', telephone: null, email: null },
+    ],
+  });
+
+  cleanup();
+  appels = serveur({ [`GET ${API}/7`]: [200, { ...fiche, droits: { ...aucunDroit, contacts: true, chefs: true } }] });
+  ouvrir('/etablissements/7/modifier/chefs');
+  expect(await screen.findAllByLabelText('Nom et prénom')).toHaveLength(1);
+  expect(screen.queryByDisplayValue('Marthe Test')).not.toBeInTheDocument();
+  expect(appels.some(({ cle }) => cle.endsWith('/options'))).toBe(false);
 });

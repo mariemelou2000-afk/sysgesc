@@ -22,8 +22,7 @@ export function ModifierRubrique() {
   const { t } = useTranslation('etablissements');
   const cle = estRubrique(demandee) ? demandee : undefined;
   const fiche = useFiche(id);
-  // Un compte d'établissement modifie ses contacts, qui n'ont pas de listes.
-  const avecOptions = cle !== 'contacts';
+  const avecOptions = !(cle && rubrique(cle).sansListes);
   const options = useOptionsSaisie(avecOptions);
   const choix = avecOptions ? options.data : SANS_OPTIONS;
   const naviguer = useNavigate();

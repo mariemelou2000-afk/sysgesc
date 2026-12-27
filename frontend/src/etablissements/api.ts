@@ -42,6 +42,15 @@ export interface Fondateur {
   adresse: string | null;
 }
 
+export interface Chef {
+  id: number;
+  nom: string;
+  date_prise_fonction: string;
+  telephone: string | null;
+  email: string | null;
+  en_cours: boolean;
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -75,13 +84,15 @@ export interface Fiche {
     titre_propriete: string | null;
     superficie_m2: number | null;
   };
+  /** Du plus récent au plus ancien ; `null` : même accès que les contacts. */
+  chefs: Chef[] | null;
   /** `null` : pas encore saisi, ou caché (`droits.personnelles`). */
   fondateur: Fondateur | null;
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
   pieces: Piece[] | null;
   modifie_le: string;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; contacts: boolean; actes: boolean; personnelles: boolean };
+  droits: { modifier: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean };
 }
 
 export type TypeEnseignement = Lien & {

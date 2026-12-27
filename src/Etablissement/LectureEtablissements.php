@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Etablissement;
 
+use App\Acces\ChampsEtablissement;
 use App\Acces\Droits;
 use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
@@ -26,6 +27,8 @@ final readonly class LectureEtablissements
         private PiecesJointes $pieces,
         private Actes $actes,
         private Fondateurs $fondateurs,
+        private Chefs $chefs,
+        private ChampsEtablissement $champs,
     ) {
     }
 
@@ -88,6 +91,8 @@ final readonly class LectureEtablissements
                 'titre_propriete' => $e->titrePropriete,
                 'superficie_m2' => $e->superficieM2,
             ],
+            // Même accès que les contacts.
+            'chefs' => $this->voitContacts($compte, $e) ? $this->chefs->lister($e) : null,
             // Vides aussi quand « droits.personnelles » est faux.
             'fondateur' => $personnelles ? $this->fondateurs->presenter($e) : null,
             'pieces' => $personnelles ? $this->pieces->lister($e) : null,
@@ -96,6 +101,7 @@ final readonly class LectureEtablissements
             'droits' => [
                 'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
                 'contacts' => $modifiable,
+                'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
                 'personnelles' => $personnelles,
                 // Les actes et leurs pièces ont le même droit (docs/03 §3).
                 'actes' => $this->droits->permet($compte, Permission::ActeSaisir, $e),
@@ -125,7 +131,7 @@ final readonly class LectureEtablissements
         return array_map(static fn (Etablissement $h): array => ['id' => $h->getId(), 'nom' => $h->getNom()], $homonymes);
     }
 
-    /** Un établissement voit les contacts qu'il tient à jour lui-même (docs/12, 27/12/2026). */
+    /** Un établissement voit les contacts et les chefs qu'il tient à jour lui-même (docs/12, 27/12/2026). */
     private function voitContacts(Utilisateur $compte, Etablissement $e): bool
     {
         return $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e)

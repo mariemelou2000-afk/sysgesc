@@ -8,7 +8,9 @@ use App\Acces\ChampsEtablissement;
 use App\Acces\Droits;
 use App\Acces\Permission;
 use App\Etablissement\Actes;
+use App\Etablissement\Chefs;
 use App\Etablissement\Dto\SaisieActes;
+use App\Etablissement\Dto\SaisieChefs;
 use App\Etablissement\Dto\SaisieContacts;
 use App\Etablissement\Dto\SaisieFondateur;
 use App\Etablissement\Dto\SaisieIdentite;
@@ -131,6 +133,16 @@ final readonly class EtablissementsController
     {
         $etablissement = $this->modifiable($id, $compte, 'fondateur');
         $fondateurs->enregistrer($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    /** Un compte établissement ajoute un chef, sans corriger les précédents (docs/03 §3 bis). */
+    #[Route('/{id}/chefs', name: '_chefs', methods: ['PUT'])]
+    public function chefs(int $id, #[MapRequestPayload] SaisieChefs $saisie, #[CurrentUser] Utilisateur $compte, Chefs $chefs): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'chef_etablissement', ...($saisie->corrige() ? ['chefs_precedents'] : []));
+        $chefs->enregistrer($etablissement, $saisie, $compte);
 
         return $this->reponse($etablissement, $compte);
     }

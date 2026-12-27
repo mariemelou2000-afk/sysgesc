@@ -48,6 +48,15 @@
     "ville": "Ville",
     "zone": "Zone"
   },
+  "chefs": {
+    "ajouter": "Ajouter un chef d'établissement",
+    "date_prise_fonction": "Date de prise de fonction",
+    "depuis": "Depuis le {{date}}",
+    "en_cours": "En fonction",
+    "explication": "Un nouveau chef s'ajoute à l'historique : les précédents sont conservés.",
+    "nom": "Nom et prénom",
+    "nouveau": "Nouveau chef d'établissement"
+  },
   "contacts": {
     "site_web_aide": "Adresse complète, par exemple https://www.lycee.cm."
   },
@@ -135,6 +144,7 @@
   },
   "rubrique": {
     "actes": "Actes",
+    "chefs": "Chefs d'établissement",
     "contacts": "Contacts",
     "fondateur": "Fondateur",
     "identite": "Identité",

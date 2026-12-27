@@ -28,7 +28,7 @@ final class AccesApiVoter extends Voter
         'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
         'api_notifications_preferences', 'api_notifications_regler',
         // Sa fiche : LectureEtablissements limite à son établissement, ChampsEtablissement à ses rubriques.
-        'api_etablissements_lire', 'api_etablissements_contacts',
+        'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_chefs',
     ];
 
     protected function supports(string $attribute, mixed $subject): bool

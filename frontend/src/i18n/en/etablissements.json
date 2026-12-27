@@ -48,6 +48,15 @@
     "ville": "Town",
     "zone": "Area type"
   },
+  "chefs": {
+    "ajouter": "Add a head of school",
+    "date_prise_fonction": "Start date",
+    "depuis": "Since {{date}}",
+    "en_cours": "In office",
+    "explication": "A new head is added to the history: previous ones are kept.",
+    "nom": "Full name",
+    "nouveau": "New head of school"
+  },
   "contacts": {
     "site_web_aide": "Full address, for example https://www.school.cm."
   },
@@ -135,6 +144,7 @@
   },
   "rubrique": {
     "actes": "Orders",
+    "chefs": "Heads of school",
     "contacts": "Contacts",
     "fondateur": "Founder",
     "identite": "Identity",
