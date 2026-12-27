@@ -81,7 +81,8 @@ final readonly class Positions
             $this->em->persist($position);
             $etablissement->marquerModifie($auteur, $maintenant);
             $this->em->flush();
-            if (!$saisie->valider) {
+            // Celle qui en remplace une autre n'est pas annoncée : les agents savent déjà qu'une position attend.
+            if (!$saisie->valider && null === $attente) {
                 $this->notifier->notifierPerimetre($this->evenement('GPS_A_VALIDER', $etablissement), $etablissement);
             }
         });

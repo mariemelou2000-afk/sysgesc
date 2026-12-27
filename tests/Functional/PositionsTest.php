@@ -123,10 +123,11 @@ final class PositionsTest extends ApiTestCase
         self::assertSame([$auteur->getId()], $this->prevenus('GPS_VALIDEE'));
     }
 
-    /** Une nouvelle proposition remplace celle qui attend ; le journal garde l'ancienne. */
+    /** Une nouvelle proposition remplace celle qui attend, sans nouvelle notification ; le journal garde l'ancienne. */
     public function testUneSeulePropositionEnAttente(): void
     {
-        $this->agirPourEtablissement($this->fiche);
+        $agent = $this->agir(Role::Agent, 'DESG');
+        $auteur = $this->agirPourEtablissement($this->fiche);
         $this->proposer(self::YAOUNDE);
         $ancienne = $this->colonne('positions', 'id')[0];
         $this->proposer(self::YAOUNDE);
@@ -135,6 +136,16 @@ final class PositionsTest extends ApiTestCase
         self::assertSame([4.05], $this->colonne('positions', 'latitude'));
         self::assertNotSame([$ancienne], $this->colonne('positions', 'id'));
         self::assertEquals(1, $this->em()->getConnection()->fetchOne("SELECT COUNT(*) FROM journal_audit WHERE entite = 'position_gps' AND entite_id = ? AND action = 'SUPPRESSION'", [$ancienne]));
+        self::assertSame([$agent->getId()], $this->prevenus('GPS_A_VALIDER'));
+
+        // Une fois celle-ci traitée, la suivante est annoncée.
+        $this->agir(Role::Agent, 'DESG');
+        $this->traiter('rejet', ['motif' => 'Imprécise']);
+        $this->client->getCookieJar()->clear();
+        $this->connecter($auteur->getEmail());
+        $this->proposer(self::YAOUNDE);
+        self::assertResponseIsSuccessful();
+        self::assertSame([$agent->getId(), $agent->getId()], $this->prevenus('GPS_A_VALIDER'));
     }
 
     /**
