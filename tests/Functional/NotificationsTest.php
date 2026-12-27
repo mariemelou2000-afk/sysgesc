@@ -141,7 +141,7 @@ final class NotificationsTest extends ApiTestCase
         $this->connecter();
         $adresse = '/api/notifications/preferences';
         $this->client->request('GET', $adresse);
-        self::assertSame([['type' => self::TYPE, 'libelle' => 'Notification de test', 'application' => true, 'courriel' => true]], $this->corps());
+        self::assertSame(['type' => self::TYPE, 'libelle' => 'Notification de test', 'application' => true, 'courriel' => true], $this->preference());
 
         $this->envoyer('PUT', "$adresse/".self::TYPE.'/COURRIEL', ['actif' => false]);
         self::assertResponseIsSuccessful();
@@ -151,7 +151,7 @@ final class NotificationsTest extends ApiTestCase
         // Courriel seul : suivi en base, mais absent du centre.
         $this->envoyer('PUT', "$adresse/".self::TYPE.'/COURRIEL', ['actif' => true]);
         $this->envoyer('PUT', "$adresse/".self::TYPE.'/APPLICATION', ['actif' => false]);
-        self::assertSame([['type' => self::TYPE, 'libelle' => 'Notification de test', 'application' => false, 'courriel' => true]], $this->corps());
+        self::assertSame(['type' => self::TYPE, 'libelle' => 'Notification de test', 'application' => false, 'courriel' => true], $this->preference());
         $this->notifier();
         self::assertSame([2, 1], [\count($this->notifications()), $this->enFile()]);
         self::assertCount(1, $this->centre());
@@ -221,6 +221,12 @@ final class NotificationsTest extends ApiTestCase
                 self::assertStringContainsString($lien, $erreur->getMessage());
             }
         }
+    }
+
+    /** Réglage du type de test, parmi ceux de la réponse. */
+    private function preference(): mixed
+    {
+        return array_column($this->corps(), null, 'type')[self::TYPE] ?? null;
     }
 
     private function compte(string $nom, Role $role, string ...$lignes): Utilisateur

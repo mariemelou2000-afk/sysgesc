@@ -27,6 +27,11 @@ export function formaterNombre(nombre: number, langue: Langue): string {
   return new Intl.NumberFormat(REGIONS[langue]).format(nombre);
 }
 
+/** Degrés décimaux, à une dizaine de centimètres près. */
+export function formaterCoordonnee(degres: number, langue: Langue): string {
+  return new Intl.NumberFormat(REGIONS[langue], { maximumFractionDigits: 6 }).format(degres);
+}
+
 /** Poids d'un fichier, arrondi. */
 export function formaterTaille(octets: number, langue: Langue): string {
   const enMo = octets >= 1_000_000;

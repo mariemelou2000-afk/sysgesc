@@ -36,6 +36,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(fields: ['directionCourante', 'ordre', 'branche'])]
 #[ORM\Index(fields: ['statutDossier'])]
 #[ORM\Index(fields: ['nom'])]
+#[ORM\Index(fields: ['latitudeCourante'])]
+#[ORM\Index(fields: ['longitudeCourante'])]
 class Etablissement implements CibleProtegee
 {
     #[ORM\Id]
@@ -120,6 +122,18 @@ class Etablissement implements CibleProtegee
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $raisonAutre = null;
 
+    /**
+     * Copie de la dernière position validée (docs/04 §4) ; l'historique est dans PositionGps.
+     *
+     * @var numeric-string|null
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 9, scale: 6, nullable: true)]
+    private ?string $latitudeCourante = null;
+
+    /** @var numeric-string|null */
+    #[ORM\Column(type: Types::DECIMAL, precision: 9, scale: 6, nullable: true)]
+    private ?string $longitudeCourante = null;
+
     /** Vide jusqu'à la génération (US-041) ou l'import (US-053). */
     #[ORM\Column(length: 20, unique: true, nullable: true)]
     private ?string $matricule = null;
@@ -199,6 +213,30 @@ class Etablissement implements CibleProtegee
         $this->statutDepuis = $depuis;
         $this->raisonNonFonctionnel = $raison;
         $this->raisonAutre = $raisonAutre;
+    }
+
+    /**
+     * Réservé à PositionGps::valider().
+     *
+     * @param numeric-string $latitude
+     * @param numeric-string $longitude
+     */
+    public function placer(string $latitude, string $longitude): void
+    {
+        $this->latitudeCourante = $latitude;
+        $this->longitudeCourante = $longitude;
+    }
+
+    /** Avec six décimales, comme en base. */
+    public function estPlaceEn(string $latitude, string $longitude): bool
+    {
+        return $this->latitudeCourante === $latitude && $this->longitudeCourante === $longitude;
+    }
+
+    /** @return array{latitude: float, longitude: float}|null */
+    public function getPosition(): ?array
+    {
+        return null === $this->latitudeCourante ? null : ['latitude' => (float) $this->latitudeCourante, 'longitude' => (float) $this->longitudeCourante];
     }
 
     public function marquerModifie(Utilisateur $auteur, \DateTimeImmutable $date): void

@@ -25,6 +25,8 @@
     "departement": "Division",
     "direction": "Directorate",
     "email": "Email address",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
     "matricule": "Registration number",
     "mode_fonctionnement": "Mode of operation",
     "natures": "Technical fields",
@@ -139,6 +141,37 @@
     "recue": "File saved: {{nom}}",
     "remplacer": "Replace: {{nom}}"
   },
+  "position": {
+    "a_valider": "Position to validate",
+    "carte": "Map",
+    "carte_absente": "The map could not be loaded. You can enter the coordinates.",
+    "coordonnees": "Latitude {{latitude}}, longitude {{longitude}}",
+    "courante": "Validated position",
+    "exemple": "For example {{valeur}}.",
+    "explication": "Tap the location of the school on the map, or enter its coordinates. An officer will validate the position.",
+    "explication_agent": "Tap the location of the school on the map, or enter its coordinates.",
+    "historique": "Position history",
+    "ma_position": "Use my position",
+    "motif": "Reason: {{motif}}",
+    "motif_aide": "The person who proposed the position will be able to read it.",
+    "motif_rejet": "Reason for rejection",
+    "recherche_echec": "Your position is not available. Allow location access in your browser, or use the map.",
+    "recherche_en_cours": "Finding your position…",
+    "rejeter": "Reject the position",
+    "source": {
+      "AGENT": "Entered by an officer",
+      "ETABLISSEMENT": "Proposed by the school"
+    },
+    "statut": {
+      "EN_ATTENTE": "To validate",
+      "REJETEE": "Rejected",
+      "VALIDEE": "Validated"
+    },
+    "valider": "Validate the position",
+    "valider_maintenant": "Validate this position now",
+    "zoom_moins": "Zoom out",
+    "zoom_plus": "Zoom in"
+  },
   "profil": {
     "titre_aide": "Reference of the land title or lease."
   },
@@ -150,6 +183,7 @@
     "identite": "Identity",
     "localisation": "Location",
     "pieces": "Attached documents",
+    "position": "GPS position",
     "profil": "Registration profile",
     "statut": "Status"
   },

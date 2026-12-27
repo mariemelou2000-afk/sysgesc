@@ -86,3 +86,5 @@ acte:
     passage_polyvalent: "L'ajout de l'enseignement technique suit un parcours propre à la direction de l'enseignement technique."
 chef:
     date_deja_prise: "Un autre chef d'établissement a déjà cette date de prise de fonction."
+gps:
+    hors_emprise: "Cette valeur doit être comprise entre {{ min }} et {{ max }} : la position est hors du Cameroun."

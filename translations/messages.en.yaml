@@ -199,3 +199,13 @@ referentiel:
 utilisateur:
     etat_incompatible: "This action does not match the current state of the account: reload the page."
     soi_meme: "You cannot do this to your own account."
+notification:
+    GPS_A_VALIDER:
+        libelle: "GPS position to validate"
+        message: "A GPS position needs validation for the school %nom%."
+    GPS_VALIDEE:
+        libelle: "GPS position validated"
+        message: "The GPS position proposed for the school %nom% has been validated."
+    GPS_REJETEE:
+        libelle: "GPS position rejected"
+        message: "The GPS position proposed for the school %nom% has been rejected. The reason is given on its record."

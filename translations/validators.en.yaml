@@ -86,3 +86,5 @@ acte:
     passage_polyvalent: "Adding technical education follows a separate process run by the technical education directorate."
 chef:
     date_deja_prise: "Another head of school already has this start date."
+gps:
+    hors_emprise: "This value must be between {{ min }} and {{ max }}: the position is outside Cameroon."

@@ -199,3 +199,13 @@ referentiel:
 utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
+notification:
+    GPS_A_VALIDER:
+        libelle: "Position GPS à valider"
+        message: "Une position GPS est à valider pour l'établissement %nom%."
+    GPS_VALIDEE:
+        libelle: "Position GPS validée"
+        message: "La position GPS proposée pour l'établissement %nom% est validée."
+    GPS_REJETEE:
+        libelle: "Position GPS rejetée"
+        message: "La position GPS proposée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."

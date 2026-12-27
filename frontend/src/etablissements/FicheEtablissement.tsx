@@ -10,6 +10,7 @@ import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
 import { useFiche, type Acte, type Fiche } from './api';
 import { LienPiece } from './ChampPiece';
+import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
 import './textes';
 
@@ -116,6 +117,10 @@ function Contenu({ fiche }: { fiche: Fiche }) {
             [t('champ.chefferie'), localisation.chefferie],
           ]}
         />
+      </Section>
+
+      <Section fiche={fiche} cle="position" modifiable={droits.position}>
+        <PositionFiche fiche={fiche} />
       </Section>
 
       <Section fiche={fiche} cle="contacts" modifiable={droits.contacts}>

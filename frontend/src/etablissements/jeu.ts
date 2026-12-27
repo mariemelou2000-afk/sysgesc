@@ -1,4 +1,4 @@
-import type { Fiche, Filtres, Geographie, Liste, OptionsSaisie } from './api';
+import type { Fiche, Filtres, Geographie, Liste, OptionsSaisie, ReglagesCarte } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
@@ -80,6 +80,12 @@ export const fiche: Fiche = {
     { id: 162, statut: { id: 32, code: 'NON_FONCTIONNEL', libelle: 'Non fonctionnel' }, depuis: '2024-02-28', raison: { id: 41, code: 'AUTRE', libelle: 'Autres' }, raison_autre: 'Inondation' },
     { id: 161, statut: { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel' }, depuis: '2001-09-03', raison: null, raison_autre: null },
   ],
+  position: { latitude: 3.8667, longitude: 11.5167 },
+  positions: [
+    { id: 173, latitude: 3.871234, longitude: 11.52, source: 'ETABLISSEMENT', statut: 'EN_ATTENTE', proposee_le: '2026-12-26T10:00:00+00:00', motif_rejet: null },
+    { id: 172, latitude: 4.05, longitude: 9.7, source: 'ETABLISSEMENT', statut: 'REJETEE', proposee_le: '2026-12-20T10:00:00+00:00', motif_rejet: 'Cette position est à Douala.' },
+    { id: 171, latitude: 3.8667, longitude: 11.5167, source: 'AGENT', statut: 'VALIDEE', proposee_le: '2026-12-01T10:00:00+00:00', motif_rejet: null },
+  ],
   localisation: {
     region: { id: 81, code: 'CENTRE', libelle: 'Centre' },
     departement: { id: 82, code: 'MFOUNDI', libelle: 'Mfoundi' },
@@ -120,10 +126,15 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  droits: { modifier: true, contacts: true, chefs: true, actes: true, personnelles: true },
+  droits: { modifier: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true },
 };
 
-export const aucunDroit = { modifier: false, contacts: false, chefs: false, actes: false, personnelles: false };
+export const aucunDroit = { modifier: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false };
+
+export const carte: ReglagesCarte = {
+  tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',
+  emprise: { latitude: [1.6, 13.1], longitude: [8.4, 16.3] },
+};
 
 export const filtres: Filtres = { ...options, excel_maximum: 5000 };
 

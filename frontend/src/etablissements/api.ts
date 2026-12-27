@@ -51,6 +51,24 @@ export interface Chef {
   en_cours: boolean;
 }
 
+export interface Position {
+  id: number;
+  latitude: number;
+  longitude: number;
+  source: 'ETABLISSEMENT' | 'AGENT';
+  statut: 'EN_ATTENTE' | 'VALIDEE' | 'REJETEE';
+  proposee_le: string;
+  motif_rejet: string | null;
+}
+
+/** Réglés par le serveur : config/services.yaml, « app.carte.* » et « app.gps.emprise ». */
+export interface ReglagesCarte {
+  tuiles: string;
+  source: string;
+  source_adresse: string;
+  emprise: Record<'latitude' | 'longitude', [minimum: number, maximum: number]>;
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -72,6 +90,10 @@ export interface Fiche {
     ville: string | null;
     chefferie: string | null;
   };
+  /** Dernière position validée. */
+  position: { latitude: number; longitude: number } | null;
+  /** De la plus récente à la plus ancienne ; `null` : réservé à ceux qui proposent ou valident. */
+  positions: Position[] | null;
   /** Du plus ancien au plus récent. */
   actes: Acte[];
   /** Même nom dans le même arrondissement, parmi les fiches visibles par l'utilisateur. */
@@ -94,7 +116,7 @@ export interface Fiche {
   pieces: Piece[] | null;
   modifie_le: string;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean };
+  droits: { modifier: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean };
 }
 
 export type TypeEnseignement = Lien & {
@@ -194,6 +216,10 @@ export function useOptionsSaisie(utiles = true) {
     queryFn: () => lire<OptionsSaisie>(`${RACINE}/options`),
     enabled: utiles,
   });
+}
+
+export function useCarte() {
+  return useQuery({ queryKey: ['carte'], queryFn: () => lire<ReglagesCarte>('/carte'), staleTime: Infinity });
 }
 
 export function useGeographie() {

@@ -25,6 +25,8 @@
     "departement": "Département",
     "direction": "Direction",
     "email": "Adresse électronique",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
     "matricule": "Matricule",
     "mode_fonctionnement": "Mode de fonctionnement",
     "natures": "Natures techniques",
@@ -139,6 +141,37 @@
     "recue": "Fichier enregistré : {{nom}}",
     "remplacer": "Remplacer : {{nom}}"
   },
+  "position": {
+    "a_valider": "Position à valider",
+    "carte": "Carte",
+    "carte_absente": "La carte n'a pas pu être chargée. Vous pouvez saisir les coordonnées.",
+    "coordonnees": "Latitude {{latitude}}, longitude {{longitude}}",
+    "courante": "Position validée",
+    "exemple": "Par exemple {{valeur}}.",
+    "explication": "Touchez l'emplacement de l'établissement sur la carte, ou saisissez ses coordonnées. Un agent validera la position.",
+    "explication_agent": "Touchez l'emplacement de l'établissement sur la carte, ou saisissez ses coordonnées.",
+    "historique": "Historique des positions",
+    "ma_position": "Utiliser ma position",
+    "motif": "Motif : {{motif}}",
+    "motif_aide": "L'auteur de la proposition pourra le lire.",
+    "motif_rejet": "Motif du rejet",
+    "recherche_echec": "Votre position n'est pas disponible. Autorisez la localisation dans votre navigateur, ou utilisez la carte.",
+    "recherche_en_cours": "Recherche de votre position…",
+    "rejeter": "Rejeter la position",
+    "source": {
+      "AGENT": "Saisie par un agent",
+      "ETABLISSEMENT": "Proposée par l'établissement"
+    },
+    "statut": {
+      "EN_ATTENTE": "À valider",
+      "REJETEE": "Rejetée",
+      "VALIDEE": "Validée"
+    },
+    "valider": "Valider la position",
+    "valider_maintenant": "Valider cette position maintenant",
+    "zoom_moins": "Réduire la carte",
+    "zoom_plus": "Agrandir la carte"
+  },
   "profil": {
     "titre_aide": "Référence du titre foncier ou du bail."
   },
@@ -150,6 +183,7 @@
     "identite": "Identité",
     "localisation": "Localisation",
     "pieces": "Pièces jointes",
+    "position": "Position GPS",
     "profil": "Profil d'immatriculation",
     "statut": "Statut"
   },

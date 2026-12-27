@@ -1,7 +1,22 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
-import { aucunDroit, fiche, filtres, geographie, liste, options, session } from './jeu';
+import type Carte from './Carte';
+import { aucunDroit, carte, fiche, filtres, geographie, liste, options, session } from './jeu';
+
+// Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
+vi.mock('./Carte', () => ({
+  default: ({ point, onPointer }: ComponentProps<typeof Carte>) => (
+    <button
+      type="button"
+      data-point={point && `${String(point.latitude)};${String(point.longitude)}`}
+      onClick={() => onPointer?.({ latitude: 3.12345678, longitude: 11.1 })}
+    >
+      carte simulée
+    </button>
+  ),
+}));
 
 const API = '/api/etablissements';
 
@@ -23,6 +38,7 @@ function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
     [`GET ${API}/filtres`]: [200, filtres],
     [`GET ${API}`]: [200, liste],
     'GET /api/geographie': [200, geographie],
+    'GET /api/carte': [200, carte],
     ...autres,
   });
 }
@@ -324,4 +340,70 @@ test('statut : le formulaire part du statut actuel, la fiche montre l’historiq
   expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ statut: 31, depuis: '2024-06-01', raison: null, raison_autre: null });
   expect(screen.getByText('Depuis le 28/02/2024')).toBeInTheDocument();
   expect(screen.getByText('Depuis le 03/09/2001')).toBeInTheDocument();
+});
+
+test('position : la carte, l’appareil ou les coordonnées, avec une virgule', async () => {
+  const appels = serveur({ [`PUT ${API}/7/position`]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/position');
+  // La proposition d'un établissement se traite sur la fiche : la saisie part de la position validée.
+  expect(await screen.findByLabelText('Latitude')).toHaveValue('3.8667');
+  fireEvent.click(await screen.findByText('carte simulée'));
+  expect(screen.getByLabelText('Latitude')).toHaveValue('3.123457');
+
+  cliquer('Utiliser ma position');
+  expect(screen.getByText(/Votre position n'est pas disponible/)).toBeInTheDocument();
+  const getCurrentPosition = vi.fn((reussite: PositionCallback) => {
+    reussite({ coords: { latitude: 4, longitude: 9.75 } } as GeolocationPosition);
+  });
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  cliquer('Utiliser ma position');
+  Reflect.deleteProperty(navigator, 'geolocation');
+  expect(screen.getByLabelText('Longitude')).toHaveValue('9.750000');
+
+  saisir('Latitude', 'abc');
+  expect(screen.getByLabelText('Latitude')).toBeInvalid();
+  expect(screen.getByText('carte simulée')).not.toHaveAttribute('data-point');
+  saisir('Latitude', ' 4,05 ');
+  expect(screen.getByText('carte simulée')).toHaveAttribute('data-point', '4.05;9.75');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ latitude: 4.05, longitude: 9.75, valider: true });
+});
+
+test('position : un établissement propose sans pouvoir valider', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, { ...fiche, droits: { ...aucunDroit, position: true } }],
+    [`PUT ${API}/7/position`]: [200, fiche],
+  });
+  ouvrir('/etablissements/7/modifier/position');
+  expect(await screen.findByLabelText('Latitude')).toHaveValue('3.871234');
+  expect(screen.queryByLabelText('Valider cette position maintenant')).not.toBeInTheDocument();
+  cliquer('Enregistrer');
+  await screen.findByText('Position GPS');
+  await vi.waitFor(() => {
+    expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ latitude: 3.871234, longitude: 11.52, valider: false });
+  });
+  expect(screen.queryByRole('button', { name: 'Valider la position' })).not.toBeInTheDocument();
+});
+
+test('position : rejet avec motif, puis validation, depuis la fiche', async () => {
+  const [proposee, ...autres] = fiche.positions ?? [];
+  const rejetee = { ...fiche, positions: [{ ...proposee, statut: 'REJETEE', motif_rejet: 'Au milieu du fleuve' }, ...autres] };
+  const appels = serveur({
+    [`POST ${API}/7/positions/173/rejet`]: [200, rejetee],
+    [`POST ${API}/7/positions/173/validation`]: [409, { cle: 'erreur.conflit', message: 'Conflit.' }],
+  });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText('carte simulée')).toHaveAttribute('data-point', '3.871234;11.52');
+  expect(screen.getAllByText('Latitude 3,8667, longitude 11,5167')).toHaveLength(2);
+  cliquer('Valider la position');
+  expect(await screen.findByText('Conflit.')).toBeInTheDocument();
+
+  cliquer('Rejeter la position');
+  const tiroir = within(screen.getByRole('dialog'));
+  fireEvent.change(tiroir.getByLabelText('Motif du rejet'), { target: { value: 'Au milieu du fleuve' } });
+  fireEvent.click(tiroir.getByRole('button', { name: 'Rejeter la position' }));
+  expect(await screen.findByText('Motif : Au milieu du fleuve')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.endsWith('/rejet'))?.donnees).toEqual({ motif: 'Au milieu du fleuve' });
+  expect(screen.queryByRole('button', { name: 'Valider la position' })).not.toBeInTheDocument();
 });

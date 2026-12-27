@@ -11,7 +11,7 @@ import { rubrique, type CleRubrique } from './rubriques';
 import './textes';
 
 /** Ordre de docs/07 §3. La fiche existe dès la première étape : quitter ensuite ne perd rien. */
-const ETAPES: CleRubrique[] = ['identite', 'actes', 'localisation', 'contacts', 'profil', 'fondateur', 'chefs', 'pieces'];
+const ETAPES: CleRubrique[] = ['identite', 'actes', 'localisation', 'position', 'contacts', 'profil', 'fondateur', 'chefs', 'pieces'];
 
 export function NouvelEtablissement() {
   const { t } = useTranslation('etablissements');

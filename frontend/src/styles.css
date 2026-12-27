@@ -707,6 +707,34 @@ section + section {
   overflow-wrap: anywhere;
 }
 
+/* Leaflet empile ses calques très haut : isolés, ils passent sous les barres fixes. */
+.carte {
+  position: relative;
+  isolation: isolate;
+  height: 18rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-principale-claire);
+}
+
+.carte .leaflet-control-zoom.leaflet-bar a {
+  width: var(--cible);
+  height: var(--cible);
+  line-height: var(--cible);
+}
+
+/* Goutte dont la pointe est l'emplacement exact. */
+.repere::before {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--couleur-erreur);
+  box-shadow: 0 0 2px #000;
+  content: '';
+  transform: translateY(-5px) rotate(-45deg);
+}
+
 .cartes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));

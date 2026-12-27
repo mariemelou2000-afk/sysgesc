@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { carte, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
     '/api/etablissements/filtres': filtres,
     '/api/etablissements/7': fiche,
     '/api/geographie': geographie,
+    '/api/carte': carte,
   };
   const repondre = (requete: Request) => {
     const { pathname } = new URL(requete.url());
@@ -18,6 +19,10 @@ test.beforeEach(async ({ page }) => {
   };
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
     route.fulfill({ json: repondre(route.request()) }),
+  );
+  // Fond de carte simulé : aucun essai ne sort de la machine.
+  await page.route('https://tuiles.test/**', (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><path fill="#e8efe6" stroke="#9db39f" d="M0 0h256v256H0z"/></svg>' }),
   );
   // Les dates proposées par défaut ne doivent pas changer les captures.
   await page.clock.setFixedTime(new Date('2026-12-27T10:00:00Z'));
@@ -87,4 +92,32 @@ test('statut', async ({ page }) => {
   await page.goto('/etablissements/7/modifier/statut');
   await expect(page.getByLabel('Précisez la raison')).toHaveValue('Inondation');
   await controler(page, 'etablissement-statut');
+});
+
+test('position GPS', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/position');
+  const latitude = page.getByLabel('Latitude');
+  await expect(latitude).toHaveValue('3.8667');
+  const fond = page.getByRole('group', { name: 'Carte' });
+  await expect(fond.locator('.repere')).toBeVisible();
+  await expect(fond.locator('.leaflet-tile-loaded').first()).toHaveCSS('opacity', '1');
+  await controler(page, 'etablissement-position');
+
+  // Pointer déplace le repère sous le doigt et remplit les coordonnées.
+  await fond.click({ position: { x: 100, y: 200 } });
+  await expect(latitude).not.toHaveValue('3.8667');
+  const [cadre, repere] = [await fond.boundingBox(), await fond.locator('.repere').boundingBox()];
+  expect(Math.abs((repere?.x ?? 0) + 12 - (cadre?.x ?? 0) - 100)).toBeLessThan(3);
+  expect(Math.abs((repere?.y ?? 0) + 24 - (cadre?.y ?? 0) - 200)).toBeLessThan(3);
+});
+
+test('position à valider', async ({ page }) => {
+  await page.goto('/etablissements/7');
+  const titre = page.getByRole('heading', { name: 'Position GPS', exact: true });
+  await expect(page.locator('.repere')).toBeVisible();
+  await expect(page.locator('.leaflet-tile-loaded').first()).toHaveCSS('opacity', '1');
+  await titre.evaluate((element) => {
+    element.scrollIntoView();
+  });
+  await controler(page, 'etablissement-position-a-valider');
 });

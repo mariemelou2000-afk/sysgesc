@@ -7,6 +7,7 @@ import { lireFondateur, SaisieFondateur } from './SaisieFondateur';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
 import { lireLocalisation, SaisieLocalisation } from './SaisieLocalisation';
 import { SaisiePieces } from './SaisiePieces';
+import { lirePosition, SaisiePosition } from './SaisiePosition';
 import { lireProfil, SaisieProfil } from './SaisieProfil';
 import { lireStatut, SaisieStatut } from './SaisieStatut';
 
@@ -48,6 +49,12 @@ export const RUBRIQUES = {
     droit: 'modifier',
     saisie: (p) => <SaisieLocalisation {...p} />,
     lire: lireLocalisation,
+  },
+  position: {
+    droit: 'position',
+    sansListes: true,
+    saisie: (p) => <SaisiePosition {...p} />,
+    lire: lirePosition,
   },
   contacts: {
     droit: 'contacts',

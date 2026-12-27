@@ -29,6 +29,7 @@ final readonly class LectureEtablissements
         private Fondateurs $fondateurs,
         private Chefs $chefs,
         private Statuts $statuts,
+        private Positions $positions,
         private ChampsEtablissement $champs,
     ) {
     }
@@ -53,6 +54,7 @@ final readonly class LectureEtablissements
         $modifiable = $this->droits->permet($compte, Permission::EtablissementModifier, $e);
 
         $personnelles = $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e);
+        $proposeur = $this->droits->permet($compte, Permission::GpsProposer, $e);
 
         return [
             'id' => $e->getId(),
@@ -79,6 +81,9 @@ final readonly class LectureEtablissements
                 'ville' => $e->ville,
                 'chefferie' => $e->chefferie,
             ],
+            'position' => $e->getPosition(),
+            // L'historique, propositions et rejets compris, est réservé à ceux qui y prennent part.
+            'positions' => $proposeur ? $this->positions->lister($e) : null,
             'actes' => $this->actes->lister($e),
             'homonymes' => $this->homonymes($e, $compte),
             // Vide : le compte n'a pas accès aux données personnelles.
@@ -104,6 +109,8 @@ final readonly class LectureEtablissements
                 'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
                 'contacts' => $modifiable,
                 'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
+                'position' => $proposeur,
+                'position_valider' => $this->droits->permet($compte, Permission::GpsValider, $e),
                 'personnelles' => $personnelles,
                 // Les actes et leurs pièces ont le même droit (docs/03 §3).
                 'actes' => $this->droits->permet($compte, Permission::ActeSaisir, $e),

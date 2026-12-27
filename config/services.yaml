@@ -28,10 +28,23 @@ parameters:
     # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
     app.fichiers.image_cote_maximum: 2500
     app.fichiers.image_megapixels_maximum: 30
+    # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.
+    app.gps.emprise:
+        latitude: [1.6, 13.1]
+        longitude: [8.4, 16.3]
+    # Fond de carte. Le serveur public d'OpenStreetMap convient à un usage modéré ; sinon, indiquer un autre serveur.
+    app.carte.tuiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+    app.carte.source: '© OpenStreetMap'
+    app.carte.source_adresse: 'https://www.openstreetmap.org/copyright'
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».
-    #   permission : exigée sur l'établissement concerné ; sans elle, l'envoi vise des comptes désignés.
+    #   permission : exigée sur l'établissement concerné quand l'envoi vise un périmètre ; quand il vise des
+    #     comptes désignés, elle limite seulement les comptes à qui le réglage est proposé.
     #   super_admin : vrai si le type s'adresse aussi aux super-administrateurs.
-    app.notifications.types: {}
+    app.notifications.types: &types
+        GPS_A_VALIDER: { permission: gps.valider }
+        # À l'auteur de la proposition.
+        GPS_VALIDEE: { permission: gps.proposer }
+        GPS_REJETEE: { permission: gps.proposer }
     # Minutes d'attente avant chaque nouvel essai d'un courriel.
     app.notifications.reprises: [1, 5, 30]
     app.notifications.par_page: 20
@@ -50,12 +63,9 @@ when@test:
         app.fichiers.dossier: '%kernel.cache_dir%/fichiers'
         app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'
         app.notifications.types:
+            <<: *types
             NOTIFICATION_TEST: { permission: gps.valider }
     services:
         App\Tests\Controller\:
             resource: '../tests/Controller/'
             tags: [controller.service_arguments]
-        # Aucune story n'envoie encore de notification.
-        App\Notification\Notifier:
-            autowire: true
-            public: true
