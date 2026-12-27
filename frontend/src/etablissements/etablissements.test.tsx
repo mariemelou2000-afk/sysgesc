@@ -1,0 +1,129 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, test } from 'vitest';
+import { ouvrir, simulerServeur } from '../tests/serveur';
+import { fiche, liste, options, session } from './jeu';
+
+const API = '/api/etablissements';
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+});
+
+function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
+  return simulerServeur({
+    'GET /api/session': [200, session],
+    [`GET ${API}/options`]: [200, options],
+    [`GET ${API}/7`]: [200, fiche],
+    ...autres,
+  });
+}
+const cliquer = (nom: string) => {
+  fireEvent.click(screen.getByRole('button', { name: nom }));
+};
+const saisir = (libelle: string, value: string) => {
+  fireEvent.change(screen.getByLabelText(libelle), { target: { value } });
+};
+const choix = (libelle: string) =>
+  within(screen.getByLabelText(libelle)).getAllByRole('option').map(({ textContent }) => textContent);
+
+test('un seul type possible : il est déduit, et seuls les ordres permis sont proposés', async () => {
+  const appels = serveur({
+    [`GET ${API}/options`]: [200, {
+      ...options,
+      types_enseignement: [options.types_enseignement[0]],
+      limites: [{ direction: 1, secteur: 'PRIVE', branche: null }],
+    }],
+    [`POST ${API}`]: [201, fiche],
+    [`PUT ${API}/7/identite`]: [200, fiche],
+  });
+  ouvrir('/etablissements/nouveau');
+  await screen.findByLabelText("Nom de l'établissement");
+  saisir("Nom de l'établissement", ' Collège A ');
+  expect(screen.getByText("Type d'enseignement : Général")).toBeInTheDocument();
+  expect(choix('Ordre')).toEqual(['Choisir…', 'Privé laïc']);
+  expect(choix('Statut')).toEqual(['Choisir…', 'Ouvert et fonctionnel', 'Non fonctionnel']);
+  saisir('Ordre', '22');
+  saisir('Statut', '32');
+  saisir('Raison', '41');
+  saisir('Précisez la raison', 'Inondation');
+  saisir('Depuis le', '2024-02-28');
+  cliquer('Enregistrer et continuer');
+  await screen.findByRole('heading', { name: 'Contacts' });
+  expect(appels.at(-1)).toMatchObject({
+    cle: `POST ${API}`,
+    donnees: {
+      nom: 'Collège A', type_enseignement: 11, ordre: 22, branche: null, natures: [],
+      statut: { statut: 32, depuis: '2024-02-28', raison: 41, raison_autre: 'Inondation' },
+    },
+  });
+
+  // Revenir corriger la première étape modifie la fiche, sans en créer une seconde.
+  cliquer('Précédent');
+  cliquer('Enregistrer et continuer');
+  await screen.findByRole('heading', { name: 'Contacts' });
+  expect(appels.at(-1)?.cle).toBe(`PUT ${API}/7/identite`);
+});
+
+test('plusieurs directions : la direction commande le type, puis la branche ou les natures', async () => {
+  serveur();
+  ouvrir('/etablissements/nouveau');
+  await screen.findByLabelText('Direction');
+  expect(screen.queryByLabelText("Type d'enseignement")).not.toBeInTheDocument();
+  saisir('Direction', '2');
+  expect(choix("Type d'enseignement")).toEqual(['Choisir…', 'Technique', 'Polyvalent']);
+  saisir("Type d'enseignement", '13');
+  expect(within(screen.getByRole('group', { name: 'Natures techniques' })).getAllByRole('checkbox')).toHaveLength(2);
+  saisir('Direction', '3');
+  expect(screen.queryByRole('group', { name: 'Natures techniques' })).not.toBeInTheDocument();
+  expect(choix('Branche')).toEqual(['Choisir…', 'Normal général', 'Normal technique']);
+});
+
+test('la fiche montre les rubriques et mène à leur modification', async () => {
+  const appels = serveur({ [`PUT ${API}/7/profil`]: [200, fiche] });
+  const routeur = ouvrir('/etablissements/7');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  expect(screen.getByText('Brouillon')).toBeInTheDocument();
+  expect(screen.getByText('28/02/2024')).toBeInTheDocument();
+  expect(screen.getAllByText('Non renseigné').length).toBeGreaterThan(0);
+
+  fireEvent.click(screen.getByRole('link', { name: "Modifier : Profil d'immatriculation" }));
+  expect(await screen.findByLabelText('Sous-système')).toHaveValue('51');
+  saisir('Superficie (m²)', '12 500');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(routeur.state.location.pathname).toBe('/etablissements/7');
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    sous_systeme: 51, cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: 12500,
+  });
+});
+
+test('un refus du serveur s’affiche sous le champ, la saisie reste', async () => {
+  serveur({
+    [`PUT ${API}/7/contacts`]: [422, { message: 'Invalide.', violations: [{ champ: 'telephone', cle: 'x', message: 'Numéro refusé.' }] }],
+  });
+  ouvrir('/etablissements/7/modifier/contacts');
+  await screen.findByLabelText('Téléphone');
+  saisir('Téléphone', '12');
+  cliquer('Enregistrer');
+  expect(await screen.findByText('Numéro refusé.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Téléphone')).toHaveValue('12');
+});
+
+test('sans droit : ni bouton, ni formulaire, ni contacts', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, { ...fiche, contacts: null, droits: liste.aucunDroit }],
+  });
+  ouvrir('/etablissements/7');
+  await screen.findByText("Votre compte n'a pas accès à ces informations.");
+  expect(screen.queryByRole('link', { name: /Modifier/ })).not.toBeInTheDocument();
+  ouvrir('/etablissements/7/modifier/contacts');
+  await screen.findByText(/sans modifier cette rubrique/);
+  expect(screen.queryByLabelText('Téléphone')).not.toBeInTheDocument();
+  expect(appels.some(({ cle }) => cle.endsWith('/options'))).toBe(false);
+});

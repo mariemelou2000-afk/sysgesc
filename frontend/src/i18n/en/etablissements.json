@@ -1,0 +1,70 @@
+{
+  "titre": "Schools",
+  "chargement": "Loading…",
+  "choisir": "Choose…",
+  "a_completer": "To be completed later",
+  "annuler": "Cancel",
+  "enregistrer": "Save",
+  "champ": {
+    "adresse": "Address",
+    "branche": "Branch",
+    "cycle": "Cycles",
+    "direction": "Directorate",
+    "email": "Email address",
+    "mode_fonctionnement": "Mode of operation",
+    "natures": "Technical fields",
+    "nom": "Name of the school",
+    "ordre": "Ownership",
+    "raison": "Reason",
+    "raison_autre": "Specify the reason",
+    "regime": "Boarding arrangements",
+    "site_web": "Website",
+    "sous_systeme": "Sub-system",
+    "statut": "Status",
+    "statut_depuis": "Since",
+    "superficie_m2": "Area (m²)",
+    "telephone": "Telephone",
+    "titre_propriete": "Property title",
+    "type_enseignement": "Type of education"
+  },
+  "contacts": {
+    "site_web_aide": "Full address, for example https://www.school.cm."
+  },
+  "dossier": {
+    "A_VALIDER": "Awaiting validation",
+    "BROUILLON": "Draft",
+    "INCOMPLET": "Incomplete",
+    "REJETE": "Rejected",
+    "VALIDE": "Validated"
+  },
+  "fiche": {
+    "donnees_reservees": "Your account does not have access to this information.",
+    "lecture_seule": "You can view this record but not change this section.",
+    "modifiee": "Updated on {{date}}",
+    "modifier": "Edit",
+    "modifier_rubrique": "Edit: {{rubrique}}",
+    "retour_fiche": "Back to the record",
+    "sans_matricule": "Not registered yet"
+  },
+  "identite": {
+    "natures_aide": "One or more.",
+    "type_deduit": "Type of education: {{type}}"
+  },
+  "message": {
+    "enregistre": "Changes saved."
+  },
+  "nouveau": {
+    "explication": "Each step is saved: you can stop and complete the record later.",
+    "terminer": "Save and view the record",
+    "titre": "New school"
+  },
+  "profil": {
+    "titre_aide": "Reference of the land title or lease."
+  },
+  "rubrique": {
+    "contacts": "Contacts",
+    "identite": "Identity",
+    "profil": "Registration profile",
+    "statut": "Status"
+  }
+}

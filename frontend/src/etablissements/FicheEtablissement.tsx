@@ -1,0 +1,130 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useParams } from 'react-router';
+import { Definitions } from '../composants/Definitions';
+import { MessageErreur } from '../composants/MessageErreur';
+import { Page } from '../composants/Page';
+import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
+import type { Langue } from '../i18n/langue';
+import { useFiche, type Fiche } from './api';
+import type { CleRubrique } from './rubriques';
+import './textes';
+
+export function FicheEtablissement() {
+  const { id = '' } = useParams();
+  const { t } = useTranslation('etablissements');
+  const { state } = useLocation() as { state: { message?: 'enregistre' } | null };
+  const { data: fiche, error } = useFiche(id);
+
+  return (
+    <Page titre={fiche?.nom ?? t('titre')} surtitre={t('titre')}>
+      <MessageErreur erreur={error} />
+      <p role="status">
+        {fiche ? state?.message && t(`message.${state.message}`) : !error && t('chargement')}
+      </p>
+      {fiche && <Contenu fiche={fiche} />}
+    </Page>
+  );
+}
+
+function Contenu({ fiche }: { fiche: Fiche }) {
+  const { t, i18n } = useTranslation('etablissements');
+  const langue = i18n.language as Langue;
+  const { statut, contacts, profil, droits } = fiche;
+
+  return (
+    <>
+      <p className="etiquettes">
+        <span className="etiquette">{t(`dossier.${fiche.statut_dossier}`)}</span>
+        <span className="etiquette">{fiche.matricule ?? t('fiche.sans_matricule')}</span>
+      </p>
+      <p className="discret">
+        {t('fiche.modifiee', { date: formaterDate(new Date(fiche.modifie_le), langue) })}
+      </p>
+
+      <Section fiche={fiche} cle="identite" modifiable={droits.modifier}>
+        <Definitions
+          lignes={[
+            [t('champ.type_enseignement'), fiche.type_enseignement.libelle],
+            ...(fiche.branche ? [[t('champ.branche'), fiche.branche.libelle] as [string, string]] : []),
+            ...(fiche.natures.length > 0
+              ? [[t('champ.natures'), fiche.natures.map(({ libelle }) => libelle).join(', ')] as [string, string]]
+              : []),
+            [t('champ.ordre'), fiche.ordre.libelle],
+            [t('champ.direction'), fiche.direction.libelle],
+          ]}
+        />
+      </Section>
+
+      <section>
+        <h2>{t('rubrique.statut')}</h2>
+        <Definitions
+          lignes={[
+            [t('champ.statut'), statut.statut.libelle],
+            [t('champ.statut_depuis'), formaterJour(statut.depuis, langue)],
+            ...(statut.raison
+              ? [[t('champ.raison'), statut.raison_autre ?? statut.raison.libelle] as [string, string]]
+              : []),
+          ]}
+        />
+      </section>
+
+      <Section fiche={fiche} cle="contacts" modifiable={droits.contacts}>
+        {contacts ? (
+          <Definitions
+            lignes={[
+              [t('champ.adresse'), contacts.adresse && <span className="multiligne">{contacts.adresse}</span>],
+              [t('champ.telephone'), contacts.telephone && <a className="lien" href={`tel:${contacts.telephone.replace(/\s/g, '')}`}>{contacts.telephone}</a>],
+              [t('champ.email'), contacts.email && <a className="lien" href={`mailto:${contacts.email}`}>{contacts.email}</a>],
+              [t('champ.site_web'), contacts.site_web && <a className="lien" href={contacts.site_web} target="_blank" rel="noopener noreferrer">{contacts.site_web}</a>],
+            ]}
+          />
+        ) : (
+          <p>{t('fiche.donnees_reservees')}</p>
+        )}
+      </Section>
+
+      <Section fiche={fiche} cle="profil" modifiable={droits.modifier}>
+        <Definitions
+          lignes={[
+            [t('champ.sous_systeme'), profil.sous_systeme?.libelle],
+            [t('champ.cycle'), profil.cycle?.libelle],
+            [t('champ.mode_fonctionnement'), profil.mode_fonctionnement?.libelle],
+            [t('champ.regime'), profil.regime?.libelle],
+            [t('champ.titre_propriete'), profil.titre_propriete],
+            [t('champ.superficie_m2'), profil.superficie_m2 && formaterNombre(profil.superficie_m2, langue)],
+          ]}
+        />
+      </Section>
+    </>
+  );
+}
+
+interface ProprietesSection {
+  fiche: Fiche;
+  cle: CleRubrique;
+  modifiable: boolean;
+  children: ReactNode;
+}
+
+function Section({ fiche, cle, modifiable, children }: ProprietesSection) {
+  const { t } = useTranslation('etablissements');
+  const titre = t(`rubrique.${cle}`);
+  return (
+    <section>
+      <div className="titre-section">
+        <h2>{titre}</h2>
+        {modifiable && (
+          <Link
+            className="lien"
+            to={`/etablissements/${String(fiche.id)}/modifier/${cle}`}
+            aria-label={t('fiche.modifier_rubrique', { rubrique: titre })}
+          >
+            {t('fiche.modifier')}
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}

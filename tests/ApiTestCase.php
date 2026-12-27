@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Commun\Langue\Langue;
+use App\Etablissement\Entity\Etablissement;
+use App\Referentiel\Entity\Direction;
+use App\Referentiel\Entity\Ordre;
+use App\Referentiel\Entity\StatutEtablissement;
+use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Secteur;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,13 +41,28 @@ abstract class ApiTestCase extends WebTestCase
         $utilisateur = new Utilisateur($email, 'Essai', $role, $langue);
         $utilisateur->setActif($actif);
         if (Role::Etablissement === $role) {
-            $utilisateur->lierEtablissement(crc32($email) % 1_000_000 + 1);
+            $utilisateur->lierEtablissement((int) $this->creerEtablissementIsole($email)->getId());
         }
         $utilisateur->definirMotDePasse(self::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($utilisateur, self::MOT_DE_PASSE));
         $this->em()->persist($utilisateur);
         $this->em()->flush();
 
         return $utilisateur;
+    }
+
+    /** Avec ses propres listes : ne dépend pas de celles que le test crée. */
+    private function creerEtablissementIsole(string $cle): Etablissement
+    {
+        $code = 'ISOLE_'.strtoupper(hash('crc32b', $cle));
+        $direction = new Direction($code, $code, $code);
+        $type = new TypeEnseignement($code, $code, $code, $direction);
+        $ordre = new Ordre($code, $code, $code, Secteur::Public, '9');
+        $statut = new StatutEtablissement($code, $code, $code);
+        $etablissement = new Etablissement($code, $type, $ordre, null, [], $statut, new \DateTimeImmutable('2020-01-01'), null, new \DateTimeImmutable());
+        array_map($this->em()->persist(...), [$direction, $type, $ordre, $statut, $etablissement]);
+        $this->em()->flush();
+
+        return $etablissement;
     }
 
     /** État du compte en base, sans passer par les objets déjà chargés. */

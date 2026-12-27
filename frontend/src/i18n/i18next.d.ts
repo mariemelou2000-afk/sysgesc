@@ -2,6 +2,7 @@ import 'i18next';
 import type administration from './fr/administration.json';
 import type commun from './fr/commun.json';
 import type demonstration from './fr/demonstration.json';
+import type etablissements from './fr/etablissements.json';
 import type notifications from './fr/notifications.json';
 import type utilisateurs from './fr/utilisateurs.json';
 
@@ -13,6 +14,7 @@ declare module 'i18next' {
       administration: typeof administration;
       commun: typeof commun;
       demonstration: typeof demonstration;
+      etablissements: typeof etablissements;
       notifications: typeof notifications;
       utilisateurs: typeof utilisateurs;
     };

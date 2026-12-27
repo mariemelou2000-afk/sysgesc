@@ -42,7 +42,7 @@ classement:
 sequence:
     confirmation_requise: "Confirmez cette valeur : elle ne pourra plus être abaissée."
     hors_limites: "Indiquez un nombre de {{ min }} à {{ max }}."
-    inferieure: "La valeur ne peut pas être inférieure à la valeur actuelle : {{ valeur }}."
+    inferieure: "La valeur ne peut pas être inférieure au plus grand numéro déjà attribué : {{ valeur }}."
 utilisateur:
     autorisation_non_detenue: "Vous ne pouvez pas accorder une autorisation que vous n'avez pas."
     autorisation_responsable: "Cette autorisation est réservée aux responsables."
@@ -60,3 +60,15 @@ utilisateur:
     role_refuse: "Ce rôle ne peut pas être attribué ici."
     telephone: "Indiquez un numéro de téléphone : chiffres, espaces et « + » seulement."
     unite_hors: "Cette unité ne fait pas partie de vos directions."
+date:
+    future: "Cette date est dans le futur."
+    invalide: "Indiquez une date valide."
+etablissement:
+    branche_autre_type: "Cette branche ne correspond pas au type d'enseignement."
+    hors_perimetre: "Ce choix dépasse votre périmètre."
+    natures_inutiles: "Ce type d'enseignement n'a pas de natures techniques."
+    natures_requises: "Choisissez au moins une nature technique."
+    site_web: "Indiquez une adresse complète, par exemple https://www.lycee.cm."
+    statut_creation: "Ce statut ne peut pas être choisi à la création."
+    superficie: "Indiquez une superficie en mètres carrés, de {{ min }} à {{ max }}."
+    type_autre_direction: "Ce type d'enseignement relève d'une autre direction."

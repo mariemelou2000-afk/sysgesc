@@ -19,6 +19,7 @@ final class CompteEtablissementTest extends ApiTestCase
         'api_session_langue',
         'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
         'api_notifications_preferences', 'api_notifications_regler',
+        'api_etablissements_lire', 'api_etablissements_contacts',
     ];
 
     /** Parcourt toutes les routes : une adresse ajoutée plus tard est contrôlée d'office. */

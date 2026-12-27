@@ -26,3 +26,13 @@ export function formaterDateHeure(date: Date, langue: Langue): string {
 export function formaterNombre(nombre: number, langue: Langue): string {
   return new Intl.NumberFormat(REGIONS[langue]).format(nombre);
 }
+
+/** AAAA-MM-JJ au Cameroun : valeur d'un champ de type date. */
+export function aujourdhui(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: FUSEAU }).format(new Date());
+}
+
+/** Date sans heure reçue en AAAA-MM-JJ. */
+export function formaterJour(jour: string, langue: Langue): string {
+  return formaterDate(new Date(`${jour}T12:00:00Z`), langue);
+}

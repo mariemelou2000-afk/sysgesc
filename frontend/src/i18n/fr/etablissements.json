@@ -1,0 +1,70 @@
+{
+  "titre": "Établissements",
+  "chargement": "Chargement…",
+  "choisir": "Choisir…",
+  "a_completer": "À compléter plus tard",
+  "annuler": "Annuler",
+  "enregistrer": "Enregistrer",
+  "champ": {
+    "adresse": "Adresse",
+    "branche": "Branche",
+    "cycle": "Cycles",
+    "direction": "Direction",
+    "email": "Adresse électronique",
+    "mode_fonctionnement": "Mode de fonctionnement",
+    "natures": "Natures techniques",
+    "nom": "Nom de l'établissement",
+    "ordre": "Ordre",
+    "raison": "Raison",
+    "raison_autre": "Précisez la raison",
+    "regime": "Régime",
+    "site_web": "Site web",
+    "sous_systeme": "Sous-système",
+    "statut": "Statut",
+    "statut_depuis": "Depuis le",
+    "superficie_m2": "Superficie (m²)",
+    "telephone": "Téléphone",
+    "titre_propriete": "Titre de propriété",
+    "type_enseignement": "Type d'enseignement"
+  },
+  "contacts": {
+    "site_web_aide": "Adresse complète, par exemple https://www.lycee.cm."
+  },
+  "dossier": {
+    "A_VALIDER": "À valider",
+    "BROUILLON": "Brouillon",
+    "INCOMPLET": "Incomplet",
+    "REJETE": "Rejeté",
+    "VALIDE": "Validé"
+  },
+  "fiche": {
+    "donnees_reservees": "Votre compte n'a pas accès à ces informations.",
+    "lecture_seule": "Vous pouvez consulter cette fiche, sans modifier cette rubrique.",
+    "modifiee": "Modifiée le {{date}}",
+    "modifier": "Modifier",
+    "modifier_rubrique": "Modifier : {{rubrique}}",
+    "retour_fiche": "Retour à la fiche",
+    "sans_matricule": "Pas encore immatriculé"
+  },
+  "identite": {
+    "natures_aide": "Une ou plusieurs.",
+    "type_deduit": "Type d'enseignement : {{type}}"
+  },
+  "message": {
+    "enregistre": "Modifications enregistrées."
+  },
+  "nouveau": {
+    "explication": "Chaque étape est enregistrée : vous pouvez vous arrêter et compléter la fiche plus tard.",
+    "terminer": "Enregistrer et voir la fiche",
+    "titre": "Nouvel établissement"
+  },
+  "profil": {
+    "titre_aide": "Référence du titre foncier ou du bail."
+  },
+  "rubrique": {
+    "contacts": "Contacts",
+    "identite": "Identité",
+    "profil": "Profil d'immatriculation",
+    "statut": "Statut"
+  }
+}

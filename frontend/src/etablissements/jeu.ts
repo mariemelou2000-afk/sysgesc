@@ -1,0 +1,76 @@
+import type { Fiche, OptionsSaisie } from './api';
+
+/** Données fictives des tests de l'interface et des captures. */
+const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
+const destp = { id: 2, code: 'DESTP', libelle: 'Enseignement technique' };
+const den = { id: 3, code: 'DEN', libelle: 'Enseignement normal' };
+const type = (id: number, code: string, libelle: string, direction = desg) => ({
+  id, code, libelle, direction, necessite_natures: direction === destp, necessite_branche: direction === den,
+});
+
+export const options: OptionsSaisie = {
+  limites: null,
+  types_enseignement: [
+    type(11, 'GENERAL', 'Général'),
+    type(12, 'TECHNIQUE', 'Technique', destp),
+    type(13, 'POLYVALENT', 'Polyvalent', destp),
+    type(14, 'NORMAL', 'Normal', den),
+  ],
+  ordres: [
+    { id: 21, code: 'PUBLIC', libelle: 'Public', secteur: 'PUBLIC' },
+    { id: 22, code: 'PRIVE_LAIC', libelle: 'Privé laïc', secteur: 'PRIVE' },
+  ],
+  branches: [
+    { id: 61, code: 'NORMAL_GENERAL', libelle: 'Normal général', type_enseignement: 14 },
+    { id: 62, code: 'NORMAL_TECHNIQUE', libelle: 'Normal technique', type_enseignement: 14 },
+  ],
+  natures: [
+    { id: 71, code: 'COMMERCIAL', libelle: 'Commercial' },
+    { id: 72, code: 'INDUSTRIEL', libelle: 'Industriel' },
+  ],
+  statuts: [
+    { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel', defaut_creation: true, selectionnable_creation: true, raison_requise: false },
+    { id: 32, code: 'NON_FONCTIONNEL', libelle: 'Non fonctionnel', defaut_creation: false, selectionnable_creation: true, raison_requise: true },
+    { id: 33, code: 'CLANDESTIN', libelle: 'Clandestin', defaut_creation: false, selectionnable_creation: false, raison_requise: false },
+  ],
+  raisons: [{ id: 41, code: 'AUTRE', libelle: 'Autres' }],
+  sous_systemes: [{ id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' }],
+  cycles: [{ id: 52, code: 'PREMIER_CYCLE', libelle: 'Premier cycle' }],
+  modes_fonctionnement: [{ id: 53, code: 'JOUR', libelle: 'Cours du jour' }],
+  regimes: [{ id: 54, code: 'EXTERNAT', libelle: 'Externat' }],
+};
+
+export const fiche: Fiche = {
+  id: 7,
+  nom: 'Lycée de Test',
+  matricule: null,
+  statut_dossier: 'BROUILLON',
+  direction: desg,
+  type_enseignement: { id: 11, code: 'GENERAL', libelle: 'Général' },
+  ordre: { id: 22, code: 'PRIVE_LAIC', libelle: 'Privé laïc' },
+  branche: null,
+  natures: [],
+  statut: {
+    statut: { id: 32, code: 'NON_FONCTIONNEL', libelle: 'Non fonctionnel' },
+    depuis: '2024-02-28',
+    raison: { id: 41, code: 'AUTRE', libelle: 'Autres' },
+    raison_autre: 'Inondation',
+  },
+  contacts: { adresse: 'BP 12\nYaoundé', telephone: '+237 600 00 00 00', email: 'lycee@minesec.test', site_web: 'https://lycee.cm' },
+  profil: {
+    sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },
+    cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: null,
+  },
+  modifie_le: '2026-12-27T10:00:00+00:00',
+  droits: { modifier: true, contacts: true },
+};
+
+export const liste = { aucunDroit: { modifier: false, contacts: false } };
+
+export const session = {
+  utilisateur: {
+    email: 'agent@minesec.test', role: 'AGENT', langue: 'fr',
+    permissions: ['etablissement.voir', 'etablissement.creer', 'etablissement.modifier', 'etablissement.exporter'],
+  },
+  jeton_csrf: 'jeton',
+};

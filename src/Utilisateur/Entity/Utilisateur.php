@@ -71,7 +71,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     #[ORM\JoinColumn(name: 'unite_id')]
     private ?UniteOrganisationnelle $unite = null;
 
-    /** Pour le rôle ETABLISSEMENT, et lui seul. Clé étrangère : US-030, avec la table etablissement. */
+    /** Pour le rôle ETABLISSEMENT, et lui seul. Clé étrangère : App\Utilisateur\Base\CleEtablissement. */
     #[ORM\Column(unique: true, nullable: true)]
     private ?int $etablissementId = null;
 

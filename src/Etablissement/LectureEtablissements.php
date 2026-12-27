@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Etablissement;
+
+use App\Acces\Droits;
+use App\Acces\Permission;
+use App\Etablissement\Entity\Etablissement;
+use App\Referentiel\Entity\NatureTechnique;
+use App\Utilisateur\Entity\Utilisateur;
+use App\Utilisateur\Role;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+
+/** Accès à une fiche et sa présentation, selon les droits du compte. */
+final readonly class LectureEtablissements
+{
+    public function __construct(
+        private EntityManagerInterface $em,
+        private Droits $droits,
+        private Liens $liens,
+    ) {
+    }
+
+    /** Hors du périmètre de lecture, la fiche est introuvable ; sans la permission demandée, elle est refusée. */
+    public function trouver(int $id, Utilisateur $compte, Permission $permission = Permission::EtablissementVoir): Etablissement
+    {
+        $etablissement = $this->em->find(Etablissement::class, $id);
+        if (null === $etablissement || !$this->droits->permet($compte, Permission::EtablissementVoir, $etablissement)) {
+            throw new NotFoundHttpException();
+        }
+        if (!$this->droits->permet($compte, $permission, $etablissement)) {
+            throw new AccessDeniedException();
+        }
+
+        return $etablissement;
+    }
+
+    /** @return array<string, mixed> */
+    public function presenter(Etablissement $e, Utilisateur $compte): array
+    {
+        $modifiable = $this->droits->permet($compte, Permission::EtablissementModifier, $e);
+
+        return [
+            'id' => $e->getId(),
+            'nom' => $e->getNom(),
+            'matricule' => $e->getMatricule(),
+            'statut_dossier' => $e->getStatutDossier()->value,
+            'direction' => $this->liens->lien($e->getDirectionCourante()),
+            'type_enseignement' => $this->liens->lien($e->getTypeEnseignement()),
+            'ordre' => $this->liens->lien($e->getOrdre()),
+            'branche' => $this->liens->lien($e->getBranche()),
+            'natures' => array_map(fn (NatureTechnique $n): array => $this->liens->lien($n), $e->getNatures()),
+            'statut' => [
+                'statut' => $this->liens->lien($e->getStatut()),
+                'depuis' => $e->getStatutDepuis()->format('Y-m-d'),
+                'raison' => $this->liens->lien($e->getRaisonNonFonctionnel()),
+                'raison_autre' => $e->getRaisonAutre(),
+            ],
+            // Vide : le compte n'a pas accès aux données personnelles.
+            'contacts' => $this->voitContacts($compte, $e) ? [
+                'adresse' => $e->adresse, 'telephone' => $e->telephone, 'email' => $e->email, 'site_web' => $e->siteWeb,
+            ] : null,
+            'profil' => [
+                'sous_systeme' => $this->liens->lien($e->sousSysteme),
+                'cycle' => $this->liens->lien($e->cycle),
+                'mode_fonctionnement' => $this->liens->lien($e->modeFonctionnement),
+                'regime' => $this->liens->lien($e->regime),
+                'titre_propriete' => $e->titrePropriete,
+                'superficie_m2' => $e->superficieM2,
+            ],
+            'modifie_le' => $e->getModifieLe()->format(\DATE_ATOM),
+            // Pour l'affichage des boutons ; chaque adresse vérifie le droit de nouveau.
+            'droits' => [
+                'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
+                'contacts' => $modifiable,
+            ],
+        ];
+    }
+
+    /** Un établissement voit les contacts qu'il tient à jour lui-même (docs/12, 27/12/2026). */
+    private function voitContacts(Utilisateur $compte, Etablissement $e): bool
+    {
+        return $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e)
+            || (Role::Etablissement === $compte->getRole() && $this->droits->permet($compte, Permission::EtablissementModifier, $e));
+    }
+}

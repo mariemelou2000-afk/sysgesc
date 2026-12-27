@@ -9,7 +9,7 @@ use App\Referentiel\Entity\Direction;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Secteur;
 
-/** Ce que les règles d'accès lisent d'un établissement ; l'entité l'implémente en US-030. */
+/** Ce que les règles d'accès lisent d'un établissement ; l'entité Etablissement l'implémente. */
 interface CibleProtegee
 {
     /** Null tant que l'établissement n'est pas enregistré. */

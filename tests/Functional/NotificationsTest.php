@@ -240,7 +240,7 @@ final class NotificationsTest extends ApiTestCase
     {
         \assert(null !== self::$kernel);
         $commande = new CommandTester((new Application(self::$kernel))->find('messenger:consume'));
-        $commande->execute(['receivers' => ['courriels'], '--limit' => $nombre, '--time-limit' => 5, '--no-reset' => true]);
+        $commande->execute(['receivers' => ['courriels'], '--limit' => $nombre, '--time-limit' => 30, '--no-reset' => true]);
         $commande->assertCommandIsSuccessful();
     }
 

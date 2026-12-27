@@ -1,0 +1,78 @@
+import { useQuery } from '@tanstack/react-query';
+import { lire } from '../api/client';
+import type { Lien } from '../api/types';
+
+export type StatutDossier = 'BROUILLON' | 'INCOMPLET' | 'A_VALIDER' | 'VALIDE' | 'REJETE';
+
+export interface Fiche {
+  id: number;
+  nom: string;
+  matricule: string | null;
+  statut_dossier: StatutDossier;
+  direction: Lien;
+  type_enseignement: Lien;
+  ordre: Lien;
+  branche: Lien | null;
+  natures: Lien[];
+  statut: { statut: Lien; depuis: string; raison: Lien | null; raison_autre: string | null };
+  /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
+  contacts: Record<'adresse' | 'telephone' | 'email' | 'site_web', string | null> | null;
+  profil: {
+    sous_systeme: Lien | null;
+    cycle: Lien | null;
+    mode_fonctionnement: Lien | null;
+    regime: Lien | null;
+    titre_propriete: string | null;
+    superficie_m2: number | null;
+  };
+  modifie_le: string;
+  /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
+  droits: { modifier: boolean; contacts: boolean };
+}
+
+export type TypeEnseignement = Lien & {
+  direction: Lien;
+  necessite_natures: boolean;
+  necessite_branche: boolean;
+};
+
+export type Statut = Lien & {
+  defaut_creation: boolean;
+  selectionnable_creation: boolean;
+  raison_requise: boolean;
+};
+
+export interface OptionsSaisie {
+  /** Ordre et branche doivent tenir dans une ligne de la direction du type ; `null` : aucune limite. */
+  limites: { direction: number; secteur: string | null; branche: number | null }[] | null;
+  types_enseignement: TypeEnseignement[];
+  ordres: (Lien & { secteur: string })[];
+  branches: (Lien & { type_enseignement: number })[];
+  natures: Lien[];
+  statuts: Statut[];
+  raisons: Lien[];
+  sous_systemes: Lien[];
+  cycles: Lien[];
+  modes_fonctionnement: Lien[];
+  regimes: Lien[];
+}
+
+export const RACINE = '/etablissements';
+export const CLE_ETABLISSEMENTS = ['etablissements'];
+
+export function useFiche(id: string) {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, id],
+    queryFn: () => lire<Fiche>(`${RACINE}/${id}`),
+    // Toujours relue à l'ouverture : un formulaire ne doit pas partir de valeurs dépassées.
+    gcTime: 0,
+  });
+}
+
+export function useOptionsSaisie(utiles = true) {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, 'options'],
+    queryFn: () => lire<OptionsSaisie>(`${RACINE}/options`),
+    enabled: utiles,
+  });
+}

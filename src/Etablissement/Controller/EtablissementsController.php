@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Etablissement\Controller;
+
+use App\Acces\ChampsEtablissement;
+use App\Acces\Droits;
+use App\Acces\Permission;
+use App\Etablissement\Dto\SaisieContacts;
+use App\Etablissement\Dto\SaisieIdentite;
+use App\Etablissement\Dto\SaisieProfil;
+use App\Etablissement\Entity\Etablissement;
+use App\Etablissement\GestionFiche;
+use App\Etablissement\GestionIdentite;
+use App\Etablissement\LectureEtablissements;
+use App\Etablissement\OptionsSaisie;
+use App\Utilisateur\Entity\Utilisateur;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+
+/** Fiche d'un établissement, une adresse par rubrique (docs/07 §3). */
+#[Route('/api/etablissements', name: 'api_etablissements', requirements: ['id' => '\d+'])]
+final readonly class EtablissementsController
+{
+    public function __construct(
+        private LectureEtablissements $lecture,
+        private GestionIdentite $identite,
+        private GestionFiche $fiche,
+        private Droits $droits,
+        private ChampsEtablissement $champs,
+    ) {
+    }
+
+    #[Route('/options', name: '_options', methods: ['GET'])]
+    public function options(#[CurrentUser] Utilisateur $compte, OptionsSaisie $options): JsonResponse
+    {
+        $this->droits->exiger($compte, Permission::EtablissementCreer);
+
+        return new JsonResponse($options->pour($compte));
+    }
+
+    #[Route('', name: '_creer', methods: ['POST'])]
+    public function creer(#[MapRequestPayload] SaisieIdentite $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        return new JsonResponse($this->lecture->presenter($this->identite->creer($saisie, $compte), $compte), 201);
+    }
+
+    #[Route('/{id}', name: '_lire', methods: ['GET'])]
+    public function lire(int $id, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        return $this->reponse($this->lecture->trouver($id, $compte), $compte);
+    }
+
+    #[Route('/{id}/identite', name: '_identite', methods: ['PUT'])]
+    public function identite(int $id, #[MapRequestPayload] SaisieIdentite $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'nom', 'ordre', 'type_enseignement', 'branche', 'natures_techniques');
+        $this->identite->modifier($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    #[Route('/{id}/contacts', name: '_contacts', methods: ['PUT'])]
+    public function contacts(int $id, #[MapRequestPayload] SaisieContacts $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'telephone', 'email', 'site_web', 'adresse');
+        $this->fiche->contacts($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    #[Route('/{id}/profil', name: '_profil', methods: ['PUT'])]
+    public function profil(int $id, #[MapRequestPayload] SaisieProfil $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'sous_systeme', 'cycle', 'mode_fonctionnement', 'regime', 'titre_propriete', 'superficie_m2');
+        $this->fiche->profil($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    private function modifiable(int $id, Utilisateur $compte, string ...$champs): Etablissement
+    {
+        $etablissement = $this->lecture->trouver($id, $compte, Permission::EtablissementModifier);
+        $this->champs->exiger($compte, ...$champs);
+
+        return $etablissement;
+    }
+
+    private function reponse(Etablissement $etablissement, Utilisateur $compte): JsonResponse
+    {
+        return new JsonResponse($this->lecture->presenter($etablissement, $compte));
+    }
+}
