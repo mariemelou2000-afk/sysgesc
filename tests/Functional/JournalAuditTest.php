@@ -136,6 +136,26 @@ final class JournalAuditTest extends KernelTestCase
         self::assertSame(['etiquettes' => [(string) $b->id]], $this->derniere()->getApres());
     }
 
+    public function testUneSeuleEntreePourUnChampEtUneRelation(): void
+    {
+        $a = $this->enregistrer(new EssaiEtiquette('A'));
+        $fiche = $this->enregistrer(new EssaiFiche('Avant'));
+        $nombre = $this->nombre();
+
+        $fiche->nom = 'Après';
+        $fiche->etiquettes->add($a);
+        $this->em->flush();
+
+        self::assertSame($nombre + 1, $this->nombre());
+        self::assertEquals(['nom' => 'Avant', 'etiquettes' => []], $this->derniere()->getAvant());
+        self::assertEquals(['nom' => 'Après', 'etiquettes' => [(string) $a->id]], $this->derniere()->getApres());
+
+        // La suivante ne reprend rien de la précédente.
+        $fiche->nom = 'Encore';
+        $this->em->flush();
+        self::assertSame(['nom' => 'Encore'], $this->derniere()->getApres());
+    }
+
     public function testUneEcritureAnnuleeNeLaisseAucuneTrace(): void
     {
         $this->enregistrer(new EssaiEtiquette('Unique'));
