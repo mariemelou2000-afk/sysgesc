@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Acces;
+
+use App\Utilisateur\Entity\Utilisateur;
+use App\Utilisateur\Role;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+/**
+ * Accès à l'API (config/packages/security.yaml) : tout compte connecté, sauf un compte ETABLISSEMENT,
+ * limité aux routes listées ici (US-023). Une nouvelle adresse lui est donc fermée tant qu'on ne l'ajoute pas.
+ * Le contrôle du statut de l'établissement (RG-120 et suivantes) s'ajoutera ici au jalon 6.
+ *
+ * @extends Voter<string, Request>
+ */
+final class AccesApiVoter extends Voter
+{
+    public const string ACCES = 'API';
+
+    /** Ces routes ne donnent que ce qui appartient au compte connecté. */
+    private const array ROUTES_ETABLISSEMENT = ['api_session_langue'];
+
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return self::ACCES === $attribute && $subject instanceof Request;
+    }
+
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    {
+        $compte = $token->getUser();
+        if (!$compte instanceof Utilisateur) {
+            return false;
+        }
+
+        return Role::Etablissement !== $compte->getRole()
+            || \in_array($subject->attributes->get('_route'), self::ROUTES_ETABLISSEMENT, true);
+    }
+}

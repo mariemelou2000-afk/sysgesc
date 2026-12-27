@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Tests\ApiTestCase;
+use App\Utilisateur\Role;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouterInterface;
+
+/** US-023 : un compte ETABLISSEMENT n'atteint que les adresses qui lui sont ouvertes. */
+final class CompteEtablissementTest extends ApiTestCase
+{
+    /** Ouvertes à tous, connectés ou non (voir config/packages/security.yaml). */
+    private const string PUBLIQUES = '#^/api/((health|session|connexion|deconnexion)$|mot-de-passe/|docs)#';
+    private const array OUVERTES = ['api_session_langue'];
+
+    /** Parcourt toutes les routes : une adresse ajoutée plus tard est contrôlée d'office. */
+    public function testToutesLesAutresAdressesSontRefusees(): void
+    {
+        $this->creerUtilisateur(role: Role::Etablissement);
+        $this->connecter();
+        self::assertResponseIsSuccessful();
+        $jeton = $this->session()['jeton_csrf'];
+
+        $controlees = 0;
+        foreach ($this->routes() as $nom => [$methode, $adresse]) {
+            $this->client->jsonRequest($methode, $adresse, [], ['HTTP_X_CSRF_TOKEN' => $jeton]);
+            if (\in_array($nom, self::OUVERTES, true)) {
+                self::assertNotSame(403, $this->client->getResponse()->getStatusCode(), $nom);
+                continue;
+            }
+            self::assertResponseStatusCodeSame(403, "$nom : $methode $adresse");
+            ++$controlees;
+        }
+        self::assertGreaterThan(20, $controlees);
+    }
+
+    public function testUnAnonymeEstInviteASeConnecter(): void
+    {
+        $jeton = $this->session()['jeton_csrf'];
+        foreach ($this->routes() as $nom => [$methode, $adresse]) {
+            $this->client->jsonRequest($methode, $adresse, [], ['HTTP_X_CSRF_TOKEN' => $jeton]);
+            self::assertResponseStatusCodeSame(401, $nom);
+        }
+    }
+
+    public function testChoisirSaLangue(): void
+    {
+        $this->creerUtilisateur(role: Role::Etablissement);
+        $this->connecter();
+        $this->envoyer('PUT', '/api/session/langue', ['langue' => 'en']);
+        self::assertResponseIsSuccessful();
+    }
+
+    /** @return iterable<string, array{string, string}> routes de l'API qui ne sont pas publiques */
+    private function routes(): iterable
+    {
+        foreach (self::getContainer()->get(RouterInterface::class)->getRouteCollection() as $nom => $route) {
+            /** @var Route $route */
+            $adresse = (string) preg_replace('/\.?\{_format\}/', '', $route->getPath());
+            $adresse = (string) preg_replace(['/\{id\}/', '/\{status\}/', '/\{liste\}/', '/\{index\}/'], ['1', '404', 'ordre', 'index'], $adresse);
+            if (str_starts_with($adresse, '/api') && 1 !== preg_match(self::PUBLIQUES, $adresse)) {
+                yield $nom => [$route->getMethods()[0] ?? 'GET', $adresse];
+            }
+        }
+    }
+}

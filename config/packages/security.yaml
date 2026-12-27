@@ -1,4 +1,5 @@
-# Garde /api/admin : AdministrationVoter (US-007). Autres Voters : US-021.
+# ADMINISTRATION : AdministrationVoter (US-007) et AdministrationComptesVoter (US-022).
+# API : AccesApiVoter (US-023). Permissions sur un établissement : App\Acces\PermissionVoter (US-021).
 security:
     password_hashers:
         App\Utilisateur\Entity\Utilisateur: auto
@@ -16,7 +17,7 @@ security:
         - { path: ^/api/mot-de-passe/, roles: PUBLIC_ACCESS }
         - { path: ^/api/docs, roles: PUBLIC_ACCESS } # absente en production
         - { path: ^/api/admin(/|$), roles: ADMINISTRATION }
-        - { path: ^/api(/|$), roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api(/|$), roles: API }
 
 when@test:
     security:

@@ -195,6 +195,24 @@ final class DroitsTest extends TestCase
         self::assertFalse(self::droits()->permet($agent, Permission::EtablissementVoir, self::cible('DESTP')));
     }
 
+    /** US-023 : un compte établissement n'agit que sur le sien. */
+    public function testCompteEtablissement(): void
+    {
+        $compte = self::compte(Role::Etablissement);
+        $compte->lierEtablissement(7);
+        [$sienne, $autre, $nouvelle] = [self::cible('DESG'), self::cible('DESG'), self::cible('DESG')];
+        [$sienne->id, $autre->id] = [7, 8];
+
+        $permises = [Permission::EtablissementVoir, Permission::EtablissementModifier, Permission::GpsProposer, Permission::MediaTeleverser];
+        foreach (Permission::cases() as $permission) {
+            self::assertSame(\in_array($permission, $permises, true), self::droits()->permet($compte, $permission, $sienne), $permission->value);
+            self::assertFalse(self::droits()->permet($compte, $permission, $autre), "$permission->value, un autre");
+            self::assertFalse(self::droits()->permet($compte, $permission, $nouvelle), "$permission->value, pas encore enregistré");
+        }
+        // Un compte qui ne serait lié à rien ne voit rien.
+        self::assertFalse(self::droits()->permet(self::compte(Role::Etablissement), Permission::EtablissementVoir, $nouvelle));
+    }
+
     public function testVoter(): void
     {
         $voter = new PermissionVoter(self::droits());
