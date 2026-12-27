@@ -13,7 +13,7 @@ const compte = (id: number, prenom: string, nom: string, autres = {}) => ({
   ],
   etat: 'ACTIF', motif_suspension: null, cree_par: 'admin@minesec.test',
   cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: '2026-12-27T12:00:00+00:00',
-  droits: { modifier: true, suspendre: true, retablir: true }, ...autres,
+  droits: { modifier: true, changer_adresse: true, suspendre: true, retablir: true }, ...autres,
 });
 const comptes = [
   compte(7, 'Personne', 'Essai'),

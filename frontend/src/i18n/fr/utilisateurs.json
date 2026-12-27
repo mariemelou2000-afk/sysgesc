@@ -9,6 +9,7 @@
     "direction": "Direction",
     "email": "Adresse électronique",
     "email_aide": "Elle sert d'identifiant de connexion.",
+    "email_fixe": "Ce compte a déjà servi : seul un super-administrateur peut changer son adresse.",
     "etat": "État",
     "langue": "Langue",
     "langue_aide": "Langue des courriels et de l'interface ; la personne peut la changer.",

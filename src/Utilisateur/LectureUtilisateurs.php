@@ -104,6 +104,7 @@ final readonly class LectureUtilisateurs
             // Ce que l'auteur peut faire sur ce compte ; GestionUtilisateurs le vérifie de nouveau.
             'droits' => [
                 'modifier' => $this->delegation->peutModifier($auteur, $compte),
+                'changer_adresse' => $this->delegation->peutChangerAdresse($auteur, $compte),
                 'suspendre' => $this->delegation->peutSuspendre($auteur, $compte),
                 'retablir' => $this->delegation->peutRetablir($auteur, $compte),
             ],

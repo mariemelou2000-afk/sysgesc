@@ -14,6 +14,7 @@ use App\Utilisateur\Dto\SaisieUtilisateur;
 use App\Utilisateur\Entity\PerimetreUtilisateur;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Repository\UtilisateurRepository;
+use App\Utilisateur\Securite\AvisChangementAdresse;
 use App\Utilisateur\Securite\Invitation;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,6 +31,7 @@ final readonly class GestionUtilisateurs
         private EntityManagerInterface $em,
         private UtilisateurRepository $utilisateurs,
         private Invitation $invitation,
+        private AvisChangementAdresse $avisAdresse,
         private Delegation $delegation,
         private TranslatorInterface $traducteur,
     ) {
@@ -68,13 +70,16 @@ final readonly class GestionUtilisateurs
             $role = $compte->getRole();
         }
 
-        $this->enregistrer(function () use ($compte, $saisie, $role, $refus, $auteur): void {
-            $ancienneAdresse = $compte->getEmail();
+        $ancienneAdresse = $compte->getEmail();
+        $this->enregistrer(function () use ($compte, $saisie, $role, $refus, $auteur, $ancienneAdresse): void {
             $this->remplir($compte, $saisie, $role, $refus, $auteur);
             if ($ancienneAdresse !== $compte->getEmail()) {
                 $this->invitation->annulerLiens($compte);
             }
         });
+        if ($ancienneAdresse !== $compte->getEmail()) {
+            $this->avisAdresse->envoyer($compte, $ancienneAdresse);
+        }
     }
 
     public function suspendre(Utilisateur $compte, string $motif, Utilisateur $auteur): void
@@ -120,9 +125,11 @@ final readonly class GestionUtilisateurs
     /** Contrôle toute la saisie avant de modifier le compte. */
     private function remplir(Utilisateur $compte, SaisieUtilisateur $saisie, Role $role, ConstraintViolationList $refus, Utilisateur $auteur): void
     {
-        $homonyme = $this->utilisateurs->parEmail($saisie->email);
-        if (null !== $homonyme && $homonyme !== $compte) {
-            $this->refuser($refus, 'email', 'utilisateur.email_pris');
+        if (Utilisateur::normaliserEmail($saisie->email) !== $compte->getEmail() && !$this->delegation->peutChangerAdresse($auteur, $compte)) {
+            $this->refuser($refus, 'email', 'utilisateur.email_fixe');
+        } elseif (!\in_array($this->utilisateurs->parEmail($saisie->email), [null, $compte], true)) {
+            // Ni le texte ni la clé ne disent pourquoi : le compte existant peut être hors du périmètre de l'auteur.
+            $this->refuser($refus, 'email', 'utilisateur.email_refuse');
         }
         if (Role::Responsable !== $role) {
             foreach (['peut_deleguer' => $saisie->peutDeleguer, 'peut_gerer_referentiels' => $saisie->peutGererReferentiels] as $champ => $accordee) {

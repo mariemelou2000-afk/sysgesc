@@ -38,7 +38,7 @@ final class DelegationTest extends ApiTestCase
         $this->envoyer('POST', self::ADRESSE, $this->saisie(['role' => $accorde, 'perimetres' => [$this->ligne($perimetre)]]));
         self::assertResponseStatusCodeSame(201);
         self::assertSame($auteur->getId(), $this->relire('nouveau@minesec.test')->getCreePar()?->getId());
-        self::assertSame(['modifier' => true, 'suspendre' => true, 'retablir' => true], $this->corps()['droits']);
+        self::assertSame(['modifier' => true, 'changer_adresse' => true, 'suspendre' => true, 'retablir' => true], $this->corps()['droits']);
     }
 
     /** @return iterable<string, array{Role, list<string>, string, string}> */
@@ -131,7 +131,7 @@ final class DelegationTest extends ApiTestCase
         $adresse = self::ADRESSE.'/'.$compte->getId();
 
         $this->client->request('GET', $adresse);
-        self::assertSame(['modifier' => false, 'suspendre' => true, 'retablir' => false], $this->corps()['droits']);
+        self::assertSame(['modifier' => false, 'changer_adresse' => true, 'suspendre' => true, 'retablir' => false], $this->corps()['droits']);
         $this->envoyer('PUT', $adresse, $this->saisie(['perimetres' => [$this->ligne('DESG/PRIVE')]]));
         self::assertResponseStatusCodeSame(403);
         $this->envoyer('POST', "$adresse/reinitialisation");
@@ -171,6 +171,49 @@ final class DelegationTest extends ApiTestCase
         $this->verifierRefus('perimetres.1.direction', 'utilisateur.perimetre_hors');
         $this->envoyer('PUT', $adresse, $this->saisie(['role' => 'RESPONSABLE', 'peut_deleguer' => true]));
         self::assertResponseIsSuccessful();
+    }
+
+    /** Sinon, il suffirait ensuite de réinitialiser le mot de passe pour agir au nom de la personne. */
+    #[DataProvider('comptesDelegues')]
+    public function testLAdresseDUnCompteUtiliseNeChangePlus(Role $role, Role $gere): void
+    {
+        $auteur = $this->auteur($role, 'DESG');
+        $compte = $this->compte('gere@minesec.test', $gere, $auteur, 'DESG');
+        $adresse = self::ADRESSE.'/'.$compte->getId();
+        $saisie = fn (string $email): array => $this->saisie(['email' => $email, 'role' => $gere->value]);
+
+        $this->envoyer('PUT', $adresse, $saisie('corrigee@minesec.test'));
+        self::assertResponseIsSuccessful();
+
+        $this->relire('corrigee@minesec.test')->enregistrerConnexion(new \DateTimeImmutable());
+        $this->em()->flush();
+        $this->client->request('GET', $adresse);
+        self::assertSame(['modifier' => true, 'changer_adresse' => false, 'suspendre' => true, 'retablir' => true], $this->corps()['droits']);
+        // Même refus pour une adresse libre ou déjà prise : rien n'est révélé.
+        foreach (['autre@minesec.test', self::AUTEUR] as $email) {
+            $this->envoyer('PUT', $adresse, $saisie($email));
+            $this->verifierRefus('email', 'utilisateur.email_fixe');
+            self::assertEmailCount(0);
+        }
+        $this->envoyer('PUT', $adresse, [...$saisie('Corrigee@minesec.test'), 'nom' => 'Nouveau nom']);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Nouveau nom', $this->relire('corrigee@minesec.test')->getNom());
+    }
+
+    /** @return iterable<string, array{Role, Role}> */
+    public static function comptesDelegues(): iterable
+    {
+        yield 'directeur, même rang' => [Role::Directeur, Role::Directeur];
+        yield 'responsable, agent' => [Role::Responsable, Role::Agent];
+    }
+
+    public function testUneAdressePriseHorsPerimetreNEstPasRevelee(): void
+    {
+        $this->auteur(Role::Directeur, 'DESG');
+        $this->compte('ailleurs@minesec.test', Role::Agent, null, 'DESTP');
+        $this->envoyer('POST', self::ADRESSE, $this->saisie(['email' => 'ailleurs@minesec.test']));
+        $this->verifierRefus('email', 'utilisateur.email_refuse');
+        self::assertStringNotContainsString('existe', (string) $this->client->getResponse()->getContent());
     }
 
     public function testPersonneNeModifieSonPropreCompte(): void

@@ -104,6 +104,15 @@ final readonly class Delegation
             && $this->couvreTout($auteur, $compte);
     }
 
+    /**
+     * S'ajoute à peutModifier(). Dès que quelqu'un s'est connecté, changer l'adresse puis réinitialiser le mot de
+     * passe livrerait le compte à l'auteur du changement.
+     */
+    public function peutChangerAdresse(Utilisateur $auteur, Utilisateur $compte): bool
+    {
+        return Role::SuperAdmin === $auteur->getRole() || null === $compte->getDerniereConnexionLe();
+    }
+
     /** Suspendre, désactiver ou réinitialiser : n'accorde rien, donc possible même si le périmètre du compte a grandi. */
     public function peutSuspendre(Utilisateur $auteur, Utilisateur $compte): bool
     {

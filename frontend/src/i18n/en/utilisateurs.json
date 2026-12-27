@@ -9,6 +9,7 @@
     "direction": "Department",
     "email": "Email address",
     "email_aide": "It is used to sign in.",
+    "email_fixe": "This account has already been used: only a super-administrator can change its address.",
     "etat": "Status",
     "langue": "Language",
     "langue_aide": "Language of emails and of the interface; the person can change it.",

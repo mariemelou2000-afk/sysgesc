@@ -32,6 +32,10 @@ commande:
 connexion:
     refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
 courriel:
+    adresse_changee:
+        explication: "An administrator has replaced the email address of your account on the secondary schools platform (MINESEC). This address can no longer be used to sign in."
+        objet: "The address of your account has been changed"
+        reagir: "If you were not expecting this change, contact the administrator of your department or a super-administrator without delay."
     invitation:
         bouton: "Choose my password"
         duree: "This link is valid for %nombre% days and can be used only once."

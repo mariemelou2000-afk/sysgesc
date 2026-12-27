@@ -19,6 +19,7 @@ export const CHAMPS_IDENTITE = ['nom', 'prenom', 'email', 'telephone', 'langue']
 
 export function Identite({ compte, erreur }: Proprietes) {
   const { t } = useTranslation('utilisateurs');
+  const adresseFixe = compte?.droits.changer_adresse === false;
   return (
     <>
       <Champ
@@ -40,10 +41,11 @@ export function Identite({ compte, erreur }: Proprietes) {
       />
       <Champ
         libelle={t('champ.email')}
-        aide={t('champ.email_aide')}
+        aide={t(adresseFixe ? 'champ.email_fixe' : 'champ.email_aide')}
         name="email"
         type="email"
         defaultValue={compte?.email}
+        readOnly={adresseFixe}
         maxLength={180}
         autoComplete="off"
         required

@@ -42,7 +42,7 @@ export interface Compte {
   cree_le: string;
   derniere_connexion_le: string | null;
   /** Ce que l'utilisateur connecté peut faire sur ce compte. */
-  droits: { modifier: boolean; suspendre: boolean; retablir: boolean };
+  droits: { modifier: boolean; changer_adresse: boolean; suspendre: boolean; retablir: boolean };
 }
 
 export interface Envoi extends Compte {

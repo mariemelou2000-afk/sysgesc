@@ -39,7 +39,7 @@ const compte = {
   ],
   etat: 'ACTIF', motif_suspension: null, cree_par: 'admin@minesec.test',
   cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: null,
-  droits: { modifier: true, suspendre: true, retablir: true },
+  droits: { modifier: true, changer_adresse: true, suspendre: true, retablir: true },
 };
 
 function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
@@ -157,7 +157,7 @@ test('un courriel qui ne part pas est signalé', async () => {
 
 test('son propre compte : aucune action sur l’accès, rôle fixe', async () => {
   serveur({
-    [`GET ${API}/1`]: [200, { ...compte, id: 1, email: 'admin@minesec.test', role: 'SUPER_ADMIN', perimetres: [], droits: { modifier: true, suspendre: false, retablir: false } }],
+    [`GET ${API}/1`]: [200, { ...compte, id: 1, email: 'admin@minesec.test', role: 'SUPER_ADMIN', perimetres: [], droits: { modifier: true, changer_adresse: true, suspendre: false, retablir: false } }],
   });
   ouvrir('/utilisateurs/1');
   const role = await screen.findByLabelText('Rôle');
@@ -194,11 +194,22 @@ test('le périmètre proposé tient dans celui de l’utilisateur connecté', as
 
 test('un compte créé puis élargi par un autre : lecture seule, mais il se suspend', async () => {
   serveur({
-    [`GET ${API}/7`]: [200, { ...compte, droits: { modifier: false, suspendre: true, retablir: false } }],
+    [`GET ${API}/7`]: [200, { ...compte, droits: { modifier: false, changer_adresse: true, suspendre: true, retablir: false } }],
   });
   ouvrir('/utilisateurs/7');
   await screen.findByText('Vous ne pouvez pas modifier ce compte.');
   expect(screen.getByLabelText('Nom')).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Suspendre le compte' })).toBeEnabled();
+});
+
+test('compte déjà utilisé : un délégué voit l’adresse sans pouvoir la changer', async () => {
+  serveur({
+    [`GET ${API}/7`]: [200, { ...compte, droits: { ...compte.droits, changer_adresse: false } }],
+  });
+  ouvrir('/utilisateurs/7');
+  const adresse = await screen.findByLabelText('Adresse électronique');
+  expect(adresse).toHaveAttribute('readonly');
+  expect(adresse).toHaveAccessibleDescription(/seul un super-administrateur/);
+  expect(screen.getByLabelText('Nom')).toBeEnabled();
 });

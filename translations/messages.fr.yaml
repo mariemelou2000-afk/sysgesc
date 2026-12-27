@@ -32,6 +32,10 @@ commande:
 connexion:
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:
+    adresse_changee:
+        explication: "Un administrateur a remplacé l'adresse électronique de votre compte sur la plateforme des établissements d'enseignement secondaire (MINESEC). Cette adresse-ci ne permet plus de se connecter."
+        objet: "L'adresse de votre compte a été changée"
+        reagir: "Si vous n'attendiez pas ce changement, prévenez sans attendre l'administrateur de votre direction ou un super-administrateur."
     invitation:
         bouton: "Choisir mon mot de passe"
         duree: "Ce lien est valable %nombre% jours et ne sert qu'une fois."

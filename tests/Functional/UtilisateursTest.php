@@ -133,7 +133,7 @@ final class UtilisateursTest extends ApiTestCase
         yield 'super-administrateur' => [['role' => 'SUPER_ADMIN'], 'role', 'utilisateur.role_refuse'];
         yield 'compte établissement' => [['role' => 'ETABLISSEMENT'], 'role', 'utilisateur.role_refuse'];
         yield 'rôle inconnu' => [['role' => 'CHEF'], 'role', 'utilisateur.role_refuse'];
-        yield 'adresse prise' => [['email' => 'AGENT@minesec.test'], 'email', 'utilisateur.email_pris'];
+        yield 'adresse prise' => [['email' => 'AGENT@minesec.test'], 'email', 'utilisateur.email_refuse'];
         yield 'adresse invalide' => [['email' => 'nouveau'], 'email', 'email.invalide'];
         yield 'nom vide' => [['nom' => ' '], 'nom', 'referentiel.requis'];
         yield 'téléphone' => [['telephone' => 'abc'], 'telephone', 'utilisateur.telephone'];
@@ -175,6 +175,30 @@ final class UtilisateursTest extends ApiTestCase
         $this->envoyer('PUT', self::ADRESSE."/$id", $this->saisie(['email' => 'autre@minesec.test']));
         self::assertResponseIsSuccessful();
         self::assertSame(0, $this->em()->getRepository(DemandeReinitialisation::class)->count());
+    }
+
+    public function testLAncienneAdresseEstPrevenue(): void
+    {
+        $this->administrer();
+        $compte = $this->delimiter($this->creerUtilisateur('cadre@minesec.test'), 'DESG');
+        $compte->enregistrerConnexion(new \DateTimeImmutable());
+        $this->em()->flush();
+        $adresse = self::ADRESSE.'/'.$compte->getId();
+
+        $this->envoyer('PUT', $adresse, $this->saisie(['email' => 'CADRE@minesec.test', 'langue' => 'en']));
+        self::assertResponseIsSuccessful();
+        self::assertEmailCount(0);
+
+        $this->envoyer('PUT', $adresse, $this->saisie(['email' => 'autre@minesec.test', 'langue' => 'en']));
+        self::assertResponseIsSuccessful();
+        self::assertEmailCount(1);
+        $courriel = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $courriel);
+        self::assertEmailAddressContains($courriel, 'To', 'cadre@minesec.test');
+        self::assertEmailSubjectContains($courriel, 'The address of your account has been changed');
+        self::assertEmailTextBodyContains($courriel, 'can no longer be used to sign in');
+        self::assertEmailTextBodyNotContains($courriel, 'autre@minesec.test');
+        self::assertEmailHtmlBodyNotContains($courriel, 'autre@minesec.test');
     }
 
     public function testUnSuperAdministrateurNEstNiRetrogradeNiDelimite(): void
