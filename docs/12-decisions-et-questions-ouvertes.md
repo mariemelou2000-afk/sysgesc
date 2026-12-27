@@ -118,6 +118,7 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 27/12/2026 | La table `notification` (`04` §5) reçoit une colonne `affichee` : faux si le destinataire ne veut que le courriel. | La ligne reste nécessaire pour suivre l'envoi et ses reprises | Demandeur |
 | 27/12/2026 | Les notifications ne sont pas inscrites dans le journal d'audit ; les préférences le sont. | L'action annoncée y est déjà (RG-90) | Demandeur |
 | 27/12/2026 | Délégation des référentiels (US-025) : elle vaut pour toute la direction, même si le périmètre du compte est limité à un secteur ou à une branche. | Les niveaux, options et spécialités sont communs aux secteurs et aux branches | Demandeur |
+| 27/12/2026 | Délégation (US-022) : l'adresse d'un compte déjà utilisé (au moins une connexion) ne se change que par un super-administrateur ; l'ancienne adresse est prévenue par courriel à chaque changement. Une adresse déjà prise est refusée par un message neutre. | Changer l'adresse puis réinitialiser le mot de passe permettait d'agir au nom d'un autre compte ; ne pas révéler l'existence d'un compte hors périmètre | Demandeur |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.
