@@ -60,7 +60,14 @@
     "fermer": "Close",
     "titre": "Filters"
   },
+  "pagination": {
+    "position": "Page {{page}} of {{pages}}",
+    "precedente": "Previous page",
+    "suivante": "Next page",
+    "titre": "Pages"
+  },
   "navigation": {
+    "comptes": "Accounts",
     "administration": "Administration",
     "accueil": "Home",
     "contenu": "Skip to content",

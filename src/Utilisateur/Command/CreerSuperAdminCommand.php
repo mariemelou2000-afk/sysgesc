@@ -76,6 +76,16 @@ final class CreerSuperAdminCommand extends Command
             return $this->refuser($io, $erreur);
         }
 
+        $nom = $io->ask($this->traducteur->trans('commande.super_admin.nom'));
+        $nom = trim(\is_string($nom) ? $nom : '');
+        $erreur = $this->premiereErreur($nom, new Assert\Sequentially([
+            new Assert\NotBlank(message: 'referentiel.requis'),
+            new Assert\Length(max: 100, maxMessage: 'referentiel.trop_long'),
+        ]));
+        if (null !== $erreur) {
+            return $this->refuser($io, $erreur);
+        }
+
         $motDePasse = $this->demanderSecret($io, $input, 'commande.super_admin.mot_de_passe');
         $erreur = $this->premiereErreur($motDePasse, new MotDePasseFort());
         if (null !== $erreur) {
@@ -85,7 +95,7 @@ final class CreerSuperAdminCommand extends Command
             return $this->refuser($io, $this->traducteur->trans('commande.super_admin.differents'));
         }
 
-        $utilisateur = new Utilisateur($email, Role::SuperAdmin, $langue);
+        $utilisateur = new Utilisateur($email, $nom, Role::SuperAdmin, $langue);
         $utilisateur->definirMotDePasse($this->hacheur->hashPassword($utilisateur, $motDePasse));
         $this->em->persist($utilisateur);
         $this->em->flush();

@@ -30,6 +30,7 @@ use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\TypeExtension;
 use App\Referentiel\Entity\TypeLocal;
 use App\Referentiel\Entity\TypePiece;
+use App\Referentiel\Entity\UniteOrganisationnelle;
 use App\Referentiel\Entity\Zone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -52,6 +53,7 @@ final readonly class Catalogue
         'etablissement' => [Ordre::class, ModeFonctionnement::class, Regime::class, StatutEtablissement::class, RaisonNonFonctionnel::class],
         'dossier' => [TypeActe::class, TypeExtension::class, TypePiece::class],
         'profil' => [CategorieMedia::class, TypeLocal::class, Commodite::class, ListeDiverse::class],
+        'organisation' => [UniteOrganisationnelle::class],
     ];
     private const array PORTEES = [
         Departement::class => ['region'],
@@ -60,6 +62,7 @@ final readonly class Catalogue
         Niveau::class => ['familleNiveau', 'sousSysteme'],
         OptionNiveau::class => ['niveau', 'familleNiveau'],
         ListeDiverse::class => ['liste'],
+        UniteOrganisationnelle::class => ['direction', 'parent'],
     ];
 
     public function __construct(private EntityManagerInterface $em)

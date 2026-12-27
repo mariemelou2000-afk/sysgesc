@@ -9,6 +9,7 @@ enum MotifRefus: string
 {
     case CompteInconnu = 'COMPTE_INCONNU';
     case CompteDesactive = 'COMPTE_DESACTIVE';
+    case CompteSuspendu = 'COMPTE_SUSPENDU';
     case CompteVerrouille = 'COMPTE_VERROUILLE';
     case MotDePasseFaux = 'MOT_DE_PASSE_FAUX';
 }

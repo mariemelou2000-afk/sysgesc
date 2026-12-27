@@ -5,6 +5,7 @@ import { ecrire } from '../api/client';
 import { CaseACocher, Champ as ChampSaisie, ChampChoix } from '../composants/Champ';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
+import { Pagination } from '../composants/Pagination';
 import { Tableau, type Colonne } from '../composants/Tableau';
 import { TiroirFiltres } from '../composants/TiroirFiltres';
 import { CLE_REFERENTIELS, RACINE, usePageListe, type Champ, type Element, type PageListe } from './api';
@@ -77,7 +78,6 @@ function Contenu({ donnees }: { donnees: PageListe }) {
     const nouveaux = new URLSearchParams(parametres);
     nouveaux.set(PAGE, String(numero));
     setParametres(nouveaux);
-    window.scrollTo(0, 0);
   }
 
   const colonnes: Colonne<Element>[] = [
@@ -194,29 +194,7 @@ function Contenu({ donnees }: { donnees: PageListe }) {
         cleLigne={({ id }) => id}
         vide={t('liste.vide')}
       />
-      {pages > 1 && (
-        <nav className="pagination" aria-label={t('liste.pages')}>
-          <button
-            type="button"
-            disabled={page === 1}
-            onClick={() => {
-              allerPage(page - 1);
-            }}
-          >
-            {t('liste.precedente')}
-          </button>
-          <span>{t('liste.page', { page, pages })}</span>
-          <button
-            type="button"
-            disabled={page === pages}
-            onClick={() => {
-              allerPage(page + 1);
-            }}
-          >
-            {t('liste.suivante')}
-          </button>
-        </nav>
-      )}
+      <Pagination page={page} pages={pages} onAller={allerPage} />
     </>
   );
 }

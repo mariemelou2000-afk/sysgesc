@@ -28,7 +28,7 @@ final readonly class VerificateurIdentifiants
     }
 
     /**
-     * Null si l'adresse est inconnue, le mot de passe faux, le compte verrouillé ou désactivé.
+     * Null si l'adresse est inconnue, le mot de passe faux, le compte verrouillé, suspendu ou désactivé.
      * L'appelant ne peut pas distinguer ces cas, et leur durée de traitement est comparable.
      */
     public function verifier(string $email, #[\SensitiveParameter] string $motDePasse): ?Utilisateur
@@ -48,6 +48,7 @@ final readonly class VerificateurIdentifiants
             $maintenant = \DateTimeImmutable::createFromInterface($this->horloge->now());
             $motif = match (true) {
                 !$utilisateur->estActif() => MotifRefus::CompteDesactive,
+                $utilisateur->estSuspendu() => MotifRefus::CompteSuspendu,
                 $utilisateur->estVerrouille($maintenant) => MotifRefus::CompteVerrouille,
                 !$valide => MotifRefus::MotDePasseFaux,
                 default => null,

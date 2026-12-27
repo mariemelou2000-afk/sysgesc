@@ -22,6 +22,11 @@ export function Coque() {
   // Confort seulement : le serveur refuse l'administration aux autres rôles.
   if (role === 'SUPER_ADMIN') {
     entrees.push({
+      adresse: '/utilisateurs',
+      libelle: t('navigation.comptes'),
+      icone: <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7" />,
+    });
+    entrees.push({
       adresse: '/administration',
       libelle: t('navigation.administration'),
       icone: <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M10 14v6" />,

@@ -16,12 +16,8 @@
     "haut": "Move up: {{nom}}",
     "libelle": "Label",
     "ordre": "Order",
-    "page": "Page {{page}} of {{pages}}",
-    "pages": "Pages",
-    "precedente": "Previous page",
     "resultats": "Items: {{nombre}}",
     "retour": "All lists",
-    "suivante": "Next page",
     "vide": "No matching item."
   },
   "filtre": {

@@ -28,15 +28,28 @@ commande:
         existe: 'An account already exists for %email%.'
         interactif: 'This command asks for the password: run it in an interactive terminal.'
         mot_de_passe: 'Password (your typing stays hidden)'
+        nom: "Person's surname"
 connexion:
     refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
 courriel:
+    invitation:
+        bouton: "Choose my password"
+        duree: "This link is valid for %nombre% days and can be used only once."
+        explication: "An account has been opened for you on the secondary schools platform (MINESEC). Your login is this email address."
+        ignorer: "If you were not expecting this message, ignore it."
+        objet: "Your account on the MINESEC platform"
     reinitialisation:
         bouton: 'Choose a new password'
-        duree: 'This link is valid for %minutes% minutes and can only be used once.'
+        duree: 'This link is valid for %nombre% minutes and can only be used once.'
         explication: 'A password reset was requested on the secondary education schools platform (MINESEC).'
         ignorer: 'If you did not request this, ignore this message: your password remains unchanged.'
         objet: 'Reset your password'
+    reinitialisation_admin:
+        bouton: "Choose a new password"
+        duree: "This link is valid for %nombre% days and can be used only once."
+        explication: "An administrator has reset your account on the secondary schools platform (MINESEC). Your former password no longer works."
+        ignorer: "If in doubt, contact the administrator of your department."
+        objet: "Your account has been reset"
     salutation: 'Hello,'
 erreur:
     acces_refuse: 'You are not allowed to perform this action.'
@@ -83,10 +96,12 @@ referentiel:
         niveau: "Level"
         obligatoire_immatriculation: "Required for registration"
         obligatoire_validation: "Required for approval"
+        parent: "Parent unit"
         raison_requise: "Reason required"
         region: "Region"
         secteur: "Sector"
         selectionnable_creation: "Offered on creation"
+        sigle: "Acronym"
         sous_systeme: "Sub-system"
         type_enseignement: "Type of education"
         type_valeur: "Answer type"
@@ -123,6 +138,7 @@ referentiel:
         enseignement: "Education"
         etablissement: "School"
         geographie: "Geography"
+        organisation: "Organisation"
         profil: "Profile"
     liste:
         arrondissement: "Subdivisions"
@@ -150,4 +166,8 @@ referentiel:
         type_extension: "Types of extension"
         type_local: "Room types"
         type_piece: "Document types"
+        unite_organisationnelle: "Organisational units"
         zone: "Areas"
+utilisateur:
+    etat_incompatible: "This action does not match the current state of the account: reload the page."
+    soi_meme: "You cannot do this to your own account."

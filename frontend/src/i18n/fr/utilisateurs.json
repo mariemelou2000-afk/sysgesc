@@ -1,0 +1,110 @@
+{
+  "titre": "Comptes",
+  "chargement": "Chargement…",
+  "choisir": "Choisir",
+  "aucune": "Aucune",
+  "champ": {
+    "autorisations": "Autorisations particulières",
+    "branche": "Branche",
+    "direction": "Direction",
+    "email": "Adresse électronique",
+    "email_aide": "Elle sert d'identifiant de connexion.",
+    "etat": "État",
+    "langue": "Langue",
+    "langue_aide": "Langue des courriels et de l'interface ; la personne peut la changer.",
+    "nom": "Nom",
+    "perimetre": "Périmètre",
+    "peut_deleguer": "Peut créer des comptes de rang inférieur",
+    "peut_gerer_referentiels": "Peut gérer les listes confiées à sa direction",
+    "prenom": "Prénom",
+    "role": "Rôle",
+    "secteur": "Secteur",
+    "telephone": "Téléphone",
+    "unite": "Unité (sous-direction ou service)"
+  },
+  "langue": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "role": {
+    "SUPER_ADMIN": "Super-administrateur",
+    "DIRECTEUR": "Directeur",
+    "RESPONSABLE": "Responsable",
+    "AGENT": "Agent",
+    "CONSULTATION": "Consultation",
+    "ETABLISSEMENT": "Établissement"
+  },
+  "role_aide": {
+    "SUPER_ADMIN": "Accès à tout. Ce rôle s'attribue par une commande sur le serveur.",
+    "DIRECTEUR": "Agit sur sa direction, valide les dossiers et crée des comptes.",
+    "RESPONSABLE": "Chef de service ou sous-directeur : modifie et valide dans son périmètre.",
+    "AGENT": "Cadre : crée et modifie les dossiers, sans valider l'immatriculation.",
+    "CONSULTATION": "Consulte sans rien modifier.",
+    "ETABLISSEMENT": "Compte d'un établissement, créé par lui-même."
+  },
+  "secteur": {
+    "PUBLIC": "Public",
+    "PRIVE": "Privé"
+  },
+  "etat": {
+    "ACTIF": "Actif",
+    "SUSPENDU": "Suspendu",
+    "DESACTIVE": "Désactivé",
+    "jamais_connecte": "Jamais connecté"
+  },
+  "liste": {
+    "ajouter": "Ajouter un compte",
+    "recherche": "Nom ou adresse",
+    "resultats": "Comptes : {{nombre}}",
+    "tous": "Tous",
+    "toutes": "Toutes",
+    "vide": "Aucun compte ne correspond."
+  },
+  "perimetre": {
+    "aide": "Le périmètre fixe les établissements que la personne peut voir et modifier. Ajoutez une ligne par direction ou par secteur.",
+    "ajouter": "Ajouter un périmètre",
+    "deux_secteurs": "Public et privé",
+    "global": "Toutes les directions, en consultation",
+    "ligne": "Périmètre {{rang}}",
+    "retirer": "Retirer le périmètre {{rang}}",
+    "tout": "Tout"
+  },
+  "etape": {
+    "identite": "Identité",
+    "droits": "Rôle et périmètre"
+  },
+  "nouveau": {
+    "creer": "Créer et inviter",
+    "erreur_identite": "Étape précédente, {{champ}} : {{message}}",
+    "explication": "La personne recevra un courriel pour choisir elle-même son mot de passe.",
+    "titre": "Nouveau compte"
+  },
+  "fiche": {
+    "connexion": "Dernière connexion le {{date}}.",
+    "console": "la commande du serveur",
+    "creation": "Compte créé le {{date}} par {{auteur}}.",
+    "enregistrer": "Enregistrer",
+    "motif": "Motif de la suspension : {{motif}}",
+    "retour": "Retour aux comptes"
+  },
+  "message": {
+    "enregistre": "Modifications enregistrées.",
+    "invitation_echouee": "Le courriel n'a pas pu partir. Utilisez « Réinitialiser le mot de passe » pour envoyer un nouveau lien.",
+    "invite": "Un courriel a été envoyé avec un lien pour choisir le mot de passe."
+  },
+  "acces": {
+    "confirmer": "Confirmer",
+    "desactiver": "Désactiver le compte",
+    "desactiver_aide": "La personne ne pourra plus se connecter. Le compte reste dans l'historique et peut être réactivé.",
+    "lever": "Lever la suspension",
+    "lever_aide": "La personne pourra de nouveau se connecter avec son mot de passe.",
+    "motif": "Motif",
+    "reactiver": "Réactiver le compte",
+    "reactiver_aide": "La personne pourra de nouveau se connecter avec son mot de passe.",
+    "reinitialiser": "Réinitialiser le mot de passe",
+    "reinitialiser_aide": "Le mot de passe actuel cesse de fonctionner et un lien est envoyé à {{email}}.",
+    "suspendre": "Suspendre le compte",
+    "suspendre_aide": "La personne est déconnectée aussitôt et ne peut plus se connecter jusqu'à la levée de la suspension.",
+    "titre": "Accès au compte"
+  }
+}

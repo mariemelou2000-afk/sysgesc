@@ -68,6 +68,25 @@ const administration: RouteObject = {
   ],
 };
 
+const comptes: RouteObject[] = [
+  {
+    path: '/utilisateurs',
+    lazy: async () => ({ Component: (await import('../utilisateurs/Utilisateurs')).Utilisateurs }),
+  },
+  {
+    path: '/utilisateurs/nouveau',
+    lazy: async () => ({
+      Component: (await import('../utilisateurs/NouvelUtilisateur')).NouvelUtilisateur,
+    }),
+  },
+  {
+    path: '/utilisateurs/:id',
+    lazy: async () => ({
+      Component: (await import('../utilisateurs/FicheUtilisateur')).FicheUtilisateur,
+    }),
+  },
+];
+
 export const routes: RouteObject[] = [
   {
     element: <Coque />,
@@ -77,6 +96,7 @@ export const routes: RouteObject[] = [
       { path: '/mot-de-passe/oublie', element: <MotDePasseOublie /> },
       { path: '/mot-de-passe/reinitialiser', element: <ReinitialiserMotDePasse /> },
       administration,
+      ...comptes,
       ...demonstration,
       { path: '*', element: <Accueil /> },
     ],

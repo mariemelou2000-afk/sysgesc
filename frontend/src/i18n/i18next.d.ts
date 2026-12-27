@@ -2,6 +2,7 @@ import 'i18next';
 import type administration from './fr/administration.json';
 import type commun from './fr/commun.json';
 import type demonstration from './fr/demonstration.json';
+import type utilisateurs from './fr/utilisateurs.json';
 
 // Une clé absente du catalogue français est une erreur de compilation.
 declare module 'i18next' {
@@ -11,6 +12,7 @@ declare module 'i18next' {
       administration: typeof administration;
       commun: typeof commun;
       demonstration: typeof demonstration;
+      utilisateurs: typeof utilisateurs;
     };
   }
 }

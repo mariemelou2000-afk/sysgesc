@@ -5,6 +5,8 @@ parameters:
     app.connexion.durees_verrouillage: [5, 15, 60]
     # Secondes sans activité avant déconnexion.
     app.session.inactivite_maximale: 7200
+    # Secondes de validité du lien d'invitation (premier mot de passe).
+    app.invitation.validite: 604800
     app.administration.lignes_par_page: 25
 
 services:

@@ -1,0 +1,110 @@
+{
+  "titre": "Accounts",
+  "chargement": "Loading…",
+  "choisir": "Choose",
+  "aucune": "None",
+  "champ": {
+    "autorisations": "Special authorisations",
+    "branche": "Branch",
+    "direction": "Department",
+    "email": "Email address",
+    "email_aide": "It is used to sign in.",
+    "etat": "Status",
+    "langue": "Language",
+    "langue_aide": "Language of emails and of the interface; the person can change it.",
+    "nom": "Surname",
+    "perimetre": "Scope",
+    "peut_deleguer": "May create accounts of a lower rank",
+    "peut_gerer_referentiels": "May manage the lists entrusted to their department",
+    "prenom": "First name",
+    "role": "Role",
+    "secteur": "Sector",
+    "telephone": "Phone",
+    "unite": "Unit (sub-department or service)"
+  },
+  "langue": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "role": {
+    "SUPER_ADMIN": "Super administrator",
+    "DIRECTEUR": "Director",
+    "RESPONSABLE": "Head of unit",
+    "AGENT": "Officer",
+    "CONSULTATION": "Read-only",
+    "ETABLISSEMENT": "School"
+  },
+  "role_aide": {
+    "SUPER_ADMIN": "Access to everything. This role is granted by a command on the server.",
+    "DIRECTEUR": "Acts on their department, approves files and creates accounts.",
+    "RESPONSABLE": "Head of service or sub-director: edits and approves within their scope.",
+    "AGENT": "Officer: creates and edits files, without approving registration.",
+    "CONSULTATION": "Views without changing anything.",
+    "ETABLISSEMENT": "Account of a school, created by the school itself."
+  },
+  "secteur": {
+    "PUBLIC": "Public",
+    "PRIVE": "Private"
+  },
+  "etat": {
+    "ACTIF": "Active",
+    "SUSPENDU": "Suspended",
+    "DESACTIVE": "Deactivated",
+    "jamais_connecte": "Never signed in"
+  },
+  "liste": {
+    "ajouter": "Add an account",
+    "recherche": "Name or address",
+    "resultats": "Accounts: {{nombre}}",
+    "tous": "All",
+    "toutes": "All",
+    "vide": "No matching account."
+  },
+  "perimetre": {
+    "aide": "The scope sets which schools the person can view and edit. Add one line per department or sector.",
+    "ajouter": "Add a scope",
+    "deux_secteurs": "Public and private",
+    "global": "All departments, read-only",
+    "ligne": "Scope {{rang}}",
+    "retirer": "Remove scope {{rang}}",
+    "tout": "Everything"
+  },
+  "etape": {
+    "identite": "Identity",
+    "droits": "Role and scope"
+  },
+  "nouveau": {
+    "creer": "Create and invite",
+    "erreur_identite": "Previous step, {{champ}}: {{message}}",
+    "explication": "The person will receive an email to choose their own password.",
+    "titre": "New account"
+  },
+  "fiche": {
+    "connexion": "Last sign-in on {{date}}.",
+    "console": "the server command",
+    "creation": "Account created on {{date}} by {{auteur}}.",
+    "enregistrer": "Save",
+    "motif": "Reason for the suspension: {{motif}}",
+    "retour": "Back to accounts"
+  },
+  "message": {
+    "enregistre": "Changes saved.",
+    "invitation_echouee": "The email could not be sent. Use “Reset the password” to send a new link.",
+    "invite": "An email has been sent with a link to choose the password."
+  },
+  "acces": {
+    "confirmer": "Confirm",
+    "desactiver": "Deactivate the account",
+    "desactiver_aide": "The person will no longer be able to sign in. The account stays in the history and can be reactivated.",
+    "lever": "Lift the suspension",
+    "lever_aide": "The person will be able to sign in again with their password.",
+    "motif": "Reason",
+    "reactiver": "Reactivate the account",
+    "reactiver_aide": "The person will be able to sign in again with their password.",
+    "reinitialiser": "Reset the password",
+    "reinitialiser_aide": "The current password stops working and a link is sent to {{email}}.",
+    "suspendre": "Suspend the account",
+    "suspendre_aide": "The person is signed out at once and cannot sign in until the suspension is lifted.",
+    "titre": "Account access"
+  }
+}

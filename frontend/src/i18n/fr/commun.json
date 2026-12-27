@@ -60,7 +60,14 @@
     "fermer": "Fermer",
     "titre": "Filtres"
   },
+  "pagination": {
+    "position": "Page {{page}} sur {{pages}}",
+    "precedente": "Page précédente",
+    "suivante": "Page suivante",
+    "titre": "Pages"
+  },
   "navigation": {
+    "comptes": "Comptes",
     "administration": "Administration",
     "accueil": "Accueil",
     "contenu": "Aller au contenu",

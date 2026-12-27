@@ -16,11 +16,12 @@ final class CreerSuperAdminTest extends ApiTestCase
 {
     public function testLeCompteCreePeutAdministrer(): void
     {
-        $commande = $this->lancer([' Admin@MINESEC.test ', self::MOT_DE_PASSE, self::MOT_DE_PASSE], ['--langue' => 'en']);
+        $commande = $this->lancer([' Admin@MINESEC.test ', 'Atangana', self::MOT_DE_PASSE, self::MOT_DE_PASSE], ['--langue' => 'en']);
         self::assertSame(0, $commande->getStatusCode(), $commande->getDisplay());
 
         $compte = $this->relire('admin@minesec.test');
         self::assertTrue($compte->estActif());
+        self::assertSame('Atangana', $compte->getNom());
         self::assertSame(Role::SuperAdmin, $compte->getRole());
         self::assertSame(Langue::Anglais, $compte->getLangue());
         self::assertNotSame(self::MOT_DE_PASSE, $compte->getPassword());
@@ -38,7 +39,7 @@ final class CreerSuperAdminTest extends ApiTestCase
     public function testUnDoublonEstRefuse(): void
     {
         $this->creerUtilisateur();
-        $commande = $this->lancer(['AGENT@minesec.test', self::MOT_DE_PASSE, self::MOT_DE_PASSE]);
+        $commande = $this->lancer(['AGENT@minesec.test', 'Atangana', self::MOT_DE_PASSE, self::MOT_DE_PASSE]);
 
         self::assertSame(1, $commande->getStatusCode());
         self::assertStringContainsString('existe déjà', $commande->getDisplay());
@@ -60,9 +61,10 @@ final class CreerSuperAdminTest extends ApiTestCase
     public static function saisiesRefusees(): iterable
     {
         yield 'adresse invalide' => [['admin'], "n'est pas valide"];
-        yield 'mot de passe court' => [['admin@minesec.test', 'court'], 'au moins 12 caractères'];
-        yield 'mot de passe faible' => [['admin@minesec.test', 'aaaaaaaaaaaaaa'], 'trop facile à deviner'];
-        yield 'confirmation différente' => [['admin@minesec.test', self::MOT_DE_PASSE, 'autre'], 'sont différents'];
+        yield 'nom absent' => [['admin@minesec.test', ' '], 'Renseignez ce champ'];
+        yield 'mot de passe court' => [['admin@minesec.test', 'Atangana', 'court'], 'au moins 12 caractères'];
+        yield 'mot de passe faible' => [['admin@minesec.test', 'Atangana', 'aaaaaaaaaaaaaa'], 'trop facile à deviner'];
+        yield 'confirmation différente' => [['admin@minesec.test', 'Atangana', self::MOT_DE_PASSE, 'autre'], 'sont différents'];
     }
 
     public function testRefuseSansSaisiePossible(): void

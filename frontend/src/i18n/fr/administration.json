@@ -16,12 +16,8 @@
     "haut": "Monter : {{nom}}",
     "libelle": "Libellé",
     "ordre": "Ordre",
-    "page": "Page {{page}} sur {{pages}}",
-    "pages": "Pages",
-    "precedente": "Page précédente",
     "resultats": "Éléments : {{nombre}}",
     "retour": "Toutes les listes",
-    "suivante": "Page suivante",
     "vide": "Aucun élément ne correspond."
   },
   "filtre": {

@@ -24,6 +24,7 @@ use App\Referentiel\Entity\Specialite;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\TypeExtension;
+use App\Referentiel\Entity\UniteOrganisationnelle;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -63,6 +64,9 @@ final class ChargerReferentielsTest extends KernelTestCase
         // Aucune ligne perdue, dans aucun fichier.
         foreach ($this->em->getMetadataFactory()->getAllMetadata() as $meta) {
             if (is_subclass_of($meta->getName(), Referentiel::class)) {
+                if (UniteOrganisationnelle::class === $meta->getName()) {
+                    continue; // Livrée vide : libellés officiels attendus (docs/12, question C3).
+                }
                 $elements = $this->em->getRepository($meta->getName())->findAll();
                 self::assertNotEmpty($elements, $meta->getName());
                 self::assertSame([], array_filter($elements, static fn (Referentiel $e): bool => !$e->estInitial()));

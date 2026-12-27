@@ -1,0 +1,265 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Utilisateur;
+
+use App\Commun\Erreur\ErreurMetier;
+use App\Referentiel\Entity\Branche;
+use App\Referentiel\Entity\Direction;
+use App\Referentiel\Entity\Referentiel;
+use App\Referentiel\Entity\UniteOrganisationnelle;
+use App\Referentiel\Secteur;
+use App\Utilisateur\Dto\SaisieUtilisateur;
+use App\Utilisateur\Entity\PerimetreUtilisateur;
+use App\Utilisateur\Entity\Utilisateur;
+use App\Utilisateur\Repository\UtilisateurRepository;
+use App\Utilisateur\Securite\Invitation;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Validator\ConstraintViolation;
+use Symfony\Component\Validator\ConstraintViolationList;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/** Création, modification et suspension des comptes (US-020). */
+final readonly class GestionUtilisateurs
+{
+    /**
+     * Rôles attribuables à l'écran. SUPER_ADMIN : commande console seulement (docs/03 §6).
+     * ETABLISSEMENT : inscription par l'établissement lui-même (RG-120).
+     */
+    public const array ROLES = [Role::Directeur, Role::Responsable, Role::Agent, Role::Consultation];
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private UtilisateurRepository $utilisateurs,
+        private Invitation $invitation,
+        private TranslatorInterface $traducteur,
+    ) {
+    }
+
+    public function creer(SaisieUtilisateur $saisie, Utilisateur $auteur): Utilisateur
+    {
+        $refus = new ConstraintViolationList();
+        $role = Role::tryFrom($saisie->role);
+        if (!\in_array($role, self::ROLES, true)) {
+            $this->refuser($refus, 'role', 'utilisateur.role_refuse');
+            throw new ValidationFailedException($saisie, $refus);
+        }
+
+        $compte = new Utilisateur($saisie->email, trim($saisie->nom), $role, $saisie->langue);
+        $compte->setCreePar($auteur);
+        $this->invitation->bloquerMotDePasse($compte);
+        $this->remplir($compte, $saisie, $role, $refus);
+        $this->enregistrer(fn () => $this->em->persist($compte));
+
+        return $compte;
+    }
+
+    public function modifier(Utilisateur $compte, SaisieUtilisateur $saisie): void
+    {
+        $refus = new ConstraintViolationList();
+        $role = Role::tryFrom($saisie->role);
+        if (!\in_array($compte->getRole(), self::ROLES, true)) {
+            if ($role !== $compte->getRole()) {
+                $this->refuser($refus, 'role', 'utilisateur.role_fixe');
+            }
+            $role = $compte->getRole();
+        } elseif (!\in_array($role, self::ROLES, true)) {
+            $this->refuser($refus, 'role', 'utilisateur.role_refuse');
+            $role = $compte->getRole();
+        }
+
+        $this->enregistrer(function () use ($compte, $saisie, $role, $refus): void {
+            $ancienneAdresse = $compte->getEmail();
+            $this->remplir($compte, $saisie, $role, $refus);
+            if ($ancienneAdresse !== $compte->getEmail()) {
+                $this->invitation->annulerLiens($compte);
+            }
+        });
+    }
+
+    public function suspendre(Utilisateur $compte, string $motif, Utilisateur $auteur): void
+    {
+        $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerEtat($compte->peutSeConnecter());
+        $compte->suspendre(trim($motif));
+        $this->em->flush();
+    }
+
+    public function leverSuspension(Utilisateur $compte, Utilisateur $auteur): void
+    {
+        $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerEtat($compte->estSuspendu());
+        $compte->leverSuspension();
+        $this->em->flush();
+    }
+
+    /** Tient lieu de suppression : les dossiers et le journal d'audit citent les comptes. */
+    public function changerActivation(Utilisateur $compte, bool $actif, Utilisateur $auteur): void
+    {
+        $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerEtat($compte->estActif() !== $actif);
+        $compte->setActif($actif);
+        $this->em->flush();
+    }
+
+    /** Coupe les sessions ouvertes, puis envoie un lien pour choisir un nouveau mot de passe. */
+    public function reinitialiser(Utilisateur $compte, Utilisateur $auteur): bool
+    {
+        $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerEtat($compte->peutSeConnecter());
+        $this->invitation->bloquerMotDePasse($compte);
+        $this->em->flush();
+
+        return $this->invitation->envoyer($compte);
+    }
+
+    /** Contrôle toute la saisie avant de modifier le compte. */
+    private function remplir(Utilisateur $compte, SaisieUtilisateur $saisie, Role $role, ConstraintViolationList $refus): void
+    {
+        $homonyme = $this->utilisateurs->parEmail($saisie->email);
+        if (null !== $homonyme && $homonyme !== $compte) {
+            $this->refuser($refus, 'email', 'utilisateur.email_pris');
+        }
+        if (Role::Responsable !== $role) {
+            foreach (['peut_deleguer' => $saisie->peutDeleguer, 'peut_gerer_referentiels' => $saisie->peutGererReferentiels] as $champ => $accordee) {
+                if ($accordee) {
+                    $this->refuser($refus, $champ, 'utilisateur.autorisation_responsable');
+                }
+            }
+        }
+        $unite = null;
+        if (null !== $saisie->unite) {
+            $unite = $this->choisi(UniteOrganisationnelle::class, $saisie->unite, $compte->getUnite());
+            if (null === $unite) {
+                $this->refuser($refus, 'unite', 'referentiel.valeur_inconnue');
+            }
+        }
+        $lignes = $this->lirePerimetres($compte, $saisie, $role, $refus);
+        if ($refus->count() > 0) {
+            throw new ValidationFailedException($saisie, $refus);
+        }
+
+        $compte->setEmail($saisie->email);
+        $compte->definirIdentite(trim($saisie->nom), $this->vide($saisie->prenom), $this->vide($saisie->telephone));
+        $compte->setLangue($saisie->langue);
+        $compte->definirRole($role, $saisie->peutDeleguer, $saisie->peutGererReferentiels);
+        $compte->setUnite($unite);
+        $compte->definirPerimetres(...$lignes);
+    }
+
+    /** @return list<PerimetreUtilisateur> */
+    private function lirePerimetres(Utilisateur $compte, SaisieUtilisateur $saisie, Role $role, ConstraintViolationList $refus): array
+    {
+        $attendus = \in_array($role, self::ROLES, true);
+        if ($attendus !== ([] !== $saisie->perimetres)) {
+            $this->refuser($refus, 'perimetres', $attendus ? 'utilisateur.perimetre_requis' : 'utilisateur.perimetre_inutile');
+
+            return [];
+        }
+
+        $lignes = [];
+        foreach (array_values($saisie->perimetres) as $rang => $recue) {
+            [$ligne, $champ, $cle] = $this->lireLigne($compte, \is_array($recue) ? $recue : []);
+            if (null !== $ligne && array_any($lignes, static fn (PerimetreUtilisateur $l) => $l->memeEtendue($ligne))) {
+                [$ligne, $champ, $cle] = [null, 'direction', 'utilisateur.perimetre_double'];
+            }
+            if (null === $ligne) {
+                $this->refuser($refus, "perimetres.$rang.$champ", $cle);
+                continue;
+            }
+            $lignes[] = $ligne;
+        }
+
+        return $lignes;
+    }
+
+    /**
+     * @param array<mixed> $recue
+     *
+     * @return array{PerimetreUtilisateur|null, string, string} ligne, ou champ fautif et clé du refus
+     */
+    private function lireLigne(Utilisateur $compte, array $recue): array
+    {
+        [$idDirection, $codeSecteur, $idBranche] = [$recue['direction'] ?? null, $recue['secteur'] ?? null, $recue['branche'] ?? null];
+        if (true === ($recue['global_lecture'] ?? false)) {
+            return null === $idDirection && null === $codeSecteur && null === $idBranche
+                ? [PerimetreUtilisateur::globalLecture($compte), '', '']
+                : [null, 'global_lecture', 'utilisateur.global_seul'];
+        }
+
+        $actuelles = $compte->getPerimetres();
+        $direction = $this->choisi(Direction::class, $idDirection, ...array_map(static fn (PerimetreUtilisateur $l) => $l->getDirection(), $actuelles));
+        if (null === $direction) {
+            return [null, 'direction', 'utilisateur.perimetre_direction'];
+        }
+        $secteur = \is_string($codeSecteur) ? Secteur::tryFrom($codeSecteur) : null;
+        if (null === $secteur && null !== $codeSecteur) {
+            return [null, 'secteur', 'referentiel.valeur_inconnue'];
+        }
+        $branche = null;
+        if (null !== $idBranche) {
+            $branche = $this->choisi(Branche::class, $idBranche, ...array_map(static fn (PerimetreUtilisateur $l) => $l->getBranche(), $actuelles));
+            if ($branche?->typeEnseignement->direction !== $direction) {
+                return [null, 'branche', 'utilisateur.branche_autre_direction'];
+            }
+        }
+
+        return [PerimetreUtilisateur::direction($compte, $direction, $secteur, $branche), '', ''];
+    }
+
+    /**
+     * Élément actif, ou désactivé mais déjà choisi sur ce compte.
+     *
+     * @template T of Referentiel
+     *
+     * @param class-string<T> $classe
+     *
+     * @return T|null
+     */
+    private function choisi(string $classe, mixed $id, ?Referentiel ...$actuels): ?Referentiel
+    {
+        $element = \is_int($id) ? $this->em->find($classe, $id) : null;
+
+        return null !== $element && ($element->estActif() || \in_array($element, $actuels, true)) ? $element : null;
+    }
+
+    private function exigerAutreCompte(Utilisateur $compte, Utilisateur $auteur): void
+    {
+        if ($compte->getId() === $auteur->getId()) {
+            throw new ErreurMetier('utilisateur.soi_meme', statut: 409);
+        }
+    }
+
+    private function exigerEtat(bool $compatible): void
+    {
+        if (!$compatible) {
+            throw new ErreurMetier('utilisateur.etat_incompatible', statut: 409);
+        }
+    }
+
+    /** @param \Closure(): mixed $ecriture */
+    private function enregistrer(\Closure $ecriture): void
+    {
+        try {
+            $this->em->wrapInTransaction($ecriture);
+        } catch (UniqueConstraintViolationException) {
+            // Contrôlé avant l'écriture : un autre administrateur vient de prendre cette adresse.
+            throw new ErreurMetier('erreur.conflit', statut: 409);
+        }
+    }
+
+    private function refuser(ConstraintViolationList $refus, string $champ, string $cle): void
+    {
+        $refus->add(new ConstraintViolation($this->traducteur->trans($cle, [], 'validators'), $cle, [], null, $champ, null));
+    }
+
+    private function vide(?string $texte): ?string
+    {
+        $texte = trim((string) $texte);
+
+        return '' === $texte ? null : $texte;
+    }
+}
