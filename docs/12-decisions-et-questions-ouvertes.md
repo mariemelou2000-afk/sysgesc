@@ -75,10 +75,7 @@
 21. **Inscription des établissements** : les facteurs retenus (matricule, nom, chef en poste, référence d'arrêté d'ouverture, code) sont-ils tous connus des établissements ? Faut-il un facteur supplémentaire (téléphone du chef, par exemple) ?
 22. **Contacts enregistrés** : quelle part des établissements importés a un email ou un téléphone et un chef d'établissement dans le fichier ? (détermine la charge de la demande manuelle)
 23. **Retour au statut ouvert** : réactivation automatique (proposé) ou validation par un agent ?
-24. **Extension datée d'avant l'arrêté de création** : RG-06 n'en parle pas. Aujourd'hui **acceptée** `[À CONFIRMER]`. Faut-il la refuser, ou seulement avertir (arrêtés anciens mal datés) ?
-25. **Sexe et type de personne du fondateur** : valeurs **fixées dans le code** (`F`/`M`, `PHYSIQUE`/`MORALE`), en écart avec `AGENTS.md` §4.1 `[À CONFIRMER]`. Accepter cette exception (le type de personne commande les champs affichés), ou en faire des listes modifiables ?
-26. **Suppression logique d'un établissement** : la colonne `supprime_le` prévue par `04` n'existe pas et aucun écran ne supprime une fiche `[À CONFIRMER]`. Faut-il pouvoir supprimer une fiche sans matricule créée par erreur (doublon) ? Par qui ?
-27. **Étapes du formulaire de création** : l'ordre livré diffère de `07` §3 `[À CONFIRMER]` : identité, actes, localisation, position GPS, contacts (avec l'adresse), profil, fondateur, chefs d'établissement, pièces ; le récapitulatif vient au jalon 4. Garder cet ordre (étapes plus courtes sur téléphone) et corriger `07`, ou revenir à `07` ?
+26. **Suppression d'une fiche créée par erreur** : principe décidé (section E, 27/12/2026). Reste à dire **qui en a le droit** (agent, responsable, directeur ?) `[À CONFIRMER]`, si possible avant le jalon 4. D'ici là, aucun écran ne supprime une fiche.
 16. **Statut de la demande déposée par un établissement** (téléprocédure à terme ?) : hors module 1, à prévoir pour plus tard.
 
 ## D. Écarts de transcription déjà identifiés
@@ -142,6 +139,10 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 27/12/2026 | Le compte établissement n'a pas accès à la **liste** des établissements (US-038) : il ouvre seulement sa propre fiche. | Compte lié à un seul établissement (`03` §2) | Demandeur |
 | 27/12/2026 | Position GPS (US-036) : si un agent valide des coordonnées identiques à celles qui attendent, c'est la proposition elle-même qui est validée. L'**historique** des positions est réservé aux comptes qui peuvent en proposer ou en valider ; les autres ne voient que la position validée. | Éviter une position en double ; les propositions et les motifs de rejet sont des échanges de travail | Demandeur |
 | 27/12/2026 | Premier statut (US-035) : au retour sur l'étape « Identité » de la création, il se **corrige** et la correction **remplace** la ligne de l'historique ; l'ancienne valeur reste dans `journal_audit`. Dès qu'un second statut est historisé, cette correction est refusée (409) : seul un changement daté convient. | RG-22 : corriger une erreur de saisie n'est pas un changement de statut ; un historique réel ne se réécrit pas | Demandeur |
+| 27/12/2026 | Extension datée d'avant l'arrêté de création (US-032) : **avertissement sans blocage**. *À développer : aujourd'hui acceptée sans avertissement.* | RG-06 n'en parle pas ; des arrêtés anciens peuvent être mal datés | Demandeur |
+| 27/12/2026 | Sexe (`F`/`M`) et type de personne (`PHYSIQUE`/`MORALE`) du fondateur : valeurs **fixées dans le code**, exception à `AGENTS.md` §4.1 limitée à ces deux listes ; libellés traduits. | Le type de personne commande les champs affichés ; la liste des sexes n'a pas vocation à changer | Demandeur |
+| 27/12/2026 | Suppression d'une fiche créée par erreur : **logique** (`supprime_le`, `04`), possible seulement **sans matricule**, inscrite dans l'audit. *À développer, une fois le droit attribué (question 26).* | Doublons et erreurs de saisie ; un matricule est définitif | Demandeur |
+| 27/12/2026 | Étapes de création : l'ordre livré est gardé (position GPS et chefs d'établissement en étapes séparées, adresse avec les contacts) ; `07` §3 corrigé en conséquence. Le récapitulatif vient au jalon 4. | Étapes plus courtes sur téléphone (RG-97) | Demandeur |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.
