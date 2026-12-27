@@ -13,6 +13,8 @@
   --couleur-bord-saisie: #6b716d;
   --couleur-erreur: #a40000;
   --couleur-erreur-claire: #fdeeee;
+  --couleur-attention: #6b4400;
+  --couleur-attention-claire: #fdf3dc;
   --cible: 2.75rem; /* 44 px : zone tactile minimale */
   --barre: 3.75rem;
   --rayon: 0.375rem;
@@ -83,13 +85,15 @@ button {
 }
 
 button[type='submit'],
+button.principal,
 button[aria-pressed='true'] {
   border-color: var(--couleur-principale);
   background: var(--couleur-principale);
   color: #fff;
 }
 
-button[type='submit'] {
+button[type='submit'],
+button.principal {
   font-weight: 600;
 }
 
@@ -100,6 +104,24 @@ button:disabled {
 
 .lien {
   color: var(--couleur-principale);
+}
+
+.bouton {
+  justify-content: center;
+  padding: 0 1rem;
+  border: 1px solid var(--couleur-principale);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  text-decoration: none;
+}
+
+.danger {
+  border-color: var(--couleur-erreur);
+  color: var(--couleur-erreur);
+}
+
+.discret {
+  color: var(--couleur-discret);
 }
 
 .evitement {
@@ -238,7 +260,8 @@ button:disabled {
 }
 
 .champ input,
-.champ select {
+.champ select,
+.champ textarea {
   width: 100%;
   min-height: var(--cible);
   padding: 0 0.75rem;
@@ -268,6 +291,68 @@ button:disabled {
   background: var(--couleur-erreur-claire);
 }
 
+/* 16 px au moins, comme les autres saisies. */
+.champ textarea {
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
+}
+
+.champ input[readonly] {
+  border-color: var(--couleur-trait);
+  background: var(--couleur-fond);
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible);
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.case input {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: var(--cible);
+  height: var(--cible);
+  margin: 0;
+  appearance: none;
+}
+
+.case input::before {
+  display: grid;
+  place-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--couleur-bord-saisie);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  content: '';
+}
+
+.case input:checked::before {
+  border-color: var(--couleur-principale);
+  background: var(--couleur-principale);
+  content: '✓' / '';
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+}
+
+legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
 /* Boutons d'action accessibles au pouce, au-dessus de la barre de navigation. */
 .actions {
   position: sticky;
@@ -283,7 +368,8 @@ button:disabled {
   bottom: var(--barre);
 }
 
-.actions button {
+.actions button,
+.actions .bouton {
   flex: 1;
 }
 
@@ -417,6 +503,139 @@ button:disabled {
   margin-top: auto;
 }
 
+/* --- Administration --- */
+
+.banniere {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--couleur-attention);
+  background: var(--couleur-attention-claire);
+  color: var(--couleur-attention);
+}
+
+.banniere p {
+  margin: 0;
+}
+
+aside.banniere {
+  border-width: 0 0 1px;
+}
+
+section + section {
+  margin-top: 2rem;
+}
+
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cartes li {
+  padding: 0.5rem 1rem 0.75rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+}
+
+.cartes .lien {
+  width: 100%;
+  font-weight: 600;
+}
+
+.cartes p {
+  margin: 0;
+}
+
+.etiquettes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.etiquette {
+  width: fit-content;
+  padding: 0 0.5rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+}
+
+.cartes .etiquette {
+  margin-top: 0.25rem;
+}
+
+.attention {
+  border-color: var(--couleur-attention);
+  background: var(--couleur-attention-claire);
+  color: var(--couleur-attention);
+}
+
+.multiligne {
+  white-space: pre-line;
+}
+
+.deplacement {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.deplacement button {
+  padding: 0;
+}
+
+.deplacement svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.suppression {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--couleur-trait);
+}
+
+/* Toujours visible : la liste est longue et la sélection peut commencer en haut. */
+.barre-selection {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding: 0.75rem 0;
+  background: var(--couleur-fond);
+}
+
+.avec-navigation .barre-selection {
+  bottom: var(--barre);
+}
+
+.barre-selection > button {
+  width: 100%;
+  border-color: var(--couleur-principale);
+  font-weight: 600;
+}
+
+.barre-selection > button:disabled {
+  cursor: default;
+}
+
+.barre-selection > p,
+.barre-selection > [role='status']:not(:empty) {
+  margin: 0 0 0.5rem;
+}
+
 /* --- Reconnexion --- */
 
 .reconnexion {
@@ -448,6 +667,10 @@ button:disabled {
 
   .page {
     padding: 2rem 1.5rem;
+  }
+
+  aside.banniere {
+    padding: 0.75rem 1.5rem;
   }
 
   .entete {
@@ -493,7 +716,8 @@ button:disabled {
     position: static;
   }
 
-  .page .actions button {
+  .page .actions button,
+  .page .actions .bouton {
     flex: none;
     min-width: 10rem;
   }
@@ -506,6 +730,15 @@ button:disabled {
   .page .tiroir .actions button {
     flex: 1;
     min-width: 0;
+  }
+
+  .avec-navigation .barre-selection {
+    bottom: 0;
+  }
+
+  .barre-selection > button {
+    width: auto;
+    min-width: 16rem;
   }
 
   .tableau {
@@ -537,7 +770,7 @@ button:disabled {
     border-bottom: 1px solid var(--couleur-trait);
     font-size: 1rem;
     text-align: left;
-    vertical-align: top;
+    vertical-align: middle;
   }
 
   .tableau thead th {
@@ -551,6 +784,7 @@ button:disabled {
 
 @media (min-width: 75rem) {
   .page.large,
+  aside.banniere,
   .entete,
   .navigation {
     padding-right: 2.5rem;

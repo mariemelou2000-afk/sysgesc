@@ -1,5 +1,25 @@
+codification:
+    avertissement:
+        arrondissements: "%nombre% subdivision(s) of this division have a code that does not start with '%code%'. The registration number uses the subdivision code: correct them too if needed."
+        departement: "This code does not start with the division code ('%code%')."
+        departements: "%nombre% division(s) of this region have a code that does not start with '%code%'. The registration number uses the subdivision code: correct the subdivisions too if needed."
+        region: "This code does not start with the region code ('%code%')."
+    historique:
+        chargement: "Loading of the reference lists"
+        regle: "Education type code"
+    regle:
+        combinaison: "%type%: %natures%"
+        generale: "%type%: all other combinations of technical fields"
+    sequence:
+        non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
     langue_inconnue: 'Unknown language: choose fr or en.'
+    referentiels:
+        ajoutes: 'Added'
+        doublon: 'Loading cancelled: a code is already used by another item.'
+        fichier: 'File'
+        presents: 'Already present'
+        termine: 'Loading complete: %nombre% items added.'
     super_admin:
         confirmation: 'Confirm the password'
         cree: 'Super administrator account created: %email%'
@@ -35,3 +55,99 @@ erreur:
     valeur_invalide: 'This value is invalid.'
 mot_de_passe:
     lien_invalide: 'This link is invalid, expired or already used. Request a new one.'
+referentiel:
+    csv:
+        colonne_absente: 'Loading cancelled. %fichier%, line %ligne%: column "%colonne%" is missing.'
+        fichier_absent: 'Loading cancelled. File not found: %fichier%.'
+        ligne_invalide: 'Loading cancelled. %fichier%, line %ligne%: the number of columns does not match the header.'
+        valeur_absente: 'Loading cancelled. %fichier%, line %ligne%: column "%colonne%" is empty.'
+        valeur_inconnue: 'Loading cancelled. %fichier%, line %ligne%: unknown value in column "%colonne%".'
+    champ:
+        acronyme_en: "English acronym"
+        acronyme_fr: "French acronym"
+        code_matricule: "Registration number code"
+        code_stat_excel: "Statistical file code"
+        cycle_numero: "Cycle number"
+        defaut_creation: "Default status on creation"
+        departement: "Division"
+        direction: "Department"
+        effet: "Automatic effect"
+        famille_excel: "Statistical file family"
+        famille_niveau: "Level family"
+        familles: "Level families"
+        groupe: "Group"
+        liste: "List of choices"
+        natures: "Technical fields"
+        necessite_branche: "Requires a branch"
+        necessite_natures: "Requires a technical field"
+        niveau: "Level"
+        obligatoire_immatriculation: "Required for registration"
+        obligatoire_validation: "Required for approval"
+        raison_requise: "Reason required"
+        region: "Region"
+        secteur: "Sector"
+        selectionnable_creation: "Offered on creation"
+        sous_systeme: "Sub-system"
+        type_enseignement: "Type of education"
+        type_valeur: "Answer type"
+        unique: "Only one image per school"
+    choix:
+        effet:
+            AUCUN: "None"
+            CYCLES: "Updates the cycles"
+            NATURES: "Adds technical fields"
+            PASSAGE_POLYVALENT: "Change to comprehensive"
+            SOUS_SYSTEME: "Updates the sub-system"
+        secteur:
+            PRIVE: "Private"
+            PUBLIC: "Public"
+        type_valeur:
+            BOOLEEN: "Yes or no"
+            CHOIX: "Choice from a list"
+            NOMBRE: "Number"
+    element:
+        initial: "This item is supplied with the platform: deactivate it instead of deleting it."
+        statut_defaut: "This is the default status: choose another default before deleting it."
+        utilise: "This item is in use (%nombre%): deactivate it instead of deleting it."
+    export:
+        a_verifier: "To check"
+        actif: "Active"
+        code: "Code"
+        libelle_en: "English label"
+        libelle_fr: "French label"
+        non: "No"
+        note: "Note"
+        oui: "Yes"
+    groupe:
+        dossier: "Orders and documents"
+        enseignement: "Education"
+        etablissement: "School"
+        geographie: "Geography"
+        profil: "Profile"
+    liste:
+        arrondissement: "Subdivisions"
+        branche: "Teacher training branches"
+        categorie_media: "Image categories"
+        commodite: "Amenities"
+        cycle: "Cycles"
+        departement: "Divisions"
+        direction: "Departments"
+        famille_niveau: "Level families"
+        liste_diverse: "Amenity choices"
+        mode_fonctionnement: "Operating modes"
+        nature_technique: "Technical fields"
+        niveau: "Levels"
+        option_niveau: "Options and series"
+        ordre: "School ownership types"
+        raison_non_fonctionnel: "Reasons for not operating"
+        regime: "Boarding types"
+        region: "Regions"
+        sous_systeme: "Sub-systems"
+        specialite: "Specialities"
+        statut_etablissement: "School statuses"
+        type_acte: "Types of order"
+        type_enseignement: "Types of education"
+        type_extension: "Types of extension"
+        type_local: "Room types"
+        type_piece: "Document types"
+        zone: "Areas"

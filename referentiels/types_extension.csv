@@ -1,10 +1,10 @@
-code,libelle_fr,libelle_en,effet_automatique
-NOUVEAU_CYCLE,Adoption d'un nouveau cycle,Adoption of a new cycle,Met à jour les cycles de l'établissement
-AJOUT_ENSEIGNEMENT_TECHNIQUE,Ajout de l'enseignement technique à un établissement général,Addition of technical education to a general school,type -> POLYVALENT ; direction courante -> DESTP ; transfert historisé ; natures techniques fournies à la saisie par la DESTP
-AJOUT_NATURE_TECHNIQUE,"Ajout d'une nature technique (commercial, industriel...)","Addition of a technical field (commercial, industrial...)",Ajoute des natures ; débloque les spécialités correspondantes
-AJOUT_SOUS_SYSTEME,Ajout d'un sous-système,Addition of a sub-system,Met à jour le sous-système
-TRANSFORMATION_CES_CES_BILINGUE,Transformation CES en CES bilingue,Transformation of a CES into a bilingual CES,Aucun (informatif) ; sous-système peut changer
-TRANSFORMATION_CES_CETIC_LYCEE,Transformation CES/CETIC en lycée,Transformation of a CES/CETIC into a lycée,Aucun (informatif)
-TRANSFORMATION_CES_BIL_LYCEE_BIL,Transformation CES bilingue en lycée bilingue,Transformation of a bilingual CES into a bilingual lycée,Aucun (informatif)
-TRANSFORMATION_LYCEE_LYCEE_BIL,Transformation lycée en lycée bilingue,Transformation of a lycée into a bilingual lycée,Aucun (informatif)
-AUTRE,Autre extension,Other extension,Aucun
+code,libelle_fr,libelle_en,effet_automatique,effet
+NOUVEAU_CYCLE,Adoption d'un nouveau cycle,Adoption of a new cycle,Met à jour les cycles de l'établissement,CYCLES
+AJOUT_ENSEIGNEMENT_TECHNIQUE,Ajout de l'enseignement technique à un établissement général,Addition of technical education to a general school,type -> POLYVALENT ; direction courante -> DESTP ; transfert historisé ; natures techniques fournies à la saisie par la DESTP,PASSAGE_POLYVALENT
+AJOUT_NATURE_TECHNIQUE,"Ajout d'une nature technique (commercial, industriel...)","Addition of a technical field (commercial, industrial...)",Ajoute des natures ; débloque les spécialités correspondantes,NATURES
+AJOUT_SOUS_SYSTEME,Ajout d'un sous-système,Addition of a sub-system,Met à jour le sous-système,SOUS_SYSTEME
+TRANSFORMATION_CES_CES_BILINGUE,Transformation CES en CES bilingue,Transformation of a CES into a bilingual CES,Aucun (informatif) ; sous-système peut changer,AUCUN
+TRANSFORMATION_CES_CETIC_LYCEE,Transformation CES/CETIC en lycée,Transformation of a CES/CETIC into a lycée,Aucun (informatif),AUCUN
+TRANSFORMATION_CES_BIL_LYCEE_BIL,Transformation CES bilingue en lycée bilingue,Transformation of a bilingual CES into a bilingual lycée,Aucun (informatif),AUCUN
+TRANSFORMATION_LYCEE_LYCEE_BIL,Transformation lycée en lycée bilingue,Transformation of a lycée into a bilingual lycée,Aucun (informatif),AUCUN
+AUTRE,Autre extension,Other extension,Aucun,AUCUN

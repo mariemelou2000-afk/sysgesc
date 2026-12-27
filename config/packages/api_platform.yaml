@@ -6,6 +6,9 @@ api_platform:
     error_formats: { jsonproblem: ['application/problem+json'], json: ['application/json'] }
     docs_formats: { jsonopenapi: ['application/vnd.openapi+json'], html: ['text/html'] }
     defaults: { stateless: false }
+    # Comme le reste de l'API (framework.yaml).
+    name_converter: serializer.name_converter.camel_case_to_snake_case
+    mapping: { paths: ['%kernel.project_dir%/src/Referentiel/Api'] }
 
 # La description de l'API n'est pas exposée publiquement en production.
 when@prod:

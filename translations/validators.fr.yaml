@@ -7,3 +7,35 @@ mot_de_passe:
     trop_court: 'Le mot de passe doit contenir au moins {{ limit }} caractères.'
     trop_faible: 'Ce mot de passe est trop facile à deviner. Allongez-le ou variez les caractères.'
     trop_long: 'Le mot de passe ne peut pas dépasser {{ limit }} caractères.'
+code_matricule:
+    autre_secteur: "Ce code est déjà utilisé par un ordre de l'autre secteur."
+    format: "Le code doit compter exactement {{ limit }} caractère(s) : majuscules sans accent ou chiffres."
+    format_variable: "Le code doit compter de 1 à {{ limit }} caractères : majuscules sans accent ou chiffres."
+    inchange: "Ce code est déjà la valeur actuelle."
+    pris: "Ce code est déjà utilisé."
+referentiel:
+    code_format: "Utilisez des majuscules sans accent, des chiffres et « _ » entre deux mots."
+    code_matricule_verrouille: "Le code du matricule se modifie dans l'écran des codes."
+    code_pris: "Ce code existe déjà dans la liste."
+    code_verrouille: "Cette valeur ne se modifie plus : l'élément est utilisé ou livré avec la plateforme."
+    commodite_liste: "Indiquez une liste si, et seulement si, la réponse est un choix dans une liste."
+    option_portee: "Choisissez un niveau ou une famille de niveaux, pas les deux."
+    requis: "Renseignez ce champ."
+    statut_defaut_actif: "Le statut par défaut doit rester actif : choisissez d'abord un autre statut par défaut."
+    statut_defaut_requis: "Il faut toujours un statut par défaut : pour en changer, cochez cette case sur un autre statut."
+    trop_long: "Ce texte ne peut pas dépasser {{ limit }} caractères."
+    valeur_inconnue: "Cette valeur est inconnue."
+regle_code_type:
+    existe: "Il existe déjà une règle pour cette combinaison."
+    natures_requises: "Choisissez au moins une nature, ou bien la règle générale, mais pas les deux."
+    sans_natures: "Ce type d'enseignement n'a pas de natures techniques."
+    type_avec_regles: "Ce choix ne se modifie plus : ce type d'enseignement a déjà des règles de code du matricule."
+classement:
+    nature_desactivee: "Une nature désactivée ne peut plus être ajoutée."
+    natures_requises: "Choisissez au moins une nature."
+    specialites_requises: "Sélectionnez au moins une spécialité."
+    trop_de_specialites: "Sélectionnez moins de spécialités à la fois."
+sequence:
+    confirmation_requise: "Confirmez cette valeur : elle ne pourra plus être abaissée."
+    hors_limites: "Indiquez un nombre de {{ min }} à {{ max }}."
+    inferieure: "La valeur ne peut pas être inférieure à la valeur actuelle : {{ valeur }}."

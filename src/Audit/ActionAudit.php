@@ -12,4 +12,5 @@ enum ActionAudit: string
     case Connexion = 'CONNEXION';
     case ConnexionRefusee = 'CONNEXION_REFUSEE';
     case Deconnexion = 'DECONNEXION';
+    case Export = 'EXPORT';
 }

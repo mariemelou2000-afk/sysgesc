@@ -7,7 +7,7 @@ interface Habillage {
   erreur?: string | undefined;
 }
 
-type Saisie = HTMLInputElement | HTMLSelectElement;
+type Saisie = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 type Defaut = 'requis' | 'email' | 'trop_court' | 'format';
 
 function defautDe(saisie: Saisie): Defaut {
@@ -46,7 +46,7 @@ function useHabillage({ libelle, aide, erreur }: Habillage) {
           defaut: defautDe(saisie),
           minimum: 'minLength' in saisie ? saisie.minLength : 0,
         });
-        if (saisie.form?.querySelector('input:invalid, select:invalid') === saisie) {
+        if (saisie.form?.querySelector('input:invalid, select:invalid, textarea:invalid') === saisie) {
           saisie.focus();
         }
       },
@@ -88,4 +88,41 @@ export function ChampChoix({
 }: Habillage & Omit<ComponentProps<'select'>, 'onInvalid' | 'onInput'>) {
   const { attributs, habiller } = useHabillage({ libelle, erreur, ...(aide && { aide }) });
   return habiller(<select {...saisie} {...attributs} />);
+}
+
+export function ZoneTexte({
+  libelle,
+  aide,
+  erreur,
+  ...saisie
+}: Habillage & Omit<ComponentProps<'textarea'>, 'onInvalid' | 'onInput'>) {
+  const { attributs, habiller } = useHabillage({ libelle, erreur, ...(aide && { aide }) });
+  return habiller(<textarea rows={3} {...saisie} {...attributs} />);
+}
+
+/** Toute la ligne est tactile, libellé compris. */
+export function CaseACocher({
+  libelle,
+  erreur,
+  ...saisie
+}: { libelle: string; erreur?: string | undefined } & Omit<ComponentProps<'input'>, 'type'>) {
+  const idErreur = useId();
+  return (
+    <>
+      <label className="case">
+        <input
+          {...saisie}
+          type="checkbox"
+          aria-invalid={erreur ? true : undefined}
+          aria-describedby={erreur && idErreur}
+        />
+        {libelle}
+      </label>
+      {erreur && (
+        <p id={idErreur} className="erreur">
+          {erreur}
+        </p>
+      )}
+    </>
+  );
 }

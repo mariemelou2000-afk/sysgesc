@@ -3,12 +3,12 @@
 Conventions : tables et champs en français `snake_case` sans accents ; `id` entier ; horodatages `cree_le`, `modifie_le` (UTC) et `cree_par_id`, `modifie_par_id` partout où c'est pertinent ; suppression logique (`supprime_le`) pour les entités métier. Types indicatifs (MariaDB). Les `*` marquent les champs obligatoires. Les référentiels suivent tous le **gabarit R** ci-dessous.
 
 ## 0. Gabarit R (tous les référentiels)
-`id`, `code`* (texte stable, unique, **non modifiable après usage**), `libelle_fr`*, `libelle_en`, `actif`* (défaut vrai), `rang` (ordre d'affichage). Un élément **utilisé** ne peut pas être supprimé : il est désactivé. Les colonnes `code_matricule` (quand elles existent) sont modifiables par le super-administrateur ; toute modification crée une **version de codification** (`06`).
+`id`, `code`* (texte stable, unique, **non modifiable après usage**), `libelle_fr`*, `libelle_en`, `actif`* (défaut vrai), `rang` (ordre d'affichage), `a_verifier` et `note` (donnée douteuse à contrôler), `initial` (livré avec la plateforme : `code` figé et suppression interdite, mais désactivation et libellés modifiables). Un élément **utilisé** ne peut pas être supprimé : il est désactivé. Les colonnes `code_matricule` (quand elles existent) sont modifiables par le super-administrateur ; toute modification crée une **version de codification** (`06`).
 
 ## 1. Géographie
 - `region` (R + `code_matricule` 1 caractère*, `code_stat_excel`)
 - `departement` (R + `region_id`* + `code_matricule` 2 caractères)
-- `arrondissement` (R + `departement_id`* + `code_matricule` 3 caractères*, `a_verifier`, `note`)
+- `arrondissement` (R + `departement_id`* + `code_matricule` 3 caractères ; facultatif à la saisie, mais son absence bloque la génération, E02)
 Région et département se **déduisent** de l'arrondissement ; l'établissement ne stocke que `arrondissement_id`.
 
 ## 2. Référentiels de gestion
@@ -25,11 +25,11 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `statut_etablissement` | `defaut_creation`, `selectionnable_creation`, `raison_requise` |
 | `raison_non_fonctionnel` | — |
 | `nature_technique` | — |
-| `regle_code_type` | `type_enseignement_id`*, `signature_natures` (natures triées, jointes par `+`, vide si non applicable), `code_matricule`* (1 à 2 car.) ; unique (`type_enseignement_id`, `signature_natures`) |
-| `type_acte`, `type_extension` | `type_extension.effet` (code de l'effet automatique) |
+| `regle_code_type` | `type_enseignement_id`*, `signature_natures` (natures triées, jointes par `+`, vide = règle générale du type, quelles que soient les natures, utilisée à défaut de combinaison exacte ; cas du polyvalent), `code_matricule`* (1 à 2 car.) ; unique (`type_enseignement_id`, `signature_natures`) |
+| `type_acte`, `type_extension` | `type_extension.effet` (code de l'effet automatique : `CYCLES`, `PASSAGE_POLYVALENT`, `NATURES`, `SOUS_SYSTEME`, `AUCUN`) ; `type_acte.obligatoire_immatriculation` |
 | `type_piece` | `obligatoire_validation` |
 | `categorie_media` | `unique` (une seule image par établissement) |
-| `type_local`, `commodite`, `liste_diverse` | `commodite.type_valeur` (`BOOLEEN`/`NOMBRE`/`CHOIX`), `commodite.liste` ; `liste_diverse.liste` + code |
+| `type_local`, `commodite`, `liste_diverse` | `commodite.type_valeur` (`BOOLEEN`/`NOMBRE`/`CHOIX`), `commodite.liste` ; `liste_diverse.liste` + code (unique dans sa liste) ; `type_local.groupe` |
 | `famille_niveau` | gabarit R ; valeurs initiales GENERAL, TECHNIQUE, NORMAL |
 | `type_enseignement_famille` | `type_enseignement_id`*, `famille_niveau_id`* (général → général ; technique → technique ; **polyvalent → général + technique** ; normal → normal) |
 | `niveau` | `famille_niveau_id`* (FK), `sous_systeme_id` (**nullable** : NULL = tous les sous-systèmes, cas du normal), `cycle_numero` (nullable), `rang`. Niveaux du normal : proposés 1ère à 3ème année, administrables |
@@ -37,7 +37,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `option_niveau` | R + `niveau_id` (nullable) **ou** `famille_niveau_id` (option applicable à **tous** les niveaux de la famille, pratique pour le normal) ; séries/options du général (A4 All, C, D, TI, Bilingue, Arts…) et options de formation du normal (à renseigner par la DEN) |
 | `specialite` | `acronyme_fr`, `acronyme_en`, `famille_excel` ; **M2M `specialite_nature`** (une spécialité appartient à une ou plusieurs natures) |
 | `codification_version` | `numero`*, `commentaire`, `cree_le`, `cree_par_id` |
-| `sequence_matricule` | une seule ligne : `derniere_valeur` (0 à 9999), `initialisee` (bool, **faux à l'installation**), `initialisee_par_id`, `initialisee_le`, `origine` (`IMPORT`/`MANUELLE`) ; la valeur ne peut qu'augmenter. Tant que `initialisee` est faux, la génération du matricule est refusée (E07) |
+| `sequence_matricule` | une seule ligne : `derniere_valeur` (0 à 9999), `initialisee` (bool, **faux à l'installation**), `initialisee_par_id`, `initialisee_le`, `origine` (`IMPORT`/`MANUELLE`), `motif` ; la valeur ne peut qu'augmenter. Tant que `initialisee` est faux, la génération du matricule est refusée (E07) |
 
 ## 3. Utilisateurs et sécurité
 - `utilisateur` : `email`* (unique), `nom`*, `prenom`, `telephone`, `mot_de_passe` (hash), `role`* (enum : SUPER_ADMIN, DIRECTEUR, RESPONSABLE, AGENT, CONSULTATION, ETABLISSEMENT), `peut_deleguer` (bool), `peut_gerer_referentiels` (bool : habilite à gérer les référentiels de la famille déléguée à sa direction), `actif`, `etablissement_id` (si ETABLISSEMENT ; **un seul compte principal par établissement**), `identite_verifiee_mode` (`AUTO`/`MANUEL`), `identite_verifiee_le`, `suspendu_manuellement` (bool), `motif_suspension`, `cree_par_id`, `derniere_connexion_le`.

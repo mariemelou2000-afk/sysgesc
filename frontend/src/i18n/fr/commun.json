@@ -61,6 +61,7 @@
     "titre": "Filtres"
   },
   "navigation": {
+    "administration": "Administration",
     "accueil": "Accueil",
     "contenu": "Aller au contenu",
     "formulaire": "Formulaire",
