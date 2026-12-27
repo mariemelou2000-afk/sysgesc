@@ -10,10 +10,12 @@ use App\Acces\Permission;
 use App\Etablissement\Actes;
 use App\Etablissement\Dto\SaisieActes;
 use App\Etablissement\Dto\SaisieContacts;
+use App\Etablissement\Dto\SaisieFondateur;
 use App\Etablissement\Dto\SaisieIdentite;
 use App\Etablissement\Dto\SaisieLocalisation;
 use App\Etablissement\Dto\SaisieProfil;
 use App\Etablissement\Entity\Etablissement;
+use App\Etablissement\Fondateurs;
 use App\Etablissement\GestionFiche;
 use App\Etablissement\GestionIdentite;
 use App\Etablissement\LectureEtablissements;
@@ -120,6 +122,15 @@ final readonly class EtablissementsController
     {
         $etablissement = $this->lecture->trouver($id, $compte, Permission::ActeSaisir);
         $actes->enregistrer($etablissement, $saisie, $compte);
+
+        return $this->reponse($etablissement, $compte);
+    }
+
+    #[Route('/{id}/fondateur', name: '_fondateur', methods: ['PUT'])]
+    public function fondateur(int $id, #[MapRequestPayload] SaisieFondateur $saisie, #[CurrentUser] Utilisateur $compte, Fondateurs $fondateurs): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'fondateur');
+        $fondateurs->enregistrer($etablissement, $saisie, $compte);
 
         return $this->reponse($etablissement, $compte);
     }

@@ -17,6 +17,9 @@ parameters:
     app.administration.lignes_par_page: 25
     # Au-delà, l'export Excel est refusé (mémoire) et le CSV proposé ; l'export différé viendra avec US-098.
     app.export.excel_lignes_maximum: 5000
+    # Coordonnées du fondateur exigées à la saisie (US-033) [À CONFIRMER].
+    app.fondateur.telephone_requis: false
+    app.fondateur.email_requis: false
     # Fichiers téléversés (RG-92), à inclure dans les sauvegardes. PHP doit accepter autant :
     # upload_max_filesize et post_max_size, dans public/.user.ini et public/.htaccess.
     app.fichiers.dossier: '%kernel.project_dir%/var/storage'

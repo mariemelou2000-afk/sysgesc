@@ -70,3 +70,9 @@ test('actes', async ({ page }) => {
   await expect(page.getByRole('group', { name: "Arrêté d'extension" })).toBeVisible();
   await controler(page, 'etablissement-actes');
 });
+
+test('fondateur', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/fondateur');
+  await expect(page.getByLabel('Raison sociale')).toBeVisible();
+  await controler(page, 'etablissement-fondateur');
+});

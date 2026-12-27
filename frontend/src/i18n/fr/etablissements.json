@@ -75,6 +75,21 @@
     "retour_liste": "Retour à la liste",
     "sans_matricule": "Pas encore immatriculé"
   },
+  "fondateur": {
+    "F": "Féminin",
+    "M": "Masculin",
+    "MORALE": "Une personne morale",
+    "PHYSIQUE": "Une personne physique",
+    "email_groupe": "Adresse électronique du groupe",
+    "nom": "Nom et prénom",
+    "profession": "Profession",
+    "raison_sociale": "Raison sociale",
+    "representant_legal": "Représentant légal",
+    "sexe": "Sexe",
+    "telephone_groupe": "Téléphone du groupe",
+    "type_aide": "Pour un établissement public, choisissez une personne morale.",
+    "type_personne": "Le fondateur est"
+  },
   "identite": {
     "natures_aide": "Une ou plusieurs.",
     "type_deduit": "Type d'enseignement : {{type}}"
@@ -121,6 +136,7 @@
   "rubrique": {
     "actes": "Actes",
     "contacts": "Contacts",
+    "fondateur": "Fondateur",
     "identite": "Identité",
     "localisation": "Localisation",
     "pieces": "Pièces jointes",

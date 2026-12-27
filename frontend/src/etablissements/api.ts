@@ -30,6 +30,18 @@ export interface Acte {
   a_appliquer: boolean;
 }
 
+export interface Fondateur {
+  type_personne: 'PHYSIQUE' | 'MORALE';
+  nom: string | null;
+  sexe: 'F' | 'M' | null;
+  profession: string | null;
+  raison_sociale: string | null;
+  representant_legal: string | null;
+  telephone: string | null;
+  email: string | null;
+  adresse: string | null;
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -63,11 +75,13 @@ export interface Fiche {
     titre_propriete: string | null;
     superficie_m2: number | null;
   };
+  /** `null` : pas encore saisi, ou caché (`droits.personnelles`). */
+  fondateur: Fondateur | null;
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
   pieces: Piece[] | null;
   modifie_le: string;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; contacts: boolean; actes: boolean };
+  droits: { modifier: boolean; contacts: boolean; actes: boolean; personnelles: boolean };
 }
 
 export type TypeEnseignement = Lien & {

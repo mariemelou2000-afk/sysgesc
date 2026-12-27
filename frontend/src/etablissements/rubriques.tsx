@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Fiche, OptionsSaisie } from './api';
 import { lireActes, SaisieActes } from './SaisieActes';
 import { lireContacts, SaisieContacts } from './SaisieContacts';
+import { lireFondateur, SaisieFondateur } from './SaisieFondateur';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
 import { lireLocalisation, SaisieLocalisation } from './SaisieLocalisation';
 import { SaisiePieces } from './SaisiePieces';
@@ -39,6 +40,7 @@ export const RUBRIQUES = {
   },
   contacts: { droit: 'contacts', saisie: (p) => <SaisieContacts {...p} />, lire: lireContacts },
   profil: { droit: 'modifier', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
+  fondateur: { droit: 'modifier', saisie: (p) => <SaisieFondateur {...p} />, lire: lireFondateur },
   pieces: { droit: 'actes', saisie: (p) => <SaisiePieces {...p} /> },
 } satisfies Record<string, Rubrique>;
 

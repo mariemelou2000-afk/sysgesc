@@ -25,6 +25,7 @@ final readonly class LectureEtablissements
         private FiltrePerimetre $perimetre,
         private PiecesJointes $pieces,
         private Actes $actes,
+        private Fondateurs $fondateurs,
     ) {
     }
 
@@ -46,6 +47,8 @@ final readonly class LectureEtablissements
     public function presenter(Etablissement $e, Utilisateur $compte): array
     {
         $modifiable = $this->droits->permet($compte, Permission::EtablissementModifier, $e);
+
+        $personnelles = $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e);
 
         return [
             'id' => $e->getId(),
@@ -85,13 +88,15 @@ final readonly class LectureEtablissements
                 'titre_propriete' => $e->titrePropriete,
                 'superficie_m2' => $e->superficieM2,
             ],
-            // Vide : le compte n'a pas accès aux données personnelles.
-            'pieces' => $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e) ? $this->pieces->lister($e) : null,
+            // Vides aussi quand « droits.personnelles » est faux.
+            'fondateur' => $personnelles ? $this->fondateurs->presenter($e) : null,
+            'pieces' => $personnelles ? $this->pieces->lister($e) : null,
             'modifie_le' => $e->getModifieLe()->format(\DATE_ATOM),
             // Pour l'affichage des boutons ; chaque adresse vérifie le droit de nouveau.
             'droits' => [
                 'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
                 'contacts' => $modifiable,
+                'personnelles' => $personnelles,
                 // Les actes et leurs pièces ont le même droit (docs/03 §3).
                 'actes' => $this->droits->permet($compte, Permission::ActeSaisir, $e),
             ],

@@ -75,6 +75,21 @@
     "retour_liste": "Back to the list",
     "sans_matricule": "Not registered yet"
   },
+  "fondateur": {
+    "F": "Female",
+    "M": "Male",
+    "MORALE": "An organisation",
+    "PHYSIQUE": "An individual",
+    "email_groupe": "Organisation's email address",
+    "nom": "Full name",
+    "profession": "Occupation",
+    "raison_sociale": "Registered name",
+    "representant_legal": "Legal representative",
+    "sexe": "Sex",
+    "telephone_groupe": "Organisation's telephone",
+    "type_aide": "For a government school, choose an organisation.",
+    "type_personne": "The founder is"
+  },
   "identite": {
     "natures_aide": "One or more.",
     "type_deduit": "Type of education: {{type}}"
@@ -121,6 +136,7 @@
   "rubrique": {
     "actes": "Orders",
     "contacts": "Contacts",
+    "fondateur": "Founder",
     "identite": "Identity",
     "localisation": "Location",
     "pieces": "Attached documents",

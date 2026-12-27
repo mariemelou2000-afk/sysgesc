@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
@@ -42,7 +43,7 @@ export function FicheEtablissement() {
 function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
-  const { statut, localisation, homonymes, contacts, profil, pieces, actes, droits } = fiche;
+  const { statut, localisation, homonymes, contacts, profil, pieces, actes, fondateur, droits } = fiche;
 
   return (
     <>
@@ -123,8 +124,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           <Definitions
             lignes={[
               [t('champ.adresse'), contacts.adresse && <span className="multiligne">{contacts.adresse}</span>],
-              [t('champ.telephone'), contacts.telephone && <a className="lien" href={`tel:${contacts.telephone.replace(/\s/g, '')}`}>{contacts.telephone}</a>],
-              [t('champ.email'), contacts.email && <a className="lien" href={`mailto:${contacts.email}`}>{contacts.email}</a>],
+              ...coordonnees(t, contacts),
               [t('champ.site_web'), contacts.site_web && <a className="lien" href={contacts.site_web} target="_blank" rel="noopener noreferrer">{contacts.site_web}</a>],
             ]}
           />
@@ -146,6 +146,34 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
+      <Section fiche={fiche} cle="fondateur" modifiable={droits.modifier}>
+        {droits.personnelles ? (
+          <Definitions
+            lignes={
+              fondateur
+                ? [
+                    [t('fondateur.type_personne'), t(`fondateur.${fondateur.type_personne}`)],
+                    ...(fondateur.type_personne === 'MORALE'
+                      ? ([
+                          [t('fondateur.raison_sociale'), fondateur.raison_sociale],
+                          [t('fondateur.representant_legal'), fondateur.representant_legal],
+                        ] as [string, string | null][])
+                      : ([
+                          [t('fondateur.nom'), fondateur.nom],
+                          [t('fondateur.sexe'), fondateur.sexe && t(`fondateur.${fondateur.sexe}`)],
+                          [t('fondateur.profession'), fondateur.profession],
+                        ] as [string, string | null][])),
+                    ...coordonnees(t, fondateur),
+                    [t('champ.adresse'), fondateur.adresse && <span className="multiligne">{fondateur.adresse}</span>],
+                  ]
+                : [[t('rubrique.fondateur'), null]]
+            }
+          />
+        ) : (
+          <p>{t('fiche.donnees_reservees')}</p>
+        )}
+      </Section>
+
       <Section fiche={fiche} cle="pieces" modifiable={droits.actes}>
         {pieces ? (
           <Definitions
@@ -161,6 +189,16 @@ function Contenu({ fiche }: { fiche: Fiche }) {
       </Section>
     </>
   );
+}
+
+function coordonnees(
+  t: TFunction<'etablissements'>,
+  { telephone, email }: Record<'telephone' | 'email', string | null>,
+): [string, ReactNode][] {
+  return [
+    [t('champ.telephone'), telephone && <a className="lien" href={`tel:${telephone.replace(/\s/g, '')}`}>{telephone}</a>],
+    [t('champ.email'), email && <a className="lien" href={`mailto:${email}`}>{email}</a>],
+  ];
 }
 
 function DetailActe({ fiche, acte }: { fiche: Fiche; acte: Acte }) {

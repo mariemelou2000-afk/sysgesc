@@ -123,7 +123,8 @@ test('sans droit : ni bouton, ni formulaire, ni contacts', async () => {
     [`GET ${API}/7`]: [200, { ...fiche, contacts: null, droits: aucunDroit }],
   });
   ouvrir('/etablissements/7');
-  await screen.findByText("Votre compte n'a pas accès à ces informations.");
+  // Contacts et fondateur.
+  expect(await screen.findAllByText("Votre compte n'a pas accès à ces informations.")).toHaveLength(2);
   expect(screen.queryByRole('link', { name: /Modifier/ })).not.toBeInTheDocument();
   ouvrir('/etablissements/7/modifier/contacts');
   await screen.findByText(/sans modifier cette rubrique/);
@@ -261,5 +262,22 @@ test('actes : tout part ensemble, avec la pièce envoyée et les nouvelles exten
       { id: 132, type_extension: 121, reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null },
       { id: null, type_extension: null, reference: null, date: null, objet: null, piece: null },
     ],
+  });
+});
+
+test('fondateur : le type de personne commande les champs', async () => {
+  const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/fondateur');
+  expect(await screen.findByLabelText('Raison sociale')).toHaveValue('Groupe scolaire de Test');
+  expect(screen.queryByLabelText('Profession')).not.toBeInTheDocument();
+  saisir('Le fondateur est', 'PHYSIQUE');
+  expect(screen.queryByLabelText('Raison sociale')).not.toBeInTheDocument();
+  saisir('Nom et prénom', 'Ngo Marthe');
+  saisir('Sexe', 'F');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.findLast(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    type_personne: 'PHYSIQUE', nom: 'Ngo Marthe', sexe: 'F', profession: null, raison_sociale: null,
+    representant_legal: null, telephone: '+237 600 00 00 01', email: 'groupe@minesec.test', adresse: null,
   });
 });

@@ -101,6 +101,10 @@ export const fiche: Fiche = {
     sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },
     cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: null,
   },
+  fondateur: {
+    type_personne: 'MORALE', nom: null, sexe: null, profession: null, raison_sociale: 'Groupe scolaire de Test',
+    representant_legal: 'Marthe Test', telephone: '+237 600 00 00 01', email: 'groupe@minesec.test', adresse: null,
+  },
   pieces: [
     {
       id: 111, type: { id: 101, code: 'ARRETE_CREATION', libelle: "Copie de l'arrêté de création" },
@@ -108,10 +112,10 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  droits: { modifier: true, contacts: true, actes: true },
+  droits: { modifier: true, contacts: true, actes: true, personnelles: true },
 };
 
-export const aucunDroit = { modifier: false, contacts: false, actes: false };
+export const aucunDroit = { modifier: false, contacts: false, actes: false, personnelles: false };
 
 export const filtres: Filtres = { ...options, excel_maximum: 5000 };
 
