@@ -285,6 +285,15 @@ test('actes : tout part ensemble, avec la pièce envoyée et les nouvelles exten
   });
 });
 
+test('actes : un arrêté envoyé sans sa référence est repris plus tard', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, actes: [] }] });
+  ouvrir('/etablissements/7/modifier/actes');
+  const creation = within(await screen.findByRole('group', { name: 'Arrêté de création' }));
+  expect(creation.getByRole('link', { name: /^arrete-creation/ })).toBeInTheDocument();
+  expect(creation.getByText(/^Le fichier est conservé/)).toBeInTheDocument();
+  expect(within(screen.getByRole('group', { name: "Arrêté d'ouverture" })).queryByText(/^Le fichier est conservé/)).not.toBeInTheDocument();
+});
+
 test('fondateur : le type de personne commande les champs', async () => {
   const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, fiche] });
   ouvrir('/etablissements/7/modifier/fondateur');

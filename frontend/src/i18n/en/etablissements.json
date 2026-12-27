@@ -13,7 +13,8 @@
     "ajouter_extension": "Add an extension",
     "explication": "The reference and the date go together. An order can be completed later.",
     "reference_date": "{{reference}}, dated {{date}}",
-    "retirer": "Remove this extension"
+    "retirer": "Remove this extension",
+    "piece_seule": "The file is kept. The order will be recorded once its reference and date are entered."
   },
   "champ": {
     "adresse": "Address",

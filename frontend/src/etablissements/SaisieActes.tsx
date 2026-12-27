@@ -90,8 +90,10 @@ interface ProprietesActe {
 
 function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ }: ProprietesActe) {
   const { t } = useTranslation('etablissements');
-  const [idPiece, setIdPiece] = useState(acte?.piece ?? null);
   const pieces = fiche.pieces ?? [];
+  // Arrêté déjà envoyé, dont la référence et la date manquaient encore.
+  const enAttente = acte || code === 'EXTENSION' ? undefined : pieces.find(({ type }) => type.code === `ARRETE_${code}`);
+  const [idPiece, setIdPiece] = useState(acte?.piece ?? enAttente?.id ?? null);
   const piece = pieces.find(({ id }) => id === idPiece);
   // Types de pièce livrés avec un code qui suit celui de l'acte.
   const typePiece = options.types_piece.find((type) => type.code === `ARRETE_${code}`);
@@ -135,6 +137,7 @@ function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ }:
       />
       <input type="hidden" name={`${nom}.piece`} value={idPiece ?? ''} />
       {piece && <LienPiece idFiche={fiche.id} piece={piece} />}
+      {piece && !acte && code !== 'EXTENSION' && <p>{t('actes.piece_seule')}</p>}
       {typePiece && (
         <ChampPiece
           idFiche={fiche.id}

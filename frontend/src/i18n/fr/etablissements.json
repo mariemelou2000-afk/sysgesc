@@ -13,7 +13,8 @@
     "ajouter_extension": "Ajouter une extension",
     "explication": "La référence et la date vont ensemble. Un acte peut être complété plus tard.",
     "reference_date": "{{reference}}, du {{date}}",
-    "retirer": "Retirer cette extension"
+    "retirer": "Retirer cette extension",
+    "piece_seule": "Le fichier est conservé. L'arrêté sera enregistré quand sa référence et sa date seront saisies."
   },
   "champ": {
     "adresse": "Adresse",

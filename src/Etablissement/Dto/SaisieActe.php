@@ -24,8 +24,9 @@ final readonly class SaisieActe
     ) {
     }
 
+    /** Une pièce seule ne fait pas un acte : elle reste avec les pièces de la fiche, le dossier est incomplet (RG-05). */
     public function estVide(): bool
     {
-        return '' === trim($this->reference.$this->date.$this->objet) && null === $this->piece;
+        return '' === trim($this->reference.$this->date.$this->objet);
     }
 }

@@ -75,6 +75,23 @@ final class ActesTest extends ApiTestCase
         self::assertSame(0, $this->em()->getRepository(Acte::class)->count());
     }
 
+    /** RG-05 : un scan envoyé avant que la référence et la date soient connues ne bloque pas l'étape. */
+    public function testUnePieceSeuleNeFaitPasUnActe(): void
+    {
+        $piece = new PieceJointe($this->fiche, $this->element(TypePiece::class, 'ARRETE_CREATION'), new FichierDepose('x.pdf', 'x.pdf', 1, 'application/pdf', str_repeat('0', 64)), $this->creerUtilisateur(), new \DateTimeImmutable());
+        $this->em()->persist($piece);
+        $this->em()->flush();
+
+        $this->agir(Role::Agent, 'DESG');
+        $ouverture = ['reference' => 'N° 45/MINESEC', 'date' => '2002-09-02'];
+        $this->ecrire(['creation' => ['piece' => $piece->getId()], 'ouverture' => $ouverture]);
+        self::assertSame(['N° 45/MINESEC'], $this->colonne('actes', 'reference'));
+        self::assertSame([$piece->getId()], $this->colonne('pieces', 'id'));
+
+        $this->ecrire(['creation' => [...self::CREATION, 'piece' => $piece->getId()], 'ouverture' => $ouverture]);
+        self::assertSame([$piece->getId(), null], $this->colonne('actes', 'piece'));
+    }
+
     public function testUnActeEnregistreNeSEffacePas(): void
     {
         $this->agir(Role::Agent, 'DESG');
