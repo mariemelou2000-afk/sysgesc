@@ -70,6 +70,12 @@ const administration: RouteObject = {
 
 const comptes: RouteObject[] = [
   {
+    path: '/notifications',
+    lazy: async () => ({
+      Component: (await import('../notifications/Notifications')).Notifications,
+    }),
+  },
+  {
     path: '/utilisateurs',
     lazy: async () => ({ Component: (await import('../utilisateurs/Utilisateurs')).Utilisateurs }),
   },

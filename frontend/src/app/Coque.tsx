@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { SelecteurLangue } from '../composants/SelecteurLangue';
+import { Cloche } from '../notifications/Cloche';
 import { HorsLigne } from '../pages/HorsLigne';
 import { useLangueDuCompte, useSession } from '../session/useSession';
 import { EtatConnexion } from './EtatConnexion';
@@ -60,6 +61,7 @@ export function Coque() {
         <Link className="lien marque" to="/">
           {t('application.sigle')}
         </Link>
+        <Cloche />
         <SelecteurLangue />
         <EtatConnexion />
       </header>

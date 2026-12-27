@@ -38,6 +38,9 @@ courriel:
         explication: "Un compte vous a été ouvert sur la plateforme des établissements d'enseignement secondaire (MINESEC). Votre identifiant est cette adresse électronique."
         ignorer: "Si vous ne vous attendiez pas à ce message, ignorez-le."
         objet: "Votre compte sur la plateforme du MINESEC"
+    notification:
+        bouton: "Ouvrir l'application"
+        preferences: "Vous choisissez les courriels que vous recevez dans vos notifications, sur la plateforme."
     reinitialisation:
         bouton: 'Choisir un nouveau mot de passe'
         duree: 'Ce lien est valable %nombre% minutes et ne sert qu''une fois.'

@@ -14,7 +14,12 @@ final class CompteEtablissementTest extends ApiTestCase
 {
     /** Ouvertes à tous, connectés ou non (voir config/packages/security.yaml). */
     private const string PUBLIQUES = '#^/api/((health|session|connexion|deconnexion)$|mot-de-passe/|docs)#';
-    private const array OUVERTES = ['api_session_langue'];
+    /** Recopiées d'AccesApiVoter : l'ouverture d'une adresse se décide à deux endroits. */
+    private const array OUVERTES = [
+        'api_session_langue',
+        'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
+        'api_notifications_preferences', 'api_notifications_regler',
+    ];
 
     /** Parcourt toutes les routes : une adresse ajoutée plus tard est contrôlée d'office. */
     public function testToutesLesAutresAdressesSontRefusees(): void
@@ -60,7 +65,7 @@ final class CompteEtablissementTest extends ApiTestCase
         foreach (self::getContainer()->get(RouterInterface::class)->getRouteCollection() as $nom => $route) {
             /** @var Route $route */
             $adresse = (string) preg_replace('/\.?\{_format\}/', '', $route->getPath());
-            $adresse = (string) preg_replace(['/\{id\}/', '/\{status\}/', '/\{liste\}/', '/\{index\}/'], ['1', '404', 'ordre', 'index'], $adresse);
+            $adresse = (string) preg_replace(['/\{id\}/', '/\{status\}/', '/\{liste\}/', '/\{index\}/', '/\{type\}/', '/\{canal\}/'], ['1', '404', 'ordre', 'index', 'INCONNU', 'COURRIEL'], $adresse);
             if (str_starts_with($adresse, '/api') && 1 !== preg_match(self::PUBLIQUES, $adresse)) {
                 yield $nom => [$route->getMethods()[0] ?? 'GET', $adresse];
             }

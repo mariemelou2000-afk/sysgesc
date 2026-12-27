@@ -26,6 +26,15 @@ framework:
     mailer:
         dsn: '%env(MAILER_DSN)%'
         headers: { From: '%env(MAILER_FROM)%' }
+        # Envoi immédiat : seules les notifications passent par la file, avec leur propre message.
+        message_bus: false
+    messenger:
+        transports:
+            courriels:
+                dsn: 'doctrine://default?queue_name=courriels&auto_setup=0'
+                retry_strategy: { service: App\Notification\Reprises }
+        routing:
+            App\Notification\Message\EnvoyerCourriel: courriels
     rate_limiter:
         connexion_ip: { policy: sliding_window, limit: 50, interval: '15 minutes' }
         reinitialisation_ip: { policy: sliding_window, limit: 20, interval: '15 minutes' }
@@ -47,6 +56,8 @@ when@test:
         env(MAILER_FROM): 'ne-pas-repondre@sysgesc.test'
     framework:
         test: true
+        # Textes du type fictif NOTIFICATION_TEST.
+        translator: { paths: ['%kernel.project_dir%/tests/fixtures/translations'] }
         rate_limiter:
             connexion_ip: { policy: sliding_window, limit: 15, interval: '15 minutes' }
         session: { storage_factory_id: session.storage.factory.mock_file }

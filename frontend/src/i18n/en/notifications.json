@@ -1,0 +1,15 @@
+{
+  "titre": "Notifications",
+  "chargement": "Loading…",
+  "vide": "No notifications.",
+  "nouvelle": "Unread",
+  "marquer": "Mark as read",
+  "tout_marquer": "Mark all as read",
+  "ouvrir": "Open",
+  "preferences": {
+    "titre": "Receiving notifications",
+    "aide": "For each topic, choose how you want to be told. Each choice is saved at once.",
+    "application": "In the application",
+    "courriel": "By email"
+  }
+}

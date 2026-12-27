@@ -1,0 +1,15 @@
+{
+  "titre": "Notifications",
+  "chargement": "Chargement…",
+  "vide": "Aucune notification.",
+  "nouvelle": "Non lue",
+  "marquer": "Marquer comme lue",
+  "tout_marquer": "Tout marquer comme lu",
+  "ouvrir": "Ouvrir",
+  "preferences": {
+    "titre": "Recevoir les notifications",
+    "aide": "Choisissez, pour chaque sujet, comment vous voulez être prévenu. Chaque choix est enregistré aussitôt.",
+    "application": "Dans l'application",
+    "courriel": "Par courriel"
+  }
+}

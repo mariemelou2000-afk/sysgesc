@@ -75,6 +75,10 @@
     "liste": "List",
     "principale": "Main navigation"
   },
+  "notifications": {
+    "non_lues": "Unread notifications: {{nombre}}",
+    "titre": "Notifications"
+  },
   "hors_ligne": {
     "coupure": "Connection lost. What you typed stays on screen: wait for the network to return before sending it.",
     "explication": "The application needs the Internet to display and save data. Check your connection, then try again.",

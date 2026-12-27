@@ -23,7 +23,11 @@ final class AccesApiVoter extends Voter
     public const string ACCES = 'API';
 
     /** Ces routes ne donnent que ce qui appartient au compte connecté. */
-    private const array ROUTES_ETABLISSEMENT = ['api_session_langue'];
+    private const array ROUTES_ETABLISSEMENT = [
+        'api_session_langue',
+        'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
+        'api_notifications_preferences', 'api_notifications_regler',
+    ];
 
     protected function supports(string $attribute, mixed $subject): bool
     {

@@ -38,6 +38,9 @@ courriel:
         explication: "An account has been opened for you on the secondary schools platform (MINESEC). Your login is this email address."
         ignorer: "If you were not expecting this message, ignore it."
         objet: "Your account on the MINESEC platform"
+    notification:
+        bouton: "Open the application"
+        preferences: "You choose which emails you receive in your notifications, on the platform."
     reinitialisation:
         bouton: 'Choose a new password'
         duree: 'This link is valid for %nombre% minutes and can only be used once.'

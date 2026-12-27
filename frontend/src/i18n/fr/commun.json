@@ -75,6 +75,10 @@
     "liste": "Liste",
     "principale": "Navigation principale"
   },
+  "notifications": {
+    "non_lues": "Notifications non lues : {{nombre}}",
+    "titre": "Notifications"
+  },
   "hors_ligne": {
     "coupure": "Connexion interrompue. Votre saisie reste à l'écran : attendez le retour du réseau pour l'envoyer.",
     "explication": "L'application a besoin d'Internet pour afficher et enregistrer les données. Vérifiez votre connexion, puis réessayez.",
