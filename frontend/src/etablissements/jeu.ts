@@ -1,4 +1,4 @@
-import type { Fiche, Geographie, OptionsSaisie } from './api';
+import type { Fiche, Filtres, Geographie, Liste, OptionsSaisie } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
@@ -88,7 +88,24 @@ export const fiche: Fiche = {
   droits: { modifier: true, contacts: true },
 };
 
-export const liste = { aucunDroit: { modifier: false, contacts: false } };
+export const aucunDroit = { modifier: false, contacts: false };
+
+export const filtres: Filtres = { ...options, excel_maximum: 5000 };
+
+export const liste: Liste = {
+  etablissements: [
+    {
+      id: 7, nom: fiche.nom, matricule: null, statut_dossier: 'BROUILLON', type_enseignement: fiche.type_enseignement,
+      ordre: fiche.ordre, arrondissement: fiche.localisation.arrondissement, region: fiche.localisation.region, statut: fiche.statut.statut,
+    },
+    {
+      id: 8, nom: 'Collège Bilingue Privé de la Fraternité de Douala', matricule: '5BA2PJ1260042', statut_dossier: 'VALIDE',
+      type_enseignement: { id: 13, code: 'POLYVALENT', libelle: 'Polyvalent' }, ordre: fiche.ordre, arrondissement: null, region: null,
+      statut: { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel' },
+    },
+  ],
+  total: 6200, page: 1, pages: 248,
+};
 
 export const session = {
   utilisateur: {

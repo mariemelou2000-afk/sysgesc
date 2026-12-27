@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { lire } from '../api/client';
 import type { Lien } from '../api/types';
@@ -69,6 +69,34 @@ export interface OptionsSaisie {
   zones: Lien[];
 }
 
+export interface LigneListe {
+  id: number;
+  nom: string;
+  matricule: string | null;
+  statut_dossier: StatutDossier;
+  type_enseignement: Lien;
+  ordre: Lien;
+  arrondissement: Lien | null;
+  region: Lien | null;
+  statut: Lien;
+}
+
+export interface Liste {
+  etablissements: LigneListe[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+export interface Filtres {
+  types_enseignement: Lien[];
+  ordres: Lien[];
+  sous_systemes: Lien[];
+  statuts: Lien[];
+  /** Au-delà de ce nombre de lignes, seul le CSV est proposé. */
+  excel_maximum: number;
+}
+
 export interface Geographie {
   regions: Lien[];
   departements: (Lien & { region: number })[];
@@ -77,6 +105,21 @@ export interface Geographie {
 
 export const RACINE = '/etablissements';
 export const CLE_ETABLISSEMENTS = ['etablissements'];
+
+export function useListe(parametres: string) {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, 'liste', parametres],
+    queryFn: () => lire<Liste>(parametres ? `${RACINE}?${parametres}` : RACINE),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useFiltres() {
+  return useQuery({
+    queryKey: [...CLE_ETABLISSEMENTS, 'filtres'],
+    queryFn: () => lire<Filtres>(`${RACINE}/filtres`),
+  });
+}
 
 export function useFiche(id: string) {
   return useQuery({

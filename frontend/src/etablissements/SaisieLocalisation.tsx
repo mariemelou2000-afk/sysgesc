@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { texte } from '../administration/saisie';
-import type { Lien } from '../api/types';
 import { Champ, ChampChoix } from '../composants/Champ';
 import { MessageErreur, erreurDuChamp } from '../composants/MessageErreur';
 import { Options } from '../composants/Options';
 import { useGeographie } from './api';
+import { ListesGeographiques, lieuDe, parId, type Lieu } from './ListesGeographiques';
 import type { ProprietesSaisie } from './rubriques';
 import './textes';
 
@@ -16,19 +16,13 @@ function simplifier(nom: string): string {
   return nom.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-interface Choix {
-  region: string;
-  departement: string;
-  arrondissement: string;
-}
-
 /** Trouver l'arrondissement par son nom, ou descendre par région et département (RG-30). */
 export function SaisieLocalisation({ fiche, options, erreur }: ProprietesSaisie) {
   const { t } = useTranslation('etablissements');
   const geographie = useGeographie();
   const actuelle = fiche?.localisation;
   const [recherche, setRecherche] = useState('');
-  const [choix, setChoix] = useState<Choix>({
+  const [choix, setChoix] = useState<Lieu>({
     region: String(actuelle?.region?.id ?? ''),
     departement: String(actuelle?.departement?.id ?? ''),
     arrondissement: String(actuelle?.arrondissement?.id ?? ''),
@@ -42,28 +36,10 @@ export function SaisieLocalisation({ fiche, options, erreur }: ProprietesSaisie)
     );
   }
   const { regions, departements, arrondissements } = geographie.data;
-  const parId = <T extends Lien>(liste: T[], id: string | number) =>
-    liste.find((element) => String(element.id) === String(id));
-
-  function choisirArrondissement(id: string) {
-    const departement = parId(departements, parId(arrondissements, id)?.departement ?? '');
-    setChoix((avant) =>
-      departement
-        ? { region: String(departement.region), departement: String(departement.id), arrondissement: id }
-        : { ...avant, arrondissement: id },
-    );
-  }
 
   const mots = simplifier(recherche);
   const trouves =
     mots.length < 2 ? [] : arrondissements.filter(({ libelle }) => simplifier(libelle).includes(mots));
-  const proposes = arrondissements.filter((a) => {
-    const departement = parId(departements, a.departement);
-    return (
-      (choix.departement === '' || String(a.departement) === choix.departement) &&
-      (choix.region === '' || String(departement?.region) === choix.region)
-    );
-  });
 
   return (
     <>
@@ -98,7 +74,7 @@ export function SaisieLocalisation({ fiche, options, erreur }: ProprietesSaisie)
                 <button
                   type="button"
                   onClick={() => {
-                    choisirArrondissement(String(arrondissement.id));
+                    setChoix(lieuDe(geographie.data, String(arrondissement.id), choix));
                     setRecherche('');
                   }}
                 >
@@ -112,51 +88,14 @@ export function SaisieLocalisation({ fiche, options, erreur }: ProprietesSaisie)
           })}
         </ul>
       )}
-      <ChampChoix
-        libelle={t('champ.region')}
-        value={choix.region}
-        onChange={({ target }) => {
-          setChoix({ region: target.value, departement: '', arrondissement: '' });
-        }}
-      >
-        <Options choix={regions} actuel={actuelle?.region} vide={t('localisation.toutes_regions')} />
-      </ChampChoix>
-      <ChampChoix
-        libelle={t('champ.departement')}
-        value={choix.departement}
-        onChange={({ target }) => {
-          const region = parId(departements, target.value)?.region;
-          setChoix((avant) => ({
-            region: region === undefined ? avant.region : String(region),
-            departement: target.value,
-            arrondissement: '',
-          }));
-        }}
-      >
-        <Options
-          choix={departements.filter((d) => choix.region === '' || String(d.region) === choix.region)}
-          vide={t('localisation.tous_departements')}
-        />
-      </ChampChoix>
-      <ChampChoix
-        libelle={t('champ.arrondissement')}
-        name="arrondissement"
-        value={choix.arrondissement}
-        onChange={({ target }) => {
-          choisirArrondissement(target.value);
-        }}
+      <ListesGeographiques
+        geographie={geographie.data}
+        lieu={choix}
+        onChange={setChoix}
+        vide={t('a_completer')}
+        actuel={actuelle}
         erreur={erreurDuChamp(erreur, 'arrondissement')}
-      >
-        <Options
-          choix={proposes}
-          actuel={
-            String(actuelle?.arrondissement?.id) === choix.arrondissement
-              ? actuelle?.arrondissement
-              : undefined
-          }
-          vide={t('a_completer')}
-        />
-      </ChampChoix>
+      />
       <ChampChoix
         libelle={t('champ.zone')}
         name="zone"

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Referentiel;
 
 use App\Audit\ActionAudit;
-use App\Audit\ContexteAudit;
-use App\Audit\Entity\JournalAudit;
+use App\Audit\Journal;
 use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Langue\Libelleur;
 use App\Referentiel\Dto\ClassementNatures;
@@ -15,7 +14,6 @@ use App\Referentiel\Entity\Referentiel;
 use App\Referentiel\Entity\Specialite;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Clock\ClockInterface;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
@@ -34,8 +32,7 @@ final readonly class ClassementSpecialites
         private EntityManagerInterface $em,
         private Libelleur $libelleur,
         private TranslatorInterface $traducteur,
-        private ContexteAudit $contexte,
-        private ClockInterface $horloge,
+        private Journal $journal,
     ) {
     }
 
@@ -112,17 +109,7 @@ final readonly class ClassementSpecialites
             (string) $s->getNote(),
         ], $this->specialites());
 
-        $this->em->persist(new JournalAudit(
-            ActionAudit::Export,
-            'specialite',
-            '*',
-            null,
-            ['lignes' => \count($lignes)],
-            $this->contexte->utilisateurId(),
-            $this->contexte->ip(),
-            $this->horloge->now()->setTimezone(new \DateTimeZone('UTC')),
-        ));
-        $this->em->flush();
+        $this->journal->noter(ActionAudit::Export, 'specialite', '*', ['lignes' => \count($lignes)]);
 
         return [array_map(fn (string $cle): string => $this->traducteur->trans("referentiel.$cle"), self::COLONNES), $lignes];
     }

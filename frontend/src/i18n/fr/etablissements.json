@@ -14,6 +14,7 @@
     "departement": "Département",
     "direction": "Direction",
     "email": "Adresse électronique",
+    "matricule": "Matricule",
     "mode_fonctionnement": "Mode de fonctionnement",
     "natures": "Natures techniques",
     "nom": "Nom de l'établissement",
@@ -43,6 +44,13 @@
     "REJETE": "Rejeté",
     "VALIDE": "Validé"
   },
+  "export": {
+    "csv": "Exporter en CSV",
+    "excel": "Exporter en Excel",
+    "excel_limite": "L'export Excel est limité à {{maximum}} établissements. Ajoutez des filtres pour l'utiliser.",
+    "explication": "Le fichier contient les établissements trouvés avec vos filtres.",
+    "titre": "Exporter la liste"
+  },
   "fiche": {
     "donnees_reservees": "Votre compte n'a pas accès à ces informations.",
     "lecture_seule": "Vous pouvez consulter cette fiche, sans modifier cette rubrique.",
@@ -50,17 +58,27 @@
     "modifier": "Modifier",
     "modifier_rubrique": "Modifier : {{rubrique}}",
     "retour_fiche": "Retour à la fiche",
+    "retour_liste": "Retour à la liste",
     "sans_matricule": "Pas encore immatriculé"
   },
   "identite": {
     "natures_aide": "Une ou plusieurs.",
     "type_deduit": "Type d'enseignement : {{type}}"
   },
+  "liste": {
+    "ajouter": "Nouvel établissement",
+    "non_renseigne": "Non renseigné",
+    "recherche": "Nom ou matricule",
+    "resultats": "Établissements trouvés : {{nombre}}",
+    "tous": "Tous",
+    "vide": "Aucun établissement ne correspond."
+  },
   "localisation": {
     "chefferie_aide": "Chefferie de 3e degré ou quartier.",
     "homonymes": "Un établissement du même nom existe déjà dans cet arrondissement. Vérifiez qu'il ne s'agit pas d'un doublon.",
     "recherche": "Trouver un arrondissement",
     "recherche_aide": "Tapez son nom : la région et le département se remplissent.",
+    "tous_arrondissements": "Tous les arrondissements",
     "tous_departements": "Tous les départements",
     "toutes_regions": "Toutes les régions",
     "trop": "Arrondissements trouvés : {{nombre}}. Précisez le nom pour les voir tous.",

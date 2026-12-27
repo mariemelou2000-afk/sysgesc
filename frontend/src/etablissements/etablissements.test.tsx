@@ -1,7 +1,7 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { beforeEach, expect, test } from 'vitest';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
-import { fiche, geographie, liste, options, session } from './jeu';
+import { aucunDroit, fiche, filtres, geographie, liste, options, session } from './jeu';
 
 const API = '/api/etablissements';
 
@@ -20,6 +20,8 @@ function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
     'GET /api/session': [200, session],
     [`GET ${API}/options`]: [200, options],
     [`GET ${API}/7`]: [200, fiche],
+    [`GET ${API}/filtres`]: [200, filtres],
+    [`GET ${API}`]: [200, liste],
     'GET /api/geographie': [200, geographie],
     ...autres,
   });
@@ -118,7 +120,7 @@ test('un refus du serveur s’affiche sous le champ, la saisie reste', async () 
 
 test('sans droit : ni bouton, ni formulaire, ni contacts', async () => {
   const appels = serveur({
-    [`GET ${API}/7`]: [200, { ...fiche, contacts: null, droits: liste.aucunDroit }],
+    [`GET ${API}/7`]: [200, { ...fiche, contacts: null, droits: aucunDroit }],
   });
   ouvrir('/etablissements/7');
   await screen.findByText("Votre compte n'a pas accès à ces informations.");
@@ -158,4 +160,50 @@ test('un arrondissement trouvé par son nom remplit région et département', as
   cliquer('Enregistrer');
   await screen.findByText('Modifications enregistrées.');
   expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ arrondissement: 84, zone: 55, ville: 'Yaoundé', chefferie: 'Quartier A' });
+});
+
+test('liste : les filtres sont dans l’adresse, dans l’export et au retour de la fiche', async () => {
+  const courte: [number, unknown] = [200, { ...liste, total: 2, pages: 1 }];
+  serveur({
+    [`GET ${API}?ordre=22`]: courte,
+    [`GET ${API}?recherche=lyc%C3%A9e&region=91&ordre=22`]: courte,
+  });
+  ouvrir('/etablissements?ordre=22');
+  await screen.findByText('Établissements trouvés : 2');
+  await screen.findByRole('heading', { name: 'Exporter la liste' });
+  cliquer('Filtres (1)');
+  await screen.findByLabelText('Région');
+  expect(screen.getByLabelText('Ordre')).toHaveValue('22');
+  saisir('Nom ou matricule', ' lycée ');
+  saisir('Région', '91');
+  expect(choix('Arrondissement')).toEqual(['Tous les arrondissements', 'Douala 1']);
+  cliquer('Afficher');
+  await vi.waitFor(() => {
+    expect(screen.getByRole('link', { name: 'Exporter en Excel' })).toHaveAttribute(
+      'href', `${API}/export.xlsx?recherche=lyc%C3%A9e&region=91&ordre=22`,
+    );
+  });
+
+  fireEvent.click(screen.getByRole('link', { name: 'Lycée de Test' }));
+  expect(await screen.findByRole('link', { name: 'Retour à la liste' })).toHaveAttribute(
+    'href', '/etablissements?recherche=lyc%C3%A9e&region=91&ordre=22',
+  );
+});
+
+test('liste : au-delà de la limite, Excel laisse la place au CSV ; sans droit, ni création ni export', async () => {
+  serveur();
+  ouvrir('/etablissements');
+  expect(await screen.findByRole('link', { name: 'Exporter en CSV' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Exporter en Excel' })).not.toBeInTheDocument();
+  expect(screen.getByText(/limité à 5.000/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Nouvel établissement' })).toBeInTheDocument();
+
+  cleanup();
+  serveur({
+    'GET /api/session': [200, { ...session, utilisateur: { ...session.utilisateur, permissions: ['etablissement.voir'] } }],
+  });
+  ouvrir('/etablissements');
+  await screen.findByRole('link', { name: 'Lycée de Test' });
+  expect(screen.queryByRole('link', { name: 'Exporter en CSV' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Nouvel établissement' })).not.toBeInTheDocument();
 });

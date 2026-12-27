@@ -14,6 +14,7 @@
     "departement": "Division",
     "direction": "Directorate",
     "email": "Email address",
+    "matricule": "Registration number",
     "mode_fonctionnement": "Mode of operation",
     "natures": "Technical fields",
     "nom": "Name of the school",
@@ -43,6 +44,13 @@
     "REJETE": "Rejected",
     "VALIDE": "Validated"
   },
+  "export": {
+    "csv": "Export as CSV",
+    "excel": "Export as Excel",
+    "excel_limite": "The Excel export is limited to {{maximum}} schools. Add filters to use it.",
+    "explication": "The file contains the schools found with your filters.",
+    "titre": "Export the list"
+  },
   "fiche": {
     "donnees_reservees": "Your account does not have access to this information.",
     "lecture_seule": "You can view this record but not change this section.",
@@ -50,17 +58,27 @@
     "modifier": "Edit",
     "modifier_rubrique": "Edit: {{rubrique}}",
     "retour_fiche": "Back to the record",
+    "retour_liste": "Back to the list",
     "sans_matricule": "Not registered yet"
   },
   "identite": {
     "natures_aide": "One or more.",
     "type_deduit": "Type of education: {{type}}"
   },
+  "liste": {
+    "ajouter": "New school",
+    "non_renseigne": "Not provided",
+    "recherche": "Name or registration number",
+    "resultats": "Schools found: {{nombre}}",
+    "tous": "All",
+    "vide": "No matching school."
+  },
   "localisation": {
     "chefferie_aide": "Third-class chiefdom or neighbourhood.",
     "homonymes": "A school with the same name already exists in this subdivision. Check that it is not a duplicate.",
     "recherche": "Find a subdivision",
     "recherche_aide": "Type its name: the region and division are filled in.",
+    "tous_arrondissements": "All subdivisions",
     "tous_departements": "All divisions",
     "toutes_regions": "All regions",
     "trop": "Subdivisions found: {{nombre}}. Refine the name to see them all.",

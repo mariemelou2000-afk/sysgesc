@@ -15,6 +15,8 @@ parameters:
     # Rôles qui peuvent accorder leur propre rang ; les autres, un rang strictement inférieur (docs/03 §6).
     app.delegation.rang_egal: [DIRECTEUR]
     app.administration.lignes_par_page: 25
+    # Au-delà, l'export Excel est refusé (mémoire) et le CSV proposé ; l'export différé viendra avec US-098.
+    app.export.excel_lignes_maximum: 5000
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».
     #   permission : exigée sur l'établissement concerné ; sans elle, l'envoi vise des comptes désignés.
     #   super_admin : vrai si le type s'adresse aussi aux super-administrateurs.
@@ -41,10 +43,6 @@ when@test:
         App\Tests\Controller\:
             resource: '../tests/Controller/'
             tags: [controller.service_arguments]
-        # Aucune liste ne s'en sert encore : sans cela, le conteneur la retire.
-        App\Acces\FiltrePerimetre:
-            autowire: true
-            public: true
         # Aucune story n'envoie encore de notification.
         App\Notification\Notifier:
             autowire: true

@@ -15,9 +15,12 @@ use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\GestionFiche;
 use App\Etablissement\GestionIdentite;
 use App\Etablissement\LectureEtablissements;
+use App\Etablissement\ListeEtablissements;
 use App\Etablissement\OptionsSaisie;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -33,6 +36,24 @@ final readonly class EtablissementsController
         private Droits $droits,
         private ChampsEtablissement $champs,
     ) {
+    }
+
+    #[Route('', name: '_lister', methods: ['GET'])]
+    public function lister(Request $requete, #[CurrentUser] Utilisateur $compte, ListeEtablissements $liste): JsonResponse
+    {
+        return new JsonResponse($liste->page($requete->query->all(), $compte));
+    }
+
+    #[Route('/filtres', name: '_filtres', methods: ['GET'])]
+    public function filtres(#[CurrentUser] Utilisateur $compte, ListeEtablissements $liste): JsonResponse
+    {
+        return new JsonResponse($liste->filtres($compte));
+    }
+
+    #[Route('/export.{format}', name: '_exporter', requirements: ['format' => 'csv|xlsx'], methods: ['GET'])]
+    public function exporter(string $format, Request $requete, #[CurrentUser] Utilisateur $compte, ListeEtablissements $liste): Response
+    {
+        return $liste->exporter($requete->query->all(), 'xlsx' === $format, $compte);
     }
 
     #[Route('/options', name: '_options', methods: ['GET'])]

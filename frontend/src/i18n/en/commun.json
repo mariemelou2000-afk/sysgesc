@@ -74,7 +74,8 @@
     "contenu": "Skip to content",
     "formulaire": "Form",
     "liste": "List",
-    "principale": "Main navigation"
+    "principale": "Main navigation",
+    "etablissements": "Schools"
   },
   "notifications": {
     "non_lues": "Unread notifications: {{nombre}}",

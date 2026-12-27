@@ -6,6 +6,7 @@ import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
+import { useSession } from '../session/useSession';
 import { useFiche, type Fiche } from './api';
 import type { CleRubrique } from './rubriques';
 import './textes';
@@ -13,11 +14,21 @@ import './textes';
 export function FicheEtablissement() {
   const { id = '' } = useParams();
   const { t } = useTranslation('etablissements');
-  const { state } = useLocation() as { state: { message?: 'enregistre' } | null };
+  const { state } = useLocation() as {
+    state: { filtres?: string; message?: 'enregistre' } | null;
+  };
   const { data: fiche, error } = useFiche(id);
+  const role = useSession().data?.utilisateur?.role;
 
   return (
     <Page titre={fiche?.nom ?? t('titre')} surtitre={t('titre')}>
+      {role && role !== 'ETABLISSEMENT' && (
+        <p>
+          <Link className="lien" to={`/etablissements?${state?.filtres ?? ''}`}>
+            {t('fiche.retour_liste')}
+          </Link>
+        </p>
+      )}
       <MessageErreur erreur={error} />
       <p role="status">
         {fiche ? state?.message && t(`message.${state.message}`) : !error && t('chargement')}

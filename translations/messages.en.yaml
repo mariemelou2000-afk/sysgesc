@@ -73,6 +73,27 @@ erreur:
     trop_de_requetes: 'Too many requests. Please wait before trying again.'
     trop_volumineux: 'The submitted content is too large.'
     valeur_invalide: 'This value is invalid.'
+etablissement:
+    colonne:
+        arrondissement: "Subdivision"
+        branche: "Branch"
+        cycle: "Cycles"
+        departement: "Division"
+        direction: "Directorate"
+        matricule: "Registration number"
+        mode_fonctionnement: "Mode of operation"
+        nom: "Name of the school"
+        ordre: "Ownership"
+        regime: "Boarding arrangements"
+        region: "Region"
+        sous_systeme: "Sub-system"
+        statut: "Status"
+        statut_depuis: "Status since"
+        type_enseignement: "Type of education"
+        ville: "Town"
+        zone: "Area type"
+    export_excel_trop_grand: "The Excel export is limited to %maximum% schools and your selection has %nombre%. Choose the CSV format or add filters."
+    fichier_export: schools
 mot_de_passe:
     lien_invalide: 'This link is invalid, expired or already used. Request a new one.'
 referentiel:

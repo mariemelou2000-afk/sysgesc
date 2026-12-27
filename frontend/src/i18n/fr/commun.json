@@ -74,7 +74,8 @@
     "contenu": "Aller au contenu",
     "formulaire": "Formulaire",
     "liste": "Liste",
-    "principale": "Navigation principale"
+    "principale": "Navigation principale",
+    "etablissements": "Établissements"
   },
   "notifications": {
     "non_lues": "Notifications non lues : {{nombre}}",

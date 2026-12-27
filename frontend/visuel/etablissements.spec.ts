@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { fiche, geographie, options, session } from '../src/etablissements/jeu';
+import { expect, test, type Request } from '@playwright/test';
+import { fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -7,14 +7,29 @@ test.beforeEach(async ({ page }) => {
     '/api/session': session,
     '/api/etablissements': fiche,
     '/api/etablissements/options': options,
+    '/api/etablissements/filtres': filtres,
     '/api/etablissements/7': fiche,
     '/api/geographie': geographie,
   };
+  const repondre = (requete: Request) => {
+    const { pathname } = new URL(requete.url());
+    // La même adresse liste (GET) et crée (POST).
+    return pathname === '/api/etablissements' && requete.method() === 'GET' ? liste : (reponses[pathname] ?? {});
+  };
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
-    route.fulfill({ json: reponses[new URL(route.request().url()).pathname] ?? {} }),
+    route.fulfill({ json: repondre(route.request()) }),
   );
   // Les dates proposées par défaut ne doivent pas changer les captures.
   await page.clock.setFixedTime(new Date('2026-12-27T10:00:00Z'));
+});
+
+test('liste', async ({ page }) => {
+  await page.goto('/etablissements');
+  await expect(page.getByRole('link', { name: 'Exporter en CSV' })).toBeVisible();
+  await controler(page, 'etablissements-liste');
+  await page.getByRole('button', { name: 'Filtres' }).click();
+  await expect(page.getByLabel('Sous-système')).toBeVisible();
+  await controler(page, 'etablissements-filtres');
 });
 
 test('fiche en lecture', async ({ page }) => {
