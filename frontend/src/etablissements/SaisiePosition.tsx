@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { texte } from '../administration/saisie';
 import { CaseACocher, Champ } from '../composants/Champ';
 import { erreurDuChamp } from '../composants/MessageErreur';
+import { formaterCoordonnee } from '../i18n/formats';
+import type { Langue } from '../i18n/langue';
 import type { Point } from './Carte';
 import { CarteDifferee } from './CarteDifferee';
 import type { ProprietesSaisie } from './rubriques';
@@ -17,19 +19,20 @@ function nombre(saisie: string): number | null {
 
 /** Trois façons de saisir : pointer sur la carte, utiliser la position de l'appareil, taper les coordonnées. */
 export function SaisiePosition({ fiche, erreur }: ProprietesSaisie) {
-  const { t } = useTranslation('etablissements');
+  const { t, i18n } = useTranslation('etablissements');
+  // Virgule en français, point en anglais, comme dans l'aide ; les deux se lisent.
+  const ecrit = (degres: number) => formaterCoordonnee(degres, i18n.language as Langue);
   const valideur = fiche?.droits.position_valider;
   // La proposition en attente, sauf celle d'un établissement ouverte par un agent : il la traite sur la fiche.
   const attente = fiche?.positions?.find(({ statut, source }) => statut === 'EN_ATTENTE' && !(valideur && source === 'ETABLISSEMENT'));
   const depart = attente ?? fiche?.position;
-  const [latitude, setLatitude] = useState(depart ? String(depart.latitude) : '');
-  const [longitude, setLongitude] = useState(depart ? String(depart.longitude) : '');
+  const [latitude, setLatitude] = useState(depart ? ecrit(depart.latitude) : '');
+  const [longitude, setLongitude] = useState(depart ? ecrit(depart.longitude) : '');
   const [recherche, setRecherche] = useState<'en_cours' | 'echec'>();
 
   function placer(point: Point) {
-    // Six décimales suffisent : une dizaine de centimètres.
-    setLatitude(point.latitude.toFixed(6));
-    setLongitude(point.longitude.toFixed(6));
+    setLatitude(ecrit(point.latitude));
+    setLongitude(ecrit(point.longitude));
     setRecherche(undefined);
   }
 
@@ -67,7 +70,7 @@ export function SaisiePosition({ fiche, erreur }: ProprietesSaisie) {
       <div className="grille">
         <Champ
           libelle={t('champ.latitude')}
-          aide={t('position.exemple', { valeur: '3,866700' })}
+          aide={t('position.exemple', { valeur: ecrit(3.8667) })}
           name="latitude"
           inputMode="decimal"
           pattern={DEGRES}
@@ -80,7 +83,7 @@ export function SaisiePosition({ fiche, erreur }: ProprietesSaisie) {
         />
         <Champ
           libelle={t('champ.longitude')}
-          aide={t('position.exemple', { valeur: '11,516700' })}
+          aide={t('position.exemple', { valeur: ecrit(11.5167) })}
           name="longitude"
           inputMode="decimal"
           pattern={DEGRES}

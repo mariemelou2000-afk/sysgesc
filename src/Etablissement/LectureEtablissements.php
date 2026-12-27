@@ -56,7 +56,7 @@ final readonly class LectureEtablissements
         $personnelles = $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e);
         $proposeur = $this->droits->permet($compte, Permission::GpsProposer, $e);
 
-        return [
+        $fiche = [
             'id' => $e->getId(),
             'nom' => $e->getNom(),
             'matricule' => $e->getMatricule(),
@@ -117,6 +117,8 @@ final readonly class LectureEtablissements
                 'actes' => $this->droits->permet($compte, Permission::ActeSaisir, $e),
             ],
         ];
+
+        return [...$fiche, 'empreintes' => Rubriques::empreintes($fiche)];
     }
 
     /**

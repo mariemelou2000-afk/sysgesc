@@ -126,6 +126,7 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
+  empreintes: { identite: 'e-identite', contacts: 'e-contacts' },
   droits: { modifier: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true },
 };
 

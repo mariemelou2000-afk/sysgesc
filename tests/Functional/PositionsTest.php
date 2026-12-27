@@ -105,7 +105,10 @@ final class PositionsTest extends ApiTestCase
     public function testValiderSaPropreProposition(): void
     {
         $this->agir(Role::Agent, 'DESG');
+        $collegue = $this->agir(Role::Responsable, 'DESG');
+        $this->agir(Role::Agent, 'DESG');
         $this->proposer(self::YAOUNDE);
+        self::assertSame([$collegue->getId()], $this->prevenus('GPS_A_VALIDER'), 'ses collègues, pas lui');
         $this->traiter('validation');
         self::assertSame(self::YAOUNDE, $this->lu('position'));
         self::assertSame([], $this->prevenus('GPS_VALIDEE'));

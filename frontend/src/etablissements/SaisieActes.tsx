@@ -157,6 +157,7 @@ function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ, o
       <input type="hidden" name={`${nom}.piece`} value={idPiece ?? ''} />
       {piece && <LienPiece idFiche={fiche.id} piece={piece} />}
       {piece && !acte && code !== 'EXTENSION' && <p>{t('actes.piece_seule')}</p>}
+      {!typePiece && <p>{t('actes.piece_desactivee')}</p>}
       {typePiece && (
         <ChampPiece
           idFiche={fiche.id}

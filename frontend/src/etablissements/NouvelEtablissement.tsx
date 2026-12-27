@@ -6,7 +6,7 @@ import { ecrire } from '../api/client';
 import { FormulaireEtapes } from '../composants/FormulaireEtapes';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
-import { CLE_ETABLISSEMENTS, RACINE, useOptionsSaisie, type Fiche } from './api';
+import { CLE_ETABLISSEMENTS, enregistrerRubrique, RACINE, useOptionsSaisie, type Fiche } from './api';
 import { rubrique, type CleRubrique } from './rubriques';
 import './textes';
 
@@ -22,7 +22,7 @@ export function NouvelEtablissement() {
 
   async function enregistrer(cle: CleRubrique, saisie: unknown) {
     const recue = fiche
-      ? await ecrire<Fiche>('PUT', `${RACINE}/${String(fiche.id)}/${cle}`, saisie)
+      ? await enregistrerRubrique(fiche, cle, saisie)
       : await ecrire<Fiche>('POST', RACINE, saisie);
     setFiche(recue);
     await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });

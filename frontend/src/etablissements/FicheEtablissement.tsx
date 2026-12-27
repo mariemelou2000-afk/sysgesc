@@ -20,7 +20,7 @@ export function FicheEtablissement() {
   const { id = '' } = useParams();
   const { t } = useTranslation('etablissements');
   const { state } = useLocation() as {
-    state: { filtres?: string; message?: 'enregistre' } | null;
+    state: { filtres?: string; message?: 'enregistre' | 'inchange' } | null;
   };
   const { data: fiche, error } = useFiche(id);
   const role = useSession().data?.utilisateur?.role;

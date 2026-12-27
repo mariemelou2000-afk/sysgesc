@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { lire } from '../api/client';
+import { ecrire, lire } from '../api/client';
 import type { Lien } from '../api/types';
 
 export type StatutDossier = 'BROUILLON' | 'INCOMPLET' | 'A_VALIDER' | 'VALIDE' | 'REJETE';
@@ -115,6 +115,8 @@ export interface Fiche {
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
   pieces: Piece[] | null;
   modifie_le: string;
+  /** Par rubrique : à renvoyer avec la modification, pour ne pas écraser celle d'un autre. */
+  empreintes: Partial<Record<string, string>>;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
   droits: { modifier: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean };
 }
@@ -189,6 +191,12 @@ export const precedeCreation = (extension: string, creation: string) =>
 
 export const RACINE = '/etablissements';
 export const CLE_ETABLISSEMENTS = ['etablissements'];
+
+/** `lue` : la fiche telle que le formulaire l'a affichée ; refusé si la rubrique a changé depuis. */
+export function enregistrerRubrique(lue: Fiche, cle: string, saisie: unknown) {
+  const empreinte = lue.empreintes[cle];
+  return ecrire<Fiche>('PUT', `${RACINE}/${String(lue.id)}/${cle}`, saisie, empreinte ? { 'X-Empreinte': empreinte } : undefined);
+}
 
 export function useListe(parametres: string) {
   return useQuery({

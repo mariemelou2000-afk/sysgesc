@@ -74,6 +74,7 @@ erreur:
     trop_volumineux: 'Le contenu envoyé est trop volumineux.'
     valeur_invalide: 'Cette valeur est invalide.'
 etablissement:
+    modifie_ailleurs: "Cette rubrique a été modifiée par quelqu'un d'autre pendant votre saisie. Votre saisie n'est pas enregistrée : rechargez la page pour voir les nouvelles valeurs."
     immatricule: "Cet établissement a un matricule : sa fiche ne peut plus être supprimée."
     colonne:
         arrondissement: "Arrondissement"

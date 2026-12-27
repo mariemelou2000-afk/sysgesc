@@ -41,8 +41,8 @@ export function surRefusDAuthentification(signaler: () => void): () => void {
   };
 }
 
-async function requete<T>(methode: string, chemin: string, donnees?: unknown): Promise<T> {
-  const entetes: Record<string, string> = { Accept: 'application/json' };
+async function requete<T>(methode: string, chemin: string, donnees?: unknown, autres?: Record<string, string>): Promise<T> {
+  const entetes: Record<string, string> = { Accept: 'application/json', ...autres };
   if (methode !== 'GET' && jetonCsrf) {
     entetes['X-CSRF-Token'] = jetonCsrf;
   }
@@ -94,16 +94,17 @@ export async function ecrire<T = undefined>(
   methode: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   chemin: string,
   donnees?: unknown,
+  entetes?: Record<string, string>,
 ): Promise<T> {
   if (!jetonCsrf) {
     await lireSession();
   }
   try {
-    return await requete<T>(methode, chemin, donnees);
+    return await requete<T>(methode, chemin, donnees, entetes);
   } catch (erreur) {
     if (erreur instanceof ErreurApi && erreur.cle === 'erreur.csrf') {
       await lireSession();
-      return requete<T>(methode, chemin, donnees);
+      return requete<T>(methode, chemin, donnees, entetes);
     }
     throw erreur;
   }

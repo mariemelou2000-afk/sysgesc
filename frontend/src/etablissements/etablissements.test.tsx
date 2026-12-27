@@ -19,6 +19,7 @@ vi.mock('./Carte', () => ({
 }));
 
 const API = '/api/etablissements';
+const enregistree = { ...fiche, modifie_le: '2026-12-27T10:05:00+00:00' };
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () {
@@ -59,7 +60,7 @@ test('un seul type possible : il est déduit, et seuls les ordres permis sont pr
       limites: [{ direction: 1, secteur: 'PRIVE', branche: null }],
     }],
     [`POST ${API}`]: [201, fiche],
-    [`PUT ${API}/7/identite`]: [200, fiche],
+    [`PUT ${API}/7/identite`]: [200, enregistree],
   });
   ouvrir('/etablissements/nouveau');
   await screen.findByLabelText("Nom de l'établissement");
@@ -108,7 +109,7 @@ test('plusieurs directions : la direction commande le type, puis la branche ou l
 });
 
 test('la fiche montre les rubriques et mène à leur modification', async () => {
-  const appels = serveur({ [`PUT ${API}/7/profil`]: [200, fiche] });
+  const appels = serveur({ [`PUT ${API}/7/profil`]: [200, enregistree] });
   const routeur = ouvrir('/etablissements/7');
   await screen.findByRole('heading', { name: 'Lycée de Test' });
   expect(screen.getByText('Brouillon')).toBeInTheDocument();
@@ -155,7 +156,7 @@ test('sans droit : ni bouton, ni formulaire, ni contacts', async () => {
 test('un arrondissement trouvé par son nom remplit région et département', async () => {
   const appels = serveur({
     [`GET ${API}/7`]: [200, { ...fiche, homonymes: [{ id: 9, nom: 'LYCEE DE TEST' }] }],
-    [`PUT ${API}/7/localisation`]: [200, fiche],
+    [`PUT ${API}/7/localisation`]: [200, enregistree],
   });
   ouvrir('/etablissements/7');
   expect(await screen.findByRole('link', { name: 'LYCEE DE TEST' })).toHaveAttribute('href', '/etablissements/9');
@@ -335,8 +336,24 @@ test('suppression : confirmée, puis retour à la liste ; absente sans le droit'
   expect(screen.queryByRole('button', { name: 'Supprimer la fiche' })).not.toBeInTheDocument();
 });
 
+test('modification : l’empreinte affichée est renvoyée, une saisie sans effet est dite', async () => {
+  const appels = serveur({ [`PUT ${API}/7/contacts`]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/contacts');
+  await screen.findByLabelText('Téléphone');
+  cliquer('Enregistrer');
+  expect(await screen.findByText('Aucun changement à enregistrer.')).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.entetes).toMatchObject({ 'X-Empreinte': 'e-contacts' });
+});
+
+test('actes : un type de pièce désactivé est expliqué', async () => {
+  serveur({ [`GET ${API}/options`]: [200, { ...options, types_piece: options.types_piece.filter(({ code }) => code !== 'ARRETE_OUVERTURE') }] });
+  ouvrir('/etablissements/7/modifier/actes');
+  const ouverture = within(await screen.findByRole('group', { name: "Arrêté d'ouverture" }));
+  expect(ouverture.getByText(/ce type de pièce est désactivé/)).toBeInTheDocument();
+});
+
 test('fondateur : le type de personne commande les champs', async () => {
-  const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, fiche] });
+  const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, enregistree] });
   ouvrir('/etablissements/7/modifier/fondateur');
   expect(await screen.findByLabelText('Raison sociale')).toHaveValue('Groupe scolaire de Test');
   expect(screen.queryByLabelText('Profession')).not.toBeInTheDocument();
@@ -354,7 +371,7 @@ test('fondateur : le type de personne commande les champs', async () => {
 
 test('chefs : un nouveau s’ajoute aux précédents, qu’un compte d’établissement ne corrige pas', async () => {
   const envoi = `PUT ${API}/7/chefs`;
-  let appels = serveur({ [envoi]: [200, fiche] });
+  let appels = serveur({ [envoi]: [200, enregistree] });
   ouvrir('/etablissements/7/modifier/chefs');
   expect(await screen.findAllByLabelText('Nom et prénom')).toHaveLength(2);
   cliquer("Ajouter un chef d'établissement");
@@ -380,7 +397,7 @@ test('chefs : un nouveau s’ajoute aux précédents, qu’un compte d’établi
 });
 
 test('statut : le formulaire part du statut actuel, la fiche montre l’historique', async () => {
-  const appels = serveur({ [`PUT ${API}/7/statut`]: [200, fiche] });
+  const appels = serveur({ [`PUT ${API}/7/statut`]: [200, enregistree] });
   ouvrir('/etablissements/7/modifier/statut');
   expect(await screen.findByLabelText('Précisez la raison')).toHaveValue('Inondation');
   // Interdit à la création seulement.
@@ -397,12 +414,12 @@ test('statut : le formulaire part du statut actuel, la fiche montre l’historiq
 });
 
 test('position : la carte, l’appareil ou les coordonnées, avec une virgule', async () => {
-  const appels = serveur({ [`PUT ${API}/7/position`]: [200, fiche] });
+  const appels = serveur({ [`PUT ${API}/7/position`]: [200, enregistree] });
   ouvrir('/etablissements/7/modifier/position');
   // La proposition d'un établissement se traite sur la fiche : la saisie part de la position validée.
-  expect(await screen.findByLabelText('Latitude')).toHaveValue('3.8667');
+  expect(await screen.findByLabelText('Latitude')).toHaveValue('3,8667');
   fireEvent.click(await screen.findByText('carte simulée'));
-  expect(screen.getByLabelText('Latitude')).toHaveValue('3.123457');
+  expect(screen.getByLabelText('Latitude')).toHaveValue('3,123457');
 
   cliquer('Utiliser ma position');
   expect(screen.getByText(/Votre position n'est pas disponible/)).toBeInTheDocument();
@@ -412,7 +429,7 @@ test('position : la carte, l’appareil ou les coordonnées, avec une virgule', 
   Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
   cliquer('Utiliser ma position');
   Reflect.deleteProperty(navigator, 'geolocation');
-  expect(screen.getByLabelText('Longitude')).toHaveValue('9.750000');
+  expect(screen.getByLabelText('Longitude')).toHaveValue('9,75');
 
   saisir('Latitude', 'abc');
   expect(screen.getByLabelText('Latitude')).toBeInvalid();
@@ -427,10 +444,10 @@ test('position : la carte, l’appareil ou les coordonnées, avec une virgule', 
 test('position : un établissement propose sans pouvoir valider', async () => {
   const appels = serveur({
     [`GET ${API}/7`]: [200, { ...fiche, droits: { ...aucunDroit, position: true } }],
-    [`PUT ${API}/7/position`]: [200, fiche],
+    [`PUT ${API}/7/position`]: [200, enregistree],
   });
   ouvrir('/etablissements/7/modifier/position');
-  expect(await screen.findByLabelText('Latitude')).toHaveValue('3.871234');
+  expect(await screen.findByLabelText('Latitude')).toHaveValue('3,871234');
   expect(screen.queryByLabelText('Valider cette position maintenant')).not.toBeInTheDocument();
   cliquer('Enregistrer');
   await screen.findByText('Position GPS');

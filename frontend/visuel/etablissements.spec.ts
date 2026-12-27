@@ -101,7 +101,7 @@ test('statut', async ({ page }) => {
 test('position GPS', async ({ page }) => {
   await page.goto('/etablissements/7/modifier/position');
   const latitude = page.getByLabel('Latitude');
-  await expect(latitude).toHaveValue('3.8667');
+  await expect(latitude).toHaveValue('3,8667');
   const fond = page.getByRole('group', { name: 'Carte' });
   await expect(fond.locator('.repere')).toBeVisible();
   await expect(fond.locator('.leaflet-tile-loaded').first()).toHaveCSS('opacity', '1');
@@ -109,7 +109,7 @@ test('position GPS', async ({ page }) => {
 
   // Pointer déplace le repère sous le doigt et remplit les coordonnées.
   await fond.click({ position: { x: 100, y: 200 } });
-  await expect(latitude).not.toHaveValue('3.8667');
+  await expect(latitude).not.toHaveValue('3,8667');
   const [cadre, repere] = [await fond.boundingBox(), await fond.locator('.repere').boundingBox()];
   expect(Math.abs((repere?.x ?? 0) + 12 - (cadre?.x ?? 0) - 100)).toBeLessThan(3);
   expect(Math.abs((repere?.y ?? 0) + 24 - (cadre?.y ?? 0) - 200)).toBeLessThan(3);

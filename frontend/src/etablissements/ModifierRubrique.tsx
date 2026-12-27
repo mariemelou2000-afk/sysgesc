@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ecrire } from '../api/client';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import {
   CLE_ETABLISSEMENTS,
-  RACINE,
+  enregistrerRubrique,
   useFiche,
   useOptionsSaisie,
   type Fiche,
@@ -29,15 +29,22 @@ export function ModifierRubrique() {
   const requetes = useQueryClient();
   const retour = `/etablissements/${id}`;
 
-  const enregistrement = useMutation({
-    mutationFn: (saisie: unknown) => ecrire<Fiche>('PUT', `${RACINE}/${id}/${demandee}`, saisie),
-    onSuccess: async () => {
-      await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
-      await naviguer(retour, { replace: true, state: { message: 'enregistre' } });
-    },
-  });
   const erreur = fiche.error ?? options.error;
   const permise = cle && fiche.data?.droits[rubrique(cle).droit];
+  // La fiche peut être relue pendant la saisie : garder celle que le formulaire a montrée.
+  const [affichee, setAffichee] = useState<Fiche>();
+  if (!affichee && permise && choix) {
+    setAffichee(fiche.data);
+  }
+
+  const enregistrement = useMutation({
+    mutationFn: ({ lue, saisie }: { lue: Fiche; saisie: unknown }) => enregistrerRubrique(lue, demandee, saisie),
+    onSuccess: async (recue, { lue }) => {
+      const message = recue.modifie_le === lue.modifie_le ? 'inchange' : 'enregistre';
+      await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
+      await naviguer(retour, { replace: true, state: { message } });
+    },
+  });
   const lire = cle && rubrique(cle).lire;
   const saisie =
     cle && permise && choix && fiche.data
@@ -56,11 +63,11 @@ export function ModifierRubrique() {
       <MessageErreur erreur={erreur} />
       {!erreur && !(fiche.data && choix) && <p role="status">{t('chargement')}</p>}
       {fiche.data && !permise && <p>{t('fiche.lecture_seule')}</p>}
-      {saisie && lire && (
+      {saisie && lire && affichee && (
         <form
           onSubmit={(evenement) => {
             evenement.preventDefault();
-            enregistrement.mutate(lire(new FormData(evenement.currentTarget)));
+            enregistrement.mutate({ lue: affichee, saisie: lire(new FormData(evenement.currentTarget)) });
           }}
         >
           {saisie}

@@ -13,6 +13,7 @@
     "ajouter_extension": "Add an extension",
     "avant_creation": "This extension is dated before the creation order. Check the date.",
     "explication": "The reference and the date go together. An order can be completed later.",
+    "piece_desactivee": "File upload is not available here: this document type is deactivated. A super administrator can reactivate it.",
     "piece_seule": "The file is kept. The order will be recorded once its reference and date are entered.",
     "reference_date": "{{reference}}, dated {{date}}",
     "retirer": "Remove this extension"
@@ -128,7 +129,8 @@
   },
   "message": {
     "enregistre": "Changes saved.",
-    "supprime": "Record deleted."
+    "supprime": "Record deleted.",
+    "inchange": "No changes to save."
   },
   "nouveau": {
     "explication": "Each step is saved: you can stop and complete the record later.",

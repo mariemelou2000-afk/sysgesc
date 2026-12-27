@@ -74,6 +74,7 @@ erreur:
     trop_volumineux: 'The submitted content is too large.'
     valeur_invalide: 'This value is invalid.'
 etablissement:
+    modifie_ailleurs: "Someone else changed this section while you were editing. Your changes are not saved: reload the page to see the new values."
     immatricule: "This school has a registration number: its record can no longer be deleted."
     colonne:
         arrondissement: "Subdivision"

@@ -24,6 +24,7 @@ use App\Etablissement\GestionIdentite;
 use App\Etablissement\LectureEtablissements;
 use App\Etablissement\ListeEtablissements;
 use App\Etablissement\OptionsSaisie;
+use App\Etablissement\Rubriques;
 use App\Etablissement\Statuts;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -43,6 +44,7 @@ final readonly class EtablissementsController
         private GestionFiche $fiche,
         private Droits $droits,
         private ChampsEtablissement $champs,
+        private Rubriques $rubriques,
     ) {
     }
 
@@ -96,36 +98,32 @@ final readonly class EtablissementsController
     public function identite(int $id, #[MapRequestPayload] SaisieIdentite $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte, 'nom', 'ordre', 'type_enseignement', 'branche', 'natures_techniques');
-        $this->identite->modifier($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('identite', $etablissement, $compte, fn () => $this->identite->modifier($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/localisation', name: '_localisation', methods: ['PUT'])]
     public function localisation(int $id, #[MapRequestPayload] SaisieLocalisation $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte, 'arrondissement', 'zone', 'ville', 'chefferie');
-        $this->fiche->localisation($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('localisation', $etablissement, $compte, fn () => $this->fiche->localisation($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/contacts', name: '_contacts', methods: ['PUT'])]
     public function contacts(int $id, #[MapRequestPayload] SaisieContacts $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte, 'telephone', 'email', 'site_web', 'adresse');
-        $this->fiche->contacts($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('contacts', $etablissement, $compte, fn () => $this->fiche->contacts($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/profil', name: '_profil', methods: ['PUT'])]
     public function profil(int $id, #[MapRequestPayload] SaisieProfil $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte, 'sous_systeme', 'cycle', 'mode_fonctionnement', 'regime', 'titre_propriete', 'superficie_m2');
-        $this->fiche->profil($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('profil', $etablissement, $compte, fn () => $this->fiche->profil($etablissement, $saisie, $compte));
     }
 
     /** Droit propre aux actes, distinct de la modification de la fiche. */
@@ -133,18 +131,16 @@ final readonly class EtablissementsController
     public function actes(int $id, #[MapRequestPayload] SaisieActes $saisie, #[CurrentUser] Utilisateur $compte, Actes $actes): JsonResponse
     {
         $etablissement = $this->lecture->trouver($id, $compte, Permission::ActeSaisir);
-        $actes->enregistrer($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('actes', $etablissement, $compte, static fn () => $actes->enregistrer($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/fondateur', name: '_fondateur', methods: ['PUT'])]
     public function fondateur(int $id, #[MapRequestPayload] SaisieFondateur $saisie, #[CurrentUser] Utilisateur $compte, Fondateurs $fondateurs): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte, 'fondateur');
-        $fondateurs->enregistrer($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('fondateur', $etablissement, $compte, static fn () => $fondateurs->enregistrer($etablissement, $saisie, $compte));
     }
 
     /** Un compte établissement ajoute un chef, sans corriger les précédents (docs/03 §3 bis). */
@@ -152,18 +148,16 @@ final readonly class EtablissementsController
     public function chefs(int $id, #[MapRequestPayload] SaisieChefs $saisie, #[CurrentUser] Utilisateur $compte, Chefs $chefs): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte, 'chef_etablissement', ...($saisie->corrige() ? ['chefs_precedents'] : []));
-        $chefs->enregistrer($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('chefs', $etablissement, $compte, static fn () => $chefs->enregistrer($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/statut', name: '_statut', methods: ['PUT'])]
     public function statut(int $id, #[MapRequestPayload] SaisieStatut $saisie, #[CurrentUser] Utilisateur $compte, Statuts $statuts): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte, 'statut');
-        $statuts->changer($etablissement, $saisie, $compte);
 
-        return $this->reponse($etablissement, $compte);
+        return $this->enregistrer('statut', $etablissement, $compte, static fn () => $statuts->changer($etablissement, $saisie, $compte));
     }
 
     private function modifiable(int $id, Utilisateur $compte, string ...$champs): Etablissement
@@ -172,6 +166,14 @@ final readonly class EtablissementsController
         $this->champs->exiger($compte, ...$champs);
 
         return $etablissement;
+    }
+
+    /** @param \Closure(): void $ecrire */
+    private function enregistrer(string $rubrique, Etablissement $etablissement, Utilisateur $compte, \Closure $ecrire): JsonResponse
+    {
+        $this->rubriques->enregistrer($rubrique, $etablissement, $compte, $ecrire);
+
+        return $this->reponse($etablissement, $compte);
     }
 
     private function reponse(Etablissement $etablissement, Utilisateur $compte): JsonResponse
