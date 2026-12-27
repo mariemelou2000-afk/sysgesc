@@ -132,6 +132,7 @@
     "toutes": "Toutes"
   },
   "sequence": {
+    "bientot_epuisee": "Il reste {{reste}} numéros avant la fin de la séquence : une décision est à prendre.",
     "banniere": "La séquence des matricules n'est pas initialisée : aucun matricule ne peut être attribué.",
     "confirmer": "Confirmer définitivement",
     "confirmer_titre": "Vérifiez avant de confirmer",

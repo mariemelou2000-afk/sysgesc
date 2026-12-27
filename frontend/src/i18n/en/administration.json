@@ -132,6 +132,7 @@
     "toutes": "All"
   },
   "sequence": {
+    "bientot_epuisee": "{{reste}} numbers are left in the sequence: a decision is needed.",
     "banniere": "The registration number sequence is not initialised: no registration number can be assigned.",
     "confirmer": "Confirm permanently",
     "confirmer_titre": "Check before confirming",

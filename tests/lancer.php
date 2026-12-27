@@ -35,10 +35,11 @@ foreach ([['doctrine:database:create', '--if-not-exists'], ['doctrine:migrations
     }
 }
 
-// Les plus gros fichiers d'abord, pour que les files finissent ensemble.
+// Les plus longs d'abord, pour que les files finissent ensemble.
 $attente = [...(glob($racine.'/tests/Functional/*Test.php') ?: [])];
 usort($attente, static fn (string $a, string $b): int => filesize($b) <=> filesize($a));
-array_unshift($attente, $racine.'/tests/Unit');
+array_unshift($attente, $racine.'/tests/Unit', $racine.'/tests/Functional/ValidationsSimultaneesTest.php');
+$attente = array_values(array_unique($attente));
 
 $debut = microtime(true);
 $total = 0;

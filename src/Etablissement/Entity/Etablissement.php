@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Etablissement\Entity;
 
 use App\Acces\CibleProtegee;
+use App\Codification\Entity\CodificationVersion;
 use App\Etablissement\StatutDossier;
 use App\Immatriculation\Entity\DossierImmatriculation;
 use App\Referentiel\Entity\Arrondissement;
@@ -142,6 +143,28 @@ class Etablissement implements CibleProtegee
     #[ORM\Column(type: Types::SMALLINT, unique: true, nullable: true)]
     private ?int $numeroOrdre = null;
 
+    /** Année codée dans le matricule. */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true)]
+    private ?int $anneeOuvertureMatricule = null;
+
+    /**
+     * Codes et libellés au moment de la génération (docs/06 §4).
+     *
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $matriculeInstantane = null;
+
+    #[ORM\ManyToOne]
+    private ?CodificationVersion $codificationVersion = null;
+
+    /** « RN n° … du … » de l'attestation ; égal au numéro d'ordre (RG-15) [À CONFIRMER]. */
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $numeroRn = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateRn = null;
+
     /** Miroir en lecture seule de dossier_immatriculation.statut (RG-84) : voir refleter(). */
     #[ORM\Column(length: 20)]
     private StatutDossier $statutDossier = StatutDossier::Brouillon;
@@ -259,6 +282,25 @@ class Etablissement implements CibleProtegee
         $this->modifieLe = $date;
     }
 
+    /**
+     * Réservé à GenerationMatricule, une seule fois (RG-10).
+     *
+     * @param array<string, mixed> $instantane
+     */
+    public function immatriculer(string $matricule, int $numero, int $annee, array $instantane, ?CodificationVersion $version, \DateTimeImmutable $date): void
+    {
+        if (null !== $this->matricule) {
+            throw new \LogicException('Le matricule est immuable.');
+        }
+        $this->matricule = $matricule;
+        $this->numeroOrdre = $numero;
+        $this->anneeOuvertureMatricule = $annee;
+        $this->matriculeInstantane = $instantane;
+        $this->codificationVersion = $version;
+        $this->numeroRn = \sprintf('%04d', $numero);
+        $this->dateRn = $date;
+    }
+
     /** Un matricule est définitif, et sa fiche avec lui ; la base le garantit aussi. */
     public function estSupprimable(): bool
     {
@@ -348,6 +390,32 @@ class Etablissement implements CibleProtegee
     public function getNumeroOrdre(): ?int
     {
         return $this->numeroOrdre;
+    }
+
+    public function getAnneeOuvertureMatricule(): ?int
+    {
+        return $this->anneeOuvertureMatricule;
+    }
+
+    /** @return array<string, mixed>|null */
+    public function getMatriculeInstantane(): ?array
+    {
+        return $this->matriculeInstantane;
+    }
+
+    public function getCodificationVersion(): ?CodificationVersion
+    {
+        return $this->codificationVersion;
+    }
+
+    public function getNumeroRn(): ?string
+    {
+        return $this->numeroRn;
+    }
+
+    public function getDateRn(): ?\DateTimeImmutable
+    {
+        return $this->dateRn;
     }
 
     public function getStatutDossier(): StatutDossier

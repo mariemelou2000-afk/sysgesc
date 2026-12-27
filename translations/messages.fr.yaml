@@ -211,6 +211,23 @@ notification:
     GPS_REJETEE:
         libelle: "Position GPS rejetée"
         message: "La position GPS proposée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."
+    SEQUENCE_SEUIL:
+        libelle: "Séquence des matricules bientôt épuisée"
+        message: "Le numéro d'ordre %valeur% vient d'être attribué, sur %maximum% possibles. Une décision est à prendre avant la fin de la séquence."
+    SEQUENCE_EPUISEE:
+        libelle: "Séquence des matricules épuisée"
+        message: "Une validation a été refusée : les %maximum% numéros d'ordre sont attribués."
+    SEQUENCE_INCOHERENTE:
+        libelle: "Séquence des matricules incohérente"
+        message: "Une validation a été refusée : le numéro qui suit %valeur% appartient déjà à un établissement. Relevez la séquence."
 dossier:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du dossier : rechargez la page."
     verrouille: "Ce dossier est en attente de validation ou rejeté : la fiche ne peut pas être modifiée."
+matricule:
+    annee_sans_code: "L'année d'ouverture %annee% ne peut pas être codée dans un matricule : elle doit être au moins %minimum%."
+    deja_genere: "Cet établissement a déjà le matricule %matricule% : il est définitif."
+    sans_code_arrondissement: "L'arrondissement %arrondissement% n'a pas de code : aucun matricule ne peut être attribué. Un super-administrateur doit l'ajouter."
+    sans_code_type: "Code manquant pour %natures% (%type%) : aucun matricule ne peut être attribué. Un super-administrateur doit ajouter la règle."
+    sequence_epuisee: "La séquence nationale est épuisée : les %maximum% numéros sont attribués. Les super-administrateurs sont prévenus."
+    sequence_incoherente: "Le numéro d'ordre %numero% est déjà utilisé : la séquence nationale est à corriger. Les super-administrateurs sont prévenus."
+    trop_long: "Le matricule %matricule% dépasse %maximum% caractères : la configuration des codes est à corriger."

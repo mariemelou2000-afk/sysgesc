@@ -415,7 +415,7 @@ test('classer sans choisir de nature : le refus est expliqué', async () => {
 
 const SEQUENCE = '/api/admin/sequence';
 const sequence = {
-  initialisee: false, derniere_valeur: 0, maximum: 9999, origine: null, motif: null, auteur: null, initialisee_le: null,
+  initialisee: false, derniere_valeur: 0, maximum: 9999, seuil_alerte: 9000, origine: null, motif: null, auteur: null, initialisee_le: null,
 };
 
 test('séquence : bannière, confirmation puis initialisation', async () => {
@@ -463,6 +463,12 @@ test('séquence : un refus du serveur ramène au formulaire, saisie conservée',
   cliquer('Confirmer définitivement');
   expect(await screen.findByText(/valeur actuelle : 50/)).toBeInTheDocument();
   expect(screen.getByLabelText("Dernier numéro d'ordre déjà attribué")).toHaveValue(9999);
+});
+
+test('séquence : bientôt épuisée', async () => {
+  serveur({ [`GET ${SEQUENCE}`]: [200, { ...sequence, initialisee: true, derniere_valeur: 9100 }] });
+  ouvrir('/administration/sequence');
+  expect(await screen.findByText(/Il reste 899 numéros/)).toBeInTheDocument();
 });
 
 test('une direction ne voit que les listes qui lui sont confiées', async () => {

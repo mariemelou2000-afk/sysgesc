@@ -74,6 +74,7 @@ export const fiche: Fiche = {
       { rubrique: 'pieces', champ: 'pieces.arrete_ouverture', message: "Ajoutez la pièce : Copie de l'arrêté d'ouverture." },
     ],
     conseils: [{ rubrique: 'chefs', champ: 'chefs', message: "Le chef d'établissement n'est pas renseigné." }],
+    avertissements: [],
     actions: ['mettre_en_attente', 'soumettre'],
   },
   direction: desg,

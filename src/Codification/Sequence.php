@@ -12,6 +12,7 @@ use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
@@ -26,6 +27,8 @@ final readonly class Sequence
         private ClockInterface $horloge,
         private TokenStorageInterface $jetons,
         private TranslatorInterface $traducteur,
+        #[Autowire(param: 'app.sequence.seuil_alerte')]
+        private int $seuilAlerte,
     ) {
     }
 
@@ -38,6 +41,7 @@ final readonly class Sequence
             'initialisee' => $sequence->estInitialisee(),
             'derniere_valeur' => $sequence->getDerniereValeur(),
             'maximum' => SequenceMatricule::MAXIMUM,
+            'seuil_alerte' => $this->seuilAlerte,
             'origine' => $sequence->getOrigine()?->value,
             'motif' => $sequence->getMotif(),
             'auteur' => $sequence->getInitialiseePar()?->getEmail(),
@@ -45,12 +49,15 @@ final readonly class Sequence
         ];
     }
 
-    /** Premier contrôle de toute génération de matricule (E07), appelé par US-041. */
-    public function exigerInitialisee(): void
+    /** Séquence relue et tenue jusqu'à la fin de la transaction, pour attribuer un numéro. Refusée si elle n'est pas initialisée (E07). */
+    public function verrouiller(): SequenceMatricule
     {
-        if (!$this->lire()->estInitialisee()) {
+        $sequence = $this->lire(LockMode::PESSIMISTIC_WRITE);
+        if (!$sequence->estInitialisee()) {
             throw new ErreurMetier('codification.sequence.non_initialisee', statut: 409);
         }
+
+        return $sequence;
     }
 
     public function initialiser(InitialisationSequence $saisie): void

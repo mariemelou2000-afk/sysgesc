@@ -28,6 +28,8 @@ parameters:
     # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
     app.fichiers.image_cote_maximum: 2500
     app.fichiers.image_megapixels_maximum: 30
+    # Numéro d'ordre à partir duquel les super-administrateurs sont prévenus, sur 9 999 (RG-13 bis).
+    app.sequence.seuil_alerte: 9000
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.
     app.gps.emprise:
         latitude: [1.6, 13.1]
@@ -45,6 +47,10 @@ parameters:
         # À l'auteur de la proposition.
         GPS_VALIDEE: { permission: gps.proposer }
         GPS_REJETEE: { permission: gps.proposer }
+        # Aux super-administrateurs, seuls à détenir cette permission.
+        SEQUENCE_SEUIL: &sequence { permission: matricule.correction_exceptionnelle, super_admin: true }
+        SEQUENCE_EPUISEE: *sequence
+        SEQUENCE_INCOHERENTE: *sequence
     # Minutes d'attente avant chaque nouvel essai d'un courriel.
     app.notifications.reprises: [1, 5, 30]
     app.notifications.par_page: 20
@@ -66,6 +72,9 @@ when@test:
             <<: *types
             NOTIFICATION_TEST: { permission: gps.valider }
     services:
+        # Sans adresse avant US-044 : appelé directement par les tests.
+        App\Immatriculation\Validation: { autowire: true, autoconfigure: true, public: true }
+        App\Tests\Command\: { resource: '../tests/Command/', autowire: true, autoconfigure: true }
         App\Tests\Controller\:
             resource: '../tests/Controller/'
             tags: [controller.service_arguments]

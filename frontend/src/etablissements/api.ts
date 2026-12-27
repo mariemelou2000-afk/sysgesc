@@ -91,6 +91,8 @@ export interface Dossier {
   manques: Manque[];
   /** Utiles, jamais bloquants. */
   conseils: Manque[];
+  /** Codes absents : la validation sera refusée tant qu'un super-administrateur ne les a pas ajoutés. */
+  avertissements: string[];
   actions: ActionDossier[];
 }
 

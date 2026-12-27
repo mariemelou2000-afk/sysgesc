@@ -498,7 +498,7 @@ test('dossier complet : soumis, il se verrouille', async () => {
   const complet = { ...fiche, dossier: { ...fiche.dossier, manques: [], conseils: [] } };
   const soumis = {
     ...fiche, statut_dossier: 'A_VALIDER', droits: aucunDroit,
-    dossier: { ...complet.dossier, statut: 'A_VALIDER', soumis_le: '2026-12-27T10:00:00+00:00', soumis_par: 'Marthe Test', actions: [] },
+    dossier: { ...complet.dossier, statut: 'A_VALIDER', avertissements: ["L'arrondissement Yaoundé 1 n'a pas de code."], soumis_le: '2026-12-27T10:00:00+00:00', soumis_par: 'Marthe Test', actions: [] },
   };
   serveur({ [`GET ${API}/7`]: [200, complet], [`POST ${API}/7/dossier/soumission`]: [200, soumis] });
   ouvrir('/etablissements/7');
@@ -506,5 +506,6 @@ test('dossier complet : soumis, il se verrouille', async () => {
   cliquer('Soumettre à validation');
   expect(await screen.findByText(/Le dossier attend un validateur/)).toBeInTheDocument();
   expect(screen.getByText(/par Marthe Test/)).toBeInTheDocument();
+  expect(screen.getByText("L'arrondissement Yaoundé 1 n'a pas de code.")).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Soumettre à validation' })).not.toBeInTheDocument();
 });

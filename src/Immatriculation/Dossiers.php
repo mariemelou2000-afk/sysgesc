@@ -30,6 +30,7 @@ final readonly class Dossiers
         #[Target('dossier')]
         private WorkflowInterface $workflow,
         private ControlesDossier $controlesDossier,
+        private GenerationMatricule $generation,
         private Controles $controles,
         private Droits $droits,
         private Calendrier $calendrier,
@@ -64,6 +65,19 @@ final readonly class Dossiers
         $this->passer($e, 'soumettre', $auteur);
     }
 
+    /** Appelé par Validation, dans sa transaction. */
+    public function valider(Etablissement $e, ?int $annee, Utilisateur $auteur): void
+    {
+        $dossier = $e->getDossier();
+        $this->generation->exigerSansMatricule($e);
+        $this->exigerPossible($dossier, 'valider');
+        $this->exigerComplet($e);
+        $this->generation->generer($e, $annee);
+        $dossier->anneeOuvertureProposee = $e->getAnneeOuvertureMatricule();
+        $dossier->noterValidation($auteur, $this->calendrier->maintenant());
+        $this->passer($e, 'valider', $auteur);
+    }
+
     /** Refuse avec un message par champ (RG-01 à RG-03). */
     public function exigerComplet(Etablissement $e): void
     {
@@ -95,6 +109,8 @@ final readonly class Dossiers
             'rubriques' => ControlesDossier::RUBRIQUES,
             'manques' => $ouvert ? array_map($this->decrire(...), $this->controlesDossier->manques($e)) : [],
             'conseils' => $ouvert ? array_map($this->decrire(...), $this->controlesDossier->conseils($e)) : [],
+            // Codes à créer par le super-administrateur : la soumission est possible, pas la validation (RG-14).
+            'avertissements' => $ouvert ? array_map($this->traduire(...), $this->generation->obstacles($e, $this->generation->anneeOuverture($e))) : [],
             // Pour l'affichage des boutons ; chaque adresse vérifie le droit de nouveau.
             'actions' => array_values(array_filter(self::AGENT, fn (string $t): bool => $agent && $this->workflow->can($dossier, $t))),
         ];
@@ -119,6 +135,16 @@ final readonly class Dossiers
     private function decrire(Manque $manque): array
     {
         return ['rubrique' => $manque->rubrique, 'champ' => $manque->champ, 'message' => $this->traducteur->trans($manque->cle, $manque->parametres, 'validators')];
+    }
+
+    private function traduire(ErreurMetier $refus): string
+    {
+        $parametres = [];
+        foreach ($refus->parametres as $nom => $valeur) {
+            $parametres["%$nom%"] = (string) $valeur;
+        }
+
+        return $this->traducteur->trans($refus->cle, $parametres);
     }
 
     private static function nom(?Utilisateur $compte): ?string

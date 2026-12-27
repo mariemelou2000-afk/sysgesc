@@ -56,6 +56,11 @@ export function EtatDossier({ fiche, dossier, onFiche }: Proprietes) {
           </>
         ))}
       {enCours && dossier.conseils.length > 0 && <Liste fiche={fiche} titre={t('conseils')} elements={dossier.conseils} />}
+      {dossier.avertissements.map((message) => (
+        <p key={message} className="banniere">
+          {message}
+        </p>
+      ))}
       <MessageErreur erreur={transition.error} />
       {dossier.actions.length > 0 && (
         <div className="barre-outils">

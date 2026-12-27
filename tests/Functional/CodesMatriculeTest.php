@@ -139,7 +139,7 @@ final class CodesMatriculeTest extends ApiTestCase
         self::assertSame(['code_matricule' => 'code_matricule.autre_secteur'], $this->refus());
     }
 
-    /** RG-72, avec un décompte simulé : les établissements arrivent au jalon 3 (docs/11, dépendances). */
+    /** RG-72, avec un décompte simulé ; le vrai est vérifié par GenerationMatriculeTest. */
     public function testNombreDEtablissementsConcernes(): void
     {
         $this->client->disableReboot();
