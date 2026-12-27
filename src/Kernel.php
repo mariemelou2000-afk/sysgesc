@@ -27,4 +27,10 @@ final class Kernel extends BaseKernel
 
         return new self($environnement, $debogage);
     }
+
+    /** Un cache par file de tests (tests/lancer.php). */
+    public function getCacheDir(): string
+    {
+        return parent::getCacheDir().('test' === $this->environment ? (string) getenv('TEST_TOKEN') : '');
+    }
 }

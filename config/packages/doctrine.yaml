@@ -28,7 +28,8 @@ when@test:
     parameters:
         env(DATABASE_URL): 'mysql://root@127.0.0.1:3307/sysgesc?serverVersion=11.4.9-MariaDB'
     doctrine:
-        dbal: { dbname_suffix: _test }
+        # TEST_TOKEN : une base par file de tests (tests/lancer.php).
+        dbal: { dbname_suffix: '_test%env(default::TEST_TOKEN)%' }
         orm:
             mappings:
                 Essais: { type: attribute, is_bundle: false, dir: '%kernel.project_dir%/tests/Entites', prefix: App\Tests\Entites }
