@@ -7,11 +7,11 @@ import { FormulaireEtapes } from '../composants/FormulaireEtapes';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { CLE_ETABLISSEMENTS, RACINE, useOptionsSaisie, type Fiche } from './api';
-import { RUBRIQUES, type CleRubrique } from './rubriques';
+import { rubrique, type CleRubrique } from './rubriques';
 import './textes';
 
 /** Ordre de docs/07 §3. La fiche existe dès la première étape : quitter ensuite ne perd rien. */
-const ETAPES: CleRubrique[] = ['identite', 'localisation', 'contacts', 'profil'];
+const ETAPES: CleRubrique[] = ['identite', 'localisation', 'contacts', 'profil', 'pieces'];
 
 export function NouvelEtablissement() {
   const { t } = useTranslation('etablissements');
@@ -48,12 +48,18 @@ export function NouvelEtablissement() {
               titre: t(`rubrique.${cle}`),
               // Le statut ne se choisit qu'à la création : le formulaire de l'étape reste le même au retour.
               contenu: (erreur) =>
-                RUBRIQUES[cle].saisie({
+                rubrique(cle).saisie({
                   fiche: cle === 'identite' ? undefined : fiche,
                   options: options.data,
                   erreur,
+                  onFiche: setFiche,
                 }),
-              enregistrer: (donnees) => enregistrer(cle, RUBRIQUES[cle].lire(donnees)),
+              enregistrer: async (donnees) => {
+                const { lire } = rubrique(cle);
+                if (lire) {
+                  await enregistrer(cle, lire(donnees));
+                }
+              },
             }))}
           />
         </>

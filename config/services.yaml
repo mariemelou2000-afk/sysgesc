@@ -17,6 +17,14 @@ parameters:
     app.administration.lignes_par_page: 25
     # Au-delà, l'export Excel est refusé (mémoire) et le CSV proposé ; l'export différé viendra avec US-098.
     app.export.excel_lignes_maximum: 5000
+    # Fichiers téléversés (RG-92), à inclure dans les sauvegardes. PHP doit accepter autant :
+    # upload_max_filesize et post_max_size, dans public/.user.ini et public/.htaccess.
+    app.fichiers.dossier: '%kernel.project_dir%/var/storage'
+    app.fichiers.pdf_mo_maximum: 20
+    app.fichiers.image_mo_maximum: 10
+    # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
+    app.fichiers.image_cote_maximum: 2500
+    app.fichiers.image_megapixels_maximum: 30
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».
     #   permission : exigée sur l'établissement concerné ; sans elle, l'envoi vise des comptes désignés.
     #   super_admin : vrai si le type s'adresse aussi aux super-administrateurs.
@@ -36,6 +44,7 @@ services:
 
 when@test:
     parameters:
+        app.fichiers.dossier: '%kernel.cache_dir%/fichiers'
         app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'
         app.notifications.types:
             NOTIFICATION_TEST: { permission: gps.valider }

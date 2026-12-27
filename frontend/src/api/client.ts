@@ -47,7 +47,10 @@ async function requete<T>(methode: string, chemin: string, donnees?: unknown): P
     entetes['X-CSRF-Token'] = jetonCsrf;
   }
   const options: RequestInit = { method: methode, headers: entetes, credentials: 'same-origin' };
-  if (donnees !== undefined) {
+  if (donnees instanceof FormData) {
+    // Fichiers : le navigateur écrit lui-même le type, avec son séparateur.
+    options.body = donnees;
+  } else if (donnees !== undefined) {
     entetes['Content-Type'] = 'application/json';
     options.body = JSON.stringify(donnees);
   }

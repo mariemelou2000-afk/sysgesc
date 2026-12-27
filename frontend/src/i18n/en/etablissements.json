@@ -92,6 +92,15 @@
     "terminer": "Save and view the record",
     "titre": "New school"
   },
+  "pieces": {
+    "ajouter": "Add a file: {{type}}",
+    "bouton_ajouter": "Add a file",
+    "bouton_remplacer": "Replace",
+    "envoi": "Sending the file…",
+    "formats": "Accepted files: PDF (20 MB at most), JPEG or PNG photo.",
+    "recue": "File saved: {{nom}}",
+    "remplacer": "Replace: {{nom}}"
+  },
   "profil": {
     "titre_aide": "Reference of the land title or lease."
   },
@@ -99,6 +108,7 @@
     "contacts": "Contacts",
     "identite": "Identity",
     "localisation": "Location",
+    "pieces": "Attached documents",
     "profil": "Registration profile",
     "statut": "Status"
   }

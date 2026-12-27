@@ -3,6 +3,7 @@ import type { Fiche, OptionsSaisie } from './api';
 import { lireContacts, SaisieContacts } from './SaisieContacts';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
 import { lireLocalisation, SaisieLocalisation } from './SaisieLocalisation';
+import { SaisiePieces } from './SaisiePieces';
 import { lireProfil, SaisieProfil } from './SaisieProfil';
 
 export interface ProprietesSaisie {
@@ -10,16 +11,18 @@ export interface ProprietesSaisie {
   fiche?: Fiche | undefined;
   options: OptionsSaisie;
   erreur: Error | null;
+  /** Reçoit la fiche changée par une rubrique qui s'enregistre au fur et à mesure. */
+  onFiche: (fiche: Fiche) => void;
 }
 
 interface Rubrique {
   droit: keyof Fiche['droits'];
   saisie: (proprietes: ProprietesSaisie) => ReactNode;
-  /** Corps envoyé à PUT /etablissements/{id}/{rubrique}. */
-  lire: (donnees: FormData) => unknown;
+  /** Corps envoyé à PUT /etablissements/{id}/{rubrique} ; absent : chaque élément s'enregistre seul. */
+  lire?: (donnees: FormData) => unknown;
 }
 
-/** Rubriques d'un seul formulaire, communes à la création par étapes et à la modification. */
+/** Rubriques communes à la création par étapes et à la modification. */
 export const RUBRIQUES = {
   identite: { droit: 'modifier', saisie: (p) => <SaisieIdentite {...p} />, lire: lireIdentite },
   localisation: {
@@ -29,9 +32,12 @@ export const RUBRIQUES = {
   },
   contacts: { droit: 'contacts', saisie: (p) => <SaisieContacts {...p} />, lire: lireContacts },
   profil: { droit: 'modifier', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
+  pieces: { droit: 'pieces', saisie: (p) => <SaisiePieces {...p} /> },
 } satisfies Record<string, Rubrique>;
 
 export type CleRubrique = keyof typeof RUBRIQUES;
+
+export const rubrique = (cle: CleRubrique): Rubrique => RUBRIQUES[cle];
 
 export function estRubrique(cle: string): cle is CleRubrique {
   return cle in RUBRIQUES;

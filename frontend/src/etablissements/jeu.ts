@@ -39,6 +39,10 @@ export const options: OptionsSaisie = {
   modes_fonctionnement: [{ id: 53, code: 'JOUR', libelle: 'Cours du jour' }],
   zones: [{ id: 55, code: 'URBAINE', libelle: 'Urbaine' }],
   regimes: [{ id: 54, code: 'EXTERNAT', libelle: 'Externat' }],
+  types_piece: [
+    { id: 101, code: 'ARRETE_CREATION', libelle: "Copie de l'arrêté de création" },
+    { id: 102, code: 'ARRETE_OUVERTURE', libelle: "Copie de l'arrêté d'ouverture" },
+  ],
 };
 
 export const geographie: Geographie = {
@@ -84,11 +88,17 @@ export const fiche: Fiche = {
     sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },
     cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: null,
   },
+  pieces: [
+    {
+      id: 111, type: { id: 101, code: 'ARRETE_CREATION', libelle: "Copie de l'arrêté de création" },
+      nom: 'arrete-creation-lycee-de-test-2019.pdf', taille: 1_840_000, mime: 'application/pdf', ajoutee_le: '2026-12-27T10:00:00+00:00',
+    },
+  ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  droits: { modifier: true, contacts: true },
+  droits: { modifier: true, contacts: true, pieces: true },
 };
 
-export const aucunDroit = { modifier: false, contacts: false };
+export const aucunDroit = { modifier: false, contacts: false, pieces: false };
 
 export const filtres: Filtres = { ...options, excel_maximum: 5000 };
 

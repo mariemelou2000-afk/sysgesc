@@ -58,3 +58,9 @@ test('modification du profil', async ({ page }) => {
   await expect(page.getByLabel('Sous-système')).toHaveValue('51');
   await controler(page, 'etablissement-profil');
 });
+
+test('pièces jointes', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/pieces');
+  await expect(page.getByLabel(/^Remplacer/)).toBeVisible();
+  await controler(page, 'etablissement-pieces');
+});

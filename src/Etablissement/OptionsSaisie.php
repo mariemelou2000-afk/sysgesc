@@ -15,6 +15,7 @@ use App\Referentiel\Entity\Regime;
 use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\TypePiece;
 use App\Referentiel\Entity\Zone;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
@@ -54,6 +55,7 @@ final readonly class OptionsSaisie
             'modes_fonctionnement' => $this->simples(ModeFonctionnement::class),
             'zones' => $this->simples(Zone::class),
             'regimes' => $this->simples(Regime::class),
+            'types_piece' => $this->simples(TypePiece::class),
         ];
     }
 

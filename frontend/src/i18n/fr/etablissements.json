@@ -92,6 +92,15 @@
     "terminer": "Enregistrer et voir la fiche",
     "titre": "Nouvel établissement"
   },
+  "pieces": {
+    "ajouter": "Ajouter un fichier : {{type}}",
+    "bouton_ajouter": "Ajouter un fichier",
+    "bouton_remplacer": "Remplacer",
+    "envoi": "Envoi du fichier…",
+    "formats": "Fichiers acceptés : PDF (20 Mo au plus), photo JPEG ou PNG.",
+    "recue": "Fichier enregistré : {{nom}}",
+    "remplacer": "Remplacer : {{nom}}"
+  },
   "profil": {
     "titre_aide": "Référence du titre foncier ou du bail."
   },
@@ -99,6 +108,7 @@
     "contacts": "Contacts",
     "identite": "Identité",
     "localisation": "Localisation",
+    "pieces": "Pièces jointes",
     "profil": "Profil d'immatriculation",
     "statut": "Statut"
   }

@@ -8,6 +8,7 @@ import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
 import { useFiche, type Fiche } from './api';
+import { LienPiece } from './ChampPiece';
 import type { CleRubrique } from './rubriques';
 import './textes';
 
@@ -41,7 +42,7 @@ export function FicheEtablissement() {
 function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
-  const { statut, localisation, homonymes, contacts, profil, droits } = fiche;
+  const { statut, localisation, homonymes, contacts, profil, pieces, droits } = fiche;
 
   return (
     <>
@@ -133,6 +134,20 @@ function Contenu({ fiche }: { fiche: Fiche }) {
             [t('champ.superficie_m2'), profil.superficie_m2 && formaterNombre(profil.superficie_m2, langue)],
           ]}
         />
+      </Section>
+
+      <Section fiche={fiche} cle="pieces" modifiable={droits.pieces}>
+        {pieces ? (
+          <Definitions
+            lignes={
+              pieces.length > 0
+                ? pieces.map((piece) => [piece.type.libelle, <LienPiece key={piece.id} idFiche={fiche.id} piece={piece} />])
+                : [[t('rubrique.pieces'), null]]
+            }
+          />
+        ) : (
+          <p>{t('fiche.donnees_reservees')}</p>
+        )}
       </Section>
     </>
   );

@@ -72,3 +72,9 @@ etablissement:
     statut_creation: "Ce statut ne peut pas être choisi à la création."
     superficie: "Indiquez une superficie en mètres carrés, de {{ min }} à {{ max }}."
     type_autre_direction: "Ce type d'enseignement relève d'une autre direction."
+fichier:
+    dimensions: "Cette image dépasse {{ maximum }} millions de pixels. Réduisez-la avant de l'envoyer."
+    illisible: "Ce fichier est abîmé ou incomplet. Choisissez-en un autre."
+    requis: "Choisissez un fichier."
+    trop_lourd: "Ce fichier dépasse {{ maximum }} Mo."
+    type: "Choisissez un fichier PDF, JPEG ou PNG."

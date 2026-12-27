@@ -660,6 +660,49 @@ section + section {
   margin-top: 2rem;
 }
 
+.choix-fichier {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding: 0 1rem;
+  border: 1px solid var(--couleur-principale);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  color: var(--couleur-principale);
+}
+
+.choix-fichier input {
+  position: absolute;
+  /* Bordure comprise : toute la surface visible est tactile. */
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choix-fichier:focus-within {
+  outline: 3px solid var(--couleur-principale);
+  outline-offset: 2px;
+}
+
+.choix-fichier[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+.piece {
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+}
+
+.piece .lien {
+  overflow-wrap: anywhere;
+}
+
 .cartes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));

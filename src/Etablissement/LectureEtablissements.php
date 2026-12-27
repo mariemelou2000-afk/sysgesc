@@ -23,6 +23,7 @@ final readonly class LectureEtablissements
         private Droits $droits,
         private Liens $liens,
         private FiltrePerimetre $perimetre,
+        private PiecesJointes $pieces,
     ) {
     }
 
@@ -82,11 +83,14 @@ final readonly class LectureEtablissements
                 'titre_propriete' => $e->titrePropriete,
                 'superficie_m2' => $e->superficieM2,
             ],
+            // Vide : le compte n'a pas accès aux données personnelles.
+            'pieces' => $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e) ? $this->pieces->lister($e) : null,
             'modifie_le' => $e->getModifieLe()->format(\DATE_ATOM),
             // Pour l'affichage des boutons ; chaque adresse vérifie le droit de nouveau.
             'droits' => [
                 'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
                 'contacts' => $modifiable,
+                'pieces' => $this->droits->permet($compte, Permission::ActeSaisir, $e),
             ],
         ];
     }

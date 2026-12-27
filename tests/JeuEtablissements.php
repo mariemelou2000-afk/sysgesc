@@ -19,6 +19,7 @@ use App\Referentiel\Entity\Region;
 use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\TypePiece;
 use App\Referentiel\Entity\Zone;
 use App\Referentiel\Secteur;
 use App\Utilisateur\Entity\Utilisateur;
@@ -58,6 +59,7 @@ trait JeuEtablissements
             new SousSysteme('FRANCOPHONE', 'Francophone', 'French-speaking', 'F'), new SousSysteme('ANGLOPHONE', 'Anglophone', 'English-speaking', 'A'),
             new Cycle('PREMIER_CYCLE', 'Premier cycle', 'First cycle', 'P1'), new ModeFonctionnement('JOUR', 'Cours du jour', 'Day', 'J'),
             new Regime('EXTERNAT', 'Externat', 'Day school'), new Zone('URBAINE', 'Urbaine', 'Urban'),
+            new TypePiece('ARRETE_CREATION', 'Arrêté de création', 'Creation order'), new TypePiece('ARRETE_OUVERTURE', "Arrêté d'ouverture", 'Opening order'),
             $centre, $littoral, $mfoundi, $wouri,
             new Arrondissement('YAOUNDE_1', 'Yaoundé 1', 'Yaoundé 1', $mfoundi), new Arrondissement('YAOUNDE_2', 'Yaoundé 2', 'Yaoundé 2', $mfoundi),
             new Arrondissement('DOUALA_1', 'Douala 1', 'Douala 1', $wouri),
@@ -112,10 +114,12 @@ trait JeuEtablissements
         $this->em()->refresh($fiche);
     }
 
-    /** Compte connecté, au périmètre écrit comme dans delimiter(). */
+    /** Compte connecté, au périmètre écrit comme dans delimiter() ; le même à chaque appel identique. */
     protected function agir(Role $role, string ...$lignes): Utilisateur
     {
-        $compte = $this->delimiter($this->creerUtilisateur(strtolower($role->value).crc32(implode('', $lignes)).'@minesec.test', role: $role), ...$lignes);
+        $email = strtolower($role->value).crc32(implode('', $lignes)).'@minesec.test';
+        $compte = $this->em()->getRepository(Utilisateur::class)->findOneBy(['email' => $email])
+            ?? $this->delimiter($this->creerUtilisateur($email, role: $role), ...$lignes);
         $this->client->getCookieJar()->clear();
         $this->connecter($compte->getEmail());
         self::assertResponseIsSuccessful();

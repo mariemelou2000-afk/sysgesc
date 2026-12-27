@@ -5,6 +5,16 @@ import type { Lien } from '../api/types';
 
 export type StatutDossier = 'BROUILLON' | 'INCOMPLET' | 'A_VALIDER' | 'VALIDE' | 'REJETE';
 
+export interface Piece {
+  id: number;
+  type: Lien;
+  nom: string;
+  /** En octets. */
+  taille: number;
+  mime: string;
+  ajoutee_le: string;
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -36,9 +46,11 @@ export interface Fiche {
     titre_propriete: string | null;
     superficie_m2: number | null;
   };
+  /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
+  pieces: Piece[] | null;
   modifie_le: string;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; contacts: boolean };
+  droits: { modifier: boolean; contacts: boolean; pieces: boolean };
 }
 
 export type TypeEnseignement = Lien & {
@@ -67,6 +79,7 @@ export interface OptionsSaisie {
   modes_fonctionnement: Lien[];
   regimes: Lien[];
   zones: Lien[];
+  types_piece: Lien[];
 }
 
 export interface LigneListe {

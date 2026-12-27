@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Commun\Export;
 
+use App\Commun\Memoire;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -22,10 +23,7 @@ final readonly class FichierExcel
      */
     public static function reponse(string $nom, array $entetes, iterable $lignes): BinaryFileResponse
     {
-        $limite = ini_parse_quantity((string) \ini_get('memory_limit'));
-        if ($limite > 0 && $limite < ini_parse_quantity(self::MEMOIRE)) {
-            ini_set('memory_limit', self::MEMOIRE);
-        }
+        Memoire::garantir(self::MEMOIRE);
 
         $classeur = new Spreadsheet();
         $feuille = $classeur->getActiveSheet();

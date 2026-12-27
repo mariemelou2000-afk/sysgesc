@@ -27,6 +27,16 @@ export function formaterNombre(nombre: number, langue: Langue): string {
   return new Intl.NumberFormat(REGIONS[langue]).format(nombre);
 }
 
+/** Poids d'un fichier, arrondi. */
+export function formaterTaille(octets: number, langue: Langue): string {
+  const enMo = octets >= 1_000_000;
+  return new Intl.NumberFormat(REGIONS[langue], {
+    style: 'unit',
+    unit: enMo ? 'megabyte' : 'kilobyte',
+    maximumFractionDigits: enMo ? 1 : 0,
+  }).format(enMo ? octets / 1_000_000 : Math.max(1, octets / 1000));
+}
+
 /** AAAA-MM-JJ au Cameroun : valeur d'un champ de type date. */
 export function aujourdhui(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: FUSEAU }).format(new Date());

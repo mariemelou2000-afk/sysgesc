@@ -207,3 +207,28 @@ test('liste : au-delà de la limite, Excel laisse la place au CSV ; sans droit, 
   expect(screen.queryByRole('link', { name: 'Exporter en CSV' })).not.toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Nouvel établissement' })).not.toBeInTheDocument();
 });
+
+test('pièces : le fichier part dès qu’il est choisi, un refus s’affiche sous le champ', async () => {
+  const recue = { ...fiche.pieces?.[0], id: 112, type: options.types_piece[1], nom: 'ouverture.pdf' };
+  const appels = serveur({
+    [`POST ${API}/7/pieces`]: [201, recue],
+    [`POST ${API}/7/pieces/111/remplacement`]: [422, {
+      cle: 'erreur.donnees_invalides', message: 'Invalide',
+      violations: [{ champ: 'fichier', cle: 'fichier.type', message: 'Choisissez un fichier PDF, JPEG ou PNG.' }],
+    }],
+  });
+  ouvrir('/etablissements/7/modifier/pieces');
+  const choisir = (libelle: string) => {
+    fireEvent.change(screen.getByLabelText(libelle), {
+      target: { files: [new File(['%PDF-'], 'ouverture.pdf', { type: 'application/pdf' })] },
+    });
+  };
+  await screen.findByRole('heading', { name: 'Copie de l’arrêté d’ouverture'.replaceAll('’', "'") });
+  choisir("Ajouter un fichier : Copie de l'arrêté d'ouverture");
+  expect(await screen.findByRole('link', { name: /^ouverture.pdf/ })).toHaveAttribute('href', `${API}/7/pieces/112/fichier`);
+  expect(appels.at(-1)).toMatchObject({ donnees: { type_piece: '102', fichier: expect.any(File) as File } });
+  expect(appels.at(-1)?.entetes).not.toHaveProperty('Content-Type');
+
+  choisir('Remplacer : arrete-creation-lycee-de-test-2019.pdf');
+  expect(await screen.findByText('Choisissez un fichier PDF, JPEG ou PNG.')).toBeInTheDocument();
+});
