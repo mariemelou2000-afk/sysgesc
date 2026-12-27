@@ -10,7 +10,7 @@ use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/** Un statut pris par l'établissement, y compris l'actuel (RG-22). Écrit une fois, jamais modifié. */
+/** Un statut pris par l'établissement, y compris l'actuel (RG-22). Jamais modifié ; seul le premier peut être remplacé, pendant la création. */
 #[ORM\Entity]
 #[ORM\Table(name: 'statut_historique')]
 class StatutHistorique

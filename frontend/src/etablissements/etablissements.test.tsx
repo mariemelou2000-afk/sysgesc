@@ -82,11 +82,15 @@ test('un seul type possible : il est déduit, et seuls les ordres permis sont pr
     },
   });
 
-  // Revenir corriger la première étape modifie la fiche, sans en créer une seconde.
+  // Revenir corriger la première étape modifie la fiche, statut compris, sans en créer une seconde.
   cliquer('Précédent');
+  saisir('Statut', '31');
   cliquer('Enregistrer et continuer');
   await screen.findByRole('heading', { name: 'Actes' });
-  expect(appels.findLast(({ cle }) => !cle.startsWith('GET'))?.cle).toBe(`PUT ${API}/7/identite`);
+  expect(appels.findLast(({ cle }) => !cle.startsWith('GET'))).toMatchObject({
+    cle: `PUT ${API}/7/identite`,
+    donnees: { statut: { statut: 31, depuis: '2024-02-28', raison: null, raison_autre: null } },
+  });
 });
 
 test('plusieurs directions : la direction commande le type, puis la branche ou les natures', async () => {

@@ -15,6 +15,7 @@ use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\Ordre;
+use App\Referentiel\Entity\RaisonNonFonctionnel;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Utilisateur\Entity\Utilisateur;
@@ -41,20 +42,7 @@ final readonly class GestionIdentite
         $controle = $this->controles->ouvrir();
         [$type, $ordre, $branche, $natures] = $this->lire($controle, $saisie, $auteur, null);
 
-        $choixStatut = $saisie->statut ?? new SaisieStatut();
-        $statut = null === $choixStatut->statut
-            ? $this->em->getRepository(StatutEtablissement::class)->findOneBy(['defautCreation' => true])
-            : $controle->choisir(StatutEtablissement::class, $choixStatut->statut, 'statut.statut');
-        $depuis = $controle->datePassee($choixStatut->depuis, 'statut.depuis', requis: false) ?? $this->calendrier->aujourdhui();
-        $raison = [null, null];
-        if (null !== $statut) {
-            if (!$statut->selectionnableCreation) {
-                $controle->refuser('statut.statut', 'etablissement.statut_creation');
-            }
-            $raison = $this->reglesStatut->raison($controle, $statut, $choixStatut, 'statut.');
-        } elseif (null === $choixStatut->statut) {
-            $controle->refuser('statut.statut', 'referentiel.requis');
-        }
+        [$statut, $depuis, $raison] = $this->lireStatut($controle, $saisie->statut ?? new SaisieStatut(), null);
         $controle->terminer($saisie);
         \assert(null !== $type && null !== $ordre && null !== $statut);
 
@@ -73,13 +61,43 @@ final readonly class GestionIdentite
     {
         $controle = $this->controles->ouvrir();
         [$type, $ordre, $branche, $natures] = $this->lire($controle, $saisie, $auteur, $etablissement);
+        $premier = null === $saisie->statut ? null : $this->lireStatut($controle, $saisie->statut, $etablissement);
         $controle->terminer($saisie);
         \assert(null !== $type && null !== $ordre);
 
         $etablissement->definirIdentite((string) Controle::texte($saisie->nom), $type, $ordre, $branche, $natures);
         $this->exiger($auteur, Permission::EtablissementModifier, $etablissement);
+        if (null !== $premier) {
+            [$statut, $depuis, $raison] = $premier;
+            \assert(null !== $statut);
+            $this->statuts->corrigerPremier($etablissement, $statut, $depuis, $raison, $auteur);
+        }
         $etablissement->marquerModifie($auteur, $this->calendrier->maintenant());
         $this->em->flush();
+    }
+
+    /**
+     * Premier statut (RG-20) : celui par défaut s'il n'est pas choisi.
+     *
+     * @return array{StatutEtablissement|null, \DateTimeImmutable, array{RaisonNonFonctionnel|null, string|null}}
+     */
+    private function lireStatut(Controle $controle, SaisieStatut $saisie, ?Etablissement $actuel): array
+    {
+        $statut = null === $saisie->statut
+            ? $actuel?->getStatut() ?? $this->em->getRepository(StatutEtablissement::class)->findOneBy(['defautCreation' => true])
+            : $controle->choisir(StatutEtablissement::class, $saisie->statut, 'statut.statut', $actuel?->getStatut());
+        $depuis = $controle->datePassee($saisie->depuis, 'statut.depuis', requis: false) ?? $actuel?->getStatutDepuis() ?? $this->calendrier->aujourdhui();
+        $raison = [null, null];
+        if (null !== $statut) {
+            if (!$statut->selectionnableCreation) {
+                $controle->refuser('statut.statut', 'etablissement.statut_creation');
+            }
+            $raison = $this->reglesStatut->raison($controle, $statut, $saisie, 'statut.');
+        } elseif (null === $saisie->statut) {
+            $controle->refuser('statut.statut', 'referentiel.requis');
+        }
+
+        return [$statut, $depuis, $raison];
     }
 
     /** @return array{TypeEnseignement|null, Ordre|null, Branche|null, list<NatureTechnique>} */

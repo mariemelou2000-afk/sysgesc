@@ -55,6 +55,39 @@ final class StatutTest extends ApiTestCase
         self::assertNull($this->lu('statut.raison'));
     }
 
+    /** Au retour sur la première étape de la création, le premier statut se corrige, sans devenir un changement. */
+    public function testCorrectionDuPremierStatut(): void
+    {
+        $identite = ['nom' => 'Lycée', 'ordre' => $this->idDe(Ordre::class, 'PUBLIC')];
+        $corriger = fn (array $statut) => $this->envoyer('PUT', self::ADRESSE."/$this->id/identite", [...$identite, 'statut' => $statut]);
+
+        $corriger($this->saisie('CLANDESTIN', '2019-09-01'));
+        $this->verifierRefus(['statut.statut' => 'etablissement.statut_creation']);
+        $corriger($this->saisie('NON_FONCTIONNEL', '2019-09-01'));
+        $this->verifierRefus(['statut.raison' => 'referentiel.requis']);
+
+        $premier = $this->em()->getRepository(StatutHistorique::class)->findOneBy(['etablissement' => $this->id])?->getId();
+        $corrige = $this->saisie('NON_FONCTIONNEL', '2019-09-01') + ['raison' => $this->idDe(RaisonNonFonctionnel::class, 'INSECURITE')];
+        $corriger($corrige);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['NON_FONCTIONNEL', '2019-09-01', 'INSECURITE'], [$this->lu('statut.statut.code'), $this->lu('statut.depuis'), $this->lu('statut.raison.code')]);
+        self::assertSame(['2019-09-01'], $this->colonne('statuts', 'depuis'));
+        self::assertEquals(1, $this->em()->getConnection()->fetchOne("SELECT COUNT(*) FROM journal_audit WHERE entite = 'statut_historique' AND entite_id = ? AND action = 'SUPPRESSION'", [$premier]));
+
+        // Renvoyé tel quel, ou sans statut : rien ne change.
+        $lignes = $this->colonne('statuts', 'id');
+        $corriger($corrige);
+        $this->envoyer('PUT', self::ADRESSE."/$this->id/identite", $identite);
+        self::assertSame($lignes, $this->colonne('statuts', 'id'));
+
+        // Une fois le statut changé, l'historique ne se réécrit plus.
+        $this->changer('CLANDESTIN', '2024-05-01');
+        $corriger($corrige);
+        self::assertResponseStatusCodeSame(409);
+        $this->client->request('GET', self::ADRESSE."/$this->id");
+        self::assertSame(['2024-05-01', '2019-09-01'], $this->colonne('statuts', 'depuis'));
+    }
+
     /** @param array<string, string> $refus */
     #[TestWith(['NON_FONCTIONNEL', '2024-03-01', ['raison' => 'referentiel.requis']])]
     #[TestWith(['CLANDESTIN', null, ['depuis' => 'referentiel.requis']])]

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Etablissement;
 
 use App\Commun\Calendrier;
+use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Saisie\Controles;
 use App\Etablissement\Dto\SaisieStatut;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\StatutHistorique;
+use App\Referentiel\Entity\RaisonNonFonctionnel;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
@@ -45,6 +47,27 @@ final readonly class Statuts
         $etablissement->marquerModifie($auteur, $this->calendrier->maintenant());
         $this->historiser($etablissement, $auteur);
         $this->em->flush();
+    }
+
+    /**
+     * Correction du premier statut, au retour sur l'étape « Identité » de la création : ce n'est pas un changement,
+     * l'ancien ne reste que dans le journal d'audit. Dès qu'un second statut est historisé, seul `changer` convient.
+     *
+     * @param array{RaisonNonFonctionnel|null, string|null} $raison
+     */
+    public function corrigerPremier(Etablissement $etablissement, StatutEtablissement $statut, \DateTimeImmutable $depuis, array $raison, Utilisateur $auteur): void
+    {
+        if ($statut === $etablissement->getStatut() && $depuis->format('Y-m-d') === $etablissement->getStatutDepuis()->format('Y-m-d')
+            && $raison === [$etablissement->getRaisonNonFonctionnel(), $etablissement->getRaisonAutre()]) {
+            return;
+        }
+        $historique = $this->em->getRepository(StatutHistorique::class)->findBy(['etablissement' => $etablissement]);
+        if (\count($historique) > 1) {
+            throw new ErreurMetier('erreur.conflit', statut: 409);
+        }
+        array_map($this->em->remove(...), $historique);
+        $etablissement->changerStatut($statut, $depuis, ...$raison);
+        $this->historiser($etablissement, $auteur);
     }
 
     /** À appeler aussi pour le premier statut, avec l'enregistrement de la fiche. */

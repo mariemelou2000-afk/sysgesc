@@ -46,7 +46,7 @@ export function NouvelEtablissement() {
             etapes={ETAPES.map((cle) => ({
               cle,
               titre: t(`rubrique.${cle}`),
-              // Le statut ne se choisit qu'à la création : le formulaire de l'étape reste le même au retour.
+              // Au retour, l'étape garde le même formulaire : le premier statut s'y corrige encore.
               contenu: (erreur) =>
                 rubrique(cle).saisie({
                   fiche: cle === 'identite' ? undefined : fiche,
