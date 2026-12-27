@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { Champ, ChampChoix } from '../composants/Champ';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Options } from '../composants/Options';
@@ -24,6 +24,7 @@ export function Etablissements() {
   const langue = i18n.language as Langue;
   // Les filtres sont dans l'adresse : ils survivent à l'ouverture d'une fiche et au retour.
   const [parametres, setParametres] = useSearchParams();
+  const { state } = useLocation() as { state: { message?: 'supprime' } | null };
   const { data, error } = useListe(parametres.toString());
   const filtres = useFiltres().data;
   const geographie = useGeographie().data;
@@ -45,6 +46,7 @@ export function Etablissements() {
   return (
     <Page titre={t('titre')} large>
       <MessageErreur erreur={error} />
+      {state?.message && <p role="status">{t(`message.${state.message}`)}</p>}
       <div className="barre-outils">
         <p role="status">
           {data ? t('liste.resultats', { nombre: formaterNombre(data.total, langue) }) : !error && t('chargement')}

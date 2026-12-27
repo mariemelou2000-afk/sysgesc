@@ -126,10 +126,10 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  droits: { modifier: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true },
+  droits: { modifier: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true },
 };
 
-export const aucunDroit = { modifier: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false };
+export const aucunDroit = { modifier: false, supprimer: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false };
 
 export const carte: ReglagesCarte = {
   tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',

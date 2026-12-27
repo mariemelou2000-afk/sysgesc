@@ -116,7 +116,7 @@ export interface Fiche {
   pieces: Piece[] | null;
   modifie_le: string;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean };
+  droits: { modifier: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean };
 }
 
 export type TypeEnseignement = Lien & {
@@ -182,6 +182,10 @@ export interface Geographie {
   departements: (Lien & { region: number })[];
   arrondissements: (Lien & { departement: number })[];
 }
+
+/** Simple avertissement : un arrêté ancien peut être mal daté. Dates AAAA-MM-JJ, vides si inconnues. */
+export const precedeCreation = (extension: string, creation: string) =>
+  extension !== '' && creation !== '' && extension < creation;
 
 export const RACINE = '/etablissements';
 export const CLE_ETABLISSEMENTS = ['etablissements'];

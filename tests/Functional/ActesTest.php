@@ -125,6 +125,16 @@ final class ActesTest extends ApiTestCase
         $this->verifierRefus(['extensions[0]' => 'acte.applique']);
     }
 
+    /** Décision du 27/12/2026 : l'écran avertit, le serveur accepte (arrêtés anciens mal datés). */
+    public function testExtensionAvantLaCreationAcceptee(): void
+    {
+        $this->agir(Role::Agent, 'DESG');
+        $this->ecrire(['creation' => self::CREATION, 'extensions' => [
+            ['type_extension' => $this->idDe(TypeExtension::class, 'AUTRE'), 'reference' => 'E1999', 'date' => '1999-01-10'],
+        ]]);
+        self::assertSame(['E1999', 'N° 12/MINESEC'], $this->colonne('actes', 'reference'));
+    }
+
     /** RG-45 : le passage au polyvalent n'est pas une extension ordinaire. */
     public function testPassageAuPolyvalentRefuse(): void
     {

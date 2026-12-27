@@ -7,6 +7,7 @@ namespace App\Etablissement;
 use App\Acces\Droits;
 use App\Acces\Permission;
 use App\Commun\Calendrier;
+use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Saisie\Controle;
 use App\Commun\Saisie\Controles;
 use App\Etablissement\Dto\SaisieIdentite;
@@ -98,6 +99,16 @@ final readonly class GestionIdentite
         }
 
         return [$statut, $depuis, $raison];
+    }
+
+    /** Fiche créée par erreur (docs/12, 27/12/2026). Le droit est vérifié par le contrôleur ; rien n'est effacé en base. */
+    public function supprimer(Etablissement $etablissement, Utilisateur $auteur): void
+    {
+        if (!$etablissement->estSupprimable()) {
+            throw new ErreurMetier('etablissement.immatricule', statut: 409);
+        }
+        $etablissement->supprimer($auteur, $this->calendrier->maintenant());
+        $this->em->flush();
     }
 
     /** @return array{TypeEnseignement|null, Ordre|null, Branche|null, list<NatureTechnique>} */

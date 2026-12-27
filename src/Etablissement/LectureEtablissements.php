@@ -107,6 +107,7 @@ final readonly class LectureEtablissements
             // Pour l'affichage des boutons ; chaque adresse vérifie le droit de nouveau.
             'droits' => [
                 'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
+                'supprimer' => $e->estSupprimable() && $this->droits->permet($compte, Permission::EtablissementSupprimer, $e),
                 'contacts' => $modifiable,
                 'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
                 'position' => $proposeur,

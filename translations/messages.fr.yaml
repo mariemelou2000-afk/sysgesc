@@ -74,6 +74,7 @@ erreur:
     trop_volumineux: 'Le contenu envoyé est trop volumineux.'
     valeur_invalide: 'Cette valeur est invalide.'
 etablissement:
+    immatricule: "Cet établissement a un matricule : sa fiche ne peut plus être supprimée."
     colonne:
         arrondissement: "Arrondissement"
         branche: "Branche"

@@ -10,6 +10,7 @@ enum Permission: string
     case EtablissementVoir = 'etablissement.voir';
     case EtablissementCreer = 'etablissement.creer';
     case EtablissementModifier = 'etablissement.modifier';
+    case EtablissementSupprimer = 'etablissement.supprimer';
     case EtablissementExporter = 'etablissement.exporter';
     case ImmatriculationSoumettre = 'immatriculation.soumettre';
     case ImmatriculationValider = 'immatriculation.valider';

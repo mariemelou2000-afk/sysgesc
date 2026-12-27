@@ -11,10 +11,11 @@
     "OUVERTURE": "Opening order",
     "a_appliquer": "Effect to be applied",
     "ajouter_extension": "Add an extension",
+    "avant_creation": "This extension is dated before the creation order. Check the date.",
     "explication": "The reference and the date go together. An order can be completed later.",
+    "piece_seule": "The file is kept. The order will be recorded once its reference and date are entered.",
     "reference_date": "{{reference}}, dated {{date}}",
-    "retirer": "Remove this extension",
-    "piece_seule": "The file is kept. The order will be recorded once its reference and date are entered."
+    "retirer": "Remove this extension"
   },
   "champ": {
     "adresse": "Address",
@@ -126,7 +127,8 @@
     "trouves": "Subdivisions found: {{nombre}}"
   },
   "message": {
-    "enregistre": "Changes saved."
+    "enregistre": "Changes saved.",
+    "supprime": "Record deleted."
   },
   "nouveau": {
     "explication": "Each step is saved: you can stop and complete the record later.",
@@ -190,5 +192,12 @@
   },
   "statut": {
     "depuis": "Since {{date}}"
+  },
+  "suppression": {
+    "confirmer": "Delete this record",
+    "demander": "Delete the record",
+    "explication": "Only for records created by mistake, such as a duplicate. This is no longer possible once a registration number is assigned.",
+    "question": "“{{nom}}” will no longer appear on the platform. You cannot undo this.",
+    "titre": "Record created by mistake"
   }
 }

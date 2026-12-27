@@ -6,7 +6,7 @@ import { erreurDuChamp } from '../composants/MessageErreur';
 import { Options } from '../composants/Options';
 import { aujourdhui } from '../i18n/formats';
 import { ChampPiece, LienPiece } from './ChampPiece';
-import type { Acte, Fiche, OptionsSaisie } from './api';
+import { precedeCreation, type Acte, type Fiche, type OptionsSaisie } from './api';
 import type { ProprietesSaisie } from './rubriques';
 import './textes';
 
@@ -22,6 +22,7 @@ export function SaisieActes({ fiche, options, erreur, onFiche }: ProprietesSaisi
       .filter(({ type_extension, applique }) => type_extension && !applique)
       .map((acte) => ({ cle: String(acte.id), acte })),
   );
+  const [creation, setCreation] = useState(actes.find(({ type }) => type.code === 'CREATION')?.date ?? '');
   if (!fiche) {
     return null;
   }
@@ -39,6 +40,7 @@ export function SaisieActes({ fiche, options, erreur, onFiche }: ProprietesSaisi
             acte={actes.find(({ type }) => type.code === code)}
             nom={code.toLowerCase()}
             champ={code.toLowerCase()}
+            {...(code === 'CREATION' && { onDate: setCreation })}
           />
         </fieldset>
       ))}
@@ -48,6 +50,7 @@ export function SaisieActes({ fiche, options, erreur, onFiche }: ProprietesSaisi
           <ChampsActe
             {...communs}
             code="EXTENSION"
+            creation={creation}
             acte={acte}
             nom={`extensions.${String(rang)}`}
             champ={`extensions[${String(rang)}]`}
@@ -89,10 +92,14 @@ interface ProprietesActe {
   nom: string;
   /** Même chose dans les refus du serveur. */
   champ: string;
+  onDate?: (date: string) => void;
+  /** Date de l'arrêté de création, pour une extension. */
+  creation?: string;
 }
 
-function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ }: ProprietesActe) {
+function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ, onDate, creation = '' }: ProprietesActe) {
   const { t } = useTranslation('etablissements');
+  const [date, setDate] = useState(acte?.date ?? '');
   const pieces = fiche.pieces ?? [];
   // Arrêté déjà envoyé, dont la référence et la date manquaient encore.
   const enAttente = acte || code === 'EXTENSION' ? undefined : pieces.find(({ type }) => type.code === `ARRETE_${code}`);
@@ -128,8 +135,17 @@ function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ }:
         type="date"
         defaultValue={acte?.date ?? ''}
         max={aujourdhui()}
+        onChange={({ target }) => {
+          setDate(target.value);
+          onDate?.(target.value);
+        }}
         erreur={erreurDuChamp(erreur, `${champ}.date`)}
       />
+      {code === 'EXTENSION' && (
+        <div role="status">
+          {precedeCreation(date, creation) && <p className="banniere">{t('actes.avant_creation')}</p>}
+        </div>
+      )}
       <Champ
         libelle={t('champ.objet')}
         name={`${nom}.objet`}

@@ -1,14 +1,16 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { ecrire } from '../api/client';
 import { Definitions } from '../composants/Definitions';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
-import { useFiche, type Acte, type Fiche } from './api';
+import { CLE_ETABLISSEMENTS, precedeCreation, RACINE, useFiche, type Acte, type Fiche } from './api';
 import { LienPiece } from './ChampPiece';
 import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
@@ -37,6 +39,7 @@ export function FicheEtablissement() {
         {fiche ? state?.message && t(`message.${state.message}`) : !error && t('chargement')}
       </p>
       {fiche && <Contenu fiche={fiche} />}
+      {fiche?.droits.supprimer && <Suppression fiche={fiche} filtres={state?.filtres ?? ''} />}
     </Page>
   );
 }
@@ -216,6 +219,64 @@ function Contenu({ fiche }: { fiche: Fiche }) {
   );
 }
 
+/** Fiche créée par erreur : jamais proposée une fois le matricule attribué. */
+function Suppression({ fiche, filtres }: { fiche: Fiche; filtres: string }) {
+  const { t } = useTranslation('etablissements');
+  const naviguer = useNavigate();
+  const requetes = useQueryClient();
+  const [demandee, setDemandee] = useState(false);
+  const suppression = useMutation({
+    mutationFn: () => ecrire('DELETE', `${RACINE}/${String(fiche.id)}`),
+    onSuccess: async () => {
+      await naviguer(`/etablissements?${filtres}`, { replace: true, state: { message: 'supprime' } });
+      await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS });
+    },
+  });
+
+  return (
+    <section className="suppression">
+      <h2>{t('suppression.titre')}</h2>
+      {!demandee && <p>{t('suppression.explication')}</p>}
+      {demandee ? (
+        <>
+          <p role="status">{t('suppression.question', { nom: fiche.nom })}</p>
+          <div className="barre-outils">
+            <button
+              type="button"
+              disabled={suppression.isPending}
+              onClick={() => {
+                setDemandee(false);
+              }}
+            >
+              {t('annuler')}
+            </button>
+            <button
+              type="button"
+              className="danger"
+              disabled={suppression.isPending}
+              onClick={() => {
+                suppression.mutate();
+              }}
+            >
+              {t('suppression.confirmer')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setDemandee(true);
+          }}
+        >
+          {t('suppression.demander')}
+        </button>
+      )}
+      <MessageErreur erreur={suppression.error} />
+    </section>
+  );
+}
+
 function coordonnees(
   t: TFunction<'etablissements'>,
   { telephone, email }: Record<'telephone' | 'email', string | null>,
@@ -229,11 +290,15 @@ function coordonnees(
 function DetailActe({ fiche, acte }: { fiche: Fiche; acte: Acte }) {
   const { t, i18n } = useTranslation('etablissements');
   const piece = fiche.pieces?.find(({ id }) => id === acte.piece);
+  const creation = fiche.actes.find(({ type }) => type.code === 'CREATION')?.date ?? '';
   return (
     <>
       <p>{t('actes.reference_date', { reference: acte.reference, date: formaterJour(acte.date, i18n.language as Langue) })}</p>
       {acte.objet && <p>{acte.objet}</p>}
       {piece && <LienPiece idFiche={fiche.id} piece={piece} />}
+      {acte.type_extension && precedeCreation(acte.date, creation) && (
+        <p className="etiquette attention">{t('actes.avant_creation')}</p>
+      )}
       {acte.a_appliquer && <p className="etiquette">{t('actes.a_appliquer')}</p>}
     </>
   );

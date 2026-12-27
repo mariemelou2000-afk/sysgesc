@@ -11,10 +11,11 @@
     "OUVERTURE": "Arrêté d'ouverture",
     "a_appliquer": "Effet à appliquer",
     "ajouter_extension": "Ajouter une extension",
+    "avant_creation": "La date de cette extension précède celle de l'arrêté de création. Vérifiez-la.",
     "explication": "La référence et la date vont ensemble. Un acte peut être complété plus tard.",
+    "piece_seule": "Le fichier est conservé. L'arrêté sera enregistré quand sa référence et sa date seront saisies.",
     "reference_date": "{{reference}}, du {{date}}",
-    "retirer": "Retirer cette extension",
-    "piece_seule": "Le fichier est conservé. L'arrêté sera enregistré quand sa référence et sa date seront saisies."
+    "retirer": "Retirer cette extension"
   },
   "champ": {
     "adresse": "Adresse",
@@ -126,7 +127,8 @@
     "trouves": "Arrondissements trouvés : {{nombre}}"
   },
   "message": {
-    "enregistre": "Modifications enregistrées."
+    "enregistre": "Modifications enregistrées.",
+    "supprime": "Fiche supprimée."
   },
   "nouveau": {
     "explication": "Chaque étape est enregistrée : vous pouvez vous arrêter et compléter la fiche plus tard.",
@@ -190,5 +192,12 @@
   },
   "statut": {
     "depuis": "Depuis le {{date}}"
+  },
+  "suppression": {
+    "confirmer": "Supprimer cette fiche",
+    "demander": "Supprimer la fiche",
+    "explication": "Réservé aux fiches créées par erreur, par exemple un doublon. Ce n'est plus possible une fois le matricule attribué.",
+    "question": "« {{nom}} » n'apparaîtra plus dans la plateforme. Vous ne pourrez pas annuler.",
+    "titre": "Fiche créée par erreur"
   }
 }

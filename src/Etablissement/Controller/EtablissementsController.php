@@ -84,6 +84,14 @@ final readonly class EtablissementsController
         return $this->reponse($this->lecture->trouver($id, $compte), $compte);
     }
 
+    #[Route('/{id}', name: '_supprimer', methods: ['DELETE'])]
+    public function supprimer(int $id, #[CurrentUser] Utilisateur $compte): Response
+    {
+        $this->identite->supprimer($this->lecture->trouver($id, $compte, Permission::EtablissementSupprimer), $compte);
+
+        return new Response(status: 204);
+    }
+
     #[Route('/{id}/identite', name: '_identite', methods: ['PUT'])]
     public function identite(int $id, #[MapRequestPayload] SaisieIdentite $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
     {

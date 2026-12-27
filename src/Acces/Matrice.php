@@ -16,6 +16,7 @@ final readonly class Matrice
         'etablissement.creer' => [Role::Directeur, Role::Responsable, Role::Agent],
         // ETABLISSEMENT : champs de ChampsEtablissement seulement.
         'etablissement.modifier' => [Role::Directeur, Role::Responsable, Role::Agent, Role::Etablissement],
+        'etablissement.supprimer' => [Role::Directeur, Role::Responsable],
         'etablissement.exporter' => [Role::Directeur, Role::Responsable, Role::Agent, Role::Consultation],
         'immatriculation.soumettre' => [Role::Directeur, Role::Responsable, Role::Agent],
         'immatriculation.valider' => [Role::Directeur, Role::Responsable],

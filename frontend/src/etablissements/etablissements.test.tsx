@@ -294,6 +294,47 @@ test('actes : un arrêté envoyé sans sa référence est repris plus tard', asy
   expect(within(screen.getByRole('group', { name: "Arrêté d'ouverture" })).queryByText(/^Le fichier est conservé/)).not.toBeInTheDocument();
 });
 
+test('actes : une extension datée d’avant la création est signalée, sans bloquer', async () => {
+  serveur({ [`GET ${API}/7`]: [200, fiche] });
+  ouvrir('/etablissements/7/modifier/actes');
+  const avertissement = /précède celle de l'arrêté de création/;
+  const extension = within(await screen.findByRole('group', { name: "Arrêté d'extension" }));
+  const creation = within(screen.getByRole('group', { name: 'Arrêté de création' }));
+  const dater = (groupe: typeof extension, value: string) => {
+    fireEvent.change(groupe.getByLabelText("Date de l'arrêté"), { target: { value } });
+  };
+  expect(extension.queryByText(avertissement)).not.toBeInTheDocument();
+  dater(extension, '1999-01-10');
+  expect(extension.getByText(avertissement)).toBeInTheDocument();
+  dater(creation, '1998-09-01');
+  expect(extension.queryByText(avertissement)).not.toBeInTheDocument();
+});
+
+test('fiche : l’extension mal datée y est signalée aussi', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, actes: fiche.actes.map((acte) => (acte.type_extension ? { ...acte, date: '1999-01-10' } : acte)) }] });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText(/précède celle de l'arrêté de création/)).toBeInTheDocument();
+});
+
+test('suppression : confirmée, puis retour à la liste ; absente sans le droit', async () => {
+  const appels = serveur({ [`DELETE ${API}/7`]: [204] });
+  const routeur = ouvrir('/etablissements/7');
+  fireEvent.click(await screen.findByRole('button', { name: 'Supprimer la fiche' }));
+  expect(screen.getByText(/« Lycée de Test » n'apparaîtra plus/)).toBeInTheDocument();
+  cliquer('Annuler');
+  cliquer('Supprimer la fiche');
+  expect(appels.some(({ cle }) => cle.startsWith('DELETE'))).toBe(false);
+  cliquer('Supprimer cette fiche');
+  expect(await screen.findByText('Fiche supprimée.')).toBeInTheDocument();
+  expect(routeur.state.location.pathname).toBe('/etablissements');
+
+  cleanup();
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, droits: aucunDroit }] });
+  ouvrir('/etablissements/7');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  expect(screen.queryByRole('button', { name: 'Supprimer la fiche' })).not.toBeInTheDocument();
+});
+
 test('fondateur : le type de personne commande les champs', async () => {
   const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, fiche] });
   ouvrir('/etablissements/7/modifier/fondateur');

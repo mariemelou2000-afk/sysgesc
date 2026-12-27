@@ -74,6 +74,7 @@ erreur:
     trop_volumineux: 'The submitted content is too large.'
     valeur_invalide: 'This value is invalid.'
 etablissement:
+    immatricule: "This school has a registration number: its record can no longer be deleted."
     colonne:
         arrondissement: "Subdivision"
         branche: "Branch"

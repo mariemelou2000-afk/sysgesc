@@ -145,6 +145,10 @@ class Etablissement implements CibleProtegee
     #[ORM\Column(length: 20)]
     private StatutDossier $statutDossier = StatutDossier::Brouillon;
 
+    /** Fiche créée par erreur : SansFichesSupprimees l'écarte de toutes les lectures. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $supprimeLe = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(name: 'modifie_par_id')]
     private ?Utilisateur $modifiePar = null;
@@ -243,6 +247,21 @@ class Etablissement implements CibleProtegee
     {
         $this->modifiePar = $auteur;
         $this->modifieLe = $date;
+    }
+
+    /** Un matricule est définitif, et sa fiche avec lui ; la base le garantit aussi. */
+    public function estSupprimable(): bool
+    {
+        return null === $this->matricule && null === $this->numeroOrdre;
+    }
+
+    public function supprimer(Utilisateur $auteur, \DateTimeImmutable $date): void
+    {
+        if (!$this->estSupprimable()) {
+            throw new \LogicException('Un établissement immatriculé ne se supprime pas.');
+        }
+        $this->supprimeLe = $date;
+        $this->marquerModifie($auteur, $date);
     }
 
     public function getId(): ?int

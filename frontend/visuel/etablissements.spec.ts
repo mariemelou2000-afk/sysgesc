@@ -41,6 +41,8 @@ test('fiche en lecture', async ({ page }) => {
   await page.goto('/etablissements/7');
   await expect(page.getByRole('heading', { name: 'Lycée de Test' })).toBeVisible();
   await controler(page, 'etablissement-fiche');
+  await page.getByRole('button', { name: 'Supprimer la fiche' }).click();
+  await controler(page, 'etablissement-suppression');
 });
 
 test('création, identité', async ({ page }) => {
@@ -74,6 +76,8 @@ test('actes', async ({ page }) => {
   await page.goto('/etablissements/7/modifier/actes');
   await expect(page.getByRole('group', { name: "Arrêté d'extension" })).toBeVisible();
   await controler(page, 'etablissement-actes');
+  await page.getByRole('group', { name: "Arrêté d'extension" }).getByLabel("Date de l'arrêté").fill('1999-01-10');
+  await controler(page, 'etablissement-actes-avertissement');
 });
 
 test('fondateur', async ({ page }) => {
