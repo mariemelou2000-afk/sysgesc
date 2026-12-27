@@ -89,6 +89,7 @@ chef:
 gps:
     hors_emprise: "This value must be between {{ min }} and {{ max }}: the position is outside Cameroon."
 dossier:
+    annee: "Enter a year from {{ minimum }} to {{ maximum }}."
     arrondissement: "Choose the subdivision."
     branche: "Choose the branch."
     chef: "The head of school is not recorded. The school will need this to create its account."

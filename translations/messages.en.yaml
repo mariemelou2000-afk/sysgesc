@@ -224,8 +224,11 @@ dossier:
     etat_incompatible: "This action does not match the current state of the application: reload the page."
     verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."
 matricule:
+    absent: "This school does not have a registration number yet."
     annee_sans_code: "The opening year %annee% cannot be encoded in a registration number: it must be %minimum% or later."
     deja_genere: "This school already has the registration number %matricule%, which is final."
+    inchange: "The computed registration number is the same: correct the record or the year first."
+    apercu_depasse: "The computation has changed since the preview and now gives %matricule%. Check it before confirming."
     sans_code_arrondissement: "The subdivision %arrondissement% has no code: no registration number can be assigned. A super administrator must add it."
     sans_code_type: "Missing code for %natures% (%type%): no registration number can be assigned. A super administrator must add the rule."
     sequence_epuisee: "The national sequence is exhausted: all %maximum% numbers are assigned. The super administrators have been notified."

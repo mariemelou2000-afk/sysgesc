@@ -12,7 +12,7 @@
     "postbuild": "node frontend/scripts/verifier-budget.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "node frontend/scripts/tester.mjs",
     "test:visuel": "playwright test",
     "test:pwa": "playwright test --config playwright.pwa.config.ts"
   },

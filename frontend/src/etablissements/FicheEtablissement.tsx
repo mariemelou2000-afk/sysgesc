@@ -46,7 +46,7 @@ export function FicheEtablissement() {
 }
 
 function Contenu({ fiche }: { fiche: Fiche }) {
-  const { t, i18n } = useTranslation('etablissements');
+  const { t, i18n } = useTranslation(['etablissements', 'immatriculation']);
   const langue = i18n.language as Langue;
   const requetes = useQueryClient();
   const { statuts, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
@@ -57,6 +57,13 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         <span className="etiquette">{t(`dossier.${fiche.statut_dossier}`)}</span>
         <span className="etiquette">{fiche.matricule ?? t('fiche.sans_matricule')}</span>
       </p>
+      {droits.matricule_corriger && (
+        <p>
+          <Link className="lien" to={`/etablissements/${String(fiche.id)}/matricule`}>
+            {t('immatriculation:correction.lien')}
+          </Link>
+        </p>
+      )}
       <p className="discret">
         {t('fiche.modifiee', { date: formaterDate(new Date(fiche.modifie_le), langue) })}
       </p>

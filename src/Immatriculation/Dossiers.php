@@ -69,6 +69,7 @@ final readonly class Dossiers
     public function valider(Etablissement $e, ?int $annee, Utilisateur $auteur): void
     {
         $dossier = $e->getDossier();
+        $this->generation->exigerAnnee($annee);
         $this->generation->exigerSansMatricule($e);
         $this->exigerPossible($dossier, 'valider');
         $this->exigerComplet($e);

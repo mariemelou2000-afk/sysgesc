@@ -7,11 +7,13 @@ namespace App\Immatriculation;
 use App\Codification\ComposantesMatricule;
 use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\SequenceMatricule;
+use App\Codification\MatriculeCompose;
 use App\Codification\ReglesCodeType;
 use App\Codification\Sequence;
 use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Langue\Libelleur;
+use App\Commun\Saisie\Controles;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\NatureTechnique;
@@ -31,6 +33,7 @@ final readonly class GenerationMatricule
         private Calendrier $calendrier,
         private Libelleur $libelleur,
         private AlertesSequence $alertes,
+        private Controles $controles,
     ) {
     }
 
@@ -39,23 +42,6 @@ final readonly class GenerationMatricule
     {
         $this->exigerSansMatricule($e);
         $sequence = $this->sequence->verrouiller(); // E07
-        // Les codes ont pu changer depuis le début de la requête.
-        foreach ([$e->arrondissement, $e->arrondissement?->departement, $e->arrondissement?->departement->region, $e->getOrdre(), $e->sousSysteme, $e->modeFonctionnement, $e->cycle] as $element) {
-            if (null !== $element) {
-                $this->em->refresh($element);
-            }
-        }
-        $annee ??= $this->anneeOuverture($e);
-        $refus = $this->obstacles($e, $annee)[0] ?? null;
-        if (null !== $refus) {
-            throw $refus;
-        }
-        $regle = $this->regles->trouver($e->getTypeEnseignement(), $e->getNatures());
-        $version = $this->em->getRepository(CodificationVersion::class)->findOneBy([], ['numero' => 'DESC']);
-        if (null === $regle || null === $annee || null === $e->arrondissement?->codeMatricule || null === $e->sousSysteme || null === $e->modeFonctionnement || null === $e->cycle) {
-            throw new \LogicException('Dossier incomplet : le contrôler avant de générer le matricule.');
-        }
-
         $numero = $sequence->getDerniereValeur() + 1;
         if ($numero > SequenceMatricule::MAXIMUM) {
             throw new ErreurMetier(AlertesSequence::EPUISEE, ['maximum' => SequenceMatricule::MAXIMUM], 409);
@@ -63,14 +49,39 @@ final readonly class GenerationMatricule
         if ($this->em->getRepository(Etablissement::class)->count(['numeroOrdre' => $numero]) > 0) {
             throw new ErreurMetier(AlertesSequence::INCOHERENTE, ['numero' => $numero], 409);
         }
+        $compose = $this->composer($e, $annee ?? $this->anneeOuverture($e), $numero);
+
+        $sequence->attribuer($numero);
+        $e->immatriculer($compose, $this->calendrier->aujourdhui());
+        $this->em->flush();
+        $this->alertes->surveiller($numero);
+    }
+
+    /** Calcule sans rien écrire. Le dossier doit être complet, sauf pour ce que relève obstacles(). */
+    public function composer(Etablissement $e, ?int $annee, int $numero): MatriculeCompose
+    {
+        // Les codes ont pu changer depuis le début de la requête.
+        foreach ([$e->arrondissement, $e->arrondissement?->departement, $e->arrondissement?->departement->region, $e->getOrdre(), $e->sousSysteme, $e->modeFonctionnement, $e->cycle] as $element) {
+            if (null !== $element) {
+                $this->em->refresh($element);
+            }
+        }
+        $refus = $this->obstacles($e, $annee)[0] ?? null;
+        if (null !== $refus) {
+            throw $refus;
+        }
+        $regle = $this->regles->trouver($e->getTypeEnseignement(), $e->getNatures());
+        if (null === $regle || null === $annee || null === $e->arrondissement?->codeMatricule || null === $e->sousSysteme || null === $e->modeFonctionnement || null === $e->cycle) {
+            throw new \LogicException('Dossier incomplet : le contrôler avant de calculer le matricule.');
+        }
         $composantes = new ComposantesMatricule(
             $e->arrondissement->codeMatricule, $e->getOrdre()->codeMatricule, $regle->codeMatricule, $e->sousSysteme->codeMatricule,
             $e->modeFonctionnement->codeMatricule, $e->cycle->codeMatricule, $numero, $annee,
         );
-        $matricule = $composantes->matricule();
-
+        $version = $this->em->getRepository(CodificationVersion::class)->findOneBy([], ['numero' => 'DESC']);
         $departement = $e->arrondissement->departement;
-        $instantane = [
+
+        return new MatriculeCompose($composantes->matricule(), $numero, $annee, [
             'region' => self::figer($departement->region, $departement->region->codeMatricule),
             'departement' => self::figer($departement, $departement->codeMatricule),
             'arrondissement' => self::figer($e->arrondissement, $composantes->localisation),
@@ -87,11 +98,18 @@ final readonly class GenerationMatricule
             'annee' => ['annee' => $annee, 'code' => ComposantesMatricule::codeAnnee($annee)],
             'genere_le' => $this->calendrier->maintenant()->format(\DATE_ATOM),
             'version_codification' => $version?->getNumero() ?? 0,
-        ];
-        $sequence->attribuer($numero);
-        $e->immatriculer($matricule, $numero, $annee, $instantane, $version, $this->calendrier->aujourdhui());
-        $this->em->flush();
-        $this->alertes->surveiller($numero);
+        ], $version);
+    }
+
+    /** Année saisie : de 1900 à l'année suivante (docs/12, 27/12/2026). */
+    public function exigerAnnee(?int $annee): void
+    {
+        $maximum = (int) $this->calendrier->aujourdhui()->format('Y') + 1;
+        if (null !== $annee && ($annee < ComposantesMatricule::PREMIERE_ANNEE || $annee > $maximum)) {
+            $controle = $this->controles->ouvrir();
+            $controle->refuser('annee', 'dossier.annee', ['{{ minimum }}' => (string) ComposantesMatricule::PREMIERE_ANNEE, '{{ maximum }}' => (string) $maximum]);
+            $controle->terminer($annee);
+        }
     }
 
     /** E04 : un matricule est définitif. */

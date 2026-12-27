@@ -117,6 +117,7 @@ final readonly class LectureEtablissements
                 'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
                 'position' => $libre && $proposeur,
                 'position_valider' => $this->droits->permet($compte, Permission::GpsValider, $e),
+                'matricule_corriger' => null !== $e->getMatricule() && $this->droits->permet($compte, Permission::MatriculeCorrectionExceptionnelle, $e),
                 'personnelles' => $personnelles,
                 // Les actes et leurs pièces ont le même droit (docs/03 §3).
                 'actes' => $libre && $this->droits->permet($compte, Permission::ActeSaisir, $e),

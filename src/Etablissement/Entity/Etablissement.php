@@ -6,6 +6,7 @@ namespace App\Etablissement\Entity;
 
 use App\Acces\CibleProtegee;
 use App\Codification\Entity\CodificationVersion;
+use App\Codification\MatriculeCompose;
 use App\Etablissement\StatutDossier;
 use App\Immatriculation\Entity\DossierImmatriculation;
 use App\Referentiel\Entity\Arrondissement;
@@ -282,23 +283,33 @@ class Etablissement implements CibleProtegee
         $this->modifieLe = $date;
     }
 
-    /**
-     * Réservé à GenerationMatricule, une seule fois (RG-10).
-     *
-     * @param array<string, mixed> $instantane
-     */
-    public function immatriculer(string $matricule, int $numero, int $annee, array $instantane, ?CodificationVersion $version, \DateTimeImmutable $date): void
+    /** Réservé à GenerationMatricule, une seule fois (RG-10). */
+    public function immatriculer(MatriculeCompose $compose, \DateTimeImmutable $date): void
     {
         if (null !== $this->matricule) {
             throw new \LogicException('Le matricule est immuable.');
         }
-        $this->matricule = $matricule;
-        $this->numeroOrdre = $numero;
-        $this->anneeOuvertureMatricule = $annee;
-        $this->matriculeInstantane = $instantane;
-        $this->codificationVersion = $version;
-        $this->numeroRn = \sprintf('%04d', $numero);
+        $this->numeroOrdre = $compose->numero;
+        $this->numeroRn = \sprintf('%04d', $compose->numero);
         $this->dateRn = $date;
+        $this->recopier($compose);
+    }
+
+    /** Réservé à Corrections, après la ligne d'historique : sans elle, la base refuse (US-042). */
+    public function corrigerMatricule(MatriculeCompose $compose): void
+    {
+        if (null === $this->matricule || $compose->numero !== $this->numeroOrdre) {
+            throw new \LogicException("Une correction garde le numéro d'ordre.");
+        }
+        $this->recopier($compose);
+    }
+
+    private function recopier(MatriculeCompose $compose): void
+    {
+        $this->matricule = $compose->matricule;
+        $this->anneeOuvertureMatricule = $compose->annee;
+        $this->matriculeInstantane = $compose->instantane;
+        $this->codificationVersion = $compose->version;
     }
 
     /** Un matricule est définitif, et sa fiche avec lui ; la base le garantit aussi. */

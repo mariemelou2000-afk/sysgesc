@@ -5,20 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Codification\CompteurEtablissements;
-use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\RegleCodeType;
 use App\Codification\Entity\SequenceMatricule;
 use App\Commun\Erreur\ErreurMetier;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\StatutDossier;
-use App\Immatriculation\Validation;
 use App\Notification\Entity\Notification;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Tests\ApiTestCase;
-use App\Tests\JeuEtablissements;
+use App\Tests\JeuMatricules;
 use App\Tests\Unit\Codification\ComposantesMatriculeTest;
-use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -27,17 +24,12 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /** US-041 : génération du matricule, avec les jeux d'essai de referentiels/tests/. E05 : ValidationsSimultaneesTest. */
 final class GenerationMatriculeTest extends ApiTestCase
 {
-    use JeuEtablissements;
-
-    private Utilisateur $validateur;
+    use JeuMatricules;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->creerListes();
-        $this->em()->persist(new RegleCodeType($this->element(TypeEnseignement::class, 'GENERAL'), '', 'GS'));
-        $this->em()->persist(new CodificationVersion(1, 'Codes livrés', null, new \DateTimeImmutable()));
-        $this->validateur = $this->creerUtilisateur('validateur@minesec.test', role: Role::Directeur);
+        $this->creerCodes();
     }
 
     /**
@@ -222,24 +214,6 @@ final class GenerationMatriculeTest extends ApiTestCase
         $this->agir(Role::SuperAdmin);
         $this->envoyer('PUT', '/api/admin/sequence', ['valeur' => $valeur, 'motif' => 'Registre', 'confirmation' => true]);
         null === $refus ? self::assertResponseIsSuccessful() : $this->verifierRefus(['valeur' => $refus]);
-    }
-
-    private function aValider(string $nom = 'Lycée Complet', string $genre = 'GENERAL/PUBLIC', string $ouverture = '2026-09-01', ?int $sequence = 4525): Etablissement
-    {
-        // Une seule fois par test : la base refuse d'abaisser la valeur.
-        if (null !== $sequence) {
-            $this->em()->getConnection()->executeStatement('UPDATE sequence_matricule SET initialisee = 1, derniere_valeur = ?', [$sequence]);
-        }
-        $fiche = $this->creerFicheComplete($genre, $nom, $ouverture);
-        $fiche->getDossier()->setStatut(StatutDossier::AValider);
-        $this->em()->flush();
-
-        return $fiche;
-    }
-
-    private function valider(Etablissement $fiche, ?int $annee = null): void
-    {
-        self::getContainer()->get(Validation::class)->valider($fiche, $annee, $this->validateur);
     }
 
     /** Refus attendu, sans numéro consommé ; renvoie le message français. */

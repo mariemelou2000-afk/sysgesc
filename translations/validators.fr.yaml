@@ -89,6 +89,7 @@ chef:
 gps:
     hors_emprise: "Cette valeur doit être comprise entre {{ min }} et {{ max }} : la position est hors du Cameroun."
 dossier:
+    annee: "Entrez une année de {{ minimum }} à {{ maximum }}."
     arrondissement: "Choisissez l'arrondissement."
     branche: "Choisissez la branche."
     chef: "Le chef d'établissement n'est pas renseigné. Il servira à l'établissement pour créer son compte."

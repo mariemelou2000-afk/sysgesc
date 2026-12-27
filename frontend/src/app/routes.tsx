@@ -92,6 +92,12 @@ const etablissements: RouteObject[] = [
     }),
   },
   {
+    path: '/etablissements/:id/matricule',
+    lazy: async () => ({
+      Component: (await import('../immatriculation/CorrectionMatricule')).CorrectionMatricule,
+    }),
+  },
+  {
     path: '/etablissements/:id/modifier/:rubrique',
     lazy: async () => ({
       Component: (await import('../etablissements/ModifierRubrique')).ModifierRubrique,
