@@ -153,7 +153,7 @@
   "position": {
     "a_valider": "Position à valider",
     "carte": "Carte",
-    "carte_absente": "La carte n'a pas pu être chargée. Vous pouvez saisir les coordonnées.",
+    "carte_absente": "La carte n'a pas pu être chargée. Les coordonnées restent utilisables.",
     "coordonnees": "Latitude {{latitude}}, longitude {{longitude}}",
     "courante": "Position validée",
     "exemple": "Par exemple {{valeur}}.",
@@ -179,7 +179,8 @@
     "valider": "Valider la position",
     "valider_maintenant": "Valider cette position maintenant",
     "zoom_moins": "Réduire la carte",
-    "zoom_plus": "Agrandir la carte"
+    "zoom_plus": "Agrandir la carte",
+    "en_attente": "Position en attente de validation"
   },
   "profil": {
     "titre_aide": "Référence du titre foncier ou du bail.",

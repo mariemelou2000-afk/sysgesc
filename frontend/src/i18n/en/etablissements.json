@@ -153,7 +153,7 @@
   "position": {
     "a_valider": "Position to validate",
     "carte": "Map",
-    "carte_absente": "The map could not be loaded. You can enter the coordinates.",
+    "carte_absente": "The map could not be loaded. The coordinates can still be used.",
     "coordonnees": "Latitude {{latitude}}, longitude {{longitude}}",
     "courante": "Validated position",
     "exemple": "For example {{valeur}}.",
@@ -179,7 +179,8 @@
     "valider": "Validate the position",
     "valider_maintenant": "Validate this position now",
     "zoom_moins": "Zoom out",
-    "zoom_plus": "Zoom in"
+    "zoom_plus": "Zoom in",
+    "en_attente": "Position waiting for approval"
   },
   "profil": {
     "titre_aide": "Reference of the land title or lease.",

@@ -12,7 +12,7 @@ import type { Point } from './Carte';
 import { CarteDifferee } from './CarteDifferee';
 import './textes';
 
-/** Position courante, proposition à traiter, puis historique pour ceux qui y prennent part. */
+/** Position courante sur la carte (US-065), proposition à traiter, puis historique pour ceux qui y prennent part. */
 export function PositionFiche({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('etablissements');
   const langue = i18n.language as Langue;
@@ -22,7 +22,27 @@ export function PositionFiche({ fiche }: { fiche: Fiche }) {
 
   return (
     <>
-      <Definitions lignes={[[t('position.courante'), fiche.position && coordonnees(fiche.position)]]} />
+      <Definitions
+        lignes={[
+          [t('position.courante'), fiche.position && coordonnees(fiche.position)],
+          ...(attente ? [[t('position.en_attente'), coordonnees(attente)] as [string, string]] : []),
+        ]}
+      />
+      {(fiche.position ?? attente) && <CarteDifferee point={fiche.position} attente={attente} />}
+      {attente && (
+        <ul className="legende-carte">
+          {fiche.position && (
+            <li>
+              <span className="repere" aria-hidden="true" />
+              {t('position.courante')}
+            </li>
+          )}
+          <li>
+            <span className="repere attente" aria-hidden="true" />
+            {t('position.en_attente')}
+          </li>
+        </ul>
+      )}
       {attente && fiche.droits.position_valider && <Traitement key={attente.id} fiche={fiche} position={attente} />}
       {fiche.positions && fiche.positions.length > 0 && (
         <>
@@ -60,7 +80,6 @@ function Traitement({ fiche, position }: { fiche: Fiche; position: Position }) {
   return (
     <div className="piece">
       <h3>{t('position.a_valider')}</h3>
-      <CarteDifferee point={position} />
       <MessageErreur erreur={traitement.error} />
       <div className="barre-outils">
         <Tiroir

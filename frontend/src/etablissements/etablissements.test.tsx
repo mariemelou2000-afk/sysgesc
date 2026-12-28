@@ -7,10 +7,11 @@ import { aucunDroit, carte, categoriesMedias, classesProposees, equipementsPropo
 
 // Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
 vi.mock('./Carte', () => ({
-  default: ({ point, onPointer }: ComponentProps<typeof Carte>) => (
+  default: ({ point, attente, onPointer }: ComponentProps<typeof Carte>) => (
     <button
       type="button"
       data-point={point && `${String(point.latitude)};${String(point.longitude)}`}
+      data-attente={attente && `${String(attente.latitude)};${String(attente.longitude)}`}
       onClick={() => onPointer?.({ latitude: 3.12345678, longitude: 11.1 })}
     >
       carte simulée
@@ -570,7 +571,9 @@ test('position : rejet avec motif, puis validation, depuis la fiche', async () =
     [`POST ${API}/7/positions/173/validation`]: [409, { cle: 'erreur.conflit', message: 'Conflit.' }],
   });
   ouvrir('/etablissements/7');
-  expect(await screen.findByText('carte simulée')).toHaveAttribute('data-point', '3.871234;11.52');
+  const affichee = await screen.findByText('carte simulée');
+  expect(affichee).toHaveAttribute('data-point', '3.8667;11.5167');
+  expect(affichee).toHaveAttribute('data-attente', '3.871234;11.52');
   expect(screen.getAllByText('Latitude 3,8667, longitude 11,5167')).toHaveLength(2);
   cliquer('Valider la position');
   expect(await screen.findByText('Conflit.')).toBeInTheDocument();
@@ -582,6 +585,29 @@ test('position : rejet avec motif, puis validation, depuis la fiche', async () =
   expect(await screen.findByText('Motif : Au milieu du fleuve')).toBeInTheDocument();
   expect(appels.findLast(({ cle }) => cle.endsWith('/rejet'))?.donnees).toEqual({ motif: 'Au milieu du fleuve' });
   expect(screen.queryByRole('button', { name: 'Valider la position' })).not.toBeInTheDocument();
+});
+
+test('carte de la fiche : la position validée pour tous, rien de ce qui attend sans y prendre part', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, positions: null, droits: aucunDroit }] });
+  ouvrir('/etablissements/7');
+  const affichee = await screen.findByText('carte simulée');
+  expect(affichee).toHaveAttribute('data-point', '3.8667;11.5167');
+  expect(affichee).not.toHaveAttribute('data-attente');
+  expect(screen.queryByText('Position en attente de validation')).not.toBeInTheDocument();
+});
+
+test('carte de la fiche : absente sans position, et une première proposition se voit seule', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, position: null, positions: [] }] });
+  ouvrir('/etablissements/7');
+  await screen.findByText('Position GPS');
+  expect(screen.queryByText('carte simulée')).not.toBeInTheDocument();
+  cleanup();
+
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, position: null, positions: fiche.positions?.slice(0, 1) }] });
+  ouvrir('/etablissements/7');
+  const affichee = await screen.findByText('carte simulée');
+  expect(affichee).not.toHaveAttribute('data-point');
+  expect(affichee).toHaveAttribute('data-attente', '3.871234;11.52');
 });
 
 test('dossier incomplet : ce qui manque mène à la rubrique, et la soumission attend', async () => {

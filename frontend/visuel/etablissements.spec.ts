@@ -162,7 +162,7 @@ test('position GPS', async ({ page }) => {
 test('position à valider', async ({ page }) => {
   await page.goto('/etablissements/7');
   const titre = page.getByRole('heading', { name: 'Position GPS', exact: true });
-  await expect(page.locator('.repere')).toBeVisible();
+  await expect(page.locator('.carte .repere')).toHaveCount(2);
   await expect(page.locator('.leaflet-tile-loaded').first()).toHaveCSS('opacity', '1');
   await titre.evaluate((element) => {
     element.scrollIntoView();

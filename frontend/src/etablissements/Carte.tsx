@@ -13,6 +13,8 @@ export interface Point {
 interface Proprietes {
   reglages: ReglagesCarte;
   point: Point | null;
+  /** Position proposée, pas encore validée : repère d'une autre forme et d'une autre couleur. */
+  attente?: Point | null | undefined;
   /** Absent : carte en lecture seule. */
   onPointer?: (point: Point) => void;
 }
@@ -20,10 +22,10 @@ interface Proprietes {
 const ZOOM_POINT = 15;
 
 /**
- * Carte à un seul repère. Chargée à la demande : importer ce fichier avec lazy() seulement.
+ * Carte de la position, et de celle qui attend. Chargée à la demande : importer ce fichier avec lazy() seulement.
  * Pointer demande une souris ou un doigt ; les champs de coordonnées restent la voie accessible.
  */
-export default function Carte({ reglages, point, onPointer }: Proprietes) {
+export default function Carte({ reglages, point, attente, onPointer }: Proprietes) {
   const { t } = useTranslation('etablissements');
   const cadre = useRef<HTMLDivElement>(null);
   const carte = useRef<L.Map>(undefined);
@@ -89,6 +91,28 @@ export default function Carte({ reglages, point, onPointer }: Proprietes) {
       carte.current.panTo([latitude, longitude], { animate: false });
     }
   }, [latitude, longitude, tuiles, emprise, plus, moins]);
+
+  const latitudeAttente = attente?.latitude;
+  const longitudeAttente = attente?.longitude;
+  useEffect(() => {
+    if (!carte.current || latitudeAttente === undefined || longitudeAttente === undefined) {
+      return;
+    }
+    const proposee = L.marker([latitudeAttente, longitudeAttente], {
+      icon: L.divIcon({ className: 'repere attente', iconSize: [24, 24], iconAnchor: [12, 12] }),
+      interactive: false,
+      keyboard: false,
+    }).addTo(carte.current);
+    // Les deux repères se voient ensemble, même éloignés.
+    const visibles = L.latLngBounds([[latitudeAttente, longitudeAttente]]);
+    if (latitude !== undefined && longitude !== undefined) {
+      visibles.extend([latitude, longitude]);
+    }
+    carte.current.fitBounds(visibles, { padding: [48, 48], maxZoom: ZOOM_POINT, animate: false });
+    return () => {
+      proposee.remove();
+    };
+  }, [latitudeAttente, longitudeAttente, latitude, longitude, tuiles, emprise, plus, moins]);
 
   return <div ref={cadre} className="carte" role="group" aria-label={t('position.carte')} />;
 }
