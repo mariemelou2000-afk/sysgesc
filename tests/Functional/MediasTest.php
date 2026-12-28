@@ -89,6 +89,7 @@ final class MediasTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/png');
         self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         self::assertSame([480, 240], $this->dimensions());
         $this->client->request('GET', $this->adresse("/$bonne/fichier"));
         self::assertSame([600, 300], $this->dimensions());

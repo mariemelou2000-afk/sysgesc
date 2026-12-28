@@ -93,7 +93,8 @@
     "envoi": "Envoi du fichier…",
     "recu": "Fichier enregistré : {{nom}}",
     "choisir": "Choisir un fichier",
-    "choisi": "Fichier choisi : {{nom}}"
+    "choisi": "Fichier choisi : {{nom}}",
+    "non_envoyes": "Non envoyé : {{noms}}"
   },
   "champ_invalide": {
     "email": "Indiquez une adresse électronique complète, par exemple nom@domaine.cm.",

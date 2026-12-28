@@ -49,21 +49,20 @@ export function SaisieMedias({ fiche, onFiche }: ProprietesSaisie) {
                 })}
               </ul>
             )}
-            {!pleine && (
-              <ChoixFichier
-                bouton={ajouter}
-                libelle={`${ajouter} : ${categorie.libelle}`}
-                accept="image/jpeg,image/png"
-                multiple={!categorie.unique}
-                envoyer={async (fichier) => {
-                  const donnees = new FormData();
-                  donnees.set('categorie_media', String(categorie.id));
-                  donnees.set('fichier', await alleger(fichier));
-                  return ecrire<Fiche>('POST', `${RACINE}/${id}/medias`, donnees);
-                }}
-                onRecu={onFiche}
-              />
-            )}
+            <ChoixFichier
+              bouton={ajouter}
+              libelle={`${ajouter} : ${categorie.libelle}`}
+              accept="image/jpeg,image/png"
+              multiple={!categorie.unique}
+              complet={pleine}
+              envoyer={async (fichier) => {
+                const donnees = new FormData();
+                donnees.set('categorie_media', String(categorie.id));
+                donnees.set('fichier', await alleger(fichier));
+                return ecrire<Fiche>('POST', `${RACINE}/${id}/medias`, donnees);
+              }}
+              onRecu={onFiche}
+            />
           </section>
         );
       })}

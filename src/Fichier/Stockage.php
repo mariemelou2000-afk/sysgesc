@@ -126,12 +126,11 @@ final readonly class Stockage
         $this->systeme->remove(array_map($this->chemin(...), $chemins));
     }
 
-    /** Affichée dans la page : réécrite à l'arrivée, elle ne contient qu'une image. Gardée une heure par le navigateur, pour les connexions lentes. */
+    /** Affichée dans la page : réécrite à l'arrivée, elle ne contient qu'une image. Comme tout fichier, elle ne reste pas sur l'appareil. */
     public function servirPhoto(string $chemin, string $mime): BinaryFileResponse
     {
         $reponse = $this->servir($chemin, 'photo.'.self::TYPES[$mime], $mime);
         $reponse->headers->set('Content-Disposition', 'inline');
-        $reponse->headers->set('Cache-Control', 'private, max-age=3600');
 
         return $reponse;
     }

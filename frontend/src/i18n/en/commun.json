@@ -93,7 +93,8 @@
     "envoi": "Sending the file…",
     "recu": "File saved: {{nom}}",
     "choisir": "Choose a file",
-    "choisi": "File chosen: {{nom}}"
+    "choisi": "File chosen: {{nom}}",
+    "non_envoyes": "Not sent: {{noms}}"
   },
   "champ_invalide": {
     "email": "Enter a complete email address, for example name@domain.cm.",

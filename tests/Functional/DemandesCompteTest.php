@@ -258,6 +258,27 @@ final class DemandesCompteTest extends ApiTestCase
         self::assertSame(1, $this->em()->getRepository(TentativeInscription::class)->count(['resultat' => 'DEMANDE_MANUELLE', 'cause' => 'non_transmise']));
     }
 
+    /** Même refus pour un matricule connu ou non (RG-124) ; un autre établissement n'est pas gêné. */
+    public function testLimiteParMatricule(): void
+    {
+        $refus = [];
+        foreach ([self::MATRICULE, '2FA1GSFJP99992026'] as $matricule) {
+            $this->demander(['matricule' => $matricule], 'illisible');
+            self::assertResponseStatusCodeSame(422, 'un fichier refusé ne compte pas');
+            for ($i = 1; $i <= 5; ++$i) {
+                $this->demander(['matricule' => $matricule]);
+                self::assertResponseStatusCodeSame(202);
+            }
+            $this->demander(['matricule' => strtolower($matricule).' ']);
+            self::assertResponseStatusCodeSame(429);
+            $refus[] = $this->corps();
+        }
+        self::assertSame($refus[0], $refus[1]);
+        self::assertSame('inscription.trop_de_demandes', $refus[0]['cle']);
+        self::assertSame(5, $this->em()->getRepository(DemandeCompte::class)->count());
+        self::assertCount(5, glob($this->dossier().'/demandes/*') ?: []);
+    }
+
     public function testSaisieRefusee(): void
     {
         $this->demander(['matricule' => '', 'demandeur_nom' => '', 'email' => 'x', 'telephone' => 'abc', 'conditions' => '0']);

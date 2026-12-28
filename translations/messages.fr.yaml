@@ -357,6 +357,7 @@ attestation:
         sans_service: "Le service ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."
         sans_sous_direction: "La sous-direction ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."
 inscription:
+    trop_de_demandes: "Trop de demandes pour ce matricule. Réessayez demain ou contactez votre direction."
     bloquee: "Trop d'essais pour ce matricule. Réessayez dans une heure ou contactez votre direction."
     robot: "La vérification automatique n'a pas abouti. Réessayez dans quelques secondes."
     sans_contact: "Aucune adresse électronique n'est enregistrée pour votre établissement : le code ne peut pas vous être envoyé. Contactez votre direction."

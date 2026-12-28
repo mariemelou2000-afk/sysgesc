@@ -723,3 +723,25 @@ test('complétude : ce qui manque mène à la rubrique, sauf ce qu’on ne peut 
   await screen.findByText('Position GPS');
   expect(screen.queryByText(/^Profil complet/)).not.toBeInTheDocument();
 });
+
+test('photos : galerie pleine en cours d’envoi, ce qui n’est pas parti est nommé', async () => {
+  // La première photo prend la dernière place.
+  let place = true;
+  const appels = serveur({
+    [`GET ${API}/7/medias`]: [200, { ...categoriesMedias, maximum: 3 }],
+    [`POST ${API}/7/medias`]: () => {
+      if (!place) {
+        return [409, { cle: 'media.galerie_pleine', message: 'La galerie est limitée.' }];
+      }
+      place = false;
+      return [201, { ...fiche, medias: [...fiche.medias, { ...fiche.medias[1], id: 295 }] }];
+    },
+  });
+  ouvrir('/etablissements/7/modifier/medias');
+  const photos = ['a.jpg', 'b.jpg', 'c.jpg'].map((nom) => new File(['x'], nom, { type: 'image/jpeg' }));
+  fireEvent.change(await screen.findByLabelText(/^Ajouter : Galerie/), { target: { files: photos } });
+  expect(await screen.findByText('Non envoyé : b.jpg, c.jpg')).toBeInTheDocument();
+  expect(screen.getByText('La galerie est limitée.')).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^Ajouter : Galerie/)).not.toBeInTheDocument();
+  expect(appels.filter(({ cle }) => cle.startsWith('POST '))).toHaveLength(2);
+});

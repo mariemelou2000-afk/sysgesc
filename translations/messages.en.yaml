@@ -357,6 +357,7 @@ attestation:
         sans_service: "The service will not appear in the header. A super administrator can add it to the list of units."
         sans_sous_direction: "The sub-department will not appear in the header. A super administrator can add it to the list of units."
 inscription:
+    trop_de_demandes: "Too many requests for this registration number. Try again tomorrow or contact your directorate."
     bloquee: "Too many attempts for this registration number. Try again in an hour or contact your directorate."
     robot: "The automatic check did not complete. Try again in a few seconds."
     sans_contact: "No email address is on record for your school, so the code cannot be sent to you. Contact your directorate."

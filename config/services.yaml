@@ -26,6 +26,8 @@ parameters:
     app.inscription.demande_expiration_jours: 30
     # Chaque demande apporte un fichier.
     app.inscription.demandes_max_par_ip_heure: 20
+    # Pour un même établissement, d'où qu'elles viennent : la file des agents ne doit pas être saturée [À CONFIRMER].
+    app.inscription.demandes_max_par_matricule_jour: 5
     # Protection anti-robot : calcul demandé au navigateur (chaque bit le double) et délai minimal de saisie.
     app.inscription.defi_bits: 14
     app.inscription.defi_secondes: 3
