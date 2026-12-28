@@ -7,10 +7,14 @@ namespace App\Tests\Functional;
 use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
 use App\Commun\Langue\Langue;
+use App\CompteEtablissement\Dto\SaisieIdentification;
+use App\CompteEtablissement\Entity\CodeVerification;
 use App\CompteEtablissement\Entity\TentativeInscription;
+use App\CompteEtablissement\Identification;
 use App\CompteEtablissement\Message\InviterEtablissement;
 use App\CompteEtablissement\Message\InviterEtablissementHandler;
 use App\CompteEtablissement\ModeVerification;
+use App\CompteEtablissement\ResultatTentative;
 use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\StatutEtablissement;
@@ -19,7 +23,9 @@ use App\Tests\JeuInscriptions;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Mime\Email;
 
 /** US-066 : RG-120 à RG-124, docs/14 §2, §3 et §11. */
@@ -106,6 +112,50 @@ final class InscriptionTest extends ApiTestCase
             'ECHEC_IDENTIFICATION matricule,nom,chef,reference', 'ECHEC_IDENTIFICATION nom', 'ECHEC_IDENTIFICATION chef', 'ECHEC_IDENTIFICATION reference', 'ECHEC_IDENTIFICATION reference',
             'INELIGIBLE ineligible', 'INELIGIBLE ineligible', 'INELIGIBLE ineligible', 'INELIGIBLE ineligible', 'ECHEC_IDENTIFICATION chef',
         ], array_column($essais, 1));
+    }
+
+    /** RG-124 : un matricule inconnu coûte autant de requêtes qu'un matricule connu. */
+    public function testMemesRequetesPourUnMatriculeInconnu(): void
+    {
+        $nombres = [];
+        foreach (['2FA1GSFJP00012026', '2FA1GSFJP99992026', ''] as $matricule) {
+            $this->em()->clear();
+            $saisie = new SaisieIdentification($matricule);
+            $avant = $this->lectures();
+            $concordance = self::getContainer()->get(Identification::class)->comparer($saisie);
+            $nombres[] = $this->lectures() - $avant;
+            self::assertSame('2FA1GSFJP00012026' === $matricule, null !== $concordance->etablissement);
+        }
+        self::assertGreaterThan(0, $nombres[0]);
+        self::assertSame([$nombres[0], $nombres[0]], [$nombres[1], $nombres[2]]);
+    }
+
+    private function lectures(): int
+    {
+        $ligne = $this->em()->getConnection()->fetchNumeric("SHOW SESSION STATUS LIKE 'Com_select'") ?: self::fail('Compteur absent.');
+
+        return is_numeric($ligne[1]) ? (int) $ligne[1] : self::fail('Compteur illisible.');
+    }
+
+    /** Conservation : journal 5 ans, codes 30 jours après leur expiration. */
+    public function testPurgeDuJournalEtDesCodes(): void
+    {
+        $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        foreach (['-5 years -1 day', '-5 years +1 day', 'now'] as $rang => $date) {
+            $this->em()->persist(new TentativeInscription("M$rang", '192.0.2.1', ResultatTentative::Ok, null, $maintenant->modify($date)));
+        }
+        foreach (['-31 days', '-29 days', '+15 minutes'] as $rang => $date) {
+            $this->em()->persist(new CodeVerification($this->fiche, "c$rang", str_repeat('0', 64), $maintenant->modify($date), $maintenant));
+        }
+        $this->em()->flush();
+        \assert(null !== self::$kernel);
+        $commande = new CommandTester((new Application(self::$kernel))->find('app:donnees:purger'));
+        $commande->execute([]);
+        $commande->assertCommandIsSuccessful();
+        self::assertMatchesRegularExpression('/rejetées : 0.*inscriptions : 1.*codes : 1/s', $commande->getDisplay());
+        $connexion = $this->em()->getConnection();
+        self::assertSame(['M1', 'M2'], $connexion->fetchFirstColumn('SELECT matricule_saisi FROM tentative_inscription ORDER BY id'));
+        self::assertSame(['c1', 'c2'], $connexion->fetchFirstColumn('SELECT destinataire_masque FROM code_verification_inscription ORDER BY id'));
     }
 
     /**

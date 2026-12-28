@@ -15,6 +15,7 @@ codification:
         proposition_depassee: "The proposed value has changed. Reload the page and check it before confirming."
         non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
+    donnees_purgees: "Deleted. Rejected photos: %photos%; sign-up log entries: %inscriptions%; codes: %codes%."
     profils_rappeles: "Reminders sent for incomplete profiles: %nombre%."
     demandes_expirees: "Expired account requests: %nombre%."
     provisoire:
@@ -256,13 +257,13 @@ utilisateur:
     soi_meme: "You cannot do this to your own account."
 notification:
     RAPPEL_PHOTOS:
-        message: "The profile of the school %nom% is %pourcentage% % complete. Its record shows what is missing: photos, location, classes or facilities."
+        message: "The profile of the school %nom% is %pourcentage%% complete. Its record shows what is missing: photos, location, classes or facilities."
         libelle: "Profile to complete"
     MEDIA_REJETE:
         message: "A photo sent for the school %nom% has been rejected. The reason is shown on its record."
         libelle: "Photo rejected"
     MEDIA_VALIDE:
-        message: "The photos sent for the school %nom% have been reviewed and approved."
+        message: "Photos sent for the school %nom% have been reviewed and approved."
         libelle: "Photos approved"
     MEDIA_A_VALIDER:
         message: "Photos are waiting for approval for the school %nom%."

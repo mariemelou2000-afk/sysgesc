@@ -41,6 +41,57 @@ test('inscription : code, en anglais', async ({ page, context, baseURL }) => {
   await controler(page, 'inscription-code-en');
 });
 
+// Les textes anglais n'ont pas la même longueur : mêmes contrôles sur tout le parcours.
+test.describe('en anglais', () => {
+  test.beforeEach(async ({ context, baseURL }) => {
+    await context.addCookies([{ name: 'langue', value: 'en', url: baseURL ?? '' }]);
+  });
+
+  test('inscription : identification refusée', async ({ page }) => {
+    await preparer(page, debut);
+    await page.route('**/api/inscription/identification', (route) =>
+      route.fulfill({
+        status: 422,
+        json: { cle: 'inscription.refusee', message: 'The information does not match an eligible school. Check it or contact your directorate.' },
+      }),
+    );
+    await page.goto('/inscription');
+    await page.getByLabel('School registration number').fill('2FA1GSFJP00012026');
+    await page.getByLabel('Name of the school').fill('Lycée de Mbalmayo');
+    await page.getByLabel('Name of the current head of school').fill('Essai Jeanne');
+    await page.getByLabel('Reference of the opening order').fill('N° 2');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('alert')).toBeInViewport();
+    await controler(page, 'inscription-refusee-en');
+  });
+
+  test('inscription : compte puis confirmation', async ({ page }) => {
+    await preparer(page, { ...debut, etape: 'compte' });
+    await page.goto('/inscription');
+    await controler(page, 'inscription-compte-en');
+    await page.getByLabel('Your surname').fill('Essai');
+    await page.getByLabel('Email address').fill('principal@exemple.cm');
+    await page.getByLabel('Your phone number').fill('699 00 11 22');
+    await page.getByLabel('Password', { exact: true }).fill('Okola-Lycee-2026!');
+    await page.getByLabel('Confirm password').fill('Okola-Lycee-2026!');
+    await page.getByLabel('I accept the terms of use').check();
+    await page.getByRole('button', { name: 'Create the account' }).click();
+    await expect(page.getByText('principal@exemple.cm')).toBeVisible();
+    await controler(page, 'inscription-confirmation-en');
+  });
+
+  test('inscription : activation, conditions et demande manuelle', async ({ page }) => {
+    await preparer(page, debut);
+    await page.goto('/inscription/confirmer#jeton');
+    await controler(page, 'inscription-activation-en');
+    await page.goto('/inscription/conditions');
+    await controler(page, 'inscription-conditions-en');
+    await page.goto('/inscription/demande');
+    await expect(page.getByLabel('Supporting document')).toBeAttached();
+    await controler(page, 'demande-manuelle-en');
+  });
+});
+
 test('inscription : compte puis confirmation', async ({ page }) => {
   await preparer(page, { ...debut, etape: 'compte' });
   await page.goto('/inscription');

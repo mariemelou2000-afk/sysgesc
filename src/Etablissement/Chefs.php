@@ -118,7 +118,7 @@ final readonly class Chefs
     }
 
     /** Chef en poste aujourd'hui (RG-36). */
-    public function actuel(Etablissement $etablissement): ?ChefEtablissement
+    public function actuel(Etablissement|int $etablissement): ?ChefEtablissement
     {
         return $this->enCours($this->de($etablissement));
     }
@@ -132,7 +132,7 @@ final readonly class Chefs
     }
 
     /** @return list<ChefEtablissement> */
-    private function de(Etablissement $etablissement): array
+    private function de(Etablissement|int $etablissement): array
     {
         return $this->em->getRepository(ChefEtablissement::class)->findBy(['etablissement' => $etablissement], ['datePriseFonction' => 'DESC']);
     }

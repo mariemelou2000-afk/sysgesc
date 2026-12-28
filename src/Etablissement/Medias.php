@@ -40,6 +40,8 @@ final readonly class Medias
         private Liens $liens,
         #[Autowire(param: 'app.medias.galerie_maximum')]
         private int $galerieMaximum,
+        #[Autowire(param: 'app.medias.rejet_jours')]
+        private int $rejetJours,
     ) {
     }
 
@@ -105,6 +107,7 @@ final readonly class Medias
                 if (!$valide && [] === $attendaient) {
                     $this->notifier->notifierPerimetre($this->evenement('MEDIA_A_VALIDER', $etablissement), $etablissement, $auteur);
                 }
+                $this->annoncerValidations($etablissement);
 
                 return $retires;
             });
@@ -149,11 +152,11 @@ final readonly class Medias
             array_map($this->em->remove(...), $retires);
             $etablissement->marquerModifie($auteur, $maintenant);
             $this->em->flush();
-            // Chaque rejet est annoncé, avec son motif sur la fiche ; les validations, une fois toutes les photos examinées.
-            $type = null !== $motif ? 'MEDIA_REJETE' : ([] === $this->enAttente($etablissement) ? 'MEDIA_VALIDE' : null);
-            if (null !== $type && $media->getCreePar() !== $auteur) {
-                $this->notifier->notifierComptes($this->evenement($type, $etablissement), $media->getCreePar());
+            // Chaque rejet est annoncé, avec son motif sur la fiche.
+            if (null !== $motif && $media->getCreePar() !== $auteur) {
+                $this->notifier->notifierComptes($this->evenement('MEDIA_REJETE', $etablissement), $media->getCreePar());
             }
+            $this->annoncerValidations($etablissement);
 
             return $retires;
         });
@@ -167,9 +170,41 @@ final readonly class Medias
             $this->em->remove($media);
             $etablissement->marquerModifie($auteur, $this->calendrier->maintenant());
             $this->em->flush();
+            $this->annoncerValidations($etablissement);
 
             return [$media];
         });
+    }
+
+    /**
+     * Tâche planifiée : une photo rejetée ne sert plus une fois son motif lu. Le journal d'audit garde la trace.
+     *
+     * @return int nombre de photos retirées
+     */
+    public function purgerRejetees(): int
+    {
+        $limite = $this->calendrier->maintenant()->modify("-$this->rejetJours days");
+        /** @var list<int> $etablissements */
+        $etablissements = $this->em->createQuery('SELECT DISTINCT IDENTITY(m.etablissement) FROM '.Media::class.' m WHERE m.statut = :rejete AND m.valideLe <= :limite')
+            ->setParameter('rejete', StatutMedia::Rejete->value)->setParameter('limite', $limite)->getSingleColumnResult();
+        $nombre = 0;
+        foreach ($etablissements as $id) {
+            $etablissement = $this->em->find(Etablissement::class, $id);
+            if (null === $etablissement) {
+                continue;
+            }
+            $this->seul($etablissement, function () use ($etablissement, $limite, &$nombre): array {
+                $retires = array_values(array_filter($this->de($etablissement), static fn (Media $m): bool => StatutMedia::Rejete === $m->getStatut() && $m->getValideLe() <= $limite));
+                array_map($this->em->remove(...), $retires);
+                $this->em->flush();
+                $nombre += \count($retires);
+
+                return $retires;
+            });
+            $this->em->clear();
+        }
+
+        return $nombre;
     }
 
     public function servir(Etablissement $etablissement, int $id, bool $miniature, Utilisateur $compte): Response
@@ -212,6 +247,25 @@ final readonly class Medias
         return array_values(array_filter($this->de($nouveau->getEtablissement()), static fn (Media $m): bool => $m !== $nouveau
             && $m->getCategorieMedia() === $nouveau->getCategorieMedia()
             && (StatutMedia::Valide === $nouveau->getStatut() || StatutMedia::Valide !== $m->getStatut())));
+    }
+
+    /** Une seule annonce par personne, une fois toutes les photos examinées, quel que soit le sort de la dernière. */
+    private function annoncerValidations(Etablissement $etablissement): void
+    {
+        if ([] !== $this->enAttente($etablissement)) {
+            return;
+        }
+        $condition = 'm.etablissement = :etablissement AND m.statut = :valide AND m.auteurPrevenu = false';
+        $parametres = ['etablissement' => $etablissement, 'valide' => StatutMedia::Valide->value];
+        /** @var list<Utilisateur> $auteurs */
+        $auteurs = $this->em->createQuery('SELECT u FROM '.Utilisateur::class.' u WHERE u IN (SELECT IDENTITY(m.creePar) FROM '.Media::class." m WHERE $condition)")
+            ->setParameters($parametres)->getResult();
+        if ([] === $auteurs) {
+            return;
+        }
+        // Sans passer par le journal d'audit : ce n'est pas une modification de la photo.
+        $this->em->createQuery('UPDATE '.Media::class." m SET m.auteurPrevenu = true WHERE $condition")->execute($parametres);
+        $this->notifier->notifierComptes($this->evenement('MEDIA_VALIDE', $etablissement), ...$auteurs);
     }
 
     /** @return list<Media> */

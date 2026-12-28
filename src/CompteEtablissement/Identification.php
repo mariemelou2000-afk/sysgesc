@@ -12,7 +12,10 @@ use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
-/** Compare les quatre informations au dossier (RG-122). Tout est comparé dans tous les cas : la durée ne dit pas ce qui est faux. */
+/**
+ * Compare les quatre informations au dossier (RG-122). Tout est lu et comparé dans tous les cas, même pour un matricule
+ * inconnu : la durée ne dit pas ce qui est faux.
+ */
 final readonly class Identification
 {
     public function __construct(
@@ -27,9 +30,15 @@ final readonly class Identification
     public function comparer(SaisieIdentification $saisie): Concordance
     {
         $matricule = Rapprochement::matricule($saisie->matricule);
-        $etablissement = '' === $matricule ? null : $this->em->getRepository(Etablissement::class)->findOneBy(['matricule' => $matricule]);
-        $chef = null === $etablissement ? null : $this->chefs->actuel($etablissement);
-        $ouverture = null === $etablissement ? null : $this->em->getRepository(Acte::class)->findOneBy(['etablissement' => $etablissement, 'unicite' => Acte::OUVERTURE]);
+        // Le statut, que l'éligibilité regarde, est lu avec l'établissement : pas de requête de plus quand il existe.
+        $etablissement = $this->em->createQueryBuilder()->select('e', 's')->from(Etablissement::class, 'e')->join('e.statut', 's')
+            ->where('e.matricule = :matricule')->setParameter('matricule', $matricule)->getQuery()->getOneOrNullResult();
+        \assert(null === $etablissement || $etablissement instanceof Etablissement);
+        // Zéro : aucun établissement, mais les mêmes requêtes.
+        $id = (int) $etablissement?->getId();
+        $chef = $this->chefs->actuel($id);
+        $ouverture = $this->em->getRepository(Acte::class)->findOneBy(['etablissement' => $id, 'unicite' => Acte::OUVERTURE]);
+        $compte = $this->comptes->deLEtablissement($id);
         $ecarts = array_keys(array_filter([
             'matricule' => null === $etablissement,
             'nom' => !$this->rapprochement->nom($saisie->nom, $etablissement?->getNom() ?? '-'),
@@ -40,20 +49,23 @@ final readonly class Identification
         return new Concordance(
             $matricule, $etablissement, $ecarts,
             null !== $etablissement && AccesCompte::estEligible($etablissement),
-            null !== $etablissement && null !== $this->compteOuvert($etablissement),
+            null !== $etablissement && null !== self::ouvert($compte),
         );
     }
 
     /** Compte qui empêche une nouvelle inscription ; pas celui qui attend encore son activation. */
     public function compteOuvert(Etablissement $etablissement): ?Utilisateur
     {
-        $compte = $this->compte($etablissement);
-
-        return true === $compte?->attendActivation() ? null : $compte;
+        return self::ouvert($this->compte($etablissement));
     }
 
     public function compte(Etablissement $etablissement): ?Utilisateur
     {
         return $this->comptes->deLEtablissement((int) $etablissement->getId());
+    }
+
+    private static function ouvert(?Utilisateur $compte): ?Utilisateur
+    {
+        return true === $compte?->attendActivation() ? null : $compte;
     }
 }

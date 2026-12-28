@@ -26,6 +26,7 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Envoyer les courriels et traiter les imports (tâche planifiée, chaque minute) | `php bin/console messenger:consume courriels imports --time-limit=50 --memory-limit=256M` |
 | Clore les demandes de compte de plus de 30 jours (tâche planifiée, chaque jour) | `php bin/console app:compte-etablissement:expirer-demandes` |
 | Rappeler aux établissements ce qui manque à leur profil (tâche planifiée, chaque jour ; au plus un rappel par semaine et par établissement) | `php bin/console app:compte-etablissement:rappeler-profils` |
+| Effacer ce qui a dépassé sa durée de conservation : photos rejetées, journal des inscriptions, codes expirés (tâche planifiée, chaque jour) | `php bin/console app:donnees:purger` |
 | Tests PHP (bases `sysgesc_test`, `sysgesc_test_2`…, une par processus) | `composer test` ; un seul fichier : `php vendor/bin/phpunit tests/Functional/…` |
 | Mesurer un import de 10 000 lignes (environ 4 min, hors de `composer test`) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` |
 | Tests front | `npm test` |

@@ -98,7 +98,7 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 `etablissement_id`*, `latitude`*, `longitude`*, `source`* (`ETABLISSEMENT`/`AGENT`/`IMPORT`), `statut`* (`EN_ATTENTE`/`VALIDEE`/`REJETEE`), `propose_par_id`, `valide_par_id`, `valide_le`, `motif_rejet`. Position **courante** = dernière `VALIDEE`. Saisie par coordonnées ou par pointage sur carte. Une position saisie par un agent habilité peut être validée immédiatement.
 
 ### `media`
-`etablissement_id`*, `categorie_media_id`*, `fichier` (chemin hors dossier public), `miniature`, `legende`, `statut`* (`EN_ATTENTE`/`VALIDE`/`REJETE`), `valide_par_id`, `valide_le`, `motif_rejet`, `taille`, `mime`. Seuls les médias `VALIDE` sont diffusables hors du personnel habilité.
+`etablissement_id`*, `categorie_media_id`*, `fichier` (chemin hors dossier public), `miniature`, `legende`, `statut`* (`EN_ATTENTE`/`VALIDE`/`REJETE`), `valide_par_id`, `valide_le`, `motif_rejet`, `auteur_prevenu`* (faux : validation à annoncer), `taille`, `mime`. Seuls les médias `VALIDE` sont diffusables hors du personnel habilité.
 
 ### `piece_jointe`
 `etablissement_id`*, `type_piece_id`*, `fichier`, `nom_original`, `taille`, `mime`, `empreinte` (SHA-256), `cree_par_id`. Stockage hors dossier public ; accès contrôlé par voter.

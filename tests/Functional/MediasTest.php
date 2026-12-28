@@ -8,12 +8,14 @@ use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Media;
+use App\Etablissement\Medias;
 use App\Notification\Entity\Notification;
 use App\Referentiel\Entity\CategorieMedia;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuEtablissements;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -103,6 +105,76 @@ final class MediasTest extends ApiTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    /** Revue du jalon 6 : chacun est prévenu une fois de ses photos validées, même si la dernière examinée est rejetée ou d'un autre. */
+    public function testChaqueAuteurApprendSesValidations(): void
+    {
+        $etablissement = $this->agirPourEtablissement($this->fiche);
+        $collegue = $this->creerUtilisateur('collegue@minesec.test');
+        [$une, $deux, $trois, $quatre] = [$this->ajouter('GALERIE'), $this->ajouter('GALERIE'), $this->ajouter('GALERIE'), $this->ajouter('GALERIE')];
+        $this->em()->getConnection()->executeStatement('UPDATE media SET cree_par_id = :auteur WHERE id = :id', ['auteur' => $collegue->getId(), 'id' => $deux]);
+
+        $this->agir(Role::Agent, 'DESG');
+        foreach ([$une, $deux, $trois] as $id) {
+            $this->envoyer('POST', $this->adresse("/$id/validation"));
+            self::assertResponseIsSuccessful();
+        }
+        self::assertSame([[], []], [$this->annonces($etablissement), $this->annonces($collegue)], 'une photo attend encore');
+        $this->envoyer('POST', $this->adresse("/$quatre/rejet"), ['motif' => 'Floue.']);
+        self::assertSame([['MEDIA_REJETE', 'MEDIA_VALIDE'], ['MEDIA_VALIDE']], [$this->annonces($etablissement), $this->annonces($collegue)]);
+
+        // Déjà annoncées : un rejet suivant n'en reparle pas.
+        $this->client->getCookieJar()->clear();
+        $this->connecter('etablissement@minesec.test');
+        $cinq = $this->ajouter('GALERIE');
+        $this->agir(Role::Agent, 'DESG');
+        $this->envoyer('POST', $this->adresse("/$cinq/rejet"), ['motif' => 'Floue.']);
+        self::assertSame(['MEDIA_REJETE', 'MEDIA_VALIDE', 'MEDIA_REJETE'], $this->annonces($etablissement));
+    }
+
+    /** docs/03 §3 : `media.valider`. */
+    #[TestWith([Role::SuperAdmin, true])]
+    #[TestWith([Role::Directeur, true])]
+    #[TestWith([Role::Responsable, true])]
+    #[TestWith([Role::Agent, true])]
+    #[TestWith([Role::Consultation, false])]
+    public function testRolesQuiValident(Role $role, bool $permis): void
+    {
+        $this->agirPourEtablissement($this->fiche);
+        [$une, $deux] = [$this->ajouter('GALERIE'), $this->ajouter('GALERIE')];
+        $this->agir($role, ...(Role::SuperAdmin === $role ? [] : ['DESG']));
+        $this->envoyer('POST', $this->adresse("/$une/validation"));
+        self::assertSame($permis ? 200 : 403, $this->client->getResponse()->getStatusCode());
+        $this->envoyer('POST', $this->adresse("/$deux/rejet"), ['motif' => 'Floue.']);
+        self::assertSame($permis ? 200 : 403, $this->client->getResponse()->getStatusCode());
+        $this->em()->clear();
+        self::assertSame($permis ? ['VALIDE', 'REJETE'] : ['EN_ATTENTE', 'EN_ATTENTE'], array_map(
+            fn (int $id): ?string => $this->em()->find(Media::class, $id)?->getStatut()->value,
+            [$une, $deux],
+        ));
+    }
+
+    /** Une photo rejetée est effacée après le délai ; les autres restent. */
+    public function testPhotosRejeteesPurgees(): void
+    {
+        $this->agirPourEtablissement($this->fiche);
+        [$ancienne, $recente, $validee, $attente] = [$this->ajouter('GALERIE'), $this->ajouter('GALERIE'), $this->ajouter('GALERIE'), $this->ajouter('GALERIE')];
+        $connexion = $this->em()->getConnection();
+        foreach ([[$ancienne, 'REJETE', 31], [$recente, 'REJETE', 29], [$validee, 'VALIDE', 31]] as [$id, $statut, $jours]) {
+            $connexion->executeStatement('UPDATE media SET statut = :statut, valide_le = :date WHERE id = :id', ['statut' => $statut, 'date' => gmdate('Y-m-d H:i:s', time() - $jours * 86400), 'id' => $id]);
+        }
+        $this->em()->clear();
+        $fichiers = $this->fichiersDe($ancienne);
+        $gardes = [...$this->fichiersDe($recente), ...$this->fichiersDe($validee), ...$this->fichiersDe($attente)];
+
+        $purge = self::getContainer()->get(Medias::class);
+        self::assertSame(1, $purge->purgerRejetees());
+        self::assertSame(0, $purge->purgerRejetees());
+        self::assertSame([$recente, $validee, $attente], array_map(static fn (Media $m): ?int => $m->getId(), $this->em()->getRepository(Media::class)->findBy([], ['id' => 'ASC'])));
+        array_map(self::assertFileDoesNotExist(...), $fichiers);
+        array_map(self::assertFileExists(...), $gardes);
+        self::assertSame(1, $this->em()->getRepository(JournalAudit::class)->count(['action' => ActionAudit::Suppression, 'entite' => 'media', 'entiteId' => (string) $ancienne]));
+    }
+
     /** Décision du 28/12/2026 : l'ancien logo reste public tant que le nouveau n'est pas validé. */
     public function testNouveauLogoRemplaceUneFoisValide(): void
     {
@@ -158,8 +230,8 @@ final class MediasTest extends ApiTestCase
         $this->agirPourEtablissement($this->fiche);
         $id = $this->ajouter('GALERIE');
         $connexion = $this->em()->getConnection();
-        $copie = 'INSERT INTO media (etablissement_id, categorie_media_id, fichier, miniature, taille, mime, statut, cree_par_id, cree_le)
-            SELECT etablissement_id, categorie_media_id, fichier, miniature, taille, mime, statut, cree_par_id, cree_le FROM media WHERE id = '.$id;
+        $copie = 'INSERT INTO media (etablissement_id, categorie_media_id, fichier, miniature, taille, mime, statut, auteur_prevenu, cree_par_id, cree_le)
+            SELECT etablissement_id, categorie_media_id, fichier, miniature, taille, mime, statut, auteur_prevenu, cree_par_id, cree_le FROM media WHERE id = '.$id;
         for ($nombre = 1; $nombre < 30; ++$nombre) {
             $connexion->executeStatement($copie);
         }

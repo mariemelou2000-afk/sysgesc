@@ -48,6 +48,10 @@ class Media
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $motifRejet = null;
 
+    /** Faux quand une validation reste à annoncer à qui a envoyé la photo. */
+    #[ORM\Column]
+    private bool $auteurPrevenu = false;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false)]
@@ -81,6 +85,8 @@ class Media
         $this->motifRejet = $motif;
         $this->validePar = $auteur;
         $this->valideLe = $maintenant;
+        // Un rejet s'annonce tout de suite ; valider sa propre photo ne s'annonce pas.
+        $this->auteurPrevenu = null !== $motif || $auteur === $this->creePar;
     }
 
     public function getId(): ?int
@@ -136,6 +142,11 @@ class Media
     public function getMotifRejet(): ?string
     {
         return $this->motifRejet;
+    }
+
+    public function estAuteurPrevenu(): bool
+    {
+        return $this->auteurPrevenu;
     }
 
     public function getCreePar(): Utilisateur

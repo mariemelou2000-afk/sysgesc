@@ -28,6 +28,9 @@ parameters:
     app.inscription.demandes_max_par_ip_heure: 20
     # Pour un même établissement, d'où qu'elles viennent : la file des agents ne doit pas être saturée [À CONFIRMER].
     app.inscription.demandes_max_par_matricule_jour: 5
+    # Conservation du journal des inscriptions, avec les adresses IP (comme l'audit, docs/10 §1), et des codes expirés [À CONFIRMER].
+    app.inscription.journal_annees: 5
+    app.inscription.codes_jours: 30
     # Protection anti-robot : calcul demandé au navigateur (chaque bit le double) et délai minimal de saisie.
     app.inscription.defi_bits: 14
     app.inscription.defi_secondes: 3
@@ -61,6 +64,8 @@ parameters:
     # Photos d'un établissement (US-063) : taille de la galerie [À CONFIRMER], et côté le plus long des miniatures, en pixels.
     app.medias.galerie_maximum: 30
     app.medias.miniature_cote: 480
+    # Une photo rejetée est effacée après ce délai, le temps de lire le motif [À CONFIRMER].
+    app.medias.rejet_jours: 30
     # Profil complet (RG-53) : photos attendues dans la galerie, et jours entre deux rappels à l'établissement.
     app.profil.galerie_minimum: 10
     app.profil.rappel_jours: 7
