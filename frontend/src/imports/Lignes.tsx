@@ -105,7 +105,7 @@ function Matricule({ ligne: { matricule, matricule_decode: blocs } }: { ligne: L
       <ul>
         {blocs.map(({ bloc, valeur, reconnu }) => (
           <li key={bloc}>
-            {bloc} : {valeur}
+            {t('lignes.deux_points', { champ: bloc, valeur })}
             {!reconnu && ` (${t('lignes.non_reconnu')})`}
           </li>
         ))}
@@ -145,13 +145,14 @@ function Detail({ ligne, simulation, decidable, occupe, onDecider }: { ligne: Li
 }
 
 function Messages({ titre, messages, erreur = false }: { titre: string; messages: LigneImport['erreurs']; erreur?: boolean }) {
+  const { t } = useTranslation('imports');
   if (messages.length === 0) {
     return null;
   }
   return (
     <ul aria-label={titre} className={erreur ? 'messages erreur' : 'messages'}>
       {messages.map(({ champ, message }) => (
-        <li key={`${champ ?? ''}${message}`}>{champ ? `${champ} : ${message}` : message}</li>
+        <li key={`${champ ?? ''}${message}`}>{champ ? t('lignes.deux_points', { champ, valeur: message }) : message}</li>
       ))}
     </ul>
   );

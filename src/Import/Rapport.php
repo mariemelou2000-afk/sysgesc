@@ -143,7 +143,7 @@ final readonly class Rapport
     /** @param list<Message> $messages */
     private function reunir(array $messages): string
     {
-        return implode("\n", array_map(fn (Message $m): string => (null === $m->champ ? '' : $this->texte("colonne.$m->champ").' : ').$m->traduire($this->traducteur), $messages));
+        return implode("\n", array_map(fn (Message $m): string => null === $m->champ ? $m->traduire($this->traducteur) : $this->traducteur->trans('rapport.message', ['%champ%' => $this->texte("colonne.$m->champ"), '%message%' => $m->traduire($this->traducteur)], 'import'), $messages));
     }
 
     private function texte(string $cle): string

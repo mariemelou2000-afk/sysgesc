@@ -40,6 +40,8 @@ final class SequenceMatriculeTest extends ApiTestCase
     public function testNonInitialiseeAInstallation(): void
     {
         $this->administrer();
+        $this->client->request('GET', self::ADRESSE.'/etat');
+        self::assertSame(['initialisee' => false], $this->corps());
         $this->client->request('GET', self::ADRESSE);
         self::assertResponseIsSuccessful();
         self::assertSame([

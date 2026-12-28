@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { lire } from '../api/client';
 
 export interface Champ {
@@ -135,14 +135,27 @@ export interface EtatSequence {
 }
 
 export const ADRESSE_SEQUENCE = '/admin/sequence';
-export const CLE_SEQUENCE = ['sequence'];
+const CLE_SEQUENCE = ['sequence'];
 
-export function useSequence(active = true) {
+export function useSequence() {
+  return useQuery({ queryKey: CLE_SEQUENCE, queryFn: () => lire<EtatSequence>(ADRESSE_SEQUENCE) });
+}
+
+const CLE_RAPPEL = ['sequence-initialisee'];
+
+/** Pour le rappel seulement : l'état complet demande plusieurs calculs. */
+export function useSequenceInitialisee(active: boolean) {
   return useQuery({
-    queryKey: CLE_SEQUENCE,
-    queryFn: () => lire<EtatSequence>(ADRESSE_SEQUENCE),
+    queryKey: CLE_RAPPEL,
+    queryFn: () => lire<Pick<EtatSequence, 'initialisee'>>(`${ADRESSE_SEQUENCE}/etat`),
     enabled: active,
   });
+}
+
+/** Après une écriture : l'écran et le rappel changent ensemble. */
+export function recevoirSequence(requetes: QueryClient, etat: EtatSequence) {
+  requetes.setQueryData(CLE_SEQUENCE, etat);
+  requetes.setQueryData(CLE_RAPPEL, { initialisee: etat.initialisee });
 }
 
 export interface Combinaison {

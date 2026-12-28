@@ -89,7 +89,8 @@
     "titre": "Détail par ligne",
     "toutes": "Toutes les lignes",
     "total": "Lignes : {{nombre}}",
-    "vide": "Aucune ligne."
+    "vide": "Aucune ligne.",
+    "deux_points": "{{champ}} : {{valeur}}"
   },
   "resultat": {
     "CREEE": "Créé",

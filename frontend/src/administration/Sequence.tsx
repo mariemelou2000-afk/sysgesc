@@ -9,7 +9,7 @@ import { Page } from '../composants/Page';
 import { Tableau } from '../composants/Tableau';
 import { formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
-import { ADRESSE_SEQUENCE, CLE_SEQUENCE, useSequence, type EtatSequence } from './api';
+import { ADRESSE_SEQUENCE, recevoirSequence, useSequence, type EtatSequence } from './api';
 import { texte } from './saisie';
 import './textes';
 
@@ -104,7 +104,7 @@ function Proposition({ proposition, maximum }: { proposition: NonNullable<EtatSe
   const confirmation = useMutation({
     mutationFn: () => ecrire<EtatSequence>('PUT', `${ADRESSE_SEQUENCE}/import`, { valeur, confirmation: true, numeros_verifies: verifies }),
     onSuccess: (etat) => {
-      requetes.setQueryData(CLE_SEQUENCE, etat);
+      recevoirSequence(requetes, etat);
     },
   });
 
@@ -205,7 +205,7 @@ function Initialisation({ sequence }: { sequence: EtatSequence }) {
     mutationFn: (donnees: { valeur: number; motif: string }) =>
       ecrire<EtatSequence>('PUT', ADRESSE_SEQUENCE, { ...donnees, confirmation: true }),
     onSuccess: (etat) => {
-      requetes.setQueryData(CLE_SEQUENCE, etat);
+      recevoirSequence(requetes, etat);
       setSaisie(undefined);
     },
     // Refus ou réussite : retour au formulaire, avec la saisie en cas de refus.

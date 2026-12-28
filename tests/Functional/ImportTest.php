@@ -102,6 +102,21 @@ final class ImportTest extends ApiTestCase
         self::assertSame([1, 2, 1, 1, 2], array_map(fn (string $classe): int => $this->em()->getRepository($classe)->count(), [Etablissement::class, Acte::class, Fondateur::class, ChefEtablissement::class, StatutHistorique::class]));
     }
 
+    /** Rien n'est ignoré en silence : une date de statut sans changement de statut est signalée. */
+    public function testDateDeStatutSeule(): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $this->importer(self::ligne(['statut' => 'Ouvert et fonctionnel', 'date_statut' => '01/01/2020']));
+        $this->importer(self::ligne(['statut' => 'Ouvert et fonctionnel', 'date_statut' => '01/01/2020']));
+        self::assertSame(0, $this->compteurs()['AVERTISSEMENT'] ?? 0);
+        foreach (['Ouvert et fonctionnel', ''] as $statut) {
+            $adresse = $this->importer(self::ligne(['statut' => $statut, 'date_statut' => '05/05/2021']));
+            self::assertSame('IGNOREE', $this->lignes($adresse)[0]['resultat']);
+            self::assertStringContainsString("sa date n'est pas reprise", self::textes($this->lignes($adresse)[0]['avertissements']));
+        }
+        self::assertSame('2020-01-01', $this->fiche()->getStatutDepuis()->format('Y-m-d'));
+    }
+
     /** RG-12 : conservé tel quel, sans numéro d'ordre ; les débuts inconnus sont comptés pour décider avant d'exécuter. */
     public function testMatriculesNonConformes(): void
     {
@@ -356,6 +371,11 @@ final class ImportTest extends ApiTestCase
         self::assertSame(['Oui', '2FA', '1', 'GS', 'F', 'J', 'P1', '4000', '1999'], $feuille->rangeToArray('H2:P2')[0]);
         self::assertStringContainsString('Ordre : « Inconnu »', $feuille->getCell('E3')->getValueString());
         self::assertSame(1, $this->em()->getRepository(JournalAudit::class)->count(['action' => ActionAudit::Export]));
+
+        $this->envoyer('PUT', '/api/session/langue', ['langue' => 'en']);
+        $this->client->request('GET', "$adresse/rapport.xlsx");
+        file_put_contents($chemin = $this->temporaire(), $this->client->getInternalResponse()->getContent());
+        self::assertStringContainsString('School ownership: “Inconnu”', IOFactory::load($chemin, readers: [IOFactory::READER_XLSX])->getActiveSheet()->getCell('E3')->getValueString());
     }
 
     #[TestWith([Role::Agent])]

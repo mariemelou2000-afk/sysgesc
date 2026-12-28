@@ -421,6 +421,7 @@ const sequence = {
 
 test('séquence : bannière, confirmation puis initialisation', async () => {
   const appels = serveur({
+    [`GET ${SEQUENCE}/etat`]: [200, { initialisee: false }],
     [`GET ${SEQUENCE}`]: [200, sequence],
     [`PUT ${SEQUENCE}`]: [
       200,
@@ -486,7 +487,7 @@ test('une direction ne voit que les listes qui lui sont confiées', async () => 
   await screen.findByText('Vous gérez les listes confiées à votre direction.');
   expect(screen.queryByRole('link', { name: 'Listes confiées aux directions' })).not.toBeInTheDocument();
   // Réservé au super-administrateur : l'appel serait refusé.
-  expect(appels.map(({ cle }) => cle)).not.toContain('GET /api/admin/sequence');
+  expect(appels.filter(({ cle }) => cle.includes('/admin/sequence'))).toEqual([]);
 });
 
 test('activer la délégation d’une direction', async () => {

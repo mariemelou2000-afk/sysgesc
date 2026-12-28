@@ -85,6 +85,8 @@ final class ControlesImportTest extends ApiTestCase
         yield 'écart d’année' => [['date_ouverture' => '07/09/2001'], "Année d'ouverture : le matricule indique 1999"];
         yield 'non conforme' => [['matricule' => 'XYZ1GSFJP14000099'], 'Non reconnu : Localisation'];
         yield 'I et 1 confondus' => [['matricule' => '2FA1GSFJPI4000099'], 'Matricule probable : 2FA1GSFJP14000099'];
+        yield 'raison sans objet' => [['statut' => 'Ouvert et fonctionnel', 'raison_non_fonctionnel' => 'Conflit foncier'], 'ne demande pas de raison'];
+        yield 'sexe d’une personne morale' => [['fondateur_sexe' => 'F'], "ne concernent qu'une personne physique"];
         yield 'raison libre' => [['statut' => 'Non fonctionnel', 'raison_non_fonctionnel' => 'Conflit foncier'], 'avec la raison « Autres »'];
     }
 }

@@ -37,6 +37,12 @@ final readonly class Sequence
     ) {
     }
 
+    /** Pour le rappel affiché sur tous les écrans d'administration, sans les calculs de decrire(). */
+    public function estInitialisee(): bool
+    {
+        return $this->lire()->estInitialisee();
+    }
+
     /** @return array<string, mixed> */
     public function decrire(): array
     {

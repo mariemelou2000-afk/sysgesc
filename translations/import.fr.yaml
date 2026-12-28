@@ -17,6 +17,9 @@ ligne:
     chef_incomplet: "Le nom et la date de prise de fonction sont nécessaires : le chef d'établissement n'est pas repris."
     date: "« %valeur% » n'est pas une date valide. Écrivez JJ/MM/AAAA."
     date_future: "La date %valeur% est dans le futur."
+    date_statut_ignoree: "Le statut ne change pas : sa date n'est pas reprise."
+    fondateur_morale: "Le sexe et la profession ne concernent qu'une personne physique : ils ne sont pas repris."
+    raison_ignoree: "Le statut de cette ligne ne demande pas de raison : elle n'est pas reprise."
     direction_ignoree: "La direction d'origine ne sert que pour un établissement polyvalent : elle est ignorée."
     email: "« %valeur% » n'est pas une adresse électronique valide : elle n'est pas reprise."
     fondateur_incomplet: "Le type et le nom sont nécessaires : le fondateur n'est pas repris."
@@ -55,6 +58,7 @@ rapport:
     erreurs: "Erreurs"
     fichier: "rapport-import"
     ligne: "Ligne"
+    message: "%champ% : %message%"
     non: "Non"
     oui: "Oui"
     resultat: "Résultat"
@@ -122,6 +126,10 @@ fondateur_type:
     MORALE: "Personne morale"
     PHYSIQUE: "Personne physique"
 modele:
+    colonne_liste:
+        anglais: "Anglais"
+        code: "Code"
+        francais: "Français"
     exemple:
         nom: "Lycée Exemple"
         reference: "N° 123/MINESEC"

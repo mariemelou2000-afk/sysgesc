@@ -34,6 +34,8 @@ final class DonneesLigne
     public ?\DateTimeImmutable $dateStatut = null;
     /** Texte de la raison « Autres ». */
     public ?string $raisonAutre = null;
+    /** Raison absente de la liste, reprise comme texte si le statut en demande une. */
+    public ?string $raisonLibre = null;
     public ?TypePersonne $fondateurType = null;
     public ?Sexe $fondateurSexe = null;
     public ?\DateTimeImmutable $chefPriseFonction = null;

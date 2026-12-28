@@ -89,7 +89,8 @@
     "titre": "Details by row",
     "toutes": "All rows",
     "total": "Rows: {{nombre}}",
-    "vide": "No row."
+    "vide": "No row.",
+    "deux_points": "{{champ}}: {{valeur}}"
   },
   "resultat": {
     "CREEE": "Created",

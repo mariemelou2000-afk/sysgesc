@@ -218,8 +218,8 @@ final readonly class GenerateurModele
                 continue;
             }
             $feuille->setCellValueExplicit([$rang, 1], $this->traducteur->trans("referentiel.liste.$nom", locale: $langue->value), DataType::TYPE_STRING);
-            foreach (['Code', 'Français', 'English'] as $i => $titre) {
-                $feuille->setCellValueExplicit([$rang + $i, 2], $titre, DataType::TYPE_STRING);
+            foreach (['code', 'francais', 'anglais'] as $i => $titre) {
+                $feuille->setCellValueExplicit([$rang + $i, 2], $this->texte("modele.colonne_liste.$titre", $langue), DataType::TYPE_STRING);
                 $feuille->getColumnDimensionByColumn($rang + $i)->setWidth(26);
             }
             foreach ($elements as $i => $e) {

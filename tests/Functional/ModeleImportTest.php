@@ -61,6 +61,7 @@ final class ModeleImportTest extends ApiTestCase
         $this->agir(Role::SuperAdmin);
         $modele = $this->telechargerModele('en');
         self::assertSame(['Instructions', 'Schools', 'Lists', 'Geography', VersionModele::FEUILLE], $modele->getSheetNames());
+        self::assertSame(['Code', 'French', 'English'], \array_slice($this->rangee($modele->getSheet(2), 2), 0, 3));
         self::assertSame('Import of existing schools', $modele->getSheet(0)->getCell('A1')->getValue());
         self::assertSame(['EXAMPLE', 'Example High School', 'Government'], \array_slice($this->rangee($modele->getSheet(1), 2), 0, 3));
         self::assertSame(['Government', 'Lay private'], $this->choix($modele, Colonne::Ordre));

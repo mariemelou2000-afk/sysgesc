@@ -326,6 +326,9 @@ final readonly class EcritureLigne
         $etat = static fn (?Fondateur $f): array => null === $f ? [] : [$f->getTypePersonne(), $f->getNom(), $f->getSexe(), $f->getProfession(), $f->getRaisonSociale(), $f->telephone, $f->email];
         $avant = $etat($actuel);
         if (TypePersonne::Morale === $type) {
+            if (null !== $d->fondateurSexe || null !== $d->texte(Colonne::FondateurProfession)) {
+                $d->avertir('fondateur_morale', null === $d->fondateurSexe ? Colonne::FondateurProfession : Colonne::FondateurSexe);
+            }
             $fondateur->definirPersonneMorale($nom, $actuel?->getRepresentantLegal());
         } else {
             $fondateur->definirPersonnePhysique($nom, $d->fondateurSexe ?? $actuel?->getSexe(), $d->texte(Colonne::FondateurProfession) ?? $actuel?->getProfession());
@@ -377,6 +380,12 @@ final readonly class EcritureLigne
         } elseif (true === $statut?->raisonRequise && null === $d->element(Colonne::RaisonNonFonctionnel) && !self::refuse($d, Colonne::RaisonNonFonctionnel)) {
             $d->refuser('requis', Colonne::RaisonNonFonctionnel);
         }
+        $raison = $d->element(Colonne::RaisonNonFonctionnel);
+        if (null !== $raison && true !== $statut?->raisonRequise) {
+            $d->avertir('raison_ignoree', Colonne::RaisonNonFonctionnel);
+        } elseif (null !== $raison && null !== $d->raisonLibre) {
+            $d->avertir('raison_libre', Colonne::RaisonNonFonctionnel, ['valeur' => mb_substr($d->raisonLibre, 0, 100), 'raison' => ['fr' => $raison->libelleFr, 'en' => $raison->libelleEn]]);
+        }
 
         return $statut;
     }
@@ -394,11 +403,13 @@ final readonly class EcritureLigne
      */
     private function changerStatut(Etablissement $e, DonneesLigne $d, ?StatutEtablissement $statut, Paquet $paquet, int $ligne): array
     {
-        if (null === $statut) {
-            return [];
-        }
-        $raison = $this->raison($d, $statut);
-        if ($statut === $e->getStatut() && $raison === [$e->getRaisonNonFonctionnel(), $e->getRaisonAutre()]) {
+        $raison = null === $statut ? [null, null] : $this->raison($d, $statut);
+        if (null === $statut || ($statut === $e->getStatut() && $raison === [$e->getRaisonNonFonctionnel(), $e->getRaisonAutre()])) {
+            // Une date seule n'est pas un changement de statut (RG-22).
+            if (null !== $d->dateStatut && $d->dateStatut->format('Y-m-d') !== $e->getStatutDepuis()->format('Y-m-d')) {
+                $d->avertir('date_statut_ignoree', Colonne::DateStatut);
+            }
+
             return [];
         }
         $depuis = $d->dateStatut ?? $paquet->aujourdhui;

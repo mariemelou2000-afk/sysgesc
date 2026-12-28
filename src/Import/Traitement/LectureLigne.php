@@ -186,7 +186,7 @@ final readonly class LectureLigne
         $raison = $this->index->trouver('raison_non_fonctionnel', $valeur)->element;
         $autre = $this->index->parCode('raison_non_fonctionnel', self::AUTRE);
         if (null === $raison && null !== $autre) {
-            $d->avertir('raison_libre', Colonne::RaisonNonFonctionnel, ['valeur' => mb_substr($valeur, 0, 100), 'raison' => ['fr' => $autre->libelleFr, 'en' => $autre->libelleEn]]);
+            $d->raisonLibre = $valeur;
         }
         $raison ??= $autre;
         if (null === $raison) {

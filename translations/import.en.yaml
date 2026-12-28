@@ -17,6 +17,9 @@ ligne:
     chef_incomplet: "The name and start date are both needed: the head of school is not imported."
     date: "“%valeur%” is not a valid date. Write DD/MM/YYYY."
     date_future: "The date %valeur% is in the future."
+    date_statut_ignoree: "The status does not change: its date is not imported."
+    fondateur_morale: "Sex and occupation only apply to an individual: they are not imported."
+    raison_ignoree: "The status in this row does not call for a reason: it is not imported."
     direction_ignoree: "The original department only applies to a comprehensive school: it is ignored."
     email: "“%valeur%” is not a valid email address: it is not imported."
     fondateur_incomplet: "The type and name are both needed: the founder is not imported."
@@ -55,6 +58,7 @@ rapport:
     erreurs: "Errors"
     fichier: "import-report"
     ligne: "Row"
+    message: "%champ%: %message%"
     non: "No"
     oui: "Yes"
     resultat: "Result"
@@ -122,6 +126,10 @@ fondateur_type:
     MORALE: "Organisation"
     PHYSIQUE: "Individual"
 modele:
+    colonne_liste:
+        anglais: "English"
+        code: "Code"
+        francais: "French"
     exemple:
         nom: "Example High School"
         reference: "No. 123/MINESEC"

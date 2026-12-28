@@ -25,6 +25,12 @@ final readonly class SequenceController
         return new JsonResponse($this->sequence->decrire());
     }
 
+    #[Route('/etat', name: '_etat', methods: ['GET'])]
+    public function etat(): JsonResponse
+    {
+        return new JsonResponse(['initialisee' => $this->sequence->estInitialisee()]);
+    }
+
     #[Route('', name: '_initialiser', methods: ['PUT'])]
     public function initialiser(#[MapRequestPayload] InitialisationSequence $saisie): JsonResponse
     {

@@ -192,6 +192,7 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 28/12/2026 | Numéros d'ordre **isolés** (plus de 500 au-dessus du précédent, `app.sequence.ecart_anormal` `[À CONFIRMER]`, cinq au plus) : signalés dès la simulation ; la séquence ne se confirme qu'après avoir déclaré les avoir vérifiés. | La séquence ne redescend jamais | Demandeur (principe) ; seuil `[À CONFIRMER]` |
 | 28/12/2026 | Import : cinq pannes techniques de suite, ou toutes les lignes d'un paquet, **interrompent** le traitement ; ces lignes restent à traiter et l'import se reprend. | Une panne générale marquait tout le fichier en erreur, sans reprise possible | Demandeur (principe) |
 | 28/12/2026 | Audit : le dépôt du fichier, la correspondance, la simulation et la décision « Créer quand même » sont inscrits (action `IMPORT`, `etape`). | RG-90 | Demandeur (principe) |
+| 28/12/2026 | Import : une ligne citant un matricule ou un numéro d'ordre déjà pris **hors du périmètre** est refusée ou signalée par un message générique. Son auteur peut en déduire que ce matricule ou ce numéro existe, sans rien apprendre d'autre (ni nom, ni lieu, ni direction). | Tous deux sont uniques au niveau national (RG-13) : se taire laisserait la ligne sans explication, ou créerait un doublon | Agent, à valider |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.
