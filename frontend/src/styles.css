@@ -1390,3 +1390,187 @@ section + section {
     padding: 0 0.25rem;
   }
 }
+
+/* Liste ou carte. */
+.vues {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.vues .bouton[aria-current='page'] {
+  background: var(--couleur-principale);
+  color: #fff;
+}
+
+.cadre-carte .carte {
+  height: min(70vh, 40rem);
+  min-height: 20rem;
+}
+
+.cadre-carte.agrandie {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  background: var(--couleur-fond);
+}
+
+.cadre-carte.agrandie .carte {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.outils-carte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.outils-carte .champ {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.outils-carte > button {
+  flex: 1 1 auto;
+}
+
+.cadre-carte.agrandie .outils-carte > :not(:last-child) {
+  display: none;
+}
+
+button[aria-pressed='true'] {
+  background: var(--couleur-principale);
+  color: #fff;
+}
+
+/* Repères : une zone tactile de 44 px autour d'un signe plus petit. La forme double la couleur. */
+.marqueur,
+.leaflet-marker-icon.marqueur {
+  display: grid;
+  place-items: center;
+}
+
+.marqueur .signe {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #6b716d;
+  box-shadow: 0 0 0 1px #1a1a1a;
+}
+.marqueur.teinte-1 .signe {
+  background: #257de0;
+}
+
+.marqueur.teinte-2 .signe {
+  background: #f47230;
+}
+
+.marqueur.teinte-3 .signe {
+  background: #00b894;
+}
+
+.marqueur.teinte-4 .signe {
+  background: #f2a600;
+}
+
+.marqueur.teinte-5 .signe {
+  background: #ee7fac;
+}
+
+.marqueur.teinte-6 .signe {
+  background: #008a17;
+}
+
+.marqueur.teinte-7 .signe {
+  background: #6a4ce2;
+}
+
+.marqueur.teinte-8 .signe {
+  background: #ec4647;
+}
+
+.marqueur:is(.teinte-2, .teinte-6) .signe {
+  border-radius: 0;
+}
+
+.marqueur:is(.teinte-3, .teinte-7) .signe {
+  border-radius: 0;
+  transform: scale(0.85) rotate(45deg);
+}
+
+.marqueur:is(.teinte-4, .teinte-8) .signe {
+  border-radius: 50% 50% 0 0;
+}
+
+.marqueur.groupe .signe {
+  display: grid;
+  place-items: center;
+  width: auto;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.25rem;
+  border-radius: 1.125rem;
+  background: var(--couleur-principale);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.marqueur.moi .signe {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: #1a1a1a;
+  box-shadow: 0 0 0 4px rgb(26 26 26 / 30%);
+}
+
+.legende-carte .marqueur {
+  min-width: 1.5rem;
+}
+
+.trace {
+  stroke: var(--couleur-principale);
+  stroke-width: 3px;
+  fill: var(--couleur-principale);
+  fill-opacity: 0.1;
+}
+
+.carte .bulle p {
+  margin: 0 0 0.25rem;
+}
+
+.carte .bulle p:last-child {
+  margin: 0.75rem 0 0;
+}
+
+.bulle ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte .bulle {
+  font: inherit;
+  font-size: 1rem;
+}
+
+.carte .bulle .lien {
+  color: var(--couleur-principale);
+}
+
+@media (min-width: 48rem) {
+  .outils-carte .champ {
+    flex: 0 1 16rem;
+  }
+
+  .outils-carte > button {
+    flex: none;
+  }
+}

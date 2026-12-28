@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -16,6 +16,7 @@ test.beforeEach(async ({ page }) => {
     '/api/etablissements/7/medias': categoriesMedias,
     '/api/geographie': geographie,
     '/api/carte': carte,
+    '/api/etablissements/carte': reponseCarte,
   };
   const repondre = (requete: Request) => reponses[new URL(requete.url()).pathname] ?? {};
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
@@ -214,4 +215,15 @@ test('exporter et mes exports', async ({ page }) => {
   await page.goto('/exports');
   await expect(page.getByRole('link', { name: 'Télécharger' })).toBeVisible();
   await controler(page, 'etablissements-exports');
+});
+test('carte du répertoire', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // La carte se recadre alors d'un coup.
+  await page.goto('/etablissements/carte');
+  const point = page.getByRole('button', { name: 'Lycée de Garoua' });
+  await expect(point).toBeVisible();
+  await point.scrollIntoViewIfNeeded();
+  await controler(page, 'etablissements-carte');
+  await point.click();
+  await expect(page.getByRole('link', { name: 'Voir la fiche' })).toBeVisible();
+  await controler(page, 'etablissements-carte-bulle');
 });

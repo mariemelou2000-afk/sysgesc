@@ -88,6 +88,10 @@ const etablissements: RouteObject[] = [
     }),
   },
   {
+    path: '/etablissements/carte',
+    lazy: async () => ({ Component: (await import('../recherche/CarteRepertoire')).CarteRepertoire }),
+  },
+  {
     path: '/etablissements/nouveau',
     lazy: async () => ({
       Component: (await import('../etablissements/NouvelEtablissement')).NouvelEtablissement,

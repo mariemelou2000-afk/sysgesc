@@ -1,0 +1,42 @@
+{
+  "titre": "Carte des établissements",
+  "absente": "La carte n'a pas pu être chargée. Vérifiez votre connexion, ou utilisez la liste.",
+  "chargement": "Chargement…",
+  "zoom_plus": "Agrandir la carte",
+  "zoom_moins": "Réduire la carte",
+  "satellite": "Vue satellite",
+  "plein_ecran": "Plein écran",
+  "reduire": "Quitter le plein écran",
+  "fermer": "Fermer",
+  "voir_fiche": "Voir la fiche",
+  "groupe": "{{nombre}} établissements",
+  "vous_etes_ici": "Vous êtes ici",
+  "ma_position": "Ma position",
+  "localisation": {
+    "en_cours": "Recherche de votre position…",
+    "echec": "Votre position n'est pas disponible. Autorisez la localisation dans votre navigateur."
+  },
+  "selection": "Établissements choisis dans la liste : {{nombre}}",
+  "tout_le_resultat": "Voir tout le résultat",
+  "localises": "Établissements sur la carte : {{nombre}}.",
+  "sans_position": "Sans position validée, donc absents de la carte : {{nombre}}.",
+  "sans_position_liste": "Voir la liste",
+  "couleur": "Couleur des points",
+  "couleurs": {
+    "SECTEUR": "Secteur",
+    "TYPE_ENSEIGNEMENT": "Type d'enseignement",
+    "STATUT": "Statut"
+  },
+  "legende": "Légende",
+  "signe_groupe": "n",
+  "legende_groupe": "Plusieurs établissements proches",
+  "zone": {
+    "debut": "Premier point de la zone",
+    "cercle": "Filtrer dans un cercle",
+    "rectangle": "Filtrer dans un rectangle",
+    "cercle_debut": "Touchez le centre du cercle sur la carte.",
+    "cercle_fin": "Touchez maintenant un point du bord du cercle.",
+    "rectangle_debut": "Touchez un coin du rectangle sur la carte.",
+    "rectangle_fin": "Touchez maintenant le coin opposé."
+  }
+}

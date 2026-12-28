@@ -43,15 +43,20 @@ final readonly class PositionsController
         return $this->traiter($id, $position, $saisie->motif, $compte);
     }
 
-    /** Fond de carte et emprise, réglables sans refaire l'interface. */
+    /**
+     * @param array{tuiles: string, source: string, source_adresse: string} $satellite
+     *
+     * Fond de carte et emprise, réglables sans refaire l'interface
+     */
     #[Route('/api/carte', name: 'api_carte', methods: ['GET'])]
     public function carte(
         #[Autowire(param: 'app.carte.tuiles')] string $tuiles,
         #[Autowire(param: 'app.carte.source')] string $source,
         #[Autowire(param: 'app.carte.source_adresse')] string $adresse,
+        #[Autowire(param: 'app.carte.satellite')] array $satellite,
         #[Autowire(param: 'app.gps.emprise')] mixed $emprise,
     ): JsonResponse {
-        return new JsonResponse(['tuiles' => $tuiles, 'source' => $source, 'source_adresse' => $adresse, 'emprise' => $emprise]);
+        return new JsonResponse(['tuiles' => $tuiles, 'source' => $source, 'source_adresse' => $adresse, 'satellite' => '' === $satellite['tuiles'] ? null : $satellite, 'emprise' => $emprise]);
     }
 
     private function traiter(int $id, int $position, ?string $motif, Utilisateur $compte): JsonResponse

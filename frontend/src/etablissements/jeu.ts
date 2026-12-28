@@ -330,4 +330,15 @@ export const enregistres = [
 ];export const exportsDemandes = [
   { id: 6, format: 'csv', statut: 'EN_COURS', nombre_lignes: null, cree_le: '2026-12-28T10:05:00+00:00', expire_le: '2026-12-30T10:05:00+00:00' },
   { id: 5, format: 'xlsx', statut: 'PRET', nombre_lignes: 6200, cree_le: '2026-12-28T10:00:00+00:00', expire_le: '2026-12-30T10:00:00+00:00' },
-];
+];export const reponseCarte = {
+  points: [
+    { id: 7, nom: 'Lycée de Test', matricule: null, latitude: 3.871234, longitude: 11.52, type: 'Général', ordre: 'Privé laïc', statut: 'Ouvert et fonctionnel', categorie: 'PRIVE' },
+    { id: 8, nom: 'Lycée de Garoua', matricule: '5BA2PJ1260042', latitude: 9.3, longitude: 13.4, type: 'Polyvalent', ordre: 'Public', statut: 'Ouvert et fonctionnel', categorie: 'PUBLIC' },
+  ],
+  groupes: [
+    { nombre: 42, latitude: 4.05, longitude: 9.75, emprise: { sud: 4, nord: 4.1, ouest: 9.7, est: 9.8 } },
+    { nombre: 2, latitude: 5.96, longitude: 10.15, emprise: { sud: 5.96, nord: 5.96, ouest: 10.15, est: 10.15 } },
+  ],
+  legende: [{ code: 'PUBLIC', libelle: 'Public' }, { code: 'PRIVE', libelle: 'Privé' }],
+  localises: 45, sans_position: 3, emprise: { sud: 3.871234, nord: 9.3, ouest: 9.7, est: 13.4 },
+};

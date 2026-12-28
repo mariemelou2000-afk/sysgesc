@@ -1,0 +1,42 @@
+{
+  "titre": "Map of schools",
+  "absente": "The map could not be loaded. Check your connection, or use the list.",
+  "chargement": "Loading…",
+  "zoom_plus": "Zoom in",
+  "zoom_moins": "Zoom out",
+  "satellite": "Satellite view",
+  "plein_ecran": "Full screen",
+  "reduire": "Exit full screen",
+  "fermer": "Close",
+  "voir_fiche": "View the record",
+  "groupe": "{{nombre}} schools",
+  "vous_etes_ici": "You are here",
+  "ma_position": "My location",
+  "localisation": {
+    "en_cours": "Finding your location…",
+    "echec": "Your location is not available. Allow location access in your browser."
+  },
+  "selection": "Schools selected in the list: {{nombre}}",
+  "tout_le_resultat": "Show all results",
+  "localises": "Schools on the map: {{nombre}}.",
+  "sans_position": "Without a validated location, so not on the map: {{nombre}}.",
+  "sans_position_liste": "View the list",
+  "couleur": "Colour of points",
+  "couleurs": {
+    "SECTEUR": "Sector",
+    "TYPE_ENSEIGNEMENT": "Type of education",
+    "STATUT": "Status"
+  },
+  "legende": "Legend",
+  "signe_groupe": "n",
+  "legende_groupe": "Several schools close together",
+  "zone": {
+    "debut": "First point of the area",
+    "cercle": "Filter within a circle",
+    "rectangle": "Filter within a rectangle",
+    "cercle_debut": "Tap the centre of the circle on the map.",
+    "cercle_fin": "Now tap a point on the edge of the circle.",
+    "rectangle_debut": "Tap one corner of the rectangle on the map.",
+    "rectangle_fin": "Now tap the opposite corner."
+  }
+}

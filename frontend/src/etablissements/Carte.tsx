@@ -1,14 +1,9 @@
 import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { creerCarte, fond, type Point } from '../carte/creerCarte';
 import type { ReglagesCarte } from './api';
 import './textes';
-
-export interface Point {
-  latitude: number;
-  longitude: number;
-}
 
 interface Proprietes {
   reglages: ReglagesCarte;
@@ -41,21 +36,9 @@ export default function Carte({ reglages, point, attente, onPointer }: Propriete
     if (!cadre.current) {
       return;
     }
-    const limites = L.latLngBounds(
-      [emprise.latitude[0], emprise.longitude[0]],
-      [emprise.latitude[1], emprise.longitude[1]],
-    );
-    const creee = L.map(cadre.current, {
-      attributionControl: false, // Affichée sous la carte, avec un lien assez grand.
-      zoomControl: false,
-      fadeAnimation: false,
-      // La molette fait défiler la page, pas la carte.
-      scrollWheelZoom: false,
-      maxBounds: limites.pad(0.5),
-    }).fitBounds(limites);
-    L.control.zoom({ zoomInTitle: plus, zoomOutTitle: moins }).addTo(creee);
-    // OpenStreetMap refuse les demandes sans adresse d'origine ; seul le nom du site est transmis.
-    L.tileLayer(tuiles, { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(creee);
+    // La molette fait défiler la page, pas la carte.
+    const creee = creerCarte(cadre.current, { emprise }, [plus, moins]);
+    fond(tuiles).addTo(creee);
     creee.on('click', ({ latlng }) => {
       pointer.current?.({ latitude: latlng.lat, longitude: latlng.lng });
     });

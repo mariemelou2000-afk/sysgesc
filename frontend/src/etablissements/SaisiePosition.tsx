@@ -5,7 +5,7 @@ import { CaseACocher, Champ } from '../composants/Champ';
 import { erreurDuChamp } from '../composants/MessageErreur';
 import { formaterCoordonnee } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
-import type { Point } from './Carte';
+import type { Point } from '../carte/creerCarte';
 import { CarteDifferee } from './CarteDifferee';
 import type { ProprietesSaisie } from './rubriques';
 import './textes';

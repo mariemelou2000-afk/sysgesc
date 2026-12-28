@@ -8,7 +8,7 @@ import { Tiroir } from '../composants/Tiroir';
 import { formaterCoordonnee, formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { CLE_ETABLISSEMENTS, RACINE, type Fiche, type Position } from './api';
-import type { Point } from './Carte';
+import type { Point } from '../carte/creerCarte';
 import { CarteDifferee } from './CarteDifferee';
 import './textes';
 

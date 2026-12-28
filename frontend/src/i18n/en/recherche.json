@@ -21,7 +21,8 @@
     "choisir": "Select {{nom}}",
     "titre": "Selection",
     "nombre": "Schools selected: {{nombre}}",
-    "vider": "Clear the selection"
+    "vider": "Clear the selection",
+    "carte": "View on the map"
   },
   "editeur": {
     "ajouter": "Add a filter",
@@ -139,5 +140,10 @@
     "jusque": "Available until",
     "en_cours": "Being prepared",
     "erreur": "Failed: please request it again."
+  },
+  "vues": {
+    "titre": "Display",
+    "liste": "List",
+    "carte": "Map"
   }
 }

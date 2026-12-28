@@ -103,6 +103,8 @@ parameters:
     app.carte.tuiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
     app.carte.source: '© OpenStreetMap'
     app.carte.source_adresse: 'https://www.openstreetmap.org/copyright'
+    # Second fond, au choix sur les grandes cartes ; sans « tuiles », le bouton n'apparaît pas. Vérifier les conditions du fournisseur.
+    app.carte.satellite: { tuiles: '', source: '', source_adresse: '' }
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».
     #   permission : exigée sur l'établissement concerné quand l'envoi vise un périmètre ; quand il vise des
     #     comptes désignés, elle limite seulement les comptes à qui le réglage est proposé.

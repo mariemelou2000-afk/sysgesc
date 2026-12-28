@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Recherche\Controller;
 
+use App\Recherche\CarteEtablissements;
 use App\Recherche\ChoixColonnes;
+use App\Recherche\Dto\DemandeCarte;
 use App\Recherche\Dto\DemandeRecherche;
 use App\Recherche\Dto\SaisieColonnes;
 use App\Recherche\RechercheEtablissements;
@@ -22,6 +24,12 @@ final readonly class RechercheController
     public function rechercher(#[MapRequestPayload] DemandeRecherche $demande, #[CurrentUser] Utilisateur $compte, RechercheEtablissements $recherche): JsonResponse
     {
         return new JsonResponse($recherche->page($demande, $compte));
+    }
+
+    #[Route('/carte', name: '_carte', methods: ['POST'])]
+    public function carte(#[MapRequestPayload] DemandeCarte $demande, #[CurrentUser] Utilisateur $compte, CarteEtablissements $carte): JsonResponse
+    {
+        return new JsonResponse($carte->lire($demande, $compte));
     }
 
     #[Route('/colonnes', name: '_colonnes', methods: ['GET'])]

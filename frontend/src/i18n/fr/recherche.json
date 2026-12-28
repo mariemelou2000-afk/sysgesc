@@ -21,7 +21,8 @@
     "choisir": "Sélectionner {{nom}}",
     "titre": "Sélection",
     "nombre": "Établissements sélectionnés : {{nombre}}",
-    "vider": "Vider la sélection"
+    "vider": "Vider la sélection",
+    "carte": "Voir sur la carte"
   },
   "editeur": {
     "ajouter": "Ajouter un filtre",
@@ -139,5 +140,10 @@
     "jusque": "Disponible jusqu'au",
     "en_cours": "En préparation",
     "erreur": "Échec : demandez-le de nouveau."
+  },
+  "vues": {
+    "titre": "Affichage",
+    "liste": "Liste",
+    "carte": "Carte"
   }
 }

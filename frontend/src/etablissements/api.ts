@@ -66,6 +66,8 @@ export interface ReglagesCarte {
   tuiles: string;
   source: string;
   source_adresse: string;
+  /** Second fond, s'il est réglé. */
+  satellite?: Pick<ReglagesCarte, 'tuiles' | 'source' | 'source_adresse'> | null;
   emprise: Record<'latitude' | 'longitude', [minimum: number, maximum: number]>;
 }
 

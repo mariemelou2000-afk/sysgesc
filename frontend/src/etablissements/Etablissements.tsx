@@ -13,6 +13,7 @@ import { BarreFiltres } from '../recherche/BarreFiltres';
 import { ChoixColonnes } from '../recherche/ChoixColonnes';
 import { ExporterRecherche } from '../recherche/ExporterRecherche';
 import { useEtat } from '../recherche/useEtat';
+import { Vues } from '../recherche/Vues';
 import { usePermission } from '../session/useSession';
 import '../comptes/textes';
 import '../recherche/textes';
@@ -48,6 +49,7 @@ export function Etablissements() {
       <MessageErreur erreur={error} />
       {state?.message && <p role="status">{t(`message.${state.message}`)}</p>}
       <Acces aValider={aValider} />
+      <Vues adresse={adresse} />
       <BarreFiltres etat={etat} onChange={changer} />
       <div className="barre-outils">
         <p role="status">
@@ -145,6 +147,9 @@ export function Etablissements() {
           {selection.size > 0 && (
             <section className="barre-selection" aria-label={t('recherche:selection.titre')}>
               <p role="status">{t('recherche:selection.nombre', { nombre: formaterNombre(selection.size, langue) })}</p>
+              <Link className="lien bouton" to={`/etablissements/carte${adresse}`} state={{ selection: [...selection.keys()] }}>
+                {t('recherche:selection.carte')}
+              </Link>
               <button
                 type="button"
                 onClick={() => {
