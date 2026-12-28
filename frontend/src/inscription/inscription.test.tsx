@@ -1,8 +1,9 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
+import { empreinte } from './sha256';
 
-const debut = { etape: 'identification', contact: null, reference_requise: true, code_requis: true };
+const debut = { etape: 'identification', contact: null, reference_requise: true, code_requis: true, defi: { sel: 'abc', bits: 4, secondes: 0 } };
 
 function saisir(champs: Record<string, string>) {
   for (const [libelle, valeur] of Object.entries(champs)) {
@@ -38,6 +39,10 @@ test('parcours en quatre étapes', async () => {
   expect(await screen.findByText(/nouveau code a été envoyé/)).toBeInTheDocument();
   saisir({ 'Code reçu': '123 456' });
   cliquer('Continuer');
+
+  const { preuve, ...identite } = appels.find((appel) => appel.cle === 'POST /api/inscription/identification')?.donnees as Record<string, string>;
+  expect(identite).toEqual({ matricule: '2FA1GSFJP00012026', nom: 'Lycée', chef: 'Essai', reference: 'N° 2', site_web: '' });
+  expect(Math.clz32(empreinte(`abc:${preuve ?? ''}`))).toBeGreaterThanOrEqual(4);
 
   await screen.findByRole('heading', { name: 'Votre compte' });
   saisir({ 'Votre nom': 'Essai', 'Adresse électronique': 'moi@exemple.cm', 'Votre téléphone': '699001122', 'Mot de passe': 'Okola-Lycee-2026!', 'Confirmer le mot de passe': 'autre' });
@@ -85,6 +90,34 @@ test('refus : message du serveur, toujours suivi des mêmes issues', async () =>
   expect(await screen.findByRole('alert')).toHaveTextContent('Les informations ne correspondent pas.');
   expect(screen.getByRole('link', { name: /Mot de passe oublié/ })).toBeInTheDocument();
   expect(screen.getByLabelText("Matricule de l'établissement")).toHaveValue('2FA1GSFJP00012026');
+});
+
+test("chaque essai refusé demande un nouveau défi", async () => {
+  let sel = 0;
+  const appels = simulerServeur({
+    'GET /api/inscription': () => [200, { ...debut, defi: { ...debut.defi, sel: `sel${String((sel += 1))}` } }],
+    'POST /api/inscription/identification': [422, { cle: 'inscription.robot', message: 'La vérification automatique a échoué.' }],
+  });
+  ouvrir('/inscription');
+  await screen.findByLabelText("Matricule de l'établissement");
+  saisir(IDENTITE);
+  for (const attendu of ['sel1', 'sel2']) {
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Continuer' })).toBeEnabled();
+    });
+    cliquer('Continuer');
+    await waitFor(() => {
+      expect(sel).toBe(Number(attendu.slice(3)) + 1);
+    });
+    const envoye = appels.findLast((appel) => appel.cle === 'POST /api/inscription/identification')?.donnees as { preuve: string };
+    expect(Math.clz32(empreinte(`${attendu}:${envoye.preuve}`))).toBeGreaterThanOrEqual(4);
+  }
+});
+
+test('empreinte SHA-256 : exemples de la norme', () => {
+  expect(empreinte('abc').toString(16)).toBe('ba7816bf');
+  expect(empreinte('').toString(16)).toBe('e3b0c442');
+  expect(empreinte('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq').toString(16)).toBe('248d6a61');
 });
 
 test('activation par le lien reçu', async () => {

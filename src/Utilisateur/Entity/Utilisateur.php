@@ -296,6 +296,17 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
         $this->emailVerifieLe = $date;
     }
 
+    /** Compte établissement réinitialisé : tout est à refaire, identité comprise. */
+    public function oublierIdentite(): void
+    {
+        $this->libererAdresse();
+        $this->leverSuspension();
+        $this->actif = false;
+        $this->emailVerifieLe = $this->identiteVerifieeMode = $this->identiteVerifieeLe = null;
+        $this->conditionsVersion = $this->conditionsAccepteesLe = null;
+        $this->derniereConnexionLe = null;
+    }
+
     /** L'adresse redevient disponible ; « .invalid » ne peut appartenir à personne. */
     public function libererAdresse(): void
     {

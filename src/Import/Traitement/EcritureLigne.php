@@ -12,6 +12,7 @@ use App\Codification\MatriculeDecode;
 use App\Codification\ReglesCodeType;
 use App\Commun\Langue\Langue;
 use App\Commun\Normalisation;
+use App\CompteEtablissement\ChangementChef;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
@@ -59,6 +60,7 @@ final readonly class EcritureLigne
         private ReglesCodeType $regles,
         private ContexteAudit $audit,
         private TranslatorInterface $traducteur,
+        private ChangementChef $changement,
         #[Autowire(param: 'app.import.position_validee')]
         private bool $positionValidee,
     ) {
@@ -354,7 +356,12 @@ final readonly class EcritureLigne
         }
         // Un chef est reconnu à sa date de prise de fonction (RG-36).
         $jour = $d->chefPriseFonction->format('Y-m-d');
-        $chef = array_find($paquet->chefs[(int) $e->getId()] ?? [], static fn (ChefEtablissement $c): bool => $c->datePriseFonction->format('Y-m-d') === $jour);
+        $connus = $paquet->chefs[(int) $e->getId()] ?? [];
+        $chef = array_find($connus, static fn (ChefEtablissement $c): bool => $c->datePriseFonction->format('Y-m-d') === $jour);
+        $dernier = !array_any($connus, static fn (ChefEtablissement $c): bool => $c->datePriseFonction->format('Y-m-d') > $jour);
+        if ($dernier && $chef?->nom !== $nom) {
+            $this->changement->signaler($e, $paquet->auteur);
+        }
         $telephone = $d->texte(Colonne::ChefTelephone) ?? $chef?->telephone;
         $email = $d->texte(Colonne::ChefEmail) ?? $chef?->email;
         if (null === $chef) {

@@ -9,6 +9,7 @@ use App\Etablissement\Chefs;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Utilisateur\Entity\Utilisateur;
+use App\Utilisateur\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /** Compare les quatre informations au dossier (RG-122). Tout est comparé dans tous les cas : la durée ne dit pas ce qui est faux. */
@@ -19,6 +20,7 @@ final readonly class Identification
         private Rapprochement $rapprochement,
         private Chefs $chefs,
         private ParametresInscription $parametres,
+        private UtilisateurRepository $comptes,
     ) {
     }
 
@@ -52,6 +54,6 @@ final readonly class Identification
 
     public function compte(Etablissement $etablissement): ?Utilisateur
     {
-        return $this->em->getRepository(Utilisateur::class)->findOneBy(['etablissementId' => $etablissement->getId()]);
+        return $this->comptes->deLEtablissement((int) $etablissement->getId());
     }
 }

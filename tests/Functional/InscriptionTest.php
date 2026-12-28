@@ -45,7 +45,7 @@ final class InscriptionTest extends ApiTestCase
     {
         $fiche = 'GENERAL/PUBLIC' === $genre ? $this->fiche : $this->creerEligible($genre, '2FA2GSFJP00022026', 'Collège La Réussite');
         $this->client->request('GET', self::INSCRIPTION);
-        self::assertSame(['etape' => 'identification', 'contact' => null, 'reference_requise' => true, 'code_requis' => true], $this->corps());
+        self::assertSame(['etape' => 'identification', 'contact' => null, 'reference_requise' => true, 'code_requis' => true], array_diff_key($this->corps(), ['defi' => null]));
 
         $this->identifier('GENERAL/PUBLIC' === $genre ? [] : ['matricule' => ' 2fa2 gsfjp00022026', 'nom' => 'COLLEGE LA REUSITE']);
         self::assertResponseIsSuccessful();
@@ -119,6 +119,8 @@ final class InscriptionTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertEmailCount(0);
         $tentative = $this->em()->getRepository(TentativeInscription::class)->findBy([], ['id' => 'DESC'], 1)[0];
+        // Un seul échec à la fois : le blocage a ses propres essais (GestionCompteTest).
+        $this->em()->getConnection()->executeStatement('DELETE FROM tentative_inscription');
 
         return [(string) $this->client->getResponse()->getContent(), $tentative->getResultat()->value.' '.$tentative->getCause()];
     }

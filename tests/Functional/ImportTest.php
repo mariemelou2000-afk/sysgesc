@@ -120,6 +120,23 @@ final class ImportTest extends ApiTestCase
         self::assertNull($this->session()['utilisateur']);
     }
 
+    /** docs/14 §7 : un nouveau chef importé conseille une ré-vérification du compte ; la simulation ne prévient personne. */
+    public function testNouveauChefImporte(): void
+    {
+        $this->agir(Role::Directeur, 'DESG');
+        $this->importer(self::ligne(['chef_nom' => 'M. Un', 'chef_prise_fonction' => '01/09/2020']));
+        $avis = fn (): int => \count($this->em()->getConnection()->fetchFirstColumn("SELECT id FROM messenger_messages WHERE body LIKE '%SignalerChef%'"));
+        $compte = $this->agirPourEtablissement($this->fiche());
+        $compte->verifierEmail(new \DateTimeImmutable('2026-12-01'));
+        $this->em()->flush();
+        $this->agir(Role::Directeur, 'DESG');
+        $this->importer(self::ligne(['chef_nom' => 'M. Ancien', 'chef_prise_fonction' => '01/09/2010']));
+        $this->importer(self::ligne(['chef_nom' => 'M. Un', 'chef_prise_fonction' => '01/09/2020', 'chef_telephone' => '699001122']));
+        self::assertSame(0, $avis());
+        $this->importer(self::ligne(['chef_nom' => 'M. Deux', 'chef_prise_fonction' => '01/09/2024']));
+        self::assertSame(1, $avis());
+    }
+
     /** Rien n'est ignoré en silence : une date de statut sans changement de statut est signalée. */
     public function testDateDeStatutSeule(): void
     {

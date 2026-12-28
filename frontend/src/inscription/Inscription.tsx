@@ -8,14 +8,15 @@ import { Etapes } from '../composants/Etapes';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { LANGUES } from '../i18n/langue';
-import { CLE_INSCRIPTION, type Avancement } from './api';
+import { CLE_INSCRIPTION, type Avancement, type Defi } from './api';
+import { ChampPiege, resoudre } from './antirobot';
 import './textes';
 
 /** Page publique : un établissement crée lui-même son compte (US-066, docs/14 §3). */
 export function Inscription() {
   const { t } = useTranslation('inscription');
   const requetes = useQueryClient();
-  const avancement = useQuery({ queryKey: CLE_INSCRIPTION, queryFn: () => lire<Avancement>('/inscription'), retry: false });
+  const avancement = useQuery({ queryKey: CLE_INSCRIPTION, queryFn: () => lire<Avancement>('/inscription'), retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
   const [envoyeA, setEnvoyeA] = useState<string>();
   const [interruption, setInterruption] = useState<Error | null>(null);
   const titre = useRef<HTMLHeadingElement>(null);
@@ -60,7 +61,7 @@ export function Inscription() {
         {t(`etape.${etape}`)}
       </h2>
       {etape === 'identification' && <MessageErreur erreur={interruption} />}
-      {etape === 'identification' && <Identification referenceRequise={etat.reference_requise} onSuivante={suivre} />}
+      {etape === 'identification' && <Identification referenceRequise={etat.reference_requise} defi={etat.defi} recuLe={avancement.dataUpdatedAt} onSuivante={suivre} />}
       {etape === 'code' && <Code contact={etat.contact ?? ''} onSuivante={suivre} onErreur={surveiller} />}
       {/* Masqué après l'envoi : pour corriger une adresse, la saisie est encore là. */}
       {(etape === 'compte' || etape === 'confirmation') && (
@@ -91,11 +92,22 @@ export function Inscription() {
   );
 }
 
-function Identification({ referenceRequise, onSuivante }: { referenceRequise: boolean; onSuivante: (recu: Avancement) => void }) {
+interface ProprietesIdentification {
+  referenceRequise: boolean;
+  defi: Defi;
+  recuLe: number;
+  onSuivante: (recu: Avancement) => void;
+}
+
+function Identification({ referenceRequise, defi, recuLe, onSuivante }: ProprietesIdentification) {
   const { t } = useTranslation('inscription');
+  const requetes = useQueryClient();
   const envoi = useMutation({
-    mutationFn: (donnees: FormData) => ecrire<Avancement>('POST', '/inscription/identification', Object.fromEntries(donnees)),
+    mutationFn: async (donnees: FormData) =>
+      ecrire<Avancement>('POST', '/inscription/identification', { ...Object.fromEntries(donnees), preuve: await resoudre(defi, recuLe) }),
     onSuccess: onSuivante,
+    // Le défi a servi : il en faut un autre pour réessayer.
+    onError: () => requetes.invalidateQueries({ queryKey: CLE_INSCRIPTION }),
   });
   const erreur = (champ: string) => erreurDuChamp(envoi.error, champ);
 
@@ -113,6 +125,7 @@ function Identification({ referenceRequise, onSuivante }: { referenceRequise: bo
       <Champ libelle={t('champ.matricule')} aide={t('aide.matricule')} name="matricule" autoCapitalize="characters" autoComplete="off" spellCheck={false} required maxLength={60} erreur={erreur('matricule')} />
       <Champ libelle={t('champ.nom')} name="nom" autoComplete="organization" required maxLength={200} erreur={erreur('nom')} />
       <Champ libelle={t('champ.chef')} aide={t('aide.chef')} name="chef" autoComplete="off" required maxLength={200} erreur={erreur('chef')} />
+      <ChampPiege />
       {referenceRequise && (
         <Champ libelle={t('champ.reference')} aide={t('aide.reference')} name="reference" autoComplete="off" required maxLength={150} erreur={erreur('reference')} />
       )}

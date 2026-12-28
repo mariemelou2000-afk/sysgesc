@@ -16,6 +16,7 @@ import { LienPiece } from './ChampPiece';
 import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
 import '../attestation/textes';
+import '../comptes/textes';
 import './textes';
 
 export function FicheEtablissement() {
@@ -47,7 +48,7 @@ export function FicheEtablissement() {
 }
 
 function Contenu({ fiche }: { fiche: Fiche }) {
-  const { t, i18n } = useTranslation(['etablissements', 'immatriculation', 'attestation']);
+  const { t, i18n } = useTranslation(['etablissements', 'immatriculation', 'attestation', 'comptes']);
   const langue = i18n.language as Langue;
   const requetes = useQueryClient();
   const { statuts, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
@@ -64,6 +65,13 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         <p>
           <Link className="lien" to={`/etablissements/${String(fiche.id)}/attestation`}>
             {t('attestation:lien')}
+          </Link>
+        </p>
+      )}
+      {droits.compte && (
+        <p>
+          <Link className="lien" to={`/etablissements/${String(fiche.id)}/compte`}>
+            {t('comptes:lien')}
           </Link>
         </p>
       )}

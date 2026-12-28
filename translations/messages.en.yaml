@@ -233,6 +233,12 @@ utilisateur:
     etat_incompatible: "This action does not match the current state of the account: reload the page."
     soi_meme: "You cannot do this to your own account."
 notification:
+    REVERIFICATION_CONSEILLEE:
+        message: "The head of the school %nom% (%matricule%) has changed while an account exists. Re-verification is advised; the account stays open."
+        libelle: "New head: account re-verification advised"
+    INSCRIPTION_SUSPECTE:
+        message: "Several sign-up attempts failed for the school %nom% (%matricule%). Attempts are blocked for one hour."
+        libelle: "Repeated failures when a school signs up"
     MOT_DE_PASSE_PROVISOIRE:
         message: "An administrator issued a temporary password for your account, valid for %heures% hours. If you did not ask for it, tell your directorate."
         libelle: "Temporary password issued"
@@ -314,6 +320,8 @@ attestation:
         sans_service: "The service will not appear in the header. A super administrator can add it to the list of units."
         sans_sous_direction: "The sub-department will not appear in the header. A super administrator can add it to the list of units."
 inscription:
+    bloquee: "Too many attempts for this registration number. Try again in an hour or contact your directorate."
+    robot: "The automatic check did not complete. Try again in a few seconds."
     sans_contact: "No email address is on record for your school, so the code cannot be sent to you. Contact your directorate."
     code_refuse: "This code is wrong or no longer valid. Check it or request a new one."
     courriel_echoue: "The email could not be sent. Try again in a few minutes."

@@ -1,3 +1,12 @@
+/** Petit calcul demandé au navigateur, contre les robots ; ne sert qu'une fois. */
+export interface Defi {
+  sel: string;
+  /** Premiers bits à zéro de l'empreinte. */
+  bits: number;
+  /** Délai minimal avant l'envoi. */
+  secondes: number;
+}
+
 /** Avancement gardé par le serveur : la page reprend où elle en était. */
 export interface Avancement {
   etape: 'identification' | 'code' | 'compte' | 'confirmation';
@@ -5,6 +14,7 @@ export interface Avancement {
   contact: string | null;
   reference_requise: boolean;
   code_requis: boolean;
+  defi: Defi;
 }
 
 export const CLE_INSCRIPTION = ['inscription'];

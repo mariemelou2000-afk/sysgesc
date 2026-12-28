@@ -56,7 +56,7 @@ Cas : aucun chef enregistré, aucun contact enregistré, changement de chef non 
 Lien à usage unique valable 1 heure, envoyé à l'**email du compte** uniquement si l'établissement est éligible (§2/§5) et l'email vérifié ; limitation de débit ; à la réussite, toutes les autres sessions sont révoquées.
 
 ## 7. Gestion par les agents
-Avec `compte_etablissement.gerer` (périmètre de l'établissement) : consulter l'état du compte ; **suspendre** manuellement (motif) ; **réinitialiser le compte** (supprime les identifiants et oblige à se réinscrire, utile après un changement de chef) ; traiter les demandes manuelles. Quand un **nouveau chef** est enregistré alors qu'un compte existe, les agents du périmètre reçoivent une notification « ré-vérification conseillée » (aucun blocage automatique). Tout est journalisé.
+Avec `compte_etablissement.gerer` (périmètre de l'établissement) : consulter l'état du compte ; **suspendre** manuellement (motif) ; **réinitialiser le compte** (supprime les identifiants et oblige à se réinscrire, utile après un changement de chef) ; traiter les demandes manuelles. Quand un **nouveau chef** est enregistré (ou que le nom ou la date du plus récent change, à l'écran ou par un import) alors qu'un compte existe, les agents du périmètre reçoivent une notification « ré-vérification conseillée » (aucun blocage automatique). Tout est journalisé.
 
 ## 8. Sécurité
 - **Anti-énumération** : messages génériques, temps de réponse comparables, aucune indication sur l'existence d'un matricule ou d'un statut.
@@ -67,7 +67,7 @@ Avec `compte_etablissement.gerer` (périmètre de l'établissement) : consulter 
 - Toutes les tentatives (matricule saisi, IP, résultat interne) sont journalisées.
 
 ## 9. Paramètres de configuration (tous modifiables)
-`inscription.exiger_reference_ouverture` (oui), `inscription.exiger_code_verification` (oui), `inscription.code_validite_minutes` (15), `inscription.code_essais_max` (5), `inscription.echecs_max_par_matricule_heure` (5), `inscription.demande_manuelle_active` (oui), `inscription.lien_activation_heures` (72), `inscription.demande_expiration_jours` (30), `compte_etablissement.reactivation_auto` (oui), `inscription.envois_max_par_heure` (6 : codes et liens d'un même établissement), `inscription.conditions_version`, `inscription.mots_usuels` et `inscription.civilites` (mots ignorés dans les comparaisons). Dans `config/services.yaml`, ils commencent par `app.`.
+`inscription.exiger_reference_ouverture` (oui), `inscription.exiger_code_verification` (oui), `inscription.code_validite_minutes` (15), `inscription.code_essais_max` (5), `inscription.echecs_max_par_matricule_heure` (5), `inscription.defi_bits` (14) et `inscription.defi_secondes` (3) (calcul demandé au navigateur et délai minimal, contre les robots), `inscription.demande_manuelle_active` (oui), `inscription.lien_activation_heures` (72), `inscription.demande_expiration_jours` (30), `compte_etablissement.reactivation_auto` (oui), `inscription.envois_max_par_heure` (6 : codes et liens d'un même établissement), `inscription.conditions_version`, `inscription.mots_usuels` et `inscription.civilites` (mots ignorés dans les comparaisons). Dans `config/services.yaml`, ils commencent par `app.`.
 
 ## 10. Données
 Tables `demande_compte_etablissement`, `code_verification_inscription`, `tentative_inscription` et champs de `utilisateur` : voir `04` §3.

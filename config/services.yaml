@@ -19,6 +19,11 @@ parameters:
     # Courriels, codes et liens ensemble, pour un même établissement.
     app.inscription.envois_max_par_heure: 6
     app.inscription.lien_activation_heures: 72
+    # Au-delà, un même matricule est bloqué une heure et les agents sont prévenus.
+    app.inscription.echecs_max_par_matricule_heure: 5
+    # Protection anti-robot : calcul demandé au navigateur (chaque bit le double) et délai minimal de saisie.
+    app.inscription.defi_bits: 14
+    app.inscription.defi_secondes: 3
     # À changer avec le texte (frontend/src/i18n/*/inscription.json, « conditions ») [À CONFIRMER].
     app.inscription.conditions_version: '2026-12-provisoire'
     # Ignorés quand on compare le nom saisi à celui du dossier ; en majuscules, sans accent.
@@ -98,6 +103,9 @@ parameters:
         SEQUENCE_EPUISEE: *sequence
         SEQUENCE_INCOHERENTE: *sequence
         SEQUENCE_IMPORT: *sequence
+        # Trop d'échecs d'inscription sur un même matricule ; nouveau chef alors qu'un compte existe (US-069).
+        INSCRIPTION_SUSPECTE: { permission: compte_etablissement.gerer }
+        REVERIFICATION_CONSEILLEE: { permission: compte_etablissement.gerer }
         # Au titulaire du compte (US-026).
         MOT_DE_PASSE_PROVISOIRE: { super_admin: true }
     # Minutes d'attente avant chaque nouvel essai d'un courriel.
@@ -116,6 +124,8 @@ services:
 when@test:
     parameters:
         app.fichiers.dossier: '%kernel.cache_dir%/fichiers'
+        app.inscription.defi_bits: 4
+        app.inscription.defi_secondes: 0
         app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'
         app.notifications.types:
             <<: *types

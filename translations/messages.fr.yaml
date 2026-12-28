@@ -233,6 +233,12 @@ utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
 notification:
+    REVERIFICATION_CONSEILLEE:
+        message: "Le chef de l'établissement %nom% (%matricule%) a changé alors qu'un compte existe. Une ré-vérification est conseillée ; le compte reste ouvert."
+        libelle: "Nouveau chef : ré-vérification du compte conseillée"
+    INSCRIPTION_SUSPECTE:
+        message: "Plusieurs essais d'inscription ont échoué pour l'établissement %nom% (%matricule%). Les essais sont bloqués pendant une heure."
+        libelle: "Échecs répétés à l'inscription d'un établissement"
     MOT_DE_PASSE_PROVISOIRE:
         message: "Un administrateur a donné un mot de passe provisoire pour votre compte, valable %heures% heures. Si vous ne l'avez pas demandé, prévenez votre direction."
         libelle: "Mot de passe provisoire donné"
@@ -314,6 +320,8 @@ attestation:
         sans_service: "Le service ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."
         sans_sous_direction: "La sous-direction ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."
 inscription:
+    bloquee: "Trop d'essais pour ce matricule. Réessayez dans une heure ou contactez votre direction."
+    robot: "La vérification automatique n'a pas abouti. Réessayez dans quelques secondes."
     sans_contact: "Aucune adresse électronique n'est enregistrée pour votre établissement : le code ne peut pas vous être envoyé. Contactez votre direction."
     code_refuse: "Ce code n'est pas le bon, ou il n'est plus valable. Vérifiez-le ou demandez un nouveau code."
     courriel_echoue: "Le courriel n'a pas pu partir. Réessayez dans quelques minutes."

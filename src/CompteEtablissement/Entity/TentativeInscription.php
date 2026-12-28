@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[NonAudite]
 class TentativeInscription
 {
-    public const int LONGUEUR = 60;
+    private const int LONGUEUR = 60;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -38,7 +38,12 @@ class TentativeInscription
         #[ORM\Column]
         private \DateTimeImmutable $creeLe,
     ) {
-        $this->matriculeSaisi = mb_substr($matriculeSaisi, 0, self::LONGUEUR);
+        $this->matriculeSaisi = self::reduire($matriculeSaisi);
+    }
+
+    public static function reduire(string $matricule): string
+    {
+        return mb_substr($matricule, 0, self::LONGUEUR);
     }
 
     public function getId(): ?int

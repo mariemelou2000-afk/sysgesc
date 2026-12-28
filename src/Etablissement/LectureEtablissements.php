@@ -126,6 +126,7 @@ final readonly class LectureEtablissements
                 'position_valider' => $this->droits->permet($compte, Permission::GpsValider, $e),
                 'matricule_corriger' => null !== $e->getMatricule() && $this->droits->permet($compte, Permission::MatriculeCorrectionExceptionnelle, $e),
                 'attestation' => Attestations::estImmatricule($e) && $this->droits->permet($compte, Permission::AttestationSuivre, $e),
+                'compte' => Attestations::estImmatricule($e) && $this->droits->permet($compte, Permission::CompteEtablissementGerer, $e),
                 'personnelles' => $personnelles,
                 // Les actes et leurs pièces ont le même droit (docs/03 §3).
                 'actes' => $libre && $this->droits->permet($compte, Permission::ActeSaisir, $e),

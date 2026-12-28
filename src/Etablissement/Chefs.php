@@ -8,6 +8,7 @@ use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Saisie\Controle;
 use App\Commun\Saisie\Controles;
+use App\CompteEtablissement\ChangementChef;
 use App\Etablissement\Dto\SaisieChefs;
 use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
@@ -22,6 +23,7 @@ final readonly class Chefs
         private EntityManagerInterface $em,
         private Controles $controles,
         private Calendrier $calendrier,
+        private ChangementChef $changement,
     ) {
     }
 
@@ -65,6 +67,7 @@ final readonly class Chefs
             return;
         }
 
+        $avant = $this->dernier($etablissement);
         foreach ($lus as [$recu, $nom, $date]) {
             \assert(null !== $nom && null !== $date);
             $chef = null === $recu->id ? new ChefEtablissement($etablissement, $nom, $date) : $connus[$recu->id];
@@ -79,10 +82,23 @@ final readonly class Chefs
         }
         $etablissement->marquerModifie($auteur, $this->calendrier->maintenant());
         try {
-            $this->em->flush();
+            $this->em->wrapInTransaction(function () use ($etablissement, $auteur, $avant): void {
+                $this->em->flush();
+                if ($avant !== $this->dernier($etablissement)) {
+                    $this->changement->signaler($etablissement, $auteur);
+                }
+            });
         } catch (UniqueConstraintViolationException) {
             throw new ErreurMetier('erreur.conflit', statut: 409);
         }
+    }
+
+    /** Nom et date du chef le plus récent, en poste ou nommé : s'ils changent, le représentant de l'établissement aussi. */
+    private function dernier(Etablissement $etablissement): ?string
+    {
+        $chef = $this->de($etablissement)[0] ?? null;
+
+        return null === $chef ? null : $chef->datePriseFonction->format('Y-m-d ').$chef->nom;
     }
 
     /** @return list<array<string, mixed>> du plus récent au plus ancien */

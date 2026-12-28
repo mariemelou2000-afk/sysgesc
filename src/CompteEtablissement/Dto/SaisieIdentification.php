@@ -21,6 +21,9 @@ final readonly class SaisieIdentification
         public string $chef = '',
         #[Assert\Length(max: 150, maxMessage: 'referentiel.trop_long')]
         public string $reference = '',
+        /** Piège : champ caché, qu'une personne laisse vide. */
+        public string $siteWeb = '',
+        public string $preuve = '',
     ) {
     }
 }

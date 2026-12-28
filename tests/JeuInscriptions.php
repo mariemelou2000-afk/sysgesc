@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
+use App\CompteEtablissement\AntiRobot;
 use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\StatutDossier;
@@ -33,10 +34,22 @@ trait JeuInscriptions
         return $fiche;
     }
 
+    /** Ce que le navigateur calcule avant d'envoyer un formulaire public. */
+    protected function preuve(): string
+    {
+        $this->client->request('GET', self::INSCRIPTION);
+        $defi = $this->corps()['defi'];
+        \assert(\is_array($defi) && \is_string($defi['sel']) && \is_int($defi['bits']));
+        for ($essai = 0; !AntiRobot::prouve($defi['sel'], (string) $essai, $defi['bits']); ++$essai) {
+        }
+
+        return (string) $essai;
+    }
+
     /** @param array<string, string> $changements */
     protected function identifier(array $changements = []): void
     {
-        $this->envoyer('POST', self::INSCRIPTION.'/identification', [...['matricule' => self::MATRICULE, 'nom' => 'Lycée de Mbalmayo', 'chef' => 'Jeanne Marie Essai', 'reference' => 'n° 2'], ...$changements]);
+        $this->envoyer('POST', self::INSCRIPTION.'/identification', [...['matricule' => self::MATRICULE, 'nom' => 'Lycée de Mbalmayo', 'chef' => 'Jeanne Marie Essai', 'reference' => 'n° 2', 'preuve' => $this->preuve()], ...$changements]);
     }
 
     protected function codeRecu(): string

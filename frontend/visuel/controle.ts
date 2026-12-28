@@ -12,7 +12,7 @@ export async function controler(page: Page, nom: string) {
   expect(debordement, `${nom} : défilement horizontal`).toBe(0);
 
   const tropPetits = await page
-    .locator('a, button, input, select')
+    .locator('a, button, input:not([aria-hidden] input), select')
     .filter({ visible: true })
     .evaluateAll((elements) =>
       elements

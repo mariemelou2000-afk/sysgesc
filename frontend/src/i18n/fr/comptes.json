@@ -1,0 +1,37 @@
+{
+  "titre": "Compte de l'établissement",
+  "lien": "Compte de l'établissement",
+  "chargement": "Chargement…",
+  "retour": "Retour à la fiche",
+  "aucun": "Cet établissement n'a pas de compte. Il le crée lui-même depuis la page de connexion.",
+  "ineligible": "L'établissement n'est pas « ouvert et fonctionnel » : il ne peut ni créer un compte ni se connecter.",
+  "etat": {
+    "ACTIF": "Actif",
+    "EN_ATTENTE": "En attente d'activation",
+    "SUSPENDU": "Suspendu"
+  },
+  "motif": "Motif de la suspension : {{motif}}",
+  "champ": {
+    "titulaire": "Titulaire",
+    "email": "Adresse électronique",
+    "telephone": "Téléphone",
+    "identite": "Identité vérifiée",
+    "creation": "Créé le",
+    "connexion": "Dernière connexion"
+  },
+  "email_non_verifie": "Adresse non vérifiée",
+  "email_verifie": "Adresse vérifiée",
+  "mode": {
+    "AUTO": "Par l'inscription en ligne, le {{date}}",
+    "MANUEL": "Par un agent, le {{date}}"
+  },
+  "reinitialiser": {
+    "action": "Réinitialiser le compte",
+    "aide": "L'établissement devra s'inscrire de nouveau et prouver son identité, par exemple après un changement de chef. Il est déconnecté aussitôt et reçoit une invitation à l'adresse de son dossier."
+  },
+  "fait": {
+    "reinitialise": "Le compte est réinitialisé.",
+    "suspendu": "Le compte est suspendu.",
+    "leve": "La suspension est levée."
+  }
+}

@@ -2,6 +2,7 @@ import 'i18next';
 import type administration from './fr/administration.json';
 import type attestation from './fr/attestation.json';
 import type commun from './fr/commun.json';
+import type comptes from './fr/comptes.json';
 import type demonstration from './fr/demonstration.json';
 import type etablissements from './fr/etablissements.json';
 import type imports from './fr/imports.json';
@@ -18,6 +19,7 @@ declare module 'i18next' {
       administration: typeof administration;
       attestation: typeof attestation;
       commun: typeof commun;
+      comptes: typeof comptes;
       demonstration: typeof demonstration;
       etablissements: typeof etablissements;
       imports: typeof imports;

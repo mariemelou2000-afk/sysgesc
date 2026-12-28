@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { controler } from './controle';
 
-const debut = { etape: 'identification', contact: null as string | null, reference_requise: true, code_requis: true };
+const debut = { etape: 'identification', contact: null as string | null, reference_requise: true, code_requis: true, defi: { sel: 'abc', bits: 4, secondes: 0 } };
 
 async function preparer(page: Page, avancement: typeof debut) {
   const reponses: Record<string, unknown> = {

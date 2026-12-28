@@ -40,6 +40,7 @@ framework:
             App\Notification\Message\EnvoyerCourriel: courriels
             App\Utilisateur\Message\EnvoyerInvitation: courriels
             App\CompteEtablissement\Message\InviterEtablissement: courriels
+            App\CompteEtablissement\Message\SignalerChef: courriels
             App\Import\Traitement\TraiterImport: imports
     rate_limiter:
         connexion_ip: { policy: sliding_window, limit: 50, interval: '15 minutes' }

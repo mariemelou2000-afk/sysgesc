@@ -11,7 +11,6 @@ use App\Commun\Saisie\Controle;
 use App\CompteEtablissement\Dto\SaisieCompte;
 use App\CompteEtablissement\Dto\SaisieIdentification;
 use App\CompteEtablissement\Entity\CodeVerification;
-use App\CompteEtablissement\Entity\TentativeInscription;
 use App\Etablissement\Entity\Etablissement;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Repository\DemandeReinitialisationRepository;
@@ -21,7 +20,6 @@ use App\Utilisateur\Securite\CourrielLien;
 use App\Utilisateur\Securite\Invitation;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
@@ -45,19 +43,23 @@ final readonly class Inscription
         private UserPasswordHasherInterface $hacheur,
         private Invitation $invitation,
         private CourrielLien $courriel,
-        private RequestStack $requetes,
+        private AntiRobot $antiRobot,
+        private Blocage $blocage,
     ) {
     }
 
     /** Étape 1. */
     public function identifier(SaisieIdentification $saisie, Langue $langue): void
     {
+        $this->antiRobot->exiger($saisie->siteWeb, $saisie->preuve);
         $this->parcours->fermer();
+        $this->blocage->exigerLibre(Rapprochement::matricule($saisie->matricule));
         $concordance = $this->identification->comparer($saisie);
-        $this->noter($concordance->matricule, $concordance->resultat(), $concordance->cause());
         if (!$concordance->permetLInscription() || null === $concordance->etablissement) {
+            $this->blocage->noterEchec($concordance);
             throw new ErreurMetier(self::REFUS);
         }
+        $this->blocage->noter($concordance->matricule, ResultatTentative::Ok);
         $this->parcours->ouvrir((int) $concordance->etablissement->getId(), $this->parametres->exigerCode ? $this->envoyerCode($concordance->etablissement, $langue) : null);
     }
 
@@ -77,7 +79,7 @@ final readonly class Inscription
         $etablissement = $this->etablissement();
         $code = $this->parcours->code() ?? throw new ErreurMetier('erreur.conflit', statut: 409);
         if (!$this->codes->verifier($code, $saisi)) {
-            $this->noter((string) $etablissement->getMatricule(), ResultatTentative::EchecCode, null);
+            $this->blocage->noter((string) $etablissement->getMatricule(), ResultatTentative::EchecCode);
             throw new ErreurMetier('inscription.code_refuse');
         }
         $this->parcours->ouvrir((int) $etablissement->getId(), null);
@@ -187,13 +189,8 @@ final readonly class Inscription
             'contact' => $code?->getDestinataireMasque(),
             'reference_requise' => $this->parametres->exigerReference,
             'code_requis' => $this->parametres->exigerCode,
+            'defi' => $this->antiRobot->emettre(),
         ];
-    }
-
-    public function noter(string $matricule, ResultatTentative $resultat, ?string $cause): void
-    {
-        $this->em->persist(new TentativeInscription($matricule, $this->requetes->getMainRequest()?->getClientIp(), $resultat, $cause, $this->calendrier->maintenant()));
-        $this->em->flush();
     }
 
     private function etablissement(): Etablissement

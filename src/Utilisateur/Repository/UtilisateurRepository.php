@@ -23,6 +23,11 @@ final class UtilisateurRepository extends ServiceEntityRepository
         return $this->findOneBy(['email' => Utilisateur::normaliserEmail($email)]);
     }
 
+    public function deLEtablissement(int $id): ?Utilisateur
+    {
+        return $this->findOneBy(['etablissementId' => $id]);
+    }
+
     /** Verrouille la ligne jusqu'à la fin de la transaction : deux essais simultanés comptent pour deux. */
     public function parEmailPourMiseAJour(string $email): ?Utilisateur
     {

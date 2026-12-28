@@ -1093,3 +1093,12 @@ section + section {
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+
+/* Champ piège des formulaires publics : seul un robot le voit. */
+.piege {
+  position: absolute;
+  left: -100vw;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

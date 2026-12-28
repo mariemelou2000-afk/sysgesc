@@ -1,0 +1,37 @@
+{
+  "titre": "School account",
+  "lien": "School account",
+  "chargement": "Loading…",
+  "retour": "Back to the record",
+  "aucun": "This school has no account. It creates one itself from the sign-in page.",
+  "ineligible": "The school is not “open and operational”: it can neither create an account nor sign in.",
+  "etat": {
+    "ACTIF": "Active",
+    "EN_ATTENTE": "Awaiting activation",
+    "SUSPENDU": "Suspended"
+  },
+  "motif": "Reason for suspension: {{motif}}",
+  "champ": {
+    "titulaire": "Account holder",
+    "email": "Email address",
+    "telephone": "Telephone",
+    "identite": "Identity checked",
+    "creation": "Created on",
+    "connexion": "Last sign-in"
+  },
+  "email_non_verifie": "Address not verified",
+  "email_verifie": "Address verified",
+  "mode": {
+    "AUTO": "Through online sign-up, on {{date}}",
+    "MANUEL": "By an officer, on {{date}}"
+  },
+  "reinitialiser": {
+    "action": "Reset the account",
+    "aide": "The school will have to sign up again and prove its identity, for example after a change of head. It is signed out at once and receives an invitation at the address in its record."
+  },
+  "fait": {
+    "reinitialise": "The account has been reset.",
+    "suspendu": "The account is suspended.",
+    "leve": "The suspension is lifted."
+  }
+}
