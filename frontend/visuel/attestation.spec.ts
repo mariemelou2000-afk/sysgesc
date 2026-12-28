@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avecAttestation, gabarits, sansAttestation } from '../src/attestation/jeu';
+import { avecAttestation, gabarits, remise, sansAttestation, verification } from '../src/attestation/jeu';
 import { session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
@@ -27,4 +27,32 @@ test("modèles d'attestation", async ({ page }) => {
   await page.goto('/administration/gabarits');
   await expect(page.getByRole('heading', { name: 'Balises' })).toBeVisible();
   await controler(page, 'gabarits');
+});
+
+test("suivi de l'attestation", async ({ page }) => {
+  await servir(page, { '/api/etablissements/7/attestations': { ...avecAttestation, droits: { generer: false }, attestations: [remise] } });
+  await page.goto('/etablissements/7/attestation');
+  const annuler = page.getByRole('button', { name: "Annuler l'attestation" });
+  await annuler.scrollIntoViewIfNeeded();
+  await controler(page, 'attestation-suivi');
+  await annuler.click();
+  await expect(page.getByLabel("Motif de l'annulation")).toBeVisible();
+  await controler(page, 'attestation-annulation');
+});
+
+for (const [nom, annulee] of [['valide', false], ['annulee', true]] as const) {
+  test(`vérification publique, attestation ${nom}`, async ({ page }) => {
+    await servir(page, { '/api/session': { utilisateur: null, jeton_csrf: 'jeton' }, '/api/verifier/abc': { ...verification, annulee } });
+    await page.goto('/verifier/abc');
+    await expect(page.getByText(verification.matricule)).toBeVisible();
+    await controler(page, `verification-${nom}`);
+  });
+}
+
+test('vérification publique, jeton inconnu', async ({ page }) => {
+  await servir(page, { '/api/session': { utilisateur: null, jeton_csrf: 'jeton' } });
+  await page.route('**/api/verifier/abc', (route) => route.fulfill({ status: 404, json: { cle: 'erreur.introuvable', message: 'x' } }));
+  await page.goto('/verifier/abc');
+  await expect(page.getByText('Aucune attestation ne correspond à cette adresse.')).toBeVisible();
+  await controler(page, 'verification-inconnue');
 });

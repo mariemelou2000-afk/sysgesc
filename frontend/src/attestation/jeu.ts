@@ -1,6 +1,6 @@
 import { fiche } from '../etablissements/jeu';
 import type { Fiche } from '../etablissements/api';
-import type { Attestation, Attestations, ListeGabarits } from './api';
+import type { Attestation, Attestations, ListeGabarits, VerificationPublique } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 export const immatriculee = { ...fiche, matricule: '2FA1GSFJP14526126', statut_dossier: 'VALIDE', dossier: null, droits: { ...fiche.droits, attestation: true } } satisfies Fiche;
@@ -21,6 +21,7 @@ export const sansAttestation: Attestations = {
 export const generee: Attestation = {
   id: 9, statut: 'GENEREE', numero: 'N°0123/MINESEC/SG/DESG/SDSGEPESG/SFS', date: '2026-12-28',
   verification: 'http://localhost:5173/verifier/0123456789abcdef0123456789abcdef', matricule_depasse: false,
+  scan: null, remise: null, annulation: null, actions: ['scan', 'remise', 'annulation'],
   versions: [
     { numero: 2, numero_attestation: 'N°0123/MINESEC/SG/DESG/SDSGEPESG/SFS', genere_le: '2026-12-28T10:00:00+00:00', auteur: 'Marthe Test', provisoire: false },
     { numero: 1, numero_attestation: 'N°0122/MINESEC/SG/DESG/SDSGEPESG/SFS', genere_le: '2026-12-27T10:00:00+00:00', auteur: 'Marthe Test', provisoire: true },
@@ -33,6 +34,13 @@ export const avecAttestation: Attestations = {
   proposition: { ...sansAttestation.proposition, numero: generee.numero, date: generee.date },
   rn_modifiable: false,
   attestations: [generee],
+};
+
+export const remise: Attestation = { ...generee, statut: 'REMISE', scan: { nom: 'attestation-signee.pdf', taille: 840_000 }, remise: { date: '2026-12-28', personne: 'Marthe Test' } };
+
+export const verification: VerificationPublique = {
+  annulee: false, nom: 'Collège Bilingue Privé de la Fraternité de Douala', matricule: '2FA1GSFJP14526126', matricule_depasse: false,
+  direction: "Direction de l'enseignement secondaire général", statut_dossier: 'VALIDE', date_rn: '2026-12-28',
 };
 
 const desg = fiche.direction;

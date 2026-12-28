@@ -251,6 +251,7 @@ matricule:
     sequence_incoherente: "Le numéro d'ordre %numero% est déjà utilisé : la séquence nationale est à corriger. Les super-administrateurs sont prévenus."
     trop_long: "Le matricule %matricule% dépasse %maximum% caractères : la configuration des codes est à corriger."
 attestation:
+    deja_annulee: "Cette attestation est annulée : elle ne se modifie plus."
     non_immatricule: "L'attestation demande un dossier validé et un matricule."
     type_et_natures: "%type% %natures%"
     entete:

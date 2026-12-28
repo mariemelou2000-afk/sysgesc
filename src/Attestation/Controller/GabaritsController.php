@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Attestation\Controller;
 
 use App\Attestation\Gabarits;
+use App\Fichier\Reception;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,8 +33,7 @@ final readonly class GabaritsController
     public function deposer(Request $requete, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $direction = $requete->request->getString('direction');
-        $fichier = $requete->files->get('fichier');
-        $this->gabarits->deposer(ctype_digit($direction) ? (int) $direction : null, $requete->request->getString('secteur'), $fichier instanceof UploadedFile ? $fichier : null, $compte);
+        $this->gabarits->deposer(ctype_digit($direction) ? (int) $direction : null, $requete->request->getString('secteur'), Reception::fichier($requete), $compte);
 
         return new JsonResponse($this->gabarits->lister(), 201);
     }

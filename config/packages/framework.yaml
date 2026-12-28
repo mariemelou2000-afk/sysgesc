@@ -38,6 +38,8 @@ framework:
     rate_limiter:
         connexion_ip: { policy: sliding_window, limit: 50, interval: '15 minutes' }
         reinitialisation_ip: { policy: sliding_window, limit: 20, interval: '15 minutes' }
+        # Un bureau entier partage souvent la même adresse IP.
+        verification_ip: { policy: sliding_window, limit: 60, interval: '15 minutes' }
     validation:
         email_validation_mode: html5
 
@@ -60,4 +62,5 @@ when@test:
         translator: { paths: ['%kernel.project_dir%/tests/fixtures/translations'] }
         rate_limiter:
             connexion_ip: { policy: sliding_window, limit: 15, interval: '15 minutes' }
+            verification_ip: { policy: sliding_window, limit: 5, interval: '15 minutes' }
         session: { storage_factory_id: session.storage.factory.mock_file }

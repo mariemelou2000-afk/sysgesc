@@ -37,6 +37,9 @@ final readonly class PiecesJointes
     {
         $controle = $this->controles->ouvrir();
         $typePiece = $controle->choisir(TypePiece::class, $type, 'type_piece', requis: true);
+        if (TypePiece::ATTESTATION_SIGNEE === $typePiece?->getCode()) {
+            $controle->refuser('type_piece', 'referentiel.valeur_inconnue');
+        }
         $controle->terminer($type);
         if (null === $typePiece) {
             throw new \LogicException('Type de pièce absent après contrôle.');
@@ -52,6 +55,9 @@ final readonly class PiecesJointes
 
     public function remplacer(PieceJointe $piece, ?UploadedFile $recu, Utilisateur $auteur): void
     {
+        if (TypePiece::ATTESTATION_SIGNEE === $piece->getTypePiece()->getCode()) {
+            throw new NotFoundHttpException();
+        }
         $this->enregistrer($piece->getEtablissement(), $recu, function (FichierDepose $depose) use ($piece, $auteur): PieceJointe {
             $piece->remplacer($depose, $auteur, $this->calendrier->maintenant());
 

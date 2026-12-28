@@ -13,7 +13,7 @@ use Symfony\Component\Routing\RouterInterface;
 final class CompteEtablissementTest extends ApiTestCase
 {
     /** Ouvertes à tous, connectés ou non (voir config/packages/security.yaml). */
-    private const string PUBLIQUES = '#^/api/((health|session|connexion|deconnexion)$|mot-de-passe/|docs)#';
+    private const string PUBLIQUES = '#^/api/((health|session|connexion|deconnexion)$|mot-de-passe/|verifier/|docs)#';
     /** Recopiées d'AccesApiVoter : l'ouverture d'une adresse se décide à deux endroits. */
     private const array OUVERTES = [
         'api_session_langue',

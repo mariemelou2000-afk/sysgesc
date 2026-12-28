@@ -148,6 +148,10 @@ export const routes: RouteObject[] = [
       { path: '/connexion', element: <Connexion /> },
       { path: '/mot-de-passe/oublie', element: <MotDePasseOublie /> },
       { path: '/mot-de-passe/reinitialiser', element: <ReinitialiserMotDePasse /> },
+      {
+        path: '/verifier/:jeton',
+        lazy: async () => ({ Component: (await import('../attestation/Verification')).Verification }),
+      },
       administration,
       ...etablissements,
       ...comptes,

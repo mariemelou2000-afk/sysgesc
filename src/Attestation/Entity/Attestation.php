@@ -99,6 +99,39 @@ class Attestation
         return $version;
     }
 
+    /** Le scan peut arriver après la remise : l'attestation reste alors remise. */
+    public function signer(PieceJointe $scan): void
+    {
+        $this->pieceSignee = $scan;
+        if (StatutAttestation::Generee === $this->statut) {
+            $this->statut = StatutAttestation::Signee;
+        }
+    }
+
+    /** Possible sans scan, qui est facultatif (RG-81). Rappelée, elle corrige la date ou la personne. */
+    public function remettre(?\DateTimeImmutable $date, ?string $personne): void
+    {
+        $this->statut = StatutAttestation::Remise;
+        $this->remiseLe = $date;
+        $this->remiseA = $personne;
+    }
+
+    public function annuler(string $motif, Utilisateur $auteur, \DateTimeImmutable $maintenant): void
+    {
+        $this->statut = StatutAttestation::Annulee;
+        $this->motifAnnulation = $motif;
+        $this->annuleePar = $auteur;
+        $this->annuleeLe = $maintenant;
+    }
+
+    /** Vrai après une correction exceptionnelle : le document porte l'ancien matricule. */
+    public function matriculeDepasse(): bool
+    {
+        $derniere = $this->versions->last();
+
+        return false !== $derniere && $derniere->getMatricule() !== $this->etablissement->getMatricule();
+    }
+
     public function getId(): ?int
     {
         return $this->id;

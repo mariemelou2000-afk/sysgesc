@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
 import { session } from '../etablissements/jeu';
 import { ouvrir, simulerServeur } from '../tests/serveur';
-import { avecAttestation, gabarits, generee, immatriculee, sansAttestation } from './jeu';
+import { avecAttestation, gabarits, generee, immatriculee, remise, sansAttestation, verification } from './jeu';
 
 const API = '/api/etablissements/7';
 const serveur = (reponses: Parameters<typeof simulerServeur>[0]) =>
@@ -10,6 +10,16 @@ const serveur = (reponses: Parameters<typeof simulerServeur>[0]) =>
 const saisir = (libelle: string, value: string) => fireEvent.change(screen.getByLabelText(libelle), { target: { value } });
 const NUMERO = "Numéro de l'attestation";
 const UNITE = "Service indiqué dans l'en-tête";
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+});
 
 test("première attestation : le numéro suit le service jusqu'à sa saisie, puis le document est proposé", async () => {
   const appels = serveur({ [`GET ${API}`]: [200, immatriculee], [`GET ${API}/attestations`]: [200, sansAttestation], [`POST ${API}/attestations`]: [201, avecAttestation] });
@@ -94,4 +104,61 @@ test("modèles : envoi pour une direction et un secteur, refus d'une balise inco
   fireEvent.change(envoi, { target: { files: [fichier] } });
   expect(await screen.findByRole('link', { name: 'public.docx' })).toBeInTheDocument();
   expect(appels.findLast(({ cle }) => cle.startsWith('POST'))?.donnees).toMatchObject({ direction: String(enPublic?.direction.id), secteur: 'PUBLIC' });
+});
+
+test('suivi : scan, remise corrigée, puis annulation avec motif', async () => {
+  const avec = (attestation: unknown) => ({ ...avecAttestation, attestations: [attestation] });
+  const appels = serveur({
+    [`GET ${API}/attestations`]: [200, avecAttestation],
+    [`POST ${API}/attestations/9/scan`]: [200, avec({ ...generee, statut: 'SIGNEE', scan: remise.scan })],
+    [`POST ${API}/attestations/9/remise`]: [200, avec(remise)],
+    [`POST ${API}/attestations/9/annulation`]: [200, avec({ ...remise, statut: 'ANNULEE', actions: [], annulation: { motif: 'Nom mal écrit', le: '2026-12-28T10:00:00+00:00', auteur: 'Paul Test' } })],
+  });
+  ouvrir('/etablissements/7/attestation');
+  fireEvent.change(await screen.findByLabelText(/^Ajouter le scan signé/), { target: { files: [new File(['x'], 'scan.pdf', { type: 'application/pdf' })] } });
+  expect(await screen.findByRole('link', { name: /attestation-signee\.pdf/ })).toHaveAttribute('href', `${API}/attestations/9/scan`);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Indiquer la remise' }));
+  saisir('Remise à', 'Marthe Test');
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la remise' }));
+  expect(await screen.findByText('28/12/2026, Marthe Test')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.startsWith('POST'))?.donnees).toMatchObject({ personne: 'Marthe Test' });
+  expect(screen.getByRole('button', { name: 'Corriger la remise' })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: "Annuler l'attestation" }));
+  expect(screen.getByLabelText("Motif de l'annulation")).toBeRequired();
+  saisir("Motif de l'annulation", 'Nom mal écrit');
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler définitivement' }));
+  expect(await screen.findByText('Nom mal écrit')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: "Annuler l'attestation" })).not.toBeInTheDocument();
+});
+
+test("suivi : l'annulation n'est proposée qu'à ceux qui en ont le droit", async () => {
+  serveur({ [`GET ${API}/attestations`]: [200, { ...avecAttestation, attestations: [{ ...generee, actions: ['scan', 'remise'] }] }] });
+  ouvrir('/etablissements/7/attestation');
+  expect(await screen.findByRole('button', { name: 'Indiquer la remise' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: "Annuler l'attestation" })).not.toBeInTheDocument();
+});
+
+test('vérification publique : valide, annulée, matricule corrigé, puis jeton inconnu', async () => {
+  const anonyme = { utilisateur: null, jeton_csrf: 'jeton' };
+  const ouvrirAvec = (reponse: [number, unknown]) => {
+    cleanup();
+    serveur({ 'GET /api/session': [200, anonyme], 'GET /api/verifier/abc': reponse });
+    ouvrir('/verifier/abc');
+  };
+  ouvrirAvec([200, verification]);
+  expect(await screen.findByText('Ce document est conforme aux données du répertoire.')).toBeInTheDocument();
+  expect(screen.getByText(verification.matricule)).toBeInTheDocument();
+
+  ouvrirAvec([200, { ...verification, annulee: true }]);
+  expect(await screen.findByRole('heading', { name: 'Attestation annulée' })).toBeInTheDocument();
+  expect(screen.queryByText(/conforme/)).not.toBeInTheDocument();
+
+  ouvrirAvec([200, { ...verification, matricule_depasse: true }]);
+  expect(await screen.findByText(/a été corrigé depuis/)).toBeInTheDocument();
+  expect(screen.queryByText(/conforme/)).not.toBeInTheDocument();
+
+  ouvrirAvec([404, { cle: 'erreur.introuvable', message: 'x' }]);
+  expect(await screen.findByText('Aucune attestation ne correspond à cette adresse.')).toBeInTheDocument();
 });

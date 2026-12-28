@@ -1,14 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type SubmitEvent } from 'react';
+import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { texte } from '../administration/saisie';
 import { ecrire, lire } from '../api/client';
-import { Champ, ChampChoix } from '../composants/Champ';
+import { alleger } from '../api/image';
+import { Champ, ChampChoix, ZoneTexte } from '../composants/Champ';
+import { ChoixFichier } from '../composants/ChoixFichier';
+import { Definitions } from '../composants/Definitions';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
+import { Tiroir } from '../composants/Tiroir';
 import { CLE_ETABLISSEMENTS, RACINE } from '../etablissements/api';
-import { aujourdhui, formaterDate, formaterJour } from '../i18n/formats';
+import { SCANS_ACCEPTES } from '../etablissements/ChampPiece';
+import { aujourdhui, formaterDate, formaterJour, formaterTaille } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import type { Attestation, Attestations } from './api';
 import './textes';
@@ -21,11 +26,12 @@ export function AttestationsFiche() {
   const cle = [...CLE_ETABLISSEMENTS, id, 'attestations'];
   const requetes = useQueryClient();
   const { data, error } = useQuery({ queryKey: cle, queryFn: () => lire<Attestations>(adresse), gcTime: 0 });
+  const recevoir = (recues: Attestations) => {
+    requetes.setQueryData(cle, recues);
+  };
   const generation = useMutation({
     mutationFn: (saisie: unknown) => ecrire<Attestations>('POST', adresse, saisie),
-    onSuccess: (recues) => {
-      requetes.setQueryData(cle, recues);
-    },
+    onSuccess: recevoir,
   });
 
   return (
@@ -44,7 +50,7 @@ export function AttestationsFiche() {
           <h2>{t('liste')}</h2>
           {data.attestations.length === 0 && <p>{t('aucune')}</p>}
           {data.attestations.map((attestation) => (
-            <Fiche key={attestation.id} adresse={adresse} attestation={attestation} telechargeable={data.droits.generer} />
+            <Fiche key={attestation.id} adresse={adresse} attestation={attestation} telechargeable={data.droits.generer} onRecues={recevoir} />
           ))}
         </section>
       )}
@@ -165,24 +171,36 @@ function Generation({ donnees, enCours, erreur, onGenerer }: ProprietesGeneratio
   );
 }
 
-function Fiche({ adresse, attestation, telechargeable }: { adresse: string; attestation: Attestation; telechargeable: boolean }) {
+/** Champs des tiroirs : leurs refus s'affichent sur la fiche, une fois le tiroir refermé. */
+const CHAMPS = ['date', 'personne', 'motif'];
+
+interface ProprietesFiche {
+  adresse: string;
+  attestation: Attestation;
+  telechargeable: boolean;
+  onRecues: (recues: Attestations) => void;
+}
+
+function Fiche({ adresse, attestation, telechargeable, onRecues }: ProprietesFiche) {
   const { t, i18n } = useTranslation('attestation');
   const langue = i18n.language as Langue;
-  const { id, statut, numero, date, verification, versions } = attestation;
+  const { id, statut, numero, date, verification, versions, scan, remise, annulation, actions } = attestation;
+  const racine = `${adresse}/${String(id)}`;
+  const suivi = useMutation({
+    mutationFn: ({ action, saisie }: { action: 'remise' | 'annulation'; saisie: FormData }) => ecrire<Attestations>('POST', `${racine}/${action}`, Object.fromEntries(saisie)),
+    onSuccess: onRecues,
+  });
+  const actionScan = t(scan ? 'action.scan_remplacer' : 'action.scan');
+  const actionRemise = t(remise ? 'action.remise_corriger' : 'action.remise');
 
   return (
     <article className="piece">
       <h3>{numero}</h3>
       <p>
-        <span className="etiquette">{t(`statut.${statut}`)}</span>
+        <span className={statut === 'ANNULEE' ? 'etiquette attention' : 'etiquette'}>{t(`statut.${statut}`)}</span>
       </p>
       <p>{date ? t('du', { date: formaterJour(date, langue) }) : t('sans_date')}</p>
       {attestation.matricule_depasse && <p className="banniere">{t('matricule_depasse')}</p>}
-      <p>
-        <a className="lien" href={verification}>
-          {t('verification')}
-        </a>
-      </p>
       <ul>
         {versions.map((version) => (
           <li key={version.numero}>
@@ -190,13 +208,92 @@ function Fiche({ adresse, attestation, telechargeable }: { adresse: string; atte
             {version.numero_attestation !== numero && <p>{version.numero_attestation}</p>}
             {version.provisoire && <p className="discret">{t('version_provisoire')}</p>}
             {telechargeable && (
-              <a className="lien" href={`/api${adresse}/${String(id)}/versions/${String(version.numero)}/fichier`} download>
+              <a className="lien" href={`/api${racine}/versions/${String(version.numero)}/fichier`} download>
                 {t('telecharger', { numero: version.numero })}
               </a>
             )}
           </li>
         ))}
       </ul>
+      <Definitions
+        lignes={[
+          ...(scan
+            ? [[
+                t('scan'),
+                <a key="scan" className="lien" href={`/api${racine}/scan`} download>
+                  {scan.nom} ({formaterTaille(scan.taille, langue)})
+                </a>,
+              ] as [string, ReactNode]]
+            : []),
+          ...(remise
+            ? [[t('remise'), [remise.date && formaterJour(remise.date, langue), remise.personne].filter(Boolean).join(', ') || t('remise_sans_detail')] as [string, ReactNode]]
+            : []),
+          ...(annulation
+            ? [[
+                t('annulation'),
+                <div key="annulation">
+                  <p>{t('annulation_par', { date: formaterDate(new Date(annulation.le), langue), auteur: annulation.auteur })}</p>
+                  <p className="multiligne">{annulation.motif}</p>
+                </div>,
+              ] as [string, ReactNode]]
+            : []),
+        ]}
+      />
+      <p>
+        <a className="lien" href={verification}>
+          {t('page_verification')}
+        </a>
+      </p>
+      <MessageErreur erreur={suivi.error} />
+      {CHAMPS.map((champ) => {
+        const erreur = erreurDuChamp(suivi.error, champ);
+        return erreur && <p key={champ} className="erreur">{erreur}</p>;
+      })}
+      {actions.includes('scan') && (
+        <ChoixFichier
+          bouton={actionScan}
+          libelle={t('action.scan_pour', { action: actionScan, numero })}
+          accept={SCANS_ACCEPTES}
+          envoyer={async (fichier) => {
+            const donnees = new FormData();
+            donnees.set('fichier', await alleger(fichier));
+            return ecrire<Attestations>('POST', `${racine}/scan`, donnees);
+          }}
+          onRecu={onRecues}
+        />
+      )}
+      {actions.length > 0 && (
+        <div className="barre-outils">
+          {actions.includes('remise') && (
+            <Tiroir
+              titre={actionRemise}
+              bouton={actionRemise}
+              desactive={suivi.isPending}
+              valider={t('action.remise_valider')}
+              onValider={(saisie) => {
+                suivi.mutate({ action: 'remise', saisie });
+              }}
+            >
+              <Champ libelle={t('action.date')} aide={t('action.facultatif')} name="date" type="date" max={aujourdhui()} defaultValue={remise ? (remise.date ?? '') : aujourdhui()} />
+              <Champ libelle={t('action.personne')} aide={t('action.facultatif')} name="personne" maxLength={200} autoComplete="off" defaultValue={remise?.personne ?? ''} />
+            </Tiroir>
+          )}
+          {actions.includes('annulation') && (
+            <Tiroir
+              titre={t('action.annulation')}
+              bouton={t('action.annulation')}
+              desactive={suivi.isPending}
+              valider={t('action.annulation_valider')}
+              onValider={(saisie) => {
+                suivi.mutate({ action: 'annulation', saisie });
+              }}
+            >
+              <p>{t('action.annulation_aide')}</p>
+              <ZoneTexte libelle={t('action.motif')} aide={t('action.annulation_visible')} name="motif" maxLength={1000} required />
+            </Tiroir>
+          )}
+        </div>
+      )}
     </article>
   );
 }

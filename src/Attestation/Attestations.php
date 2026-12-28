@@ -141,7 +141,7 @@ final readonly class Attestations
                 'date_rn' => $e->getDateRn()?->format('Y-m-d'),
             ],
             'rn_modifiable' => [] === $existantes,
-            'attestations' => array_map(fn (Attestation $a): array => $this->decrire($a), $existantes),
+            'attestations' => array_map(fn (Attestation $a): array => $this->decrire($a, $compte), $existantes),
             'droits' => ['generer' => $this->droits->permet($compte, Permission::AttestationGenerer, $e)],
         ];
     }
@@ -163,10 +163,11 @@ final readonly class Attestations
     }
 
     /** @return array<string, mixed> */
-    private function decrire(Attestation $a): array
+    private function decrire(Attestation $a, Utilisateur $compte): array
     {
-        $versions = $a->getVersions();
-        $derniere = [] === $versions ? null : $versions[\count($versions) - 1];
+        $annulee = StatutAttestation::Annulee === $a->getStatut();
+        $scan = $a->getPieceSignee();
+        $auteur = $a->getAnnuleePar();
 
         return [
             'id' => $a->getId(),
@@ -174,15 +175,22 @@ final readonly class Attestations
             'numero' => $a->getNumeroAttestation(),
             'date' => $a->getDateAttestation()?->format('Y-m-d'),
             'verification' => $this->adresseVerification($a),
-            // Vrai après une correction exceptionnelle : le document porte l'ancien matricule.
-            'matricule_depasse' => null !== $derniere && $derniere->getMatricule() !== $a->getEtablissement()->getMatricule(),
+            'matricule_depasse' => $a->matriculeDepasse(),
+            'scan' => null === $scan ? null : ['nom' => $scan->getNomOriginal(), 'taille' => $scan->getTaille()],
+            'remise' => StatutAttestation::Remise === $a->getStatut() || null !== $a->getRemiseLe() || null !== $a->getRemiseA()
+                ? ['date' => $a->getRemiseLe()?->format('Y-m-d'), 'personne' => $a->getRemiseA()] : null,
+            'annulation' => $annulee ? [
+                'motif' => $a->getMotifAnnulation(), 'le' => $a->getAnnuleeLe()?->format(\DATE_ATOM), 'auteur' => trim($auteur?->getPrenom().' '.$auteur?->getNom()),
+            ] : null,
             'versions' => array_reverse(array_map(static fn (AttestationVersion $v): array => [
                 'numero' => $v->getNumero(),
                 'numero_attestation' => $v->getNumeroAttestation(),
                 'genere_le' => $v->getGenereLe()->format(\DATE_ATOM),
                 'auteur' => trim($v->getGenerePar()->getPrenom().' '.$v->getGenerePar()->getNom()),
                 'provisoire' => null === $v->getGabarit(),
-            ], $versions)),
+            ], $a->getVersions())),
+            // Lire les attestations demande déjà le droit de les suivre.
+            'actions' => $annulee ? [] : ['scan', 'remise', ...($this->droits->permet($compte, Permission::AttestationAnnuler, $a->getEtablissement()) ? ['annulation'] : [])],
         ];
     }
 }

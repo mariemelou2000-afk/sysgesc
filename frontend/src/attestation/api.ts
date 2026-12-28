@@ -1,4 +1,5 @@
 import type { Lien } from '../api/types';
+import type { StatutDossier } from '../etablissements/api';
 
 export type StatutAttestation = 'GENEREE' | 'SIGNEE' | 'REMISE' | 'ANNULEE';
 
@@ -11,6 +12,11 @@ export interface Attestation {
   /** Adresse encodée dans le QR code. */
   verification: string;
   matricule_depasse: boolean;
+  scan: { nom: string; taille: number } | null;
+  remise: { date: string | null; personne: string | null } | null;
+  annulation: { motif: string; le: string; auteur: string } | null;
+  /** Ce que l'utilisateur connecté peut encore faire. */
+  actions: ('scan' | 'remise' | 'annulation')[];
   /** De la plus récente à la plus ancienne. */
   versions: { numero: number; numero_attestation: string; genere_le: string; auteur: string; provisoire: boolean }[];
 }
@@ -26,6 +32,17 @@ export interface Attestations {
   /** De la plus récente à la plus ancienne. */
   attestations: Attestation[];
   droits: { generer: boolean };
+}
+
+/** Page publique : aucune donnée personnelle. */
+export interface VerificationPublique {
+  annulee: boolean;
+  nom: string;
+  matricule: string;
+  matricule_depasse: boolean;
+  direction: string;
+  statut_dossier: StatutDossier;
+  date_rn: string | null;
 }
 
 export interface ListeGabarits {

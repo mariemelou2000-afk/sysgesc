@@ -11,6 +11,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'type_piece')]
 class TypePiece extends Referentiel
 {
+    /** Scan de l'attestation : déposé depuis l'attestation seulement, jamais avec les autres pièces. */
+    public const string ATTESTATION_SIGNEE = 'ATTESTATION_SIGNEE';
+
     #[ORM\Column(options: ['default' => false])]
     public bool $obligatoireValidation = false;
 }

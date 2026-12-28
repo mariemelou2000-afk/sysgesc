@@ -66,7 +66,7 @@ trait JeuEtablissements
             new SousSysteme('FRANCOPHONE', 'Francophone', 'French-speaking', 'F'), new SousSysteme('ANGLOPHONE', 'Anglophone', 'English-speaking', 'A'),
             new Cycle('PREMIER_CYCLE', 'Premier cycle', 'First cycle', 'P1'), new ModeFonctionnement('JOUR', 'Cours du jour', 'Day', 'J'),
             new Regime('EXTERNAT', 'Externat', 'Day school'), new Zone('URBAINE', 'Urbaine', 'Urban'),
-            new TypePiece('ARRETE_CREATION', 'Arrêté de création', 'Creation order'), new TypePiece('ARRETE_OUVERTURE', "Arrêté d'ouverture", 'Opening order'),
+            new TypePiece('ARRETE_CREATION', 'Arrêté de création', 'Creation order'), new TypePiece('ARRETE_OUVERTURE', "Arrêté d'ouverture", 'Opening order'), new TypePiece('ATTESTATION_SIGNEE', 'Attestation signée', 'Signed certificate'),
             new TypeActe('CREATION', 'Arrêté de création', 'Creation order'), new TypeActe('OUVERTURE', "Arrêté d'ouverture", 'Opening order'), new TypeActe('EXTENSION', "Arrêté d'extension", 'Extension order'),
             new TypeExtension('NOUVEAU_CYCLE', 'Nouveau cycle', 'New cycle', EffetExtension::Cycles), new TypeExtension('AUTRE', 'Autre extension', 'Other extension', EffetExtension::Aucun),
             new TypeExtension('AJOUT_ENSEIGNEMENT_TECHNIQUE', "Ajout de l'enseignement technique", 'Addition of technical education', EffetExtension::PassagePolyvalent),

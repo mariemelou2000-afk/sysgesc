@@ -55,7 +55,8 @@ final readonly class ControlesDossier
 
         $presentes = $this->typesPresents($e);
         foreach ($this->em->getRepository(TypePiece::class)->findBy(['obligatoireValidation' => true, 'actif' => true], ['rang' => 'ASC', 'id' => 'ASC']) as $piece) {
-            $utile = self::PIECE_EXTENSION !== $piece->getCode() || isset($actes[Acte::EXTENSION]);
+            // Le scan de l'attestation n'existe qu'après la validation : il ne peut pas la conditionner.
+            $utile = TypePiece::ATTESTATION_SIGNEE !== $piece->getCode() && (self::PIECE_EXTENSION !== $piece->getCode() || isset($actes[Acte::EXTENSION]));
             if ($utile && !\in_array($piece->getId(), $presentes, true)) {
                 $manques[] = new Manque('pieces', 'pieces.'.strtolower($piece->getCode()), 'dossier.piece', ['{{ type }}' => $this->libelleur->libelle($piece)]);
             }

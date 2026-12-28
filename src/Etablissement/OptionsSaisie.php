@@ -61,7 +61,7 @@ final readonly class OptionsSaisie
             'types_extension' => array_map($this->liens->lien(...), array_values(array_filter(
                 $this->actifs(TypeExtension::class), static fn (TypeExtension $t): bool => EffetExtension::PassagePolyvalent !== $t->effet,
             ))),
-            'types_piece' => $this->simples(TypePiece::class),
+            'types_piece' => array_values(array_filter($this->simples(TypePiece::class), static fn (array $t): bool => TypePiece::ATTESTATION_SIGNEE !== $t['code'])),
         ];
     }
 

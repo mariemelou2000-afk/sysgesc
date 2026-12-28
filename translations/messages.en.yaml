@@ -251,6 +251,7 @@ matricule:
     sequence_incoherente: "Serial number %numero% is already in use: the national sequence needs correcting. The super administrators have been notified."
     trop_long: "The registration number %matricule% is longer than %maximum% characters: the code settings need correcting."
 attestation:
+    deja_annulee: "This certificate has been cancelled: it can no longer be changed."
     non_immatricule: "The certificate requires an approved application and a registration number."
     type_et_natures: "%type% (%natures%)"
     entete:
