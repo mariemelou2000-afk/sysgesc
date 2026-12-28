@@ -46,7 +46,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 - `code_verification_inscription` : `etablissement_id`, `canal` (`EMAIL`/`SMS`), `destinataire_masque`, `code_hash`, `expire_le`, `essais`, `utilise_le`, `cree_le`.
 - `tentative_inscription` : `matricule_saisi`, `ip`, `resultat` (`OK`/`ECHEC_IDENTIFICATION`/`ECHEC_CODE`/`INELIGIBLE`/`LIMITE`), `cree_le` (la cause exacte n'est jamais montrée à l'utilisateur, seulement journalisée).
 - Paramètres de configuration : `inscription.*` et `compte_etablissement.reactivation_auto` (`14` §9).
-- `journal_audit` : `utilisateur_id`, `action`, `entite`, `entite_id`, `avant` (JSON), `apres` (JSON), `ip`, `cree_le`. Alimenté automatiquement (écouteur Doctrine) ; **non modifiable**.
+- `journal_audit` : `utilisateur_id`, `action`, `entite`, `entite_id`, `avant` (JSON), `apres` (JSON), `ip`, `origine` (`import:<lot>:<ligne>`, vide hors import), `cree_le`. Alimenté automatiquement (écouteur Doctrine) ; **non modifiable**.
 
 ## 4. Établissement
 ### `etablissement`
@@ -73,7 +73,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `annee_ouverture_matricule` | année utilisée pour le bloc « année d'ouverture » |
 | `matricule_instantane` | JSON des composantes (voir `06`) |
 | `codification_version_id` | version utilisée à la génération |
-| `matricule_importe` (bool), `matricule_conforme` (bool) | pour les matricules hérités |
+| `matricule_importe` (bool), `matricule_conforme` (bool) | pour les matricules hérités ; `matricule_conforme` est vide sans matricule |
 | `numero_rn`, `date_rn` | « RN n° … du … » de l'attestation |
 | `statut_dossier`* | **miroir en lecture seule** de `dossier_immatriculation.statut` (copié par le workflow dans la même transaction) : `BROUILLON`, `INCOMPLET`, `A_VALIDER`, `VALIDE`, `REJETE` (`07`). Indexé pour les filtres. Un établissement importé reçoit un dossier `VALIDE` (source `IMPORT`) |
 | `latitude_courante`, `longitude_courante` | copie dénormalisée de la position **validée** courante (DECIMAL(9,6), indexées) ; sert aux requêtes de rayon et à la carte |
@@ -95,7 +95,7 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 `etablissement_id`*, `nom`*, `telephone`, `email`, `date_prise_fonction`*. Le **chef en cours** est celui dont la `date_prise_fonction` est la plus récente (≤ aujourd'hui). Ajouter un nouveau chef ne supprime pas l'ancien.
 
 ### `position_gps` (historisée)
-`etablissement_id`*, `latitude`*, `longitude`*, `source`* (`ETABLISSEMENT`/`AGENT`), `statut`* (`EN_ATTENTE`/`VALIDEE`/`REJETEE`), `propose_par_id`, `valide_par_id`, `valide_le`, `motif_rejet`. Position **courante** = dernière `VALIDEE`. Saisie par coordonnées ou par pointage sur carte. Une position saisie par un agent habilité peut être validée immédiatement.
+`etablissement_id`*, `latitude`*, `longitude`*, `source`* (`ETABLISSEMENT`/`AGENT`/`IMPORT`), `statut`* (`EN_ATTENTE`/`VALIDEE`/`REJETEE`), `propose_par_id`, `valide_par_id`, `valide_le`, `motif_rejet`. Position **courante** = dernière `VALIDEE`. Saisie par coordonnées ou par pointage sur carte. Une position saisie par un agent habilité peut être validée immédiatement.
 
 ### `media`
 `etablissement_id`*, `categorie_media_id`*, `fichier` (chemin hors dossier public), `miniature`, `legende`, `statut`* (`EN_ATTENTE`/`VALIDE`/`REJETE`), `valide_par_id`, `valide_le`, `motif_rejet`, `taille`, `mime`. Seuls les médias `VALIDE` sont diffusables hors du personnel habilité.
@@ -118,7 +118,8 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 - `gabarit_attestation` : `direction_id`*, `secteur`*, `version`*, `actif`, `fichier_docx`*, `nom_original`, `empreinte` (SHA-256), `cree_par_id`, `cree_le`. Unique (`direction_id`, `secteur`, `version`) ; un nouveau dépôt désactive le précédent, qui est conservé.
 - `attestation` : `etablissement_id`*, `statut` (`GENEREE`/`SIGNEE`/`REMISE`/`ANNULEE`), `numero_attestation` (texte libre, **modifiable** avant signature), `date_attestation`, `ville_emission`, `unite_id` (unité de l'en-tête), `piece_signee_id` (scan, dans `piece_jointe`), `remise_le`, `remise_a`, `motif_annulation`, `annulee_par_id`, `annulee_le`, `jeton_verification` (aléatoire, unique, pour le QR).
 - `attestation_version` : un document généré, jamais modifié ; `attestation_id`*, `numero`* (unique dans l'attestation), `fichier_docx`*, `nom`, `empreinte` (SHA-256), `gabarit_id` (vide : gabarit provisoire), `genere_par_id`, `genere_le`, et ce qui a été **imprimé** : `numero_attestation`, `date_attestation`, `matricule`, `donnees` (JSON des données de l'établissement, comparées au répertoire par la page de vérification).
-- `import_lot` (`fichier`, `statut`, `simulation`, `compteurs`, `cree_par_id`) et `import_ligne` (`lot_id`, `numero_ligne`, `donnees` JSON, `resultat`, `erreurs` JSON, `etablissement_id`).
+- `import_lot` (`fichier`, `nom_original`, `empreinte`, `version_modele`, `correspondance` JSON (colonne du fichier → champ), `statut`, `simulation`, `nombre_lignes`, `position` (dernière ligne traitée, pour la reprise), `compteurs` JSON, `cree_par_id`, `cree_le`) et `import_ligne` (`lot_id`, `numero_ligne`, `donnees` JSON, `matricule`, `resultat`, `erreurs` JSON, `avertissements` JSON, `creer_quand_meme`, `etablissement_id`).
+- `alias_import` : `liste`*, `alias_normalise`* (unique dans sa liste), `cible_code`* (code de l'élément désigné), `note`.
 - `notification` : `destinataire_utilisateur_id`* (une ligne par destinataire résolu), `type`* (ex. `RAPPEL_PHOTOS`, `GPS_A_VALIDER`, `DOSSIER_A_VALIDER`, `DOSSIER_RENVOYE`, `MEDIA_VALIDE`), `cle_message`* et `parametres` (JSON ; rendu dans la langue du destinataire), `lien` (écran de l'application), `entite_type`, `entite_id`, `lu_le`, `courriel_envoye_le`, `courriel_tentatives`, `courriel_erreur`, `cree_le`.
 - `preference_notification` : `utilisateur_id`, `type`, `canal` (`APPLICATION`/`COURRIEL`), `actif` (tous actifs par défaut).
 

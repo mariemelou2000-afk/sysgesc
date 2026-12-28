@@ -22,8 +22,8 @@ Un fichier Excel (.xlsx), une ligne par établissement, **toutes les information
 | Statut | `statut`, `date_statut`, `raison_non_fonctionnel` |
 | Fondateur | `fondateur_type` (physique/morale), `fondateur_nom`, `fondateur_telephone`, `fondateur_profession`, `fondateur_email`, `fondateur_sexe` |
 | Chef | `chef_nom`, `chef_telephone`, `chef_email`, `chef_prise_fonction` |
-| Autres | `numero_rn`, `date_rn` |
-`*` = obligatoire. Les données partielles sont tolérées : la fiche est créée et marquée « à compléter ».
+| Autres | `numero_rn`, `date_rn`, `direction_creation` (polyvalents issus d'une autre direction) |
+`*` = attendu. Seuls `matricule`, `nom`, `ordre`, `type_enseignement` et, pour le normal, `branche` sont bloquants s'ils manquent. Les autres données partielles sont tolérées : la fiche est créée et marquée « à compléter ».
 
 ## 3 bis. Modèle Excel fourni par la plateforme
 Le bouton **« Télécharger le modèle »** figure sur l'écran d'import (et dans l'aide). Les utilisateurs n'ont donc jamais à recevoir le fichier par un autre canal. Le modèle est **généré dynamiquement** à chaque téléchargement (PhpSpreadsheet) à partir des référentiels courants :
@@ -37,7 +37,7 @@ Le bouton **« Télécharger le modèle »** figure sur l'écran d'import (et da
 
 Règles :
 - **Adapté au périmètre** : un directeur de la DESG privé télécharge un modèle dont les listes ne proposent que les types et les ordres de son périmètre.
-- **Versionné** : le fichier porte un numéro de version du modèle (feuille masquée). L'import vérifie cette version : une ancienne version est acceptée avec avertissement si les colonnes sont reconnaissables, refusée sinon, avec le message « Téléchargez le nouveau modèle ».
+- **Versionné** : le fichier porte un numéro de version du modèle (feuille masquée). L'import vérifie cette version : une ancienne version est acceptée avec avertissement si les colonnes sont reconnaissables, refusée sinon ou sous la version minimale (`app.import.version_minimale`), avec le message « Téléchargez le nouveau modèle ».
 - **Toujours à jour** : un élément ajouté, renommé ou désactivé dans un référentiel apparaît dans le modèle téléchargé ensuite.
 - **Colonnes optionnelles** : toute colonne peut être laissée vide hors obligatoires ; les colonnes supplémentaires inconnues sont ignorées avec avertissement.
 - Les libellés saisis peuvent être en français **ou** en anglais : le rapprochement accepte les deux langues.
