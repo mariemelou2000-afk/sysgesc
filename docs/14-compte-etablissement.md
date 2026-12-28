@@ -67,7 +67,7 @@ Avec `compte_etablissement.gerer` (périmètre de l'établissement) : consulter 
 - Toutes les tentatives (matricule saisi, IP, résultat interne) sont journalisées.
 
 ## 9. Paramètres de configuration (tous modifiables)
-`inscription.exiger_reference_ouverture` (oui), `inscription.exiger_code_verification` (oui), `inscription.code_validite_minutes` (15), `inscription.code_essais_max` (5), `inscription.echecs_max_par_matricule_heure` (5), `inscription.demande_manuelle_active` (oui), `inscription.lien_activation_heures` (72), `inscription.demande_expiration_jours` (30), `compte_etablissement.reactivation_auto` (oui).
+`inscription.exiger_reference_ouverture` (oui), `inscription.exiger_code_verification` (oui), `inscription.code_validite_minutes` (15), `inscription.code_essais_max` (5), `inscription.echecs_max_par_matricule_heure` (5), `inscription.demande_manuelle_active` (oui), `inscription.lien_activation_heures` (72), `inscription.demande_expiration_jours` (30), `compte_etablissement.reactivation_auto` (oui), `inscription.envois_max_par_heure` (6 : codes et liens d'un même établissement), `inscription.conditions_version`, `inscription.mots_usuels` et `inscription.civilites` (mots ignorés dans les comparaisons). Dans `config/services.yaml`, ils commencent par `app.`.
 
 ## 10. Données
 Tables `demande_compte_etablissement`, `code_verification_inscription`, `tentative_inscription` et champs de `utilisateur` : voir `04` §3.

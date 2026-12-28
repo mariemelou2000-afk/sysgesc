@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Etapes } from './Etapes';
 import { MessageErreur } from './MessageErreur';
 
 export interface Etape {
@@ -55,20 +56,7 @@ export function FormulaireEtapes({ etapes, libelleFin, onTermine }: Proprietes) 
 
   return (
     <>
-      <p className="surtitre">
-        {t('etapes.position', { rang: courante + 1, total: etapes.length })}
-      </p>
-      <ol className="progression">
-        {etapes.map((etape, rang) => (
-          <li
-            key={etape.cle}
-            data-etat={rang === courante ? 'courante' : rang < courante ? 'faite' : 'a_venir'}
-            aria-current={rang === courante ? 'step' : undefined}
-          >
-            <span>{etape.titre}</span>
-          </li>
-        ))}
-      </ol>
+      <Etapes titres={etapes.map((etape) => etape.titre)} courante={courante} />
       <h2 ref={titre} tabIndex={-1}>
         {etapes[courante]?.titre}
       </h2>

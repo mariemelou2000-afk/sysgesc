@@ -1,0 +1,67 @@
+{
+  "titre": "Create my school's account",
+  "chargement": "Loading…",
+  "continuer": "Continue",
+  "deja_un_compte": "Back to sign in",
+  "mot_de_passe_oublie": "Does your school already have an account? Forgotten password",
+  "etape": {
+    "identification": "Your school",
+    "code": "Verification code",
+    "compte": "Your account",
+    "confirmation": "Confirmation"
+  },
+  "identification": {
+    "explication": "This information is used to check that you represent the school. Copy it from your official documents."
+  },
+  "champ": {
+    "matricule": "School registration number",
+    "nom": "Name of the school",
+    "chef": "Name of the current head of school",
+    "reference": "Reference of the opening order",
+    "code": "Code received",
+    "votre_nom": "Your surname",
+    "votre_prenom": "Your first name (optional)",
+    "telephone": "Your phone number",
+    "langue": "Language of emails and screens",
+    "conditions": "I accept the terms of use"
+  },
+  "aide": {
+    "matricule": "It appears on the registration certificate.",
+    "chef": "Principal or headteacher: surname and first names.",
+    "reference": "For example: No. 123/A/MINESEC.",
+    "code": "6 digits. Check your spam folder too.",
+    "email": "You will sign in with it. A link to activate the account will be sent to it."
+  },
+  "code": {
+    "envoye": "A code was sent to {{contact}}, the address on record for your school.",
+    "renvoye": "A new code was sent to {{contact}}. The previous one no longer works.",
+    "renvoyer": "Get a new code"
+  },
+  "compte": {
+    "creer": "Create the account"
+  },
+  "confirmation": {
+    "envoye": "An email has just been sent to {{email}}.",
+    "consigne": "Open it and follow the link to activate the account. If it does not arrive, check your spam folder.",
+    "corriger": "Correct my address or resend the email"
+  },
+  "activation": {
+    "titre": "Activate the account",
+    "explication": "Your address is confirmed when you press this button.",
+    "action": "Activate the account",
+    "faite": "Your school's account is active.",
+    "lien_incomplet": "The link is incomplete. Open it from the email you received.",
+    "recommencer": "Start the registration again"
+  },
+  "conditions": {
+    "titre": "Terms of use",
+    "lire": "Read the terms of use",
+    "provisoire": "Provisional text, awaiting approval by the ministry.",
+    "objet": "The account is used to keep your school's record with the Ministry of Secondary Education up to date.",
+    "titulaire": "You genuinely represent the school. A school has only one account; keep your password to yourself.",
+    "exactitude": "The information you record is accurate and up to date.",
+    "acces": "Access depends on the school's status: it is cut off if the school is no longer open and functional. The relevant directorate may suspend it or ask for a new check.",
+    "donnees": "Your name, email address and phone number are used to manage the account and to contact you. They are not published.",
+    "journal": "Sign-ins and changes are recorded with their date and author."
+  }
+}

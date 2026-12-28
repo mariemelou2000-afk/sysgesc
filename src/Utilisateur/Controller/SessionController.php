@@ -39,6 +39,8 @@ final readonly class SessionController
                 'role' => $utilisateur->getRole()->value,
                 'langue' => $utilisateur->getLangue()->value,
                 'mot_de_passe_a_changer' => $utilisateur->doitChangerMotDePasse(),
+                // Compte établissement : la seule fiche qu'il puisse ouvrir.
+                'etablissement' => $utilisateur->getEtablissementId(),
                 // Pour les menus seulement : chaque adresse vérifie elle-même le droit.
                 'permissions' => array_column(array_filter(Permission::cases(), fn (Permission $p) => $this->droits->possede($utilisateur, $p)), 'value'),
             ],

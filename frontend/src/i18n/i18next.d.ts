@@ -6,6 +6,7 @@ import type demonstration from './fr/demonstration.json';
 import type etablissements from './fr/etablissements.json';
 import type imports from './fr/imports.json';
 import type immatriculation from './fr/immatriculation.json';
+import type inscription from './fr/inscription.json';
 import type notifications from './fr/notifications.json';
 import type utilisateurs from './fr/utilisateurs.json';
 
@@ -21,6 +22,7 @@ declare module 'i18next' {
       etablissements: typeof etablissements;
       imports: typeof imports;
       immatriculation: typeof immatriculation;
+      inscription: typeof inscription;
       notifications: typeof notifications;
       utilisateurs: typeof utilisateurs;
     };

@@ -41,6 +41,27 @@ connexion:
     provisoire_expire: "Ce mot de passe provisoire a expiré. Demandez-en un nouveau à la personne qui vous l'a donné."
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:
+    creer_compte:
+        ignorer: "Si ce message ne vous concerne pas, vous pouvez l'ignorer."
+        bouton: "Créer le compte"
+        explication: "L'établissement « %nom% » a reçu le matricule %matricule%. Vous pouvez maintenant créer son compte pour tenir sa fiche à jour. Préparez le nom du chef d'établissement en poste et la référence de l'arrêté d'ouverture."
+        objet: "Votre établissement est immatriculé"
+    adresse_prise:
+        ignorer: "Si vous n'avez pas fait cette demande, ignorez ce message : rien n'a changé sur votre compte."
+        bouton: "Se connecter"
+        explication: "Vous avez indiqué cette adresse pour créer le compte d'un établissement, mais elle sert déjà à un autre compte. Recommencez avec une autre adresse, ou connectez-vous au compte existant."
+        objet: "Cette adresse a déjà un compte"
+    inscription:
+        ignorer: "Si vous n'avez pas fait cette demande, ignorez ce message : le compte ne sera pas activé."
+        duree: "Ce lien est valable %nombre% heures et ne sert qu'une fois."
+        bouton: "Activer le compte"
+        explication: "Le compte de votre établissement est prêt. Confirmez que cette adresse est bien la vôtre pour l'activer."
+        objet: "Activez le compte de votre établissement"
+    code:
+        ignorer: "Si personne de votre établissement n'a fait cette demande, ne communiquez ce code à personne et prévenez votre direction."
+        duree: "Ce code est valable %nombre% minutes et ne sert qu'une fois."
+        explication: "Quelqu'un crée le compte de votre établissement sur la plateforme du MINESEC. Voici le code à recopier :"
+        objet: "Votre code de vérification"
     adresse_changee:
         explication: "Un administrateur a remplacé l'adresse électronique de votre compte sur la plateforme des établissements d'enseignement secondaire (MINESEC). Cette adresse-ci ne permet plus de se connecter."
         objet: "L'adresse de votre compte a été changée"
@@ -292,3 +313,10 @@ attestation:
         sans_direction: "La direction manque dans l'en-tête."
         sans_service: "Le service ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."
         sans_sous_direction: "La sous-direction ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."
+inscription:
+    sans_contact: "Aucune adresse électronique n'est enregistrée pour votre établissement : le code ne peut pas vous être envoyé. Contactez votre direction."
+    code_refuse: "Ce code n'est pas le bon, ou il n'est plus valable. Vérifiez-le ou demandez un nouveau code."
+    courriel_echoue: "Le courriel n'a pas pu partir. Réessayez dans quelques minutes."
+    trop_d_envois: "Trop de courriels ont été demandés pour cet établissement. Réessayez dans une heure."
+    expiree: "L'inscription a pris trop de temps. Recommencez depuis la première étape."
+    refusee: "Les informations ne correspondent pas à un établissement éligible. Vérifiez-les ou contactez votre direction."

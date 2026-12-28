@@ -88,6 +88,7 @@ final readonly class Dossiers
         $dossier->noterValidation($auteur, $this->calendrier->maintenant());
         $this->passer($e, 'valider', $auteur);
         $this->avis->traite('DOSSIER_VALIDE', $e, $auteur);
+        $this->avis->inviter($e);
     }
 
     /** L'agent corrige puis soumet de nouveau. */

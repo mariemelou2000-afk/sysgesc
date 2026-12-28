@@ -17,6 +17,7 @@ security:
         - { path: ^/api/(health|session|connexion|deconnexion)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/mot-de-passe/, roles: PUBLIC_ACCESS }
         - { path: ^/api/verifier/, roles: PUBLIC_ACCESS }
+        - { path: ^/api/inscription(/|$), roles: PUBLIC_ACCESS } # US-066
         - { path: ^/api/docs, roles: PUBLIC_ACCESS } # absente en production
         - { path: ^/api/admin(/|$), roles: ADMINISTRATION }
         - { path: ^/api(/|$), roles: API }

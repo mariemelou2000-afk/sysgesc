@@ -32,6 +32,8 @@ final readonly class Invitation
         private array $delais,
         #[Autowire(param: 'app.invitation.validite')]
         private int $validite,
+        #[Autowire(param: 'app.inscription.lien_activation_heures')]
+        private int $validiteEtablissement,
     ) {
     }
 
@@ -70,10 +72,14 @@ final readonly class Invitation
     public function transmettre(Utilisateur $compte): void
     {
         $this->annulerLiens($compte);
-        $jeton = $this->liens->generateResetToken($compte, $this->validite)->getToken();
-        $modele = null === $compte->getDerniereConnexionLe() ? 'invitation' : 'reinitialisation_admin';
+        // Durées affichées : en heures pour un établissement, en jours pour les autres comptes.
+        [$modele, $page, $validite, $unite] = match (true) {
+            !$compte->attendActivation() => [null === $compte->getDerniereConnexionLe() ? 'invitation' : 'reinitialisation_admin', '/mot-de-passe/reinitialiser', $this->validite, 86400],
+            default => ['inscription', '/inscription/confirmer', 3600 * $this->validiteEtablissement, 3600],
+        };
+        $jeton = $this->liens->generateResetToken($compte, $validite)->getToken();
         try {
-            $this->courriel->envoyer($compte, $modele, $jeton, intdiv($this->validite, 86400));
+            $this->courriel->envoyer($compte, $modele, $jeton, intdiv($validite, $unite), $page);
         } catch (TransportExceptionInterface $erreur) {
             $this->annulerLiens($compte);
             $this->logger->error("Échec de l'envoi d'une invitation.", ['exception' => $erreur, 'utilisateur' => $compte->getId()]);

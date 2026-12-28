@@ -27,7 +27,7 @@ export function SessionExpiree() {
   );
 
   // Ces écrans servent sans compte ; la déconnexion volontaire mène aussi à /connexion.
-  const sansCompte = pathname === '/connexion' || pathname.startsWith('/mot-de-passe/');
+  const sansCompte = pathname === '/connexion' || /^\/(mot-de-passe|inscription)(\/|$)/.test(pathname);
   const email = session?.utilisateur?.email;
   const attendu = email ?? (sansCompte ? undefined : compte);
   if (session && attendu !== compte) {

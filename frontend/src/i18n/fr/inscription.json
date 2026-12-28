@@ -1,0 +1,67 @@
+{
+  "titre": "Créer le compte de mon établissement",
+  "chargement": "Chargement…",
+  "continuer": "Continuer",
+  "deja_un_compte": "Retour à la connexion",
+  "mot_de_passe_oublie": "Votre établissement a déjà un compte ? Mot de passe oublié",
+  "etape": {
+    "identification": "Votre établissement",
+    "code": "Code de vérification",
+    "compte": "Votre compte",
+    "confirmation": "Confirmation"
+  },
+  "identification": {
+    "explication": "Ces informations servent à vérifier que vous représentez l'établissement. Recopiez-les depuis vos documents officiels."
+  },
+  "champ": {
+    "matricule": "Matricule de l'établissement",
+    "nom": "Nom de l'établissement",
+    "chef": "Nom du chef d'établissement en poste",
+    "reference": "Référence de l'arrêté d'ouverture",
+    "code": "Code reçu",
+    "votre_nom": "Votre nom",
+    "votre_prenom": "Votre prénom (facultatif)",
+    "telephone": "Votre téléphone",
+    "langue": "Langue des courriels et des écrans",
+    "conditions": "J'accepte les conditions d'utilisation"
+  },
+  "aide": {
+    "matricule": "Il figure sur l'attestation d'immatriculation.",
+    "chef": "Principal, proviseur ou directeur : nom et prénoms.",
+    "reference": "Par exemple : N° 123/A/MINESEC.",
+    "code": "6 chiffres. Vérifiez aussi les courriers indésirables.",
+    "email": "Elle servira à vous connecter. Vous y recevrez un lien pour activer le compte."
+  },
+  "code": {
+    "envoye": "Un code a été envoyé à {{contact}}, l'adresse enregistrée au dossier de votre établissement.",
+    "renvoye": "Un nouveau code a été envoyé à {{contact}}. Le précédent ne sert plus.",
+    "renvoyer": "Recevoir un nouveau code"
+  },
+  "compte": {
+    "creer": "Créer le compte"
+  },
+  "confirmation": {
+    "envoye": "Un courriel vient d'être envoyé à {{email}}.",
+    "consigne": "Ouvrez-le et suivez le lien pour activer le compte. S'il n'arrive pas, vérifiez les courriers indésirables.",
+    "corriger": "Corriger mon adresse ou renvoyer le courriel"
+  },
+  "activation": {
+    "titre": "Activer le compte",
+    "explication": "Votre adresse est confirmée quand vous appuyez sur ce bouton.",
+    "action": "Activer le compte",
+    "faite": "Le compte de votre établissement est actif.",
+    "lien_incomplet": "Le lien est incomplet. Ouvrez-le depuis le courriel reçu.",
+    "recommencer": "Recommencer l'inscription"
+  },
+  "conditions": {
+    "titre": "Conditions d'utilisation",
+    "lire": "Lire les conditions d'utilisation",
+    "provisoire": "Texte provisoire, en attente de validation par le ministère.",
+    "objet": "Le compte sert à tenir à jour la fiche de votre établissement auprès du Ministère des Enseignements Secondaires.",
+    "titulaire": "Vous représentez réellement l'établissement. Un établissement n'a qu'un compte ; gardez votre mot de passe pour vous.",
+    "exactitude": "Les informations que vous enregistrez sont exactes et à jour.",
+    "acces": "L'accès dépend du statut de l'établissement : il est coupé si l'établissement n'est plus ouvert et fonctionnel. La direction concernée peut le suspendre ou demander une nouvelle vérification.",
+    "donnees": "Votre nom, votre adresse électronique et votre téléphone servent à gérer le compte et à vous contacter. Ils ne sont pas publiés.",
+    "journal": "Les connexions et les modifications sont enregistrées avec leur date et leur auteur."
+  }
+}

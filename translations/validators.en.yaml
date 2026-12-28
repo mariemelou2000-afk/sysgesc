@@ -122,3 +122,6 @@ gabarit:
     document: "Send a Word document (.docx) without macros, embedded objects or external links."
 attestation:
     rn_definitif: "The RN can no longer be changed: a certificate already exists."
+inscription:
+    conditions_requises: "Accept the terms of use to continue."
+    code_format: "Enter the 6 digits you received."

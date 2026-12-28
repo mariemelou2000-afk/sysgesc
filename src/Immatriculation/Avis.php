@@ -4,16 +4,24 @@ declare(strict_types=1);
 
 namespace App\Immatriculation;
 
+use App\CompteEtablissement\Message\InviterEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Notification\Evenement;
 use App\Notification\Notifier;
 use App\Utilisateur\Entity\Utilisateur;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /** Qui prévenir à chaque transition (US-044) : l'agent qui a soumis et les validateurs du périmètre, jamais l'auteur de l'action. */
 final readonly class Avis
 {
-    public function __construct(private Notifier $notifier)
+    public function __construct(private Notifier $notifier, private MessageBusInterface $bus)
     {
+    }
+
+    /** L'établissement n'a pas encore de compte : il reçoit un courriel, pas une notification. */
+    public function inviter(Etablissement $e): void
+    {
+        $this->bus->dispatch(new InviterEtablissement((int) $e->getId()));
     }
 
     public function soumis(Etablissement $e, Utilisateur $auteur): void

@@ -23,6 +23,11 @@ export function Connexion() {
           {t('connexion.oublie')}
         </Link>
       </p>
+      <p>
+        <Link className="lien" to="/inscription">
+          {t('connexion.inscription')}
+        </Link>
+      </p>
     </Page>
   );
 }

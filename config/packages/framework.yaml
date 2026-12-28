@@ -39,6 +39,7 @@ framework:
         routing:
             App\Notification\Message\EnvoyerCourriel: courriels
             App\Utilisateur\Message\EnvoyerInvitation: courriels
+            App\CompteEtablissement\Message\InviterEtablissement: courriels
             App\Import\Traitement\TraiterImport: imports
     rate_limiter:
         connexion_ip: { policy: sliding_window, limit: 50, interval: '15 minutes' }
@@ -47,6 +48,9 @@ framework:
         verification_ip: { policy: sliding_window, limit: 1000, interval: '15 minutes' }
         # Adresses inconnues seulement : quelqu'un qui essaie des jetons au hasard.
         verification_inconnue_ip: { policy: sliding_window, limit: 60, interval: '15 minutes' }
+        # Large : un opérateur mobile partage ses adresses, et une inscription compte plusieurs appels.
+        inscription_ip: { policy: sliding_window, limit: 200, interval: '15 minutes' }
+        inscription_envoi: { policy: sliding_window, limit: '%app.inscription.envois_max_par_heure%', interval: '1 hour' }
     validation:
         email_validation_mode: html5
 

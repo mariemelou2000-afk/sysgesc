@@ -20,7 +20,7 @@ final readonly class EnvoyerInvitationHandler
     public function __invoke(EnvoyerInvitation $message): void
     {
         $compte = $this->em->find(Utilisateur::class, $message->compte);
-        if (null !== $compte && $compte->peutSeConnecter() && Invitation::empreinte($compte) === $message->empreinte) {
+        if (null !== $compte && ($compte->peutSeConnecter() || $compte->attendActivation()) && Invitation::empreinte($compte) === $message->empreinte) {
             $this->invitation->transmettre($compte);
         }
     }

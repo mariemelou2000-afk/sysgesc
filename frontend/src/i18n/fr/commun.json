@@ -29,7 +29,8 @@
     "oublie": "Mot de passe oublié ?",
     "quitter": "Se déconnecter",
     "retour": "Retour à la connexion",
-    "titre": "Connexion"
+    "titre": "Connexion",
+    "inscription": "Créer le compte de mon établissement"
   },
   "erreur": {
     "reseau": "Le serveur ne répond pas. Vérifiez votre connexion et réessayez."
@@ -75,7 +76,8 @@
     "formulaire": "Formulaire",
     "liste": "Liste",
     "principale": "Navigation principale",
-    "etablissements": "Établissements"
+    "etablissements": "Établissements",
+    "mon_etablissement": "Mon établissement"
   },
   "notifications": {
     "non_lues": "Notifications non lues : {{nombre}}",

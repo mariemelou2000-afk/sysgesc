@@ -167,6 +167,18 @@ export const routes: RouteObject[] = [
         path: '/verifier/:jeton',
         lazy: async () => ({ Component: (await import('../attestation/Verification')).Verification }),
       },
+      {
+        path: '/inscription',
+        lazy: async () => ({ Component: (await import('../inscription/Inscription')).Inscription }),
+      },
+      {
+        path: '/inscription/confirmer',
+        lazy: async () => ({ Component: (await import('../inscription/Confirmer')).Confirmer }),
+      },
+      {
+        path: '/inscription/conditions',
+        lazy: async () => ({ Component: (await import('../inscription/Conditions')).Conditions }),
+      },
       administration,
       ...etablissements,
       ...imports,

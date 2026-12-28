@@ -31,6 +31,8 @@ export interface Session {
     permissions: string[];
     /** Mot de passe provisoire : le serveur refuse tout le reste. */
     mot_de_passe_a_changer?: boolean;
+    /** Compte établissement : identifiant de sa fiche. */
+    etablissement?: number | null;
   } | null;
   jeton_csrf: string;
 }

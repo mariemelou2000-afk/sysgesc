@@ -41,6 +41,27 @@ connexion:
     provisoire_expire: "This temporary password has expired. Ask the person who gave it to you for a new one."
     refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
 courriel:
+    creer_compte:
+        ignorer: "If this message does not concern you, you can ignore it."
+        bouton: "Create the account"
+        explication: "The school “%nom%” has been given registration number %matricule%. You can now create its account to keep its record up to date. Have ready the name of the current head of school and the reference of the opening order."
+        objet: "Your school is registered"
+    adresse_prise:
+        ignorer: "If you did not make this request, ignore this message: nothing has changed on your account."
+        bouton: "Sign in"
+        explication: "You entered this address to create a school account, but another account already uses it. Start again with a different address, or sign in to the existing account."
+        objet: "This address already has an account"
+    inscription:
+        ignorer: "If you did not make this request, ignore this message: the account will not be activated."
+        duree: "This link is valid for %nombre% hours and works only once."
+        bouton: "Activate the account"
+        explication: "Your school's account is ready. Confirm that this address is yours to activate it."
+        objet: "Activate your school's account"
+    code:
+        ignorer: "If no one from your school made this request, do not share this code and tell your directorate."
+        duree: "This code is valid for %nombre% minutes and works only once."
+        explication: "Someone is creating your school's account on the MINESEC platform. Here is the code to enter:"
+        objet: "Your verification code"
     adresse_changee:
         explication: "An administrator has replaced the email address of your account on the secondary schools platform (MINESEC). This address can no longer be used to sign in."
         objet: "The address of your account has been changed"
@@ -292,3 +313,10 @@ attestation:
         sans_direction: "The department is missing from the header."
         sans_service: "The service will not appear in the header. A super administrator can add it to the list of units."
         sans_sous_direction: "The sub-department will not appear in the header. A super administrator can add it to the list of units."
+inscription:
+    sans_contact: "No email address is on record for your school, so the code cannot be sent to you. Contact your directorate."
+    code_refuse: "This code is wrong or no longer valid. Check it or request a new one."
+    courriel_echoue: "The email could not be sent. Try again in a few minutes."
+    trop_d_envois: "Too many emails have been requested for this school. Try again in one hour."
+    expiree: "The registration took too long. Start again from the first step."
+    refusee: "The information does not match an eligible school. Check it or contact your directorate."

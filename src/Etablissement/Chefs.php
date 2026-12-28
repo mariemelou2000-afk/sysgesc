@@ -101,6 +101,12 @@ final readonly class Chefs
         ], $chefs);
     }
 
+    /** Chef en poste aujourd'hui (RG-36). */
+    public function actuel(Etablissement $etablissement): ?ChefEtablissement
+    {
+        return $this->enCours($this->de($etablissement));
+    }
+
     /** @param list<ChefEtablissement> $chefs du plus récent au plus ancien */
     private function enCours(array $chefs): ?ChefEtablissement
     {

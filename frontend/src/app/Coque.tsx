@@ -10,6 +10,8 @@ import { Navigation, type EntreeNavigation } from './Navigation';
 import { useAppareilConnecte, useOuvertHorsLigne } from './reseau';
 import { SessionExpiree } from './SessionExpiree';
 
+const ICONE_ETABLISSEMENT = <path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6" />;
+
 /** Cadre commun à tous les écrans, publics compris : la langue y est toujours modifiable (RG-93). */
 export function Coque() {
   useLangueDuCompte();
@@ -29,7 +31,14 @@ export function Coque() {
     entrees.push({
       adresse: '/etablissements',
       libelle: t('navigation.etablissements'),
-      icone: <path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6" />,
+      icone: ICONE_ETABLISSEMENT,
+    });
+  }
+  if (compte?.etablissement && !aChanger) {
+    entrees.push({
+      adresse: `/etablissements/${String(compte.etablissement)}`,
+      libelle: t('navigation.mon_etablissement'),
+      icone: ICONE_ETABLISSEMENT,
     });
   }
   if (permissions.includes('utilisateur.deleguer')) {

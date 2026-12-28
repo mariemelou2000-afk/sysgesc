@@ -7,6 +7,7 @@ namespace App\Utilisateur\Entity;
 use App\Audit\ActeurAudit;
 use App\Audit\Attribut\DonneeSensible;
 use App\Commun\Langue\Langue;
+use App\CompteEtablissement\ModeVerification;
 use App\Referentiel\Entity\UniteOrganisationnelle;
 use App\Utilisateur\Repository\UtilisateurRepository;
 use App\Utilisateur\Role;
@@ -87,6 +88,20 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     /** Compte ETABLISSEMENT : vide tant que rien ne prouve que l'adresse est la sienne ; aucun lien n'y est alors envoyé (docs/14 §6). */
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $emailVerifieLe = null;
+
+    /** Compte ETABLISSEMENT : vide si l'identité est à vérifier, ou à vérifier de nouveau. */
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?ModeVerification $identiteVerifieeMode = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $identiteVerifieeLe = null;
+
+    /** Conditions d'utilisation acceptées à la création du compte établissement. */
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $conditionsVersion = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $conditionsAccepteesLe = null;
 
     /** Vide : compte créé par la commande console. */
     #[ORM\ManyToOne(targetEntity: self::class)]
@@ -253,6 +268,58 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     public function verifierEmail(\DateTimeImmutable $date): void
     {
         $this->emailVerifieLe ??= $date;
+    }
+
+    /**
+     * Compte établissement qui n'a pas encore servi : l'inscription n'est pas confirmée. Il ne bloque ni l'établissement
+     * ni l'adresse : une nouvelle inscription le reprend.
+     */
+    public function attendActivation(): bool
+    {
+        return Role::Etablissement === $this->role && !$this->actif && !$this->suspenduManuellement && null === $this->emailVerifieLe;
+    }
+
+    public function attendreActivation(ModeVerification $mode, \DateTimeImmutable $date, string $conditionsVersion): void
+    {
+        $this->actif = false;
+        $this->emailVerifieLe = null;
+        $this->identiteVerifieeMode = $mode;
+        $this->identiteVerifieeLe = $date;
+        $this->conditionsVersion = $conditionsVersion;
+        $this->conditionsAccepteesLe = $date;
+    }
+
+    /** Le lien reçu à cette adresse a servi. */
+    public function activer(\DateTimeImmutable $date): void
+    {
+        $this->actif = true;
+        $this->emailVerifieLe = $date;
+    }
+
+    /** L'adresse redevient disponible ; « .invalid » ne peut appartenir à personne. */
+    public function libererAdresse(): void
+    {
+        $this->email = "compte-$this->id@sans-adresse.invalid";
+    }
+
+    public function getIdentiteVerifieeMode(): ?ModeVerification
+    {
+        return $this->identiteVerifieeMode;
+    }
+
+    public function getIdentiteVerifieeLe(): ?\DateTimeImmutable
+    {
+        return $this->identiteVerifieeLe;
+    }
+
+    public function getConditionsVersion(): ?string
+    {
+        return $this->conditionsVersion;
+    }
+
+    public function getConditionsAccepteesLe(): ?\DateTimeImmutable
+    {
+        return $this->conditionsAccepteesLe;
     }
 
     public function getEmailVerifieLe(): ?\DateTimeImmutable

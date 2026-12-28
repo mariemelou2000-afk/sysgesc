@@ -29,7 +29,8 @@
     "oublie": "Forgotten your password?",
     "quitter": "Sign out",
     "retour": "Back to sign in",
-    "titre": "Sign in"
+    "titre": "Sign in",
+    "inscription": "Create my school's account"
   },
   "erreur": {
     "reseau": "The server is not responding. Check your connection and try again."
@@ -75,7 +76,8 @@
     "formulaire": "Form",
     "liste": "List",
     "principale": "Main navigation",
-    "etablissements": "Schools"
+    "etablissements": "Schools",
+    "mon_etablissement": "My school"
   },
   "notifications": {
     "non_lues": "Unread notifications: {{nombre}}",

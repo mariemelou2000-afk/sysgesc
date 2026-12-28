@@ -11,6 +11,20 @@ parameters:
     app.mot_de_passe_provisoire.validite_heures: 72
     # Faux : au retour du statut « ouvert et fonctionnel », un agent doit lever la suspension du compte établissement (RG-126).
     app.compte_etablissement.reactivation_auto: true
+    # Inscription des établissements (docs/14 §9).
+    app.inscription.exiger_reference_ouverture: true
+    app.inscription.exiger_code_verification: true
+    app.inscription.code_validite_minutes: 15
+    app.inscription.code_essais_max: 5
+    # Courriels, codes et liens ensemble, pour un même établissement.
+    app.inscription.envois_max_par_heure: 6
+    app.inscription.lien_activation_heures: 72
+    # À changer avec le texte (frontend/src/i18n/*/inscription.json, « conditions ») [À CONFIRMER].
+    app.inscription.conditions_version: '2026-12-provisoire'
+    # Ignorés quand on compare le nom saisi à celui du dossier ; en majuscules, sans accent.
+    app.inscription.mots_usuels: [LYCEE, COLLEGE, INSTITUT, INSTITUTE, COMPLEXE, SCOLAIRE, ECOLE, SCHOOL, HIGH, SECONDARY, SECONDAIRE, GOVERNMENT, GOVT, COMPREHENSIVE, GRAMMAR, ENSEIGNEMENT, ENSEIGNEMENTS, GENERAL, TECHNIQUE, TECHNICAL, PROFESSIONNEL, POLYVALENT, NORMALE, NORMAL, BILINGUE, BILINGUAL, CLASSIQUE, MODERNE, PRIVE, PRIVATE, PUBLIC, LAIC, LAY, CATHOLIQUE, CATHOLIC, PROTESTANT, ISLAMIQUE, ISLAMIC, L, D, LE, LA, LES, DE, DU, DES, A, AU, AUX, EN, ET, OF, THE, AND, IN, CES, CETIC, CEG, GHS, GBHS, GSS, GTC, GTHS, GBSS, ENIEG, ENIET]
+    # Ignorées quand on compare le nom du chef d'établissement.
+    app.inscription.civilites: [M, MR, MONSIEUR, MME, MADAME, MLLE, MRS, MS, MISS, DR, DOCTEUR, PR, PROF, PROFESSEUR]
     # Permissions « selon configuration » de docs/03 §3.
     app.permissions.consultation_donnees_personnelles: false
     app.permissions.import_delegue: true
