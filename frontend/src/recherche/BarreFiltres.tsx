@@ -5,6 +5,7 @@ import type { Langue } from '../i18n/langue';
 import { useCatalogue } from './api';
 import { EditeurFiltres } from './EditeurFiltres';
 import type { Etat } from './etat';
+import { FiltresEnregistres } from './FiltresEnregistres';
 import { conditions, resumer, reunir, type Noeud } from './filtres';
 import './textes';
 
@@ -48,6 +49,7 @@ export function BarreFiltres({ etat, onChange }: Proprietes) {
             <EditeurFiltres catalogue={catalogue} filtre={etat.filtre} nom="arbre" />
           </TiroirFiltres>
         )}
+        <FiltresEnregistres etat={etat} />
       </div>
       {etat.illisible && <p className="erreur" role="alert">{t('illisible')}</p>}
       {(actives.length > 0 || etat.mots !== '') && (

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { catalogue, colonnes, fiche, liste, session } from '../etablissements/jeu';
+import { avecFiltres, catalogue, colonnes, enregistres, fiche, liste, session } from '../etablissements/jeu';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import { ecrireEtat, lireEtat, type Etat } from './etat';
 import { arbre, saisir, type Noeud } from './filtres';
@@ -173,4 +173,36 @@ test('un lien illisible se dit, un filtre refusé par le serveur aussi', async (
   serveur({ [RECHERCHE]: [422, { cle: 'recherche.filtre_inconnu', message: "Un des filtres n'existe pas." }] });
   ouvrir(adresse({ filtre: prive }));
   expect(await screen.findByText("Un des filtres n'existe pas.")).toBeInTheDocument();
+});
+
+test('filtres enregistrés : ouvrir, enregistrer, supprimer', async () => {
+  const { derniere, appels } = serveur({
+    'GET /api/session': [200, avecFiltres],
+    'GET /api/filtres': [200, enregistres],
+    'POST /api/filtres': [422, { cle: 'erreur.saisie', message: 'Saisie incorrecte.', violations: [{ champ: 'nom', cle: 'x', message: 'Nom déjà pris.' }] }],
+    'DELETE /api/filtres/1': [200, []],
+  });
+  ouvrir('/etablissements');
+  fireEvent.click(await screen.findByRole('button', { name: 'Filtres enregistrés' }));
+  expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled();
+  expect(screen.getByText('Partagé par Awa Bello')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Ancien critère' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Supprimer le filtre : Privés' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: 'Privés' }));
+  await vi.waitFor(() => {
+    expect(derniere()).toMatchObject({ recherche: 'lycée', filtre: prive });
+  });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  cliquer('Filtres enregistrés');
+  fireEvent.change(screen.getByLabelText('Nom du filtre'), { target: { value: 'Les miens' } });
+  fireEvent.change(screen.getByLabelText('Proposé à'), { target: { value: 'DIRECTION' } });
+  cliquer('Enregistrer');
+  expect(await screen.findByText('Saisie incorrecte.')).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle === 'POST /api/filtres')?.donnees).toEqual({ nom: 'Les miens', portee: 'DIRECTION', recherche: 'lycée', filtre: prive });
+  cliquer('Filtres enregistrés');
+  expect(screen.getByLabelText('Nom du filtre')).toHaveValue('Les miens');
+  expect(screen.getByText('Nom déjà pris.')).toBeInTheDocument();
+  cliquer('Supprimer le filtre : Ancien critère');
+  expect(await screen.findByText('Aucun filtre enregistré.')).toBeInTheDocument();
 });

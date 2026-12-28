@@ -388,6 +388,11 @@ recherche:
     trop_profond: "Trop de groupes les uns dans les autres : %maximum% niveaux au plus."
     colonne_inconnue: "Une des colonnes demandées n'existe pas, ou ne vous est pas ouverte."
 
+filtre_enregistre:
+    nom_pris: "Vous avez déjà un filtre de ce nom."
+    vide: "Cette recherche est vide : il n'y a rien à enregistrer."
+    sans_direction: "Votre compte n'est rattaché à aucune direction : choisissez un autre partage."
+
 filtre:
     groupe:
         identite: "Identité"

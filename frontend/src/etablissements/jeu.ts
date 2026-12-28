@@ -317,3 +317,14 @@ export const session = {
   },
   jeton_csrf: 'jeton',
 };
+
+/** Compte qui enregistre et partage des filtres. */
+export const avecFiltres = {
+  ...session,
+  utilisateur: { ...session.utilisateur, permissions: [...session.utilisateur.permissions, 'filtre.enregistrer', 'filtre.partager'] },
+};
+export const enregistres = [
+  { id: 1, nom: 'Ancien critère', recherche: '', filtre: { champ: 'DISPARU', operateur: 'oui' }, portee: 'PRIVE', sien: true, auteur: null, utilisable: false },
+  { id: 2, nom: 'Lycées ouverts récemment', recherche: 'lycée', filtre: null, portee: 'DIRECTION', sien: true, auteur: null, utilisable: true },
+  { id: 3, nom: 'Privés', recherche: 'lycée', filtre: { groupe: 'ET', elements: [{ champ: 'ORDRE', operateur: 'parmi', valeur: ['PRIVE_LAIC'] }] }, portee: 'PERIMETRE', sien: false, auteur: 'Awa Bello', utilisable: true },
+];

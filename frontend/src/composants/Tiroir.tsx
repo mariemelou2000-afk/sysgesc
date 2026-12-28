@@ -9,6 +9,7 @@ interface Proprietes {
   onValider: (saisie: FormData) => void;
   /** Texte du bouton qui valide et ferme. */
   valider: string;
+  validationImpossible?: boolean;
   /** Second bouton, qui agit sans la saisie puis ferme. */
   autre?: { libelle: string; onClick: () => void };
   children: ReactNode;
@@ -21,6 +22,7 @@ export function Tiroir({
   desactive,
   onValider,
   valider,
+  validationImpossible,
   autre,
   children,
 }: Proprietes) {
@@ -91,7 +93,9 @@ export function Tiroir({
                   {autre.libelle}
                 </button>
               )}
-              <button type="submit">{valider}</button>
+              <button type="submit" disabled={validationImpossible}>
+                {valider}
+              </button>
             </div>
           </form>
         )}

@@ -92,5 +92,25 @@
     "rectangle": "dans une zone",
     "vide": "non renseigné",
     "rempli": "renseigné"
+  },
+  "enregistres": {
+    "titre": "Filtres enregistrés",
+    "aucun": "Aucun filtre enregistré.",
+    "nouveau": "Enregistrer la recherche affichée",
+    "rien": "Cherchez ou filtrez d'abord : il n'y a rien à enregistrer.",
+    "nom": "Nom du filtre",
+    "portee": "Proposé à",
+    "portee_aide": "Chacun ne voit que les établissements de son propre périmètre.",
+    "enregistrer": "Enregistrer",
+    "fait": "Filtre enregistré : {{nom}}",
+    "partage_par": "Partagé par {{auteur}}",
+    "inutilisable": "Un critère de ce filtre n'existe plus, ou ne vous est plus ouvert.",
+    "supprimer": "Supprimer",
+    "supprimer_nom": "Supprimer le filtre : {{nom}}"
+  },
+  "portee": {
+    "PRIVE": "Moi seulement",
+    "PERIMETRE": "Comptes de mon périmètre",
+    "DIRECTION": "Toute ma direction"
   }
 }

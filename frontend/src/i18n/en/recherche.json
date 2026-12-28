@@ -92,5 +92,25 @@
     "rectangle": "within an area",
     "vide": "not provided",
     "rempli": "provided"
+  },
+  "enregistres": {
+    "titre": "Saved filters",
+    "aucun": "No saved filter.",
+    "nouveau": "Save the current search",
+    "rien": "Search or filter first: there is nothing to save.",
+    "nom": "Filter name",
+    "portee": "Available to",
+    "portee_aide": "Each person only sees the schools within their own scope.",
+    "enregistrer": "Save",
+    "fait": "Filter saved: {{nom}}",
+    "partage_par": "Shared by {{auteur}}",
+    "inutilisable": "A criterion of this filter no longer exists, or is no longer open to you.",
+    "supprimer": "Delete",
+    "supprimer_nom": "Delete the filter: {{nom}}"
+  },
+  "portee": {
+    "PRIVE": "Only me",
+    "PERIMETRE": "Accounts within my scope",
+    "DIRECTION": "My whole directorate"
   }
 }

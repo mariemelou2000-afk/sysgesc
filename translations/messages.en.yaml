@@ -388,6 +388,11 @@ recherche:
     trop_profond: "Too many nested groups: %maximum% levels at most."
     colonne_inconnue: "One of the requested columns does not exist or is not available to you."
 
+filtre_enregistre:
+    nom_pris: "You already have a filter with this name."
+    vide: "This search is empty: there is nothing to save."
+    sans_direction: "Your account is not attached to any directorate: choose another way to share."
+
 filtre:
     groupe:
         identite: "Identity"

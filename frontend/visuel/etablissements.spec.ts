@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, equipementsProposes, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -195,4 +195,13 @@ test('position à valider', async ({ page }) => {
     element.scrollIntoView();
   });
   await controler(page, 'etablissement-position-a-valider');
+});
+
+test('filtres enregistrés', async ({ page }) => {
+  await page.route('**/api/session', (route) => route.fulfill({ json: avecFiltres }));
+  await page.route('**/api/filtres', (route) => route.fulfill({ json: enregistres }));
+  await page.goto('/etablissements#q=lycée');
+  await page.getByRole('button', { name: 'Filtres enregistrés' }).click();
+  await expect(page.getByLabel('Nom du filtre')).toBeVisible();
+  await controler(page, 'etablissements-filtres-enregistres');
 });

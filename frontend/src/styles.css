@@ -1213,8 +1213,29 @@ section + section {
 }
 
 .recherche > form,
-.recherche > button {
+.recherche > p {
   flex: 1 1 100%;
+  margin: 0;
+}
+
+.recherche > button {
+  flex: 1 1 auto;
+}
+
+.enregistres {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.enregistres li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--couleur-trait);
+  overflow-wrap: anywhere;
+}
+
+.enregistres p {
+  margin: 0.25rem 0;
 }
 
 .recherche > form > .champ {
