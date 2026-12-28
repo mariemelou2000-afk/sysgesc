@@ -89,7 +89,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         </section>
       )}
 
-      <Section fiche={fiche} cle="identite" modifiable={droits.identite}>
+      <Section fiche={fiche} cle="identite" modifiable={droits.immatriculation}>
         <Definitions
           lignes={[
             [t('champ.type_enseignement'), fiche.type_enseignement.libelle],
@@ -125,7 +125,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
-      <Section fiche={fiche} cle="localisation" modifiable={droits.modifier}>
+      <Section fiche={fiche} cle="localisation" modifiable={droits.immatriculation}>
         {homonymes.length > 0 && (
           <div className="banniere">
             <p>{t('localisation.homonymes')}</p>
@@ -170,7 +170,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         )}
       </Section>
 
-      <Section fiche={fiche} cle="profil" modifiable={droits.modifier}>
+      <Section fiche={fiche} cle="profil" modifiable={droits.immatriculation}>
         <Definitions
           lignes={[
             [t('champ.sous_systeme'), profil.sous_systeme?.libelle],
@@ -183,7 +183,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
-      <Section fiche={fiche} cle="fondateur" modifiable={droits.modifier}>
+      <Section fiche={fiche} cle="fondateur" modifiable={droits.immatriculation}>
         {droits.personnelles ? (
           <Definitions
             lignes={

@@ -311,6 +311,29 @@ test('actes : une extension datée d’avant la création est signalée, sans bl
   expect(extension.queryByText(avertissement)).not.toBeInTheDocument();
 });
 
+test('dossier validé : un agent n’ajoute que des extensions et ne touche plus aux deux arrêtés', async () => {
+  const validee = { ...fiche, statut_dossier: 'VALIDE', droits: { ...fiche.droits, immatriculation: false } };
+  const appels = serveur({ [`GET ${API}/7`]: [200, validee], [`PUT ${API}/7/actes`]: [200, validee] });
+  ouvrir('/etablissements/7');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  for (const rubrique of ['Identité', 'Localisation', "Profil d'immatriculation", 'Fondateur']) {
+    expect(screen.queryByRole('link', { name: `Modifier : ${rubrique}` })).not.toBeInTheDocument();
+  }
+  fireEvent.click(screen.getByRole('link', { name: 'Modifier : Actes' }));
+  expect(await screen.findByText(/seul un validateur/)).toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: 'Arrêté de création' })).not.toBeInTheDocument();
+  cliquer('Enregistrer');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  const vide = { reference: null, date: null, objet: null, piece: null };
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toMatchObject({ creation: vide, ouverture: vide, extensions: [{ id: 132 }] });
+
+  cleanup();
+  serveur({ [`GET ${API}/7`]: [200, validee] });
+  ouvrir('/etablissements/7/modifier/pieces');
+  expect(await screen.findByRole('link', { name: /^arrete-creation/ })).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^(Remplacer|Ajouter un fichier).*(création|creation|ouverture)/)).not.toBeInTheDocument();
+});
+
 test('fiche : l’extension mal datée y est signalée aussi', async () => {
   serveur({ [`GET ${API}/7`]: [200, { ...fiche, actes: fiche.actes.map((acte) => (acte.type_extension ? { ...acte, date: '1999-01-10' } : acte)) }] });
   ouvrir('/etablissements/7');

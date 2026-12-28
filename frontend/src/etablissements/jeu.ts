@@ -141,10 +141,10 @@ export const fiche: Fiche = {
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
   empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
-  droits: { modifier: true, identite: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false },
+  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false },
 };
 
-export const aucunDroit = { modifier: false, identite: false, supprimer: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false };
+export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false };
 
 export const carte: ReglagesCarte = {
   tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',

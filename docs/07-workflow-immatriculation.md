@@ -55,7 +55,7 @@ Une barre d'état affiche à tout moment ce qui manque pour soumettre.
 | Pièces jointes | diplôme du fondateur, arrêtés de création, d'ouverture, d'extension |
 
 ## 5. Après la validation
-1. Le matricule et le RN sont figés. L'identité (nom, ordre, type, branche, natures) n'est plus modifiable que par un compte ayant `immatriculation.valider` dans son périmètre. L'établissement apparaît dans le répertoire.
+1. Le matricule et le RN sont figés. L'identité, la localisation, le profil d'immatriculation, le fondateur et les arrêtés de création et d'ouverture (avec leurs pièces) ne sont plus modifiables que par un compte ayant `immatriculation.valider` dans son périmètre. L'établissement apparaît dans le répertoire.
 2. L'établissement **crée lui-même son compte** (`14`, RG-120) tant qu'il est « ouvert et fonctionnel » ; si une adresse figure au dossier, un courriel l'y invite, sinon la direction lui communique l'adresse de la plateforme.
 3. L'agent ou le responsable **génère l'attestation Word** (`09`), ajuste numéro et date, imprime, fait signer.
 4. Le scan signé est téléversé ; statut de l'attestation `SIGNEE`, puis `REMISE`.

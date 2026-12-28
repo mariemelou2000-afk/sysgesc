@@ -16,6 +16,7 @@
     "piece_desactivee": "L'envoi d'un fichier n'est pas proposé ici : ce type de pièce est désactivé. Un super-administrateur peut le réactiver.",
     "piece_seule": "Le fichier est conservé. L'arrêté sera enregistré quand sa référence et sa date seront saisies.",
     "reference_date": "{{reference}}, du {{date}}",
+    "reserves": "Dossier validé : seul un validateur peut modifier les arrêtés de création et d'ouverture.",
     "retirer": "Retirer cette extension"
   },
   "champ": {

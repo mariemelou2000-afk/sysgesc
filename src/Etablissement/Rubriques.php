@@ -26,6 +26,7 @@ final readonly class Rubriques
         private EntityManagerInterface $em,
         private LectureEtablissements $lecture,
         private RequestStack $requetes,
+        private DonneesValidees $donneesValidees,
     ) {
     }
 
@@ -41,6 +42,9 @@ final readonly class Rubriques
             }
             if (self::DOSSIER !== $rubrique) {
                 self::exigerModifiable($etablissement);
+            }
+            if (\in_array($rubrique, DonneesValidees::RUBRIQUES, true)) {
+                $this->donneesValidees->exiger($etablissement, $compte);
             }
             $ecrire();
         });

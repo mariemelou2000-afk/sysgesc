@@ -31,7 +31,7 @@ interface Rubrique {
 
 /** Rubriques communes à la création par étapes et à la modification. */
 export const RUBRIQUES = {
-  identite: { droit: 'identite', saisie: (p) => <SaisieIdentite {...p} />, lire: lireIdentite },
+  identite: { droit: 'immatriculation', saisie: (p) => <SaisieIdentite {...p} />, lire: lireIdentite },
   statut: {
     droit: 'modifier',
     saisie: ({ fiche, options, erreur }) => (
@@ -46,7 +46,7 @@ export const RUBRIQUES = {
     lire: lireActes,
   },
   localisation: {
-    droit: 'modifier',
+    droit: 'immatriculation',
     saisie: (p) => <SaisieLocalisation {...p} />,
     lire: lireLocalisation,
   },
@@ -62,8 +62,8 @@ export const RUBRIQUES = {
     saisie: (p) => <SaisieContacts {...p} />,
     lire: lireContacts,
   },
-  profil: { droit: 'modifier', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
-  fondateur: { droit: 'modifier', saisie: (p) => <SaisieFondateur {...p} />, lire: lireFondateur },
+  profil: { droit: 'immatriculation', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
+  fondateur: { droit: 'immatriculation', saisie: (p) => <SaisieFondateur {...p} />, lire: lireFondateur },
   // Repart de la fiche dès qu'un chef est créé, comme pour les actes.
   chefs: {
     droit: 'chefs',

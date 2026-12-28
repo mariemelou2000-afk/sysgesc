@@ -16,6 +16,7 @@
     "piece_desactivee": "File upload is not available here: this document type is deactivated. A super administrator can reactivate it.",
     "piece_seule": "The file is kept. The order will be recorded once its reference and date are entered.",
     "reference_date": "{{reference}}, dated {{date}}",
+    "reserves": "Application approved: only an approver can change the creation and opening orders.",
     "retirer": "Remove this extension"
   },
   "champ": {

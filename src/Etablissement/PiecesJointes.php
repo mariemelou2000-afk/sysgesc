@@ -30,6 +30,7 @@ final readonly class PiecesJointes
         private Calendrier $calendrier,
         private Journal $journal,
         private Liens $liens,
+        private DonneesValidees $donneesValidees,
     ) {
     }
 
@@ -45,7 +46,7 @@ final readonly class PiecesJointes
             throw new \LogicException('Type de pièce absent après contrôle.');
         }
 
-        return $this->enregistrer($etablissement, $recu, function (FichierDepose $depose) use ($etablissement, $typePiece, $auteur): PieceJointe {
+        return $this->enregistrer($etablissement, $typePiece, $recu, $auteur, function (FichierDepose $depose) use ($etablissement, $typePiece, $auteur): PieceJointe {
             $piece = new PieceJointe($etablissement, $typePiece, $depose, $auteur, $this->calendrier->maintenant());
             $this->em->persist($piece);
 
@@ -58,7 +59,7 @@ final readonly class PiecesJointes
         if (TypePiece::ATTESTATION_SIGNEE === $piece->getTypePiece()->getCode()) {
             throw new NotFoundHttpException();
         }
-        $this->enregistrer($piece->getEtablissement(), $recu, function (FichierDepose $depose) use ($piece, $auteur): PieceJointe {
+        $this->enregistrer($piece->getEtablissement(), $piece->getTypePiece(), $recu, $auteur, function (FichierDepose $depose) use ($piece, $auteur): PieceJointe {
             $piece->remplacer($depose, $auteur, $this->calendrier->maintenant());
 
             return $piece;
@@ -105,13 +106,16 @@ final readonly class PiecesJointes
     }
 
     /** @param \Closure(FichierDepose): PieceJointe $ecrire */
-    private function enregistrer(Etablissement $etablissement, ?UploadedFile $recu, \Closure $ecrire): PieceJointe
+    private function enregistrer(Etablissement $etablissement, TypePiece $type, ?UploadedFile $recu, Utilisateur $auteur, \Closure $ecrire): PieceJointe
     {
         $depose = $this->stockage->deposer($recu, 'pieces/'.$etablissement->getId());
         try {
-            $piece = $this->em->getConnection()->transactional(function () use ($etablissement, $ecrire, $depose): PieceJointe {
+            $piece = $this->em->getConnection()->transactional(function () use ($etablissement, $type, $auteur, $ecrire, $depose): PieceJointe {
                 $this->em->refresh($etablissement, LockMode::PESSIMISTIC_WRITE);
                 Rubriques::exigerModifiable($etablissement);
+                if (\in_array($type->getCode(), TypePiece::ARRETES_VALIDES, true)) {
+                    $this->donneesValidees->exiger($etablissement, $auteur);
+                }
                 $piece = $ecrire($depose);
                 $this->em->flush();
 

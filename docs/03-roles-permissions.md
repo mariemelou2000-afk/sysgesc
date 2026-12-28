@@ -63,6 +63,8 @@ Exemples :
 
 Le **cadre** (AGENT) génère l'attestation et en ajuste le numéro et la date avant signature ; il ne valide pas l'immatriculation.
 
+**Après la validation**, `etablissement.modifier` et `acte.saisir` ne suffisent plus pour changer l'identité, la localisation, le profil d'immatriculation, le fondateur et les arrêtés de création et d'ouverture : il faut aussi `immatriculation.valider` (`07` §5).
+
 Toutes les permissions s'évaluent **dans le périmètre** de l'utilisateur. L'initialisation de la séquence du matricule lors d'un import reste réservée au `SUPER_ADMIN`. La permission d'import des directeurs et responsables est configurable (retirable).
 
 ## 3 bis. Ce que peut modifier le compte établissement
