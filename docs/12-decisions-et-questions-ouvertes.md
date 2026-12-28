@@ -182,6 +182,10 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 28/12/2026 | Table `alias_import` (graphies des listes et de la géographie), gérée par le super-administrateur ; colonne `journal_audit.origine` (lot et ligne d'import). | `08` §4 demande les deux, `04` ne les prévoyait pas | Demandeur |
 | 28/12/2026 | Le fichier et le rapport d'un import ne sont visibles que de leur auteur et du super-administrateur. Durée de conservation à fixer au jalon 9 `[À CONFIRMER]`. | Ils contiennent des données personnelles | Demandeur |
 | 28/12/2026 | Séquence (US-054) : la confirmation est refusée pendant un import. Un import ultérieur qui dépasse la séquence prévient le super-administrateur, qui la relève. | Des numéros encore non importés seraient attribués une seconde fois, ou la génération serait bloquée (E08) | Demandeur |
+| 28/12/2026 | Une exécution d'import exige une **simulation terminée** ; un import exécuté ne se rejoue pas, il faut renvoyer le fichier. Interrompu, il reprend après la dernière ligne écrite. | Un matricule importé est définitif : la relecture doit précéder l'écriture | Agent, à valider |
+| 28/12/2026 | Séquence (US-054), précise la décision ci-dessus : un import **interrompu** est signalé sans bloquer la confirmation ; seul un import en cours la bloque. | Un import dont l'auteur a perdu ses droits ne reprendra jamais et bloquerait la séquence pour toujours | Agent, à valider |
+| 28/12/2026 | Rapprochement des listes : le texte entre parenthèses d'un libellé est reconnu seul (« ENIEG »), et « Douala 3e » vaut « Douala III ». Un élément désactivé n'est pas reconnu. | Graphies courantes, sans créer d'alias pour chacune | Agent, à valider |
+| 28/12/2026 | Les compteurs de fiches sans contact, sans chef et sans arrêté d'ouverture sont affichés après chaque simulation. | Question 22 : charge de la demande manuelle au jalon 6 | Agent, à valider |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.
