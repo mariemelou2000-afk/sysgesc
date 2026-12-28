@@ -183,6 +183,8 @@ export const fiche: Fiche = {
     { famille: general, sous_systeme: francophone, niveau: niveau(212, '4ème'), option: espagnol, specialite: null },
     { famille: technique, sous_systeme: francophone, niveau: niveau(213, '1ère année'), option: null, specialite: { id: 231, code: 'CG', libelle: 'Comptabilité et gestion' } },
   ],
+  // Seulement une fois le matricule attribué : voir « completude ».
+  completude: null,
   medias: [
     { id: 291, categorie: logo, legende: null, statut: 'VALIDE', motif_rejet: null, ajoute_le: '2026-12-20T10:00:00+00:00' },
     { id: 292, categorie: galerie, legende: 'Bibliothèque', statut: 'VALIDE', motif_rejet: null, ajoute_le: '2026-12-21T10:00:00+00:00' },
@@ -217,6 +219,16 @@ export const fiche: Fiche = {
   modifie_le: '2026-12-27T10:00:00+00:00',
   empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
   droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, classes: true, equipements: true, medias: true, medias_valider: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
+};
+
+/** Pour une fiche immatriculée. */
+export const completude: NonNullable<Fiche['completude']> = {
+  pourcentage: 62,
+  elements: [
+    { code: 'LOGO', fait: true }, { code: 'COUVERTURE', fait: false }, { code: 'GALERIE', fait: false }, { code: 'POSITION', fait: true },
+    { code: 'CLASSES', fait: true }, { code: 'COMMODITES', fait: true }, { code: 'CHEF', fait: true }, { code: 'DIPLOME', fait: false },
+  ],
+  galerie_minimum: 10,
 };
 
 export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, classes: false, equipements: false, medias: false, medias_valider: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };

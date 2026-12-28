@@ -13,6 +13,7 @@ import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
 import { CLE_ETABLISSEMENTS, precedeCreation, RACINE, useFiche, type Acte, type Fiche } from './api';
 import { LienPiece } from './ChampPiece';
+import { CompletudeFiche } from './CompletudeFiche';
 import { MediasFiche } from './MediasFiche';
 import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
@@ -98,6 +99,13 @@ function Contenu({ fiche }: { fiche: Fiche }) {
               requetes.setQueryData([...CLE_ETABLISSEMENTS, String(fiche.id)], recue);
             }}
           />
+        </section>
+      )}
+
+      {fiche.completude && (
+        <section>
+          <h2>{t('completude.titre')}</h2>
+          <CompletudeFiche fiche={fiche} completude={fiche.completude} />
         </section>
       )}
 

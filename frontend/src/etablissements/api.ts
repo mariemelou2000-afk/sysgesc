@@ -169,6 +169,8 @@ export interface CategoriesMedias {
   maximum: number;
 }
 
+export type ElementProfil = 'LOGO' | 'COUVERTURE' | 'GALERIE' | 'POSITION' | 'CLASSES' | 'COMMODITES' | 'CHEF' | 'DIPLOME';
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -216,6 +218,8 @@ export interface Fiche {
   classes: Classe[];
   /** Photos validées ; toutes, pour ceux qui les envoient ou les valident. */
   medias: Media[];
+  /** Vide avant le matricule, et sans accès aux données personnelles. */
+  completude: { pourcentage: number; elements: { code: ElementProfil; fait: boolean }[]; galerie_minimum: number } | null;
   /** Seulement ce qui est renseigné. */
   equipements: { commodites: ReponseFiche[]; locaux: LocalFiche[] };
   /** Du plus récent au plus ancien ; `null` : même accès que les contacts. */

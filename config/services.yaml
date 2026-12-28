@@ -59,6 +59,9 @@ parameters:
     # Photos d'un établissement (US-063) : taille de la galerie [À CONFIRMER], et côté le plus long des miniatures, en pixels.
     app.medias.galerie_maximum: 30
     app.medias.miniature_cote: 480
+    # Profil complet (RG-53) : photos attendues dans la galerie, et jours entre deux rappels à l'établissement.
+    app.profil.galerie_minimum: 10
+    app.profil.rappel_jours: 7
     # Vrai : la personne qui a soumis un dossier ne peut pas le valider elle-même (US-043, docs/12 H8).
     app.immatriculation.separation_des_taches: true
     # Attestation (docs/09). Le gabarit provisoire sert tant qu'une direction n'a pas déposé le sien [À CONFIRMER].
@@ -101,6 +104,8 @@ parameters:
         # À la personne qui a envoyé les photos.
         MEDIA_VALIDE: { permission: media.televerser }
         MEDIA_REJETE: { permission: media.televerser }
+        # À l'établissement, tant que son profil est incomplet (US-064).
+        RAPPEL_PHOTOS: { permission: media.televerser }
         DOSSIER_A_VALIDER: { permission: immatriculation.valider }
         # Aux autres validateurs, quand l'un d'eux a traité le dossier.
         DOSSIER_TRAITE: { permission: immatriculation.valider }

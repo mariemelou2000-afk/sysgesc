@@ -13,6 +13,8 @@ class TypePiece extends Referentiel
 {
     /** Scan de l'attestation : déposé depuis l'attestation seulement, jamais avec les autres pièces. */
     public const string ATTESTATION_SIGNEE = 'ATTESTATION_SIGNEE';
+    /** Attendu dans le profil d'un fondateur personne physique (RG-01). */
+    public const string DIPLOME_FONDATEUR = 'DIPLOME_FONDATEUR';
     /** Arrêtés relus avant l'attribution du matricule. */
     public const array ARRETES_VALIDES = ['ARRETE_CREATION', 'ARRETE_OUVERTURE'];
 

@@ -15,6 +15,7 @@ codification:
         proposition_depassee: "La valeur proposée a changé. Rechargez la page et vérifiez-la avant de confirmer."
         non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
+    profils_rappeles: "Rappels envoyés pour un profil incomplet : %nombre%."
     demandes_expirees: "Demandes de compte expirées : %nombre%."
     provisoire:
         donne: "Mot de passe provisoire : %mot%   À changer à la première connexion, avant le %date% (UTC). Il ne sera plus affiché."
@@ -254,6 +255,9 @@ utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
 notification:
+    RAPPEL_PHOTOS:
+        message: "Le profil de l'établissement %nom% est complet à %pourcentage% %. Sa fiche indique ce qui manque : photos, position, classes ou équipements."
+        libelle: "Profil à compléter"
     MEDIA_REJETE:
         message: "Une photo envoyée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."
         libelle: "Photo rejetée"

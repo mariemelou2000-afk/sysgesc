@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { carte, categoriesMedias, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { carte, categoriesMedias, classesProposees, completude, equipementsProposes, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -49,6 +49,17 @@ test('fiche en lecture', async ({ page }) => {
   await controler(page, 'etablissement-fiche');
   await page.getByRole('button', { name: 'Supprimer la fiche' }).click();
   await controler(page, 'etablissement-suppression');
+});
+
+test('complétude du profil', async ({ page }) => {
+  await page.route('**/api/etablissements/7', (route) =>
+    route.fulfill({ json: { ...fiche, matricule: '2FA1GSFJP14526126', statut_dossier: 'VALIDE', completude } }),
+  );
+  await page.goto('/etablissements/7');
+  await page.getByRole('heading', { name: 'Profil', exact: true }).evaluate((element) => {
+    element.scrollIntoView();
+  });
+  await controler(page, 'etablissement-fiche-completude');
 });
 
 test('création, identité', async ({ page }) => {

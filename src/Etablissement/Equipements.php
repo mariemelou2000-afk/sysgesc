@@ -93,6 +93,19 @@ final readonly class Equipements
         ];
     }
 
+    /** Toutes les questions qui se posent ont-elles une réponse ? Les locaux ne comptent pas (RG-53). */
+    public function toutRepondu(Etablissement $etablissement): bool
+    {
+        $reponses = $this->reponses($etablissement);
+        foreach ($this->tous(Commodite::class) as $commodite) {
+            if ($commodite->estActif() && self::posee($commodite, $etablissement, $reponses) && !isset($reponses[(int) $commodite->getId()])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /** À appeler fiche verrouillée. */
     public function enregistrer(Etablissement $etablissement, SaisieEquipements $saisie, Utilisateur $auteur): void
     {

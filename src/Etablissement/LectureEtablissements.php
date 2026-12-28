@@ -38,6 +38,7 @@ final readonly class LectureEtablissements
         private ClassesOuvertes $classes,
         private Equipements $equipements,
         private Medias $medias,
+        private Completude $completude,
     ) {
     }
 
@@ -115,6 +116,9 @@ final readonly class LectureEtablissements
             'equipements' => $this->equipements->lister($e),
             // Photos validées seulement, sauf pour ceux qui les envoient ou les valident (RG-34).
             'medias' => $this->medias->lister($e, $compte),
+            // Avant le matricule, c'est l'avancement du dossier qui compte. Même accès que les contacts :
+            // elle dit s'il y a un chef, et si le fondateur est une personne physique.
+            'completude' => null !== $e->getMatricule() && $this->voitContacts($compte, $e) ? $this->completude->calculer($e) : null,
             // Même accès que les contacts.
             'chefs' => $this->voitContacts($compte, $e) ? $this->chefs->lister($e) : null,
             // Vides aussi quand « droits.personnelles » est faux.

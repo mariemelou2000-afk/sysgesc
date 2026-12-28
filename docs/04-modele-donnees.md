@@ -77,7 +77,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `numero_rn`, `date_rn` | « RN n° … du … » de l'attestation |
 | `statut_dossier`* | **miroir en lecture seule** de `dossier_immatriculation.statut` (copié par le workflow dans la même transaction) : `BROUILLON`, `INCOMPLET`, `A_VALIDER`, `VALIDE`, `REJETE` (`07`). Indexé pour les filtres. Un établissement importé reçoit un dossier `VALIDE` (source `IMPORT`) |
 | `latitude_courante`, `longitude_courante` | copie dénormalisée de la position **validée** courante (DECIMAL(9,6), indexées) ; sert aux requêtes de rayon et à la carte |
-| `completude_profil` (calculé) | pourcentage, pour l'indicateur et les rappels |
+| `completude_profil` (calculé à la lecture, sans colonne) | pourcentage, pour l'indicateur et les rappels |
 | `supprime_le` | suppression logique ; **interdite** si un matricule existe |
 
 Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondissement_id`) en **avertissement** (doublons possibles de noms) ; triggers d'immuabilité (`06`).

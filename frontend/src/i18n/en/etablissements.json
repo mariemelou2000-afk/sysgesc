@@ -256,5 +256,20 @@
       "EN_ATTENTE": "Waiting for approval",
       "REJETE": "Rejected"
     }
+  },
+  "completude": {
+    "titre": "Profile",
+    "pourcentage": "Profile {{pourcentage}}% complete",
+    "manque": "Missing",
+    "element": {
+      "LOGO": "Logo",
+      "COUVERTURE": "Cover photo",
+      "GALERIE": "At least {{minimum}} photos in the gallery",
+      "POSITION": "Approved GPS location",
+      "CLASSES": "Classes offered",
+      "COMMODITES": "Answers about facilities",
+      "CHEF": "Current head of school",
+      "DIPLOME": "Founder's diploma"
+    }
   }
 }

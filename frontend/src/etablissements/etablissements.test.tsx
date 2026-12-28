@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type Carte from './Carte';
-import { aucunDroit, carte, categoriesMedias, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from './jeu';
+import { aucunDroit, carte, categoriesMedias, classesProposees, completude, equipementsProposes, fiche, filtres, geographie, liste, options, session } from './jeu';
 
 // Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
 vi.mock('./Carte', () => ({
@@ -706,4 +706,20 @@ test('photos : le validateur accepte ou rejette avec un motif', async () => {
   await vi.waitFor(() => {
     expect(screen.queryByText('Atelier de couture')).not.toBeInTheDocument();
   });
+});
+
+test('complétude : ce qui manque mène à la rubrique, sauf ce qu’on ne peut pas modifier', async () => {
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, completude, droits: { ...aucunDroit, medias: true } }] });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByRole('progressbar', { name: 'Profil complet à 62 %' })).toHaveAttribute('value', '62');
+  expect(screen.getByRole('link', { name: 'Photo de couverture' })).toHaveAttribute('href', '/etablissements/7/modifier/medias');
+  expect(screen.getByRole('link', { name: 'Au moins 10 photos dans la galerie' })).toBeInTheDocument();
+  expect(screen.getByText('Diplôme du fondateur')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Diplôme du fondateur' })).not.toBeInTheDocument();
+  cleanup();
+
+  serveur();
+  ouvrir('/etablissements/7');
+  await screen.findByText('Position GPS');
+  expect(screen.queryByText(/^Profil complet/)).not.toBeInTheDocument();
 });

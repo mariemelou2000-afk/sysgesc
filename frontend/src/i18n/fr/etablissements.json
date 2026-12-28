@@ -256,5 +256,20 @@
       "EN_ATTENTE": "En attente de validation",
       "REJETE": "Rejetée"
     }
+  },
+  "completude": {
+    "titre": "Profil",
+    "pourcentage": "Profil complet à {{pourcentage}} %",
+    "manque": "Il manque",
+    "element": {
+      "LOGO": "Logo",
+      "COUVERTURE": "Photo de couverture",
+      "GALERIE": "Au moins {{minimum}} photos dans la galerie",
+      "POSITION": "Position GPS validée",
+      "CLASSES": "Classes ouvertes",
+      "COMMODITES": "Réponses sur les équipements",
+      "CHEF": "Chef d'établissement en poste",
+      "DIPLOME": "Diplôme du fondateur"
+    }
   }
 }
