@@ -71,7 +71,7 @@
     "BROUILLON": "Draft",
     "INCOMPLET": "Incomplete",
     "REJETE": "Rejected",
-    "VALIDE": "Validated"
+    "VALIDE": "Approved"
   },
   "export": {
     "csv": "Export as CSV",
