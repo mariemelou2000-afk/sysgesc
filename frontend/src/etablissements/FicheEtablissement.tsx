@@ -57,7 +57,9 @@ function Contenu({ fiche }: { fiche: Fiche }) {
       <p className="etiquettes">
         <span className="etiquette">{t(`dossier.${fiche.statut_dossier}`)}</span>
         <span className="etiquette">{fiche.matricule ?? t('fiche.sans_matricule')}</span>
+        {fiche.matricule_importe && <span className="etiquette">{t('fiche.matricule_importe')}</span>}
       </p>
+      {fiche.matricule_conforme === false && <p className="banniere">{t('fiche.matricule_non_conforme')}</p>}
       {droits.attestation && (
         <p>
           <Link className="lien" to={`/etablissements/${String(fiche.id)}/attestation`}>

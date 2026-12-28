@@ -104,6 +104,9 @@ export interface Fiche {
   id: number;
   nom: string;
   matricule: string | null;
+  matricule_importe: boolean;
+  /** `null` sans matricule ; faux : hérité, avec des parties non reconnues. */
+  matricule_conforme: boolean | null;
   statut_dossier: StatutDossier;
   /** `null` : l'utilisateur ne traite pas les dossiers. */
   dossier: Dossier | null;

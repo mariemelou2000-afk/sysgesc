@@ -83,6 +83,8 @@
   "fiche": {
     "donnees_reservees": "Your account does not have access to this information.",
     "lecture_seule": "You can view this record but not change this section.",
+    "matricule_importe": "Existing number kept",
+    "matricule_non_conforme": "This existing registration number does not follow the current format. It is kept as it is, without a serial number.",
     "modifiee": "Updated on {{date}}",
     "modifier": "Edit",
     "modifier_rubrique": "Edit: {{rubrique}}",

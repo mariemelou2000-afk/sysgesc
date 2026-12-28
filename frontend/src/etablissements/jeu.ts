@@ -64,6 +64,8 @@ export const fiche: Fiche = {
   id: 7,
   nom: 'Lycée de Test',
   matricule: null,
+  matricule_importe: false,
+  matricule_conforme: null,
   statut_dossier: 'BROUILLON',
   dossier: {
     statut: 'BROUILLON', soumis_le: null, soumis_par: null, valide_le: null, valide_par: null, motif_rejet: null, commentaire: null,

@@ -65,6 +65,9 @@ final readonly class LectureEtablissements
             'id' => $e->getId(),
             'nom' => $e->getNom(),
             'matricule' => $e->getMatricule(),
+            'matricule_importe' => $e->estMatriculeImporte(),
+            // Vide sans matricule ; faux : hérité, avec des blocs non reconnus (RG-12).
+            'matricule_conforme' => $e->estMatriculeConforme(),
             'statut_dossier' => $e->getStatutDossier()->value,
             // Vide : le compte ne traite pas les dossiers.
             'dossier' => $this->dossiers->presenter($e, $compte),

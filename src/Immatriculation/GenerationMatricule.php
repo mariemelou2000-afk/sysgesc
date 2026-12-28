@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Immatriculation;
 
 use App\Codification\BlocMatricule;
+use App\Codification\CodesMatricule;
 use App\Codification\ComposantesMatricule;
 use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\SequenceMatricule;
@@ -89,18 +90,18 @@ final readonly class GenerationMatricule
         }
         $regle = $this->regles->trouver($e->getTypeEnseignement(), $e->getNatures());
         $simple = static fn (BlocMatricule $bloc, ?Referentiel $element, ?string $code): array => [
-            'code' => $code, 'elements' => null === $element ? [] : [$bloc->value => self::figer($element, $code)],
+            'code' => $code, 'elements' => null === $element ? [] : [$bloc->value => CodesMatricule::figer($element, $code)],
         ];
 
         return [
             BlocMatricule::Localisation->value => ['code' => $arrondissement?->codeMatricule, 'elements' => null === $arrondissement ? [] : [
-                'region' => self::figer($arrondissement->departement->region, $arrondissement->departement->region->codeMatricule),
-                'departement' => self::figer($arrondissement->departement, $arrondissement->departement->codeMatricule),
-                'arrondissement' => self::figer($arrondissement, $arrondissement->codeMatricule),
+                'region' => CodesMatricule::figer($arrondissement->departement->region, $arrondissement->departement->region->codeMatricule),
+                'departement' => CodesMatricule::figer($arrondissement->departement, $arrondissement->departement->codeMatricule),
+                'arrondissement' => CodesMatricule::figer($arrondissement, $arrondissement->codeMatricule),
             ]],
             BlocMatricule::Ordre->value => $simple(BlocMatricule::Ordre, $e->getOrdre(), $e->getOrdre()->codeMatricule),
             BlocMatricule::Type->value => ['code' => $regle?->codeMatricule, 'elements' => [BlocMatricule::Type->value => [
-                ...self::figer($e->getTypeEnseignement(), $regle?->codeMatricule),
+                ...CodesMatricule::figer($e->getTypeEnseignement(), $regle?->codeMatricule),
                 'regle' => $regle?->getSignatureNatures(),
                 'natures' => array_map(static fn (NatureTechnique $n): string => $n->getCode(), $e->getNatures()),
             ]]],
@@ -176,11 +177,5 @@ final readonly class GenerationMatricule
         $ouverture = $this->em->getRepository(Acte::class)->findOneBy(['etablissement' => $e, 'unicite' => Acte::OUVERTURE]);
 
         return null === $ouverture ? null : (int) $ouverture->getDateActe()->format('Y');
-    }
-
-    /** @return array{code: string, code_matricule: string|null, libelle_fr: string, libelle_en: string|null} */
-    private static function figer(Referentiel $element, ?string $codeMatricule): array
-    {
-        return ['code' => $element->getCode(), 'code_matricule' => $codeMatricule, 'libelle_fr' => $element->getLibelleFr(), 'libelle_en' => $element->getLibelleEn()];
     }
 }

@@ -7,6 +7,7 @@ namespace App\Etablissement\Entity;
 use App\Acces\CibleProtegee;
 use App\Codification\Entity\CodificationVersion;
 use App\Codification\MatriculeCompose;
+use App\Codification\MatriculeDecode;
 use App\Etablissement\StatutDossier;
 use App\Immatriculation\Entity\DossierImmatriculation;
 use App\Referentiel\Entity\Arrondissement;
@@ -159,6 +160,14 @@ class Etablissement implements CibleProtegee
     #[ORM\ManyToOne]
     private ?CodificationVersion $codificationVersion = null;
 
+    /** Matricule hérité, repris tel quel (RG-12). */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $matriculeImporte = false;
+
+    /** Tous ses blocs sont reconnus (docs/06 §6). Vide sans matricule. */
+    #[ORM\Column(nullable: true)]
+    private ?bool $matriculeConforme = null;
+
     /** « RN n° … du … » de l'attestation ; égal au numéro d'ordre (RG-15) [À CONFIRMER]. */
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $numeroRn = null;
@@ -292,7 +301,30 @@ class Etablissement implements CibleProtegee
         $this->numeroOrdre = $compose->numero;
         $this->numeroRn = \sprintf('%04d', $compose->numero);
         $this->dateRn = $date;
+        $this->matriculeConforme = true;
         $this->recopier($compose);
+    }
+
+    /**
+     * Réservé à l'import : matricule existant, conservé tel quel même s'il n'est pas conforme.
+     *
+     * @param array<string, mixed> $instantane
+     * @param int|null             $numero     vide aussi quand un autre établissement a déjà ce numéro (docs/12, 28/12/2026)
+     */
+    public function reprendreMatricule(MatriculeDecode $lu, array $instantane, ?int $numero): void
+    {
+        // Seul un matricule importé non conforme se relit, une fois ses codes corrigés ; la base le vérifie aussi.
+        if (null !== $this->matricule && ($this->matricule !== $lu->matricule || !$this->matriculeImporte || true === $this->matriculeConforme || !$lu->estConforme())) {
+            throw new \LogicException('Le matricule est immuable.');
+        }
+        $this->matricule = $lu->matricule;
+        $this->matriculeImporte = true;
+        $this->matriculeConforme = $lu->estConforme();
+        $this->matriculeInstantane = $instantane;
+        if ($lu->estConforme()) {
+            $this->numeroOrdre = $numero;
+            $this->anneeOuvertureMatricule = $lu->annee;
+        }
     }
 
     /** Avant la première attestation seulement (RG-15). */
@@ -424,6 +456,16 @@ class Etablissement implements CibleProtegee
     public function getCodificationVersion(): ?CodificationVersion
     {
         return $this->codificationVersion;
+    }
+
+    public function estMatriculeImporte(): bool
+    {
+        return $this->matriculeImporte;
+    }
+
+    public function estMatriculeConforme(): ?bool
+    {
+        return $this->matriculeConforme;
     }
 
     public function getNumeroRn(): ?string

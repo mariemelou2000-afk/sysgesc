@@ -83,6 +83,8 @@
   "fiche": {
     "donnees_reservees": "Votre compte n'a pas accès à ces informations.",
     "lecture_seule": "Vous pouvez consulter cette fiche, sans modifier cette rubrique.",
+    "matricule_importe": "Matricule repris",
+    "matricule_non_conforme": "Ce matricule existant ne suit pas le format actuel. Il est conservé tel quel, sans numéro d'ordre.",
     "modifiee": "Modifiée le {{date}}",
     "modifier": "Modifier",
     "modifier_rubrique": "Modifier : {{rubrique}}",
