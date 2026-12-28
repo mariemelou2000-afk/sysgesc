@@ -154,6 +154,26 @@
     "valeur": "Dernier numéro d'ordre déjà attribué",
     "valeur_aide": "Nombre de {{minimum}} à {{maximum}}."
   },
+  "gabarits": {
+    "titre": "Modèles d'attestation",
+    "aide": "Un modèle Word par direction et par secteur. Le nouveau modèle sert dès son envoi ; l'ancien est conservé.",
+    "provisoire": "Modèle provisoire, limité aux textes déjà connus.",
+    "telecharger_provisoire": "Télécharger le modèle provisoire (.docx)",
+    "provisoire_aide": "Partez de ce fichier : il contient déjà les balises. Remplacez ses textes par les textes officiels.",
+    "ajouter": "Envoyer un modèle",
+    "remplacer": "Remplacer",
+    "envoyer_pour": "{{action}} : {{direction}}, {{secteur}}",
+    "version": "Version {{version}}, envoyée le {{date}} par {{auteur}}",
+    "balises": "Balises",
+    "balises_aide": "La plateforme remplace chaque balise par la valeur de la fiche. Une balise absente de cette liste est refusée.",
+    "indispensables": "Obligatoires dans le modèle",
+    "autres": "Facultatives",
+    "format": "Fichier Word .docx, {{maximum}} Mo au plus, sans macro ni objet incorporé.",
+    "secteur": {
+      "PRIVE": "Privé",
+      "PUBLIC": "Public"
+    }
+  },
   "delegations": {
     "titre": "Listes confiées aux directions",
     "aide": "Une direction autorisée gère elle-même les niveaux, les options et, pour l'enseignement technique, les spécialités de sa famille. Elle ne touche ni aux codes du matricule ni aux autres listes.",

@@ -15,6 +15,7 @@ import { CLE_ETABLISSEMENTS, precedeCreation, RACINE, useFiche, type Acte, type 
 import { LienPiece } from './ChampPiece';
 import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
+import '../attestation/textes';
 import './textes';
 
 export function FicheEtablissement() {
@@ -46,7 +47,7 @@ export function FicheEtablissement() {
 }
 
 function Contenu({ fiche }: { fiche: Fiche }) {
-  const { t, i18n } = useTranslation(['etablissements', 'immatriculation']);
+  const { t, i18n } = useTranslation(['etablissements', 'immatriculation', 'attestation']);
   const langue = i18n.language as Langue;
   const requetes = useQueryClient();
   const { statuts, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
@@ -57,6 +58,13 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         <span className="etiquette">{t(`dossier.${fiche.statut_dossier}`)}</span>
         <span className="etiquette">{fiche.matricule ?? t('fiche.sans_matricule')}</span>
       </p>
+      {droits.attestation && (
+        <p>
+          <Link className="lien" to={`/etablissements/${String(fiche.id)}/attestation`}>
+            {t('attestation:lien')}
+          </Link>
+        </p>
+      )}
       {droits.matricule_corriger && (
         <p>
           <Link className="lien" to={`/etablissements/${String(fiche.id)}/matricule`}>

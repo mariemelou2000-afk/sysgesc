@@ -143,9 +143,7 @@
     "ajouter": "Ajouter un fichier : {{type}}",
     "bouton_ajouter": "Ajouter un fichier",
     "bouton_remplacer": "Remplacer",
-    "envoi": "Envoi du fichier…",
     "formats": "Fichiers acceptés : PDF (20 Mo au plus), photo JPEG ou PNG.",
-    "recue": "Fichier enregistré : {{nom}}",
     "remplacer": "Remplacer : {{nom}}"
   },
   "position": {

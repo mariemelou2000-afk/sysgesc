@@ -1,0 +1,43 @@
+{
+  "titre": "Registration certificate",
+  "lien": "Registration certificate",
+  "retour": "Back to the record",
+  "chargement": "Loading…",
+  "impossible": "The certificate can be generated once the application is approved.",
+  "aucune": "No certificate yet.",
+  "gabarit_provisoire": "No official template is stored for this department and sector: the document will be marked “provisional template”.",
+  "generation": {
+    "premiere": "Generate the certificate",
+    "version": "Correct and generate a new version",
+    "nouvelle": "Prepare a new certificate",
+    "version_aide": "The unsigned document is replaced. The QR code stays the same and earlier versions are kept.",
+    "nouvelle_aide": "The latest certificate is already signed, handed over or cancelled: the new one will have its own QR code. The former one remains valid unless it is cancelled.",
+    "faite": "Document ready: download it below."
+  },
+  "champ": {
+    "numero": "Certificate number",
+    "numero_aide": "Complete it here or by hand on the printed document.",
+    "date": "Certificate date",
+    "date_aide": "Optional. If empty, it is left to be completed by hand.",
+    "ville": "Done at",
+    "unite": "Unit shown in the header",
+    "sans_unite": "Department only",
+    "numero_rn": "RN number",
+    "date_rn": "RN date",
+    "rn_aide": "Can be changed before the first certificate only."
+  },
+  "liste": "Certificates",
+  "statut": {
+    "GENEREE": "Generated, awaiting signature",
+    "SIGNEE": "Signed",
+    "REMISE": "Handed over",
+    "ANNULEE": "Cancelled"
+  },
+  "du": "Dated {{date}}",
+  "sans_date": "Undated",
+  "matricule_depasse": "This document shows the former registration number, which has since been corrected.",
+  "version": "Version {{numero}}, generated on {{date}} by {{auteur}}",
+  "version_provisoire": "Provisional template",
+  "telecharger": "Download version {{numero}} (.docx)",
+  "verification": "Verification page"
+}

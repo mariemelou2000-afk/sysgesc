@@ -8,6 +8,7 @@ use App\Acces\ChampsEtablissement;
 use App\Acces\Droits;
 use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
+use App\Attestation\Attestations;
 use App\Etablissement\Entity\Etablissement;
 use App\Immatriculation\Dossiers;
 use App\Referentiel\Entity\NatureTechnique;
@@ -118,6 +119,7 @@ final readonly class LectureEtablissements
                 'position' => $libre && $proposeur,
                 'position_valider' => $this->droits->permet($compte, Permission::GpsValider, $e),
                 'matricule_corriger' => null !== $e->getMatricule() && $this->droits->permet($compte, Permission::MatriculeCorrectionExceptionnelle, $e),
+                'attestation' => Attestations::estImmatricule($e) && $this->droits->permet($compte, Permission::AttestationSuivre, $e),
                 'personnelles' => $personnelles,
                 // Les actes et leurs pièces ont le même droit (docs/03 §3).
                 'actes' => $libre && $this->droits->permet($compte, Permission::ActeSaisir, $e),

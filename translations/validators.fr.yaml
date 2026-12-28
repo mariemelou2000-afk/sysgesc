@@ -103,3 +103,7 @@ dossier:
     position: "La position GPS n'est pas encore validée."
     regime: "Choisissez le régime."
     sous_systeme: "Choisissez le sous-système."
+gabarit:
+    balises_absentes: "Balises indispensables absentes : {{ balises }}."
+    balises_inconnues: "Balises inconnues : {{ balises }}. Corrigez-les dans Word."
+    document: "Envoyez un document Word (.docx) sans macro, sans objet incorporé et sans lien vers l'extérieur."

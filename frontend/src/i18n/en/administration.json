@@ -154,6 +154,26 @@
     "valeur": "Last order number already assigned",
     "valeur_aide": "A number from {{minimum}} to {{maximum}}."
   },
+  "gabarits": {
+    "titre": "Certificate templates",
+    "aide": "One Word template per department and sector. A new template is used as soon as it is sent; the former one is kept.",
+    "provisoire": "Provisional template, limited to the wording already known.",
+    "telecharger_provisoire": "Download the provisional template (.docx)",
+    "provisoire_aide": "Start from this file: it already contains the placeholders. Replace its wording with the official text.",
+    "ajouter": "Send a template",
+    "remplacer": "Replace",
+    "envoyer_pour": "{{action}}: {{direction}}, {{secteur}}",
+    "version": "Version {{version}}, sent on {{date}} by {{auteur}}",
+    "balises": "Placeholders",
+    "balises_aide": "The platform replaces each placeholder with the value from the record. A placeholder missing from this list is refused.",
+    "indispensables": "Required in the template",
+    "autres": "Optional",
+    "format": "Word .docx file, {{maximum}} MB at most, without macros or embedded objects.",
+    "secteur": {
+      "PRIVE": "Private",
+      "PUBLIC": "Public"
+    }
+  },
   "delegations": {
     "titre": "Lists entrusted to departments",
     "aide": "An authorised department manages the levels, the options and, for technical education, the specialities of its own family. It cannot change registration number codes or other lists.",

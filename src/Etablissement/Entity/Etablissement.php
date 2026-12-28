@@ -295,6 +295,13 @@ class Etablissement implements CibleProtegee
         $this->recopier($compose);
     }
 
+    /** Avant la première attestation seulement (RG-15). */
+    public function corrigerRn(?string $numero, ?\DateTimeImmutable $date): void
+    {
+        $this->numeroRn = $numero;
+        $this->dateRn = $date;
+    }
+
     /** Réservé à Corrections, après la ligne d'historique : sans elle, la base refuse (US-042). */
     public function corrigerMatricule(MatriculeCompose $compose): void
     {

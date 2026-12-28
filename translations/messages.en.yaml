@@ -250,3 +250,11 @@ matricule:
     sequence_epuisee: "The national sequence is exhausted: all %maximum% numbers are assigned. The super administrators have been notified."
     sequence_incoherente: "Serial number %numero% is already in use: the national sequence needs correcting. The super administrators have been notified."
     trop_long: "The registration number %matricule% is longer than %maximum% characters: the code settings need correcting."
+attestation:
+    non_immatricule: "The certificate requires an approved application and a registration number."
+    type_et_natures: "%type% (%natures%)"
+    entete:
+        sans_anglais: "\"%unite%\" has no English label: the header will use the French one."
+        sans_direction: "The department is missing from the header."
+        sans_service: "The service will not appear in the header. A super administrator can add it to the list of units."
+        sans_sous_direction: "The sub-department will not appear in the header. A super administrator can add it to the list of units."

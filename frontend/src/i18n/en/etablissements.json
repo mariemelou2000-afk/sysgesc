@@ -143,9 +143,7 @@
     "ajouter": "Add a file: {{type}}",
     "bouton_ajouter": "Add a file",
     "bouton_remplacer": "Replace",
-    "envoi": "Sending the file…",
     "formats": "Accepted files: PDF (20 MB at most), JPEG or PNG photo.",
-    "recue": "File saved: {{nom}}",
     "remplacer": "Replace: {{nom}}"
   },
   "position": {

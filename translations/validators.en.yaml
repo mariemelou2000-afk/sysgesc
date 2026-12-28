@@ -103,3 +103,7 @@ dossier:
     position: "The GPS position is not validated yet."
     regime: "Choose the boarding arrangement."
     sous_systeme: "Choose the subsystem."
+gabarit:
+    balises_absentes: "Required tags missing: {{ balises }}."
+    balises_inconnues: "Unknown tags: {{ balises }}. Correct them in Word."
+    document: "Send a Word document (.docx) without macros, embedded objects or external links."

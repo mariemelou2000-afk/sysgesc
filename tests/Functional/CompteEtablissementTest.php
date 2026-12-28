@@ -67,7 +67,7 @@ final class CompteEtablissementTest extends ApiTestCase
         foreach (self::getContainer()->get(RouterInterface::class)->getRouteCollection() as $nom => $route) {
             /** @var Route $route */
             $adresse = (string) preg_replace('/\.?\{_format\}/', '', $route->getPath());
-            $adresse = (string) preg_replace(['/\{id\}/', '/\{status\}/', '/\{liste\}/', '/\{index\}/', '/\{type\}/', '/\{canal\}/', '/\{format\}/', '/\{piece\}/', '/\{position\}/'], ['1', '404', 'ordre', 'index', 'INCONNU', 'COURRIEL', 'csv', '1', '1'], $adresse);
+            $adresse = (string) preg_replace(['/\{id\}/', '/\{status\}/', '/\{liste\}/', '/\{index\}/', '/\{type\}/', '/\{canal\}/', '/\{format\}/', '/\{piece\}/', '/\{position\}/', '/\{attestation\}/', '/\{version\}/'], ['1', '404', 'ordre', 'index', 'INCONNU', 'COURRIEL', 'csv', '1', '1', '1', '1'], $adresse);
             if (str_starts_with($adresse, '/api') && 1 !== preg_match(self::PUBLIQUES, $adresse)) {
                 yield $nom => [$route->getMethods()[0] ?? 'GET', $adresse];
             }

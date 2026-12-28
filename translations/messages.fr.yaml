@@ -250,3 +250,11 @@ matricule:
     sequence_epuisee: "La séquence nationale est épuisée : les %maximum% numéros sont attribués. Les super-administrateurs sont prévenus."
     sequence_incoherente: "Le numéro d'ordre %numero% est déjà utilisé : la séquence nationale est à corriger. Les super-administrateurs sont prévenus."
     trop_long: "Le matricule %matricule% dépasse %maximum% caractères : la configuration des codes est à corriger."
+attestation:
+    non_immatricule: "L'attestation demande un dossier validé et un matricule."
+    type_et_natures: "%type% %natures%"
+    entete:
+        sans_anglais: "« %unite% » n'a pas de libellé anglais : l'en-tête reprendra le français."
+        sans_direction: "La direction manque dans l'en-tête."
+        sans_service: "Le service ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."
+        sans_sous_direction: "La sous-direction ne figurera pas dans l'en-tête. Un super-administrateur peut l'ajouter dans la liste des unités."

@@ -75,11 +75,22 @@ final readonly class Stockage
             throw new \LogicException('Fichier accepté sans contenu.');
         }
 
-        $extension = self::TYPES[$mime];
+        return $this->ranger($octets, $sousDossier, $recu->getClientOriginalName(), self::TYPES[$mime], $mime);
+    }
+
+    /** Contenu déjà contrôlé, ou produit par l'application. */
+    public function ranger(string $octets, string $sousDossier, string $nom, string $extension, string $mime): FichierDepose
+    {
         $chemin = $sousDossier.'/'.bin2hex(random_bytes(16)).'.'.$extension;
         $this->systeme->dumpFile("$this->dossier/$chemin", $octets);
 
-        return new FichierDepose($chemin, self::nom($recu->getClientOriginalName(), $extension), \strlen($octets), $mime, hash('sha256', $octets));
+        return new FichierDepose($chemin, self::nom($nom, $extension), \strlen($octets), $mime, hash('sha256', $octets));
+    }
+
+    /** Emplacement réel, pour une bibliothèque qui lit elle-même le fichier. */
+    public function chemin(string $fichier): string
+    {
+        return "$this->dossier/$fichier";
     }
 
     /** Seulement quand l'enregistrement qui devait le citer a échoué. */

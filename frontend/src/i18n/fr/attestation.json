@@ -1,0 +1,43 @@
+{
+  "titre": "Attestation d'immatriculation",
+  "lien": "Attestation d'immatriculation",
+  "retour": "Revenir à la fiche",
+  "chargement": "Chargement…",
+  "impossible": "L'attestation se génère après la validation du dossier.",
+  "aucune": "Aucune attestation pour le moment.",
+  "gabarit_provisoire": "Aucun modèle officiel n'est enregistré pour cette direction et ce secteur : le document portera la mention « gabarit provisoire ».",
+  "generation": {
+    "premiere": "Générer l'attestation",
+    "version": "Corriger et générer une nouvelle version",
+    "nouvelle": "Préparer une nouvelle attestation",
+    "version_aide": "Le document non signé est remplacé. Le QR code reste le même et les versions précédentes sont conservées.",
+    "nouvelle_aide": "La dernière attestation est déjà signée, remise ou annulée : la nouvelle aura son propre QR code. L'ancienne reste valable tant qu'elle n'est pas annulée.",
+    "faite": "Document prêt : téléchargez-le ci-dessous."
+  },
+  "champ": {
+    "numero": "Numéro de l'attestation",
+    "numero_aide": "Complétez-le ici ou à la main sur le document imprimé.",
+    "date": "Date de l'attestation",
+    "date_aide": "Facultative. Vide, elle reste à compléter à la main.",
+    "ville": "Fait à",
+    "unite": "Service indiqué dans l'en-tête",
+    "sans_unite": "Direction seulement",
+    "numero_rn": "Numéro du RN",
+    "date_rn": "Date du RN",
+    "rn_aide": "Modifiable avant la première attestation seulement."
+  },
+  "liste": "Attestations",
+  "statut": {
+    "GENEREE": "Générée, à signer",
+    "SIGNEE": "Signée",
+    "REMISE": "Remise",
+    "ANNULEE": "Annulée"
+  },
+  "du": "Datée du {{date}}",
+  "sans_date": "Sans date",
+  "matricule_depasse": "Ce document porte l'ancien matricule : il a été corrigé depuis.",
+  "version": "Version {{numero}}, générée le {{date}} par {{auteur}}",
+  "version_provisoire": "Gabarit provisoire",
+  "telecharger": "Télécharger la version {{numero}} (.docx)",
+  "verification": "Page de vérification"
+}

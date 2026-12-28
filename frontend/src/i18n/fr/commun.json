@@ -87,6 +87,10 @@
     "reessayer": "Réessayer",
     "titre": "Vous êtes hors connexion"
   },
+  "fichier": {
+    "envoi": "Envoi du fichier…",
+    "recu": "Fichier enregistré : {{nom}}"
+  },
   "champ_invalide": {
     "email": "Indiquez une adresse électronique complète, par exemple nom@domaine.cm.",
     "format": "Cette valeur n'a pas le format attendu.",
