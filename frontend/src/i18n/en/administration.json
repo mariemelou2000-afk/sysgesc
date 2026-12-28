@@ -180,5 +180,24 @@
     "legende": "Authorised departments",
     "ligne": "{{direction}}: {{famille}}",
     "enregistre": "Change saved."
+  },
+  "alias": {
+    "ajoute": "Spelling added.",
+    "ajouter": "Add",
+    "aide": "An import file sometimes spells a name differently from the platform. Link that spelling to the right item here: later imports will recognise it.",
+    "aucun": "No spelling recorded.",
+    "cible": "Item it refers to",
+    "choisir": "Choose…",
+    "colonne_alias": "Spelling",
+    "colonne_liste": "List",
+    "connues": "Recorded spellings",
+    "graphie": "Spelling in the file",
+    "graphie_aide": "Capital letters, accents and hyphens do not matter.",
+    "liste": "List",
+    "nouvelle": "New spelling",
+    "retirer": "Remove",
+    "retirer_nom": "Remove: {{nom}}",
+    "retiree": "Spelling removed.",
+    "titre": "Spellings recognised on import"
   }
 }

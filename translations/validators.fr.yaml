@@ -1,3 +1,6 @@
+alias:
+    deja_reconnu: "Cette graphie est déjà reconnue dans cette liste."
+    illisible: "Indiquez une graphie avec des lettres ou des chiffres lisibles."
 email:
     invalide: "Cette adresse électronique n'est pas valide."
     requis: 'Indiquez votre adresse électronique.'

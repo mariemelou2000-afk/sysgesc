@@ -9,6 +9,7 @@ use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\RegleCodeType;
 use App\Codification\Versions;
 use App\Commun\Erreur\ErreurMetier;
+use App\Import\Entity\AliasImport;
 use App\Referentiel\Chargement\ChargeurReferentiels;
 use App\Referentiel\Chargement\LecteurCsv;
 use App\Referentiel\EffetExtension;
@@ -101,6 +102,9 @@ final class ChargerReferentielsTest extends KernelTestCase
         self::assertCount(1, $actives);
         self::assertSame('DEN', $actives[0]->direction->getCode());
 
+        $alias = $this->em->getRepository(AliasImport::class)->findOneBy(['aliasNormalise' => 'KOUPE ET MANENGOUBA']);
+        self::assertSame([9, 'departement', '6E'], [$this->em->getRepository(AliasImport::class)->count(), $alias?->getListe(), $alias?->getCibleCode()]);
+
         self::assertSame(1, $this->em->getRepository(CodificationVersion::class)->findOneBy([])?->getNumero());
         self::assertSame(353, $this->em->getRepository(JournalAudit::class)->count(['entite' => 'arrondissement']));
     }
@@ -113,6 +117,9 @@ final class ChargerReferentielsTest extends KernelTestCase
         $douala->setActif(false);
         $specialite = $this->trouver(Specialite::class, 'ACC_MKT');
         $specialite->natures->clear();
+        // Libellé corrigé, graphie devenue inutile et retirée : le chargement ne s'arrête pas dessus.
+        $this->trouver(Departement::class, '5M')->definirLibelles('Nyong et Kéllé', 'Nyong et Kéllé');
+        $this->em->remove($this->em->getRepository(AliasImport::class)->findOneBy(['cibleCode' => '5M']) ?? self::fail());
         $this->em->flush();
         $this->em->clear();
         $avant = $this->nombres();

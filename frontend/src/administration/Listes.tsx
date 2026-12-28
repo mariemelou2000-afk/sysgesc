@@ -41,6 +41,11 @@ export function Listes() {
               {t('delegations.titre')}
             </Link>
           </p>
+          <p>
+            <Link className="lien bouton" to="/administration/alias">
+              {t('alias.titre')}
+            </Link>
+          </p>
         </>
       ) : (
         data && <p>{t('listes.deleguees')}</p>

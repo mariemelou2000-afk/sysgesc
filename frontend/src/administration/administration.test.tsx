@@ -311,7 +311,7 @@ test('ajouter une règle depuis une combinaison sans règle', async () => {
   expect(screen.getByRole('group', { name: 'Natures techniques' })).toHaveAccessibleDescription(
     'Règle déjà présente.',
   );
-  expect(appels.at(-1)?.donnees).toEqual({
+  expect(appels.findLast(({ cle }) => cle === `POST ${CODES}/regles`)?.donnees).toEqual({
     type_enseignement: 2,
     natures: [7, 8],
     generale: false,
@@ -502,4 +502,28 @@ test('activer la délégation d’une direction', async () => {
   await screen.findByText('Modification enregistrée.');
   expect(choix).toBeChecked();
   expect(appels.at(-1)?.donnees).toEqual({ actif: true });
+});
+
+test('ajouter puis retirer une graphie d’import', async () => {
+  const listes = [{ nom: 'nature_technique', libelle: 'Natures techniques' }];
+  const alias = { id: 3, liste: 'nature_technique', alias: 'COMMERCE', cible: 'Commercial' };
+  const appels = serveur({
+    'GET /api/admin/alias-import': [200, { listes, alias: [] }],
+    'POST /api/admin/alias-import': [201, { listes, alias: [alias] }],
+    'DELETE /api/admin/alias-import/3': [200, { listes, alias: [] }],
+  });
+  ouvrir('/administration/alias');
+  expect(await screen.findByText('Aucune graphie enregistrée.')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Liste'), { target: { value: 'nature_technique' } });
+  await screen.findByRole('option', { name: 'Commercial' });
+  // Un élément désactivé n'est pas proposé.
+  expect(screen.queryByRole('option', { name: 'Ancienne' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Élément désigné'), { target: { value: '7' } });
+  fireEvent.change(screen.getByLabelText(/Graphie du fichier/), { target: { value: ' commerce ' } });
+  cliquer('Ajouter');
+  expect(await screen.findByText('Graphie ajoutée.')).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle === 'POST /api/admin/alias-import')?.donnees).toEqual({ liste: 'nature_technique', alias: 'commerce', cible: 7 });
+
+  cliquer('Retirer : COMMERCE');
+  expect(await screen.findByText('Graphie retirée.')).toBeInTheDocument();
 });

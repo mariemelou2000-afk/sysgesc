@@ -25,7 +25,7 @@ $lancer = static function (int $file, string ...$commande) use ($php, $racine): 
 foreach ([['doctrine:database:create', '--if-not-exists'], ['doctrine:migrations:migrate', '--no-interaction', '--allow-no-migration']] as $commande) {
     $preparations = [];
     for ($file = 1; $file <= $files; ++$file) {
-        $preparations[] = $lancer($file, 'bin/console', ...$commande, ...['--env=test', '--quiet']);
+        $preparations[] = $lancer($file, 'bin/console', ...$commande, ...['--env=test']);
     }
     foreach ($preparations as $preparation) {
         if (0 !== $preparation->wait()) {

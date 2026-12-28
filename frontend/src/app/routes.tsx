@@ -50,6 +50,10 @@ const administration: RouteObject = {
         lazy: async () => ({ Component: (await import('../administration/Delegations')).Delegations }),
       },
       {
+        path: '/administration/alias',
+        lazy: async () => ({ Component: (await import('../administration/Alias')).Alias }),
+      },
+      {
         path: '/administration/specialites',
         lazy: async () => ({ Component: (await import('../administration/Classement')).Classement }),
       },

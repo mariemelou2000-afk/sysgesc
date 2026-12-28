@@ -180,5 +180,24 @@
     "legende": "Directions autorisées",
     "ligne": "{{direction}} : {{famille}}",
     "enregistre": "Modification enregistrée."
+  },
+  "alias": {
+    "ajoute": "Graphie ajoutée.",
+    "ajouter": "Ajouter",
+    "aide": "Un fichier d'import écrit parfois un nom autrement que la plateforme. Associez ici cette graphie à l'élément voulu : les imports suivants la reconnaîtront.",
+    "aucun": "Aucune graphie enregistrée.",
+    "cible": "Élément désigné",
+    "choisir": "Choisir…",
+    "colonne_alias": "Graphie",
+    "colonne_liste": "Liste",
+    "connues": "Graphies enregistrées",
+    "graphie": "Graphie du fichier",
+    "graphie_aide": "Les majuscules, les accents et les tirets ne comptent pas.",
+    "liste": "Liste",
+    "nouvelle": "Nouvelle graphie",
+    "retirer": "Retirer",
+    "retirer_nom": "Retirer : {{nom}}",
+    "retiree": "Graphie retirée.",
+    "titre": "Graphies reconnues à l'import"
   }
 }

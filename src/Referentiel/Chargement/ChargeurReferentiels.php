@@ -6,6 +6,8 @@ namespace App\Referentiel\Chargement;
 
 use App\Codification\Entity\RegleCodeType;
 use App\Codification\Versions;
+use App\Commun\Normalisation;
+use App\Import\Entity\AliasImport;
 use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
@@ -77,6 +79,7 @@ final class ChargeurReferentiels
             $this->profil();
             $this->reglesCodeType();
             $this->delegations();
+            $this->alias();
             $this->versionner();
         });
 
@@ -287,6 +290,37 @@ final class ChargeurReferentiels
                 continue;
             }
             $this->em->persist(new DelegationReferentiel($direction, $famille, $ligne->estOui('actif')));
+            $this->bilan->ajoute($fichier);
+        }
+    }
+
+    /** Graphies de la géographie rencontrées dans les fichiers (docs/08 §4) ; la cible y est donnée par son libellé. */
+    private function alias(): void
+    {
+        $fichier = 'alias_geographiques.csv';
+        $niveaux = ['DEPARTEMENT' => ['departement', Departement::class], 'ARRONDISSEMENT' => ['arrondissement', Arrondissement::class]];
+        $connus = [];
+        foreach ($this->em->getRepository(AliasImport::class)->findAll() as $alias) {
+            $connus[$alias->getListe().'/'.$alias->getAliasNormalise()] = true;
+        }
+        foreach ($this->lecteur->lire($fichier) as $ligne) {
+            [$liste, $classe] = $niveaux[$ligne->texte('niveau')] ?? throw $ligne->erreur('valeur_inconnue', 'niveau');
+            $alias = Normalisation::cle($ligne->texte('alias_normalise'));
+            if (isset($connus["$liste/$alias"])) {
+                $this->bilan->present($fichier);
+                continue;
+            }
+            $cible = Normalisation::cle($ligne->texte('cible_libelle'));
+            $element = array_find($this->connus[$classe], static fn (object $e): bool => $e instanceof Referentiel && Normalisation::cle($e->getLibelleFr()) === $cible);
+            if (!$element instanceof Referentiel) {
+                if ([] === $connus) {
+                    throw $ligne->erreur('valeur_inconnue', 'cible_libelle');
+                }
+                // Libellé corrigé et graphie retirée depuis le premier chargement.
+                $this->bilan->present($fichier);
+                continue;
+            }
+            $this->em->persist(new AliasImport($liste, $alias, $element->getCode(), $ligne->facultatif('note')));
             $this->bilan->ajoute($fichier);
         }
     }

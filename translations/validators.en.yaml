@@ -1,3 +1,6 @@
+alias:
+    deja_reconnu: "This spelling is already recognised in this list."
+    illisible: "Enter a spelling with readable letters or digits."
 email:
     invalide: 'This email address is not valid.'
     requis: 'Enter your email address.'
