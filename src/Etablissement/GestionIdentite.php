@@ -60,6 +60,9 @@ final readonly class GestionIdentite
     /** Le droit de modifier la fiche est déjà vérifié ; reste à ne pas la faire sortir du périmètre. */
     public function modifier(Etablissement $etablissement, SaisieIdentite $saisie, Utilisateur $auteur): void
     {
+        if ($etablissement->identiteReservee()) {
+            $this->exiger($auteur, Permission::ImmatriculationValider, $etablissement);
+        }
         $controle = $this->controles->ouvrir();
         [$type, $ordre, $branche, $natures] = $this->lire($controle, $saisie, $auteur, $etablissement);
         $premier = null === $saisie->statut ? null : $this->lireStatut($controle, $saisie->statut, $etablissement);

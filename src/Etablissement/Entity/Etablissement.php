@@ -458,6 +458,12 @@ class Etablissement implements CibleProtegee
         return \in_array($this->statutDossier, [StatutDossier::AValider, StatutDossier::Rejete], true);
     }
 
+    /** Après la validation, seul un validateur corrige l'identité (docs/12, 28/12/2026). */
+    public function identiteReservee(): bool
+    {
+        return StatutDossier::Valide === $this->statutDossier;
+    }
+
     public function getCreePar(): ?Utilisateur
     {
         return $this->creePar;

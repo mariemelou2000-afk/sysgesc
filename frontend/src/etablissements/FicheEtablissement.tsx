@@ -89,7 +89,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         </section>
       )}
 
-      <Section fiche={fiche} cle="identite" modifiable={droits.modifier}>
+      <Section fiche={fiche} cle="identite" modifiable={droits.identite}>
         <Definitions
           lignes={[
             [t('champ.type_enseignement'), fiche.type_enseignement.libelle],
