@@ -37,6 +37,7 @@ commande:
 import:
     etat_incompatible: "This action is not possible in the current state of this import. Reload the page."
 connexion:
+    statut_etablissement: "This space is not available for your school's current status. Please contact the relevant directorate."
     provisoire_expire: "This temporary password has expired. Ask the person who gave it to you for a new one."
     refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
 courriel:

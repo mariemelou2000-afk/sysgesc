@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Utilisateur\Securite;
 
+use App\CompteEtablissement\AccesCompte;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,6 +21,7 @@ final readonly class VerificateurIdentifiants
         private PasswordHasherFactoryInterface $hacheurs,
         private ClockInterface $horloge,
         private JournalConnexions $journal,
+        private AccesCompte $acces,
         #[Autowire(param: 'app.connexion.echecs_avant_verrouillage')]
         private int $seuil,
         #[Autowire(param: 'app.connexion.durees_verrouillage')]
@@ -52,6 +54,7 @@ final readonly class VerificateurIdentifiants
                 $utilisateur->estVerrouille($maintenant) => MotifRefus::CompteVerrouille,
                 !$valide => MotifRefus::MotDePasseFaux,
                 // Au-delà, seul un mot de passe juste donne ces réponses.
+                !$this->acces->statutPermet($utilisateur) => MotifRefus::StatutEtablissement,
                 $utilisateur->doitChangerMotDePasse() && $utilisateur->getMotDePasseProvisoireExpireLe() <= $maintenant => MotifRefus::ProvisoireExpire,
                 default => null,
             };

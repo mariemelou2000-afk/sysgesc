@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notification;
 
 use App\Acces\CibleProtegee;
+use App\CompteEtablissement\AccesCompte;
 use App\Notification\Entity\Notification;
 use App\Notification\Message\EnvoyerCourriel;
 use App\Utilisateur\Entity\Utilisateur;
@@ -25,6 +26,7 @@ final readonly class Notifier
         private Preferences $preferences,
         private MessageBusInterface $bus,
         private ClockInterface $horloge,
+        private AccesCompte $acces,
     ) {
     }
 
@@ -41,7 +43,7 @@ final readonly class Notifier
     public function notifierComptes(Evenement $evenement, Utilisateur ...$comptes): void
     {
         $type = $this->catalogue->type($evenement->type);
-        $comptes = array_values(array_filter($comptes, static fn (Utilisateur $compte) => $compte->peutSeConnecter()));
+        $comptes = array_values(array_filter($comptes, $this->acces->estOuvert(...)));
         if ([] === $comptes) {
             return;
         }

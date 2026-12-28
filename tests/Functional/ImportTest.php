@@ -102,6 +102,24 @@ final class ImportTest extends ApiTestCase
         self::assertSame([1, 2, 1, 1, 2], array_map(fn (string $classe): int => $this->em()->getRepository($classe)->count(), [Etablissement::class, Acte::class, Fondateur::class, ChefEtablissement::class, StatutHistorique::class]));
     }
 
+    /** RG-125 : un import qui ferme l'établissement coupe aussi la session de son compte. */
+    public function testUnImportCoupeLaSessionDuCompte(): void
+    {
+        $this->agir(Role::Directeur, 'DESG');
+        $this->importer(self::ligne());
+        $this->agirPourEtablissement($this->fiche());
+        self::assertNotNull($this->session()['utilisateur']);
+        $session = $this->client->getCookieJar()->all();
+
+        $this->agir(Role::Directeur, 'DESG');
+        $this->importer(self::ligne(['statut' => 'Non fonctionnel', 'raison_non_fonctionnel' => 'Insécurité', 'date_statut' => '01/01/2024']));
+        $this->importer(self::ligne(['statut' => 'Ouvert et fonctionnel', 'date_statut' => '01/02/2024']));
+        self::assertSame('OUVERT_FONCTIONNEL', $this->fiche()->getStatut()->getCode());
+        $this->client->getCookieJar()->clear();
+        array_map($this->client->getCookieJar()->set(...), $session);
+        self::assertNull($this->session()['utilisateur']);
+    }
+
     /** Rien n'est ignoré en silence : une date de statut sans changement de statut est signalée. */
     public function testDateDeStatutSeule(): void
     {

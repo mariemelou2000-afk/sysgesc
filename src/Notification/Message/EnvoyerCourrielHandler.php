@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notification\Message;
 
+use App\CompteEtablissement\AccesCompte;
 use App\Notification\Catalogue;
 use App\Notification\Entity\Notification;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,6 +27,7 @@ final readonly class EnvoyerCourrielHandler
         private TranslatorInterface $traducteur,
         private ClockInterface $horloge,
         private LoggerInterface $logger,
+        private AccesCompte $acces,
         #[Autowire(env: 'APP_URL')]
         private string $adressePublique,
     ) {
@@ -35,7 +37,7 @@ final readonly class EnvoyerCourrielHandler
     {
         $notification = $this->em->find(Notification::class, $message->notificationId);
         // Accès coupé depuis l'événement : plus rien n'est envoyé (RG-133).
-        if (null === $notification || null !== $notification->getCourrielEnvoyeLe() || !$notification->getDestinataire()->peutSeConnecter()) {
+        if (null === $notification || null !== $notification->getCourrielEnvoyeLe() || !$this->acces->estOuvert($notification->getDestinataire())) {
             return;
         }
 

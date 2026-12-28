@@ -9,6 +9,8 @@ parameters:
     app.invitation.validite: 604800
     # Mot de passe donné de vive voix, à changer à la première connexion (US-026).
     app.mot_de_passe_provisoire.validite_heures: 72
+    # Faux : au retour du statut « ouvert et fonctionnel », un agent doit lever la suspension du compte établissement (RG-126).
+    app.compte_etablissement.reactivation_auto: true
     # Permissions « selon configuration » de docs/03 §3.
     app.permissions.consultation_donnees_personnelles: false
     app.permissions.import_delegue: true

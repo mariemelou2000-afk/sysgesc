@@ -57,7 +57,8 @@ abstract class ApiTestCase extends WebTestCase
         $direction = new Direction($code, $code, $code);
         $type = new TypeEnseignement($code, $code, $code, $direction);
         $ordre = new Ordre($code, $code, $code, Secteur::Public, '9');
-        $statut = new StatutEtablissement($code, $code, $code);
+        $statut = $this->em()->getRepository(StatutEtablissement::class)->findOneBy(['code' => StatutEtablissement::OUVERT_FONCTIONNEL])
+            ?? new StatutEtablissement(StatutEtablissement::OUVERT_FONCTIONNEL, $code, $code);
         $etablissement = new Etablissement($code, $type, $ordre, null, [], $statut, new \DateTimeImmutable('2020-01-01'), null, new \DateTimeImmutable());
         array_map($this->em()->persist(...), [$direction, $type, $ordre, $statut, $etablissement]);
         $this->em()->flush();

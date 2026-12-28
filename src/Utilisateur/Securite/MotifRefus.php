@@ -13,12 +13,14 @@ enum MotifRefus: string
     case CompteVerrouille = 'COMPTE_VERROUILLE';
     case MotDePasseFaux = 'MOT_DE_PASSE_FAUX';
     case ProvisoireExpire = 'PROVISOIRE_EXPIRE';
+    case StatutEtablissement = 'STATUT_ETABLISSEMENT';
 
     /** Message propre à ce refus, seulement si le mot de passe était juste ; sinon, le même pour tous. */
     public function cle(): string
     {
         return match ($this) {
             self::ProvisoireExpire => 'connexion.provisoire_expire',
+            self::StatutEtablissement => 'connexion.statut_etablissement',
             default => 'connexion.refusee',
         };
     }

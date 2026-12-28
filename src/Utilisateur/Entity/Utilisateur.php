@@ -80,6 +80,14 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     #[ORM\Column(unique: true, nullable: true)]
     private ?int $etablissementId = null;
 
+    /** Augmente quand les sessions ouvertes doivent cesser sans que le mot de passe change (App\CompteEtablissement\CoupureSessions). */
+    #[ORM\Column(options: ['default' => 0])]
+    private int $versionSession = 0;
+
+    /** Compte ETABLISSEMENT : vide tant que rien ne prouve que l'adresse est la sienne ; aucun lien n'y est alors envoyé (docs/14 §6). */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $emailVerifieLe = null;
+
     /** Vide : compte créé par la commande console. */
     #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(name: 'cree_par_id')]
@@ -237,6 +245,21 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
         $this->etablissementId = $etablissementId;
     }
 
+    public function couperSessions(): void
+    {
+        ++$this->versionSession;
+    }
+
+    public function verifierEmail(\DateTimeImmutable $date): void
+    {
+        $this->emailVerifieLe ??= $date;
+    }
+
+    public function getEmailVerifieLe(): ?\DateTimeImmutable
+    {
+        return $this->emailVerifieLe;
+    }
+
     public function getCreePar(): ?self
     {
         return $this->creePar;
@@ -386,6 +409,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
             && $user->id === $this->id
             && $user->email === $this->email
             && $user->role === $this->role
+            && $user->versionSession === $this->versionSession
             && \in_array($this->motDePasse, [$user->motDePasse, hash('crc32c', $user->motDePasse)], true);
     }
 
@@ -403,6 +427,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
             $prefixe.'id' => $this->id,
             $prefixe.'email' => $this->email,
             $prefixe.'role' => $this->role,
+            $prefixe.'versionSession' => $this->versionSession,
             $prefixe.'motDePasse' => hash('crc32c', $this->motDePasse),
         ];
     }

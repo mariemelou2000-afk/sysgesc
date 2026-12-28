@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Utilisateur\Controller;
 
+use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Http\Debit;
 use App\Commun\TachesApresReponse;
+use App\CompteEtablissement\AccesCompte;
 use App\Utilisateur\Dto\DemandeLien;
 use App\Utilisateur\Dto\NouveauMotDePasse;
 use App\Utilisateur\Entity\Utilisateur;
@@ -50,6 +52,8 @@ final readonly class MotDePasseController
         ResetPasswordHelperInterface $liens,
         UserPasswordHasherInterface $hacheur,
         EntityManagerInterface $em,
+        AccesCompte $acces,
+        Calendrier $calendrier,
     ): JsonResponse {
         Debit::limiter($this->reinitialisationIpLimiter, $requete);
 
@@ -58,14 +62,16 @@ final readonly class MotDePasseController
         } catch (ResetPasswordExceptionInterface) {
             throw new ErreurMetier('mot_de_passe.lien_invalide');
         }
-        if (!$utilisateur instanceof Utilisateur || !$utilisateur->peutSeConnecter()) {
+        if (!$utilisateur instanceof Utilisateur || !$acces->estOuvert($utilisateur)) {
             throw new ErreurMetier('mot_de_passe.lien_invalide');
         }
 
-        $em->wrapInTransaction(static function () use ($liens, $nouveau, $utilisateur, $hacheur): void {
+        $em->wrapInTransaction(static function () use ($liens, $nouveau, $utilisateur, $hacheur, $calendrier): void {
             // Supprime toutes les demandes de l'utilisateur : le lien ne sert qu'une fois.
             $liens->removeResetRequest($nouveau->jeton);
             $utilisateur->definirMotDePasse($hacheur->hashPassword($utilisateur, $nouveau->motDePasse));
+            // Le lien n'a été envoyé qu'à cette adresse.
+            $utilisateur->verifierEmail($calendrier->maintenant());
         });
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);

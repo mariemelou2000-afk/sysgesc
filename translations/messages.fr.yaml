@@ -37,6 +37,7 @@ commande:
 import:
     etat_incompatible: "Cette action n'est pas possible dans l'état actuel de cet import. Rechargez la page."
 connexion:
+    statut_etablissement: "L'accès à cet espace n'est pas disponible pour le statut actuel de votre établissement. Veuillez contacter la direction concernée."
     provisoire_expire: "Ce mot de passe provisoire a expiré. Demandez-en un nouveau à la personne qui vous l'a donné."
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:

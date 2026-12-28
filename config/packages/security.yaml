@@ -5,7 +5,7 @@ security:
     password_hashers:
         App\Utilisateur\Entity\Utilisateur: auto
     providers:
-        utilisateurs: { entity: { class: App\Utilisateur\Entity\Utilisateur, property: email } }
+        utilisateurs: { id: App\Utilisateur\Securite\FournisseurUtilisateurs }
     firewalls:
         main:
             lazy: true

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Commun\Langue\Langue;
+use App\CompteEtablissement\AccesCompte;
 use App\Tests\ApiTestCase;
 use App\Utilisateur\Repository\UtilisateurRepository;
 use App\Utilisateur\Securite\CourrielLien;
@@ -141,6 +142,7 @@ final class MotDePasseTest extends ApiTestCase
             self::getContainer()->get(UtilisateurRepository::class),
             self::getContainer()->get(ResetPasswordHelperInterface::class),
             new CourrielLien($panne, self::getContainer()->get(TranslatorInterface::class), 'https://sysgesc.test'),
+            self::getContainer()->get(AccesCompte::class),
         );
 
         try {

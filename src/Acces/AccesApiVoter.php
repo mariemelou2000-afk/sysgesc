@@ -14,7 +14,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Accès à l'API (config/packages/security.yaml) : tout compte connecté, sauf un compte ETABLISSEMENT,
  * limité aux routes listées ici (US-023). Une nouvelle adresse lui est donc fermée tant qu'on ne l'ajoute pas.
- * Le contrôle du statut de l'établissement (RG-120 et suivantes) s'ajoutera ici au jalon 6.
+ * Le statut de l'établissement (RG-125) est vérifié avant, à la lecture du compte : FournisseurUtilisateurs.
  *
  * @extends Voter<string, Request>
  */

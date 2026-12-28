@@ -11,6 +11,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'statut_etablissement')]
 class StatutEtablissement extends Referentiel
 {
+    /** Seul statut qui permet un compte établissement (RG-125). */
+    public const string OUVERT_FONCTIONNEL = 'OUVERT_FONCTIONNEL';
+
     #[ORM\Column(options: ['default' => false])]
     public bool $defautCreation = false;
 
