@@ -124,7 +124,7 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 - `preference_notification` : `utilisateur_id`, `type`, `canal` (`APPLICATION`/`COURRIEL`), `actif` (tous actifs par défaut).
 
 ## 5 bis. Consultation, filtres, exports, proximité (`13`)
-- `champ_filtrable` : `code`*, `libelle_fr`*, `libelle_en`, `groupe`*, `type`* (TEXTE, LISTE, MULTI, BOOLEEN, NOMBRE, DATE, GEO), `source` (colonne, référentiel, commodité, type de local, spécialité, niveau, option…), `operateurs` (JSON), `permission_requise`, `actif`. Synchronisé automatiquement avec les référentiels.
+- `champ_filtrable` : `code`*, `libelle_fr`*, `libelle_en`, `groupe`*, `type`* (TEXTE, LISTE, MULTI, BOOLEEN, NOMBRE, DATE, GEO), `source`* (`fixe`, `commodite:CODE` ou `type_local:CODE` ; spécialités, niveaux et options sont les valeurs de filtres fixes), `operateurs` (JSON), `permission_requise`, `actif`. Synchronisé automatiquement avec les référentiels.
 - `filtre_enregistre` : `utilisateur_id`*, `nom`*, `definition` (arbre JSON), `portee` (`PRIVE`/`PERIMETRE`/`DIRECTION`), `cree_le`.
 - `preference_colonnes` : `utilisateur_id`, `vue`, `colonnes` (JSON).
 - `export_demande` : `utilisateur_id`, `format`, `filtres` (JSON), `colonnes` (JSON), `nombre_lignes`, `statut` (`EN_COURS`/`PRET`/`ERREUR`/`EXPIRE`), `fichier`, `expire_le`.

@@ -100,7 +100,7 @@ La vérification de proximité voit les établissements de **toutes les directio
 - Elle exige la permission `proximite.verifier` (créateurs de dossiers, validateurs, directeurs, consultation, super-administrateur ; **pas** le compte établissement).
 - Pour un établissement **hors du périmètre** de l'utilisateur, la réponse ne contient que : **nom, matricule, type, ordre, secteur, sous-système, statut, position (pour l'affichage), distance**. Aucune coordonnée de contact, aucun fondateur, aucun lien vers la fiche, aucune donnée de profil.
 - Pour un établissement **dans le périmètre**, les informations habituelles et le lien vers la fiche sont fournis.
-- Chaque requête est **journalisée** (utilisateur, type de centre, centre arrondi à 3 décimales, rayon, nombre de résultats) et **limitée en débit** (ex. 60 requêtes/minute) pour empêcher de reconstituer le répertoire par balayage.
+- Chaque requête est **journalisée** (utilisateur, type de centre, centre arrondi à 3 décimales — ou, pour « ma position », le seul arrondissement approximatif —, rayon, nombre de résultats) et **limitée en débit** (ex. 60 requêtes/minute) pour empêcher de reconstituer le répertoire par balayage.
 - L'export des lignes hors périmètre contient seulement ces colonnes minimales.
 
 ### 7.5 Alerte automatique dans le dossier d'immatriculation
@@ -116,4 +116,4 @@ La vérification de proximité voit les établissements de **toutes les directio
 - **Requête de rayon** : pré-filtre par **rectangle englobant** (index) puis **Haversine** exact (`ST_Distance_Sphere` si disponible, sinon formule SQL) ; arrondi d'affichage à 10 m.
 - **Performance** : rayon ≤ 50 km sur 10 000 établissements < 500 ms ; recherche filtrée < 1 s (US-038) ; carte avec clustering.
 - **Tests** : `referentiels/tests/distances_cases.csv` (distances de référence) ; cas limites : point exactement sur le rayon, établissement sans position, établissement du même point (distance 0), rayon minimal ; tests d'autorisation de l'exception (champs masqués hors périmètre) ; test de limitation de débit.
-- **Vie privée** : la position de l'utilisateur n'est jamais stockée ; elle est transmise en HTTPS, utilisée pour la requête, puis oubliée (seul le centre arrondi à 3 décimales est journalisé, pour l'audit).
+- **Vie privée** : la position de l'utilisateur n'est jamais stockée ; elle est transmise en HTTPS, utilisée pour la requête, puis oubliée : le journal garde seulement l'arrondissement approximatif, jamais de coordonnées. Pour les autres centres, il garde le centre arrondi à 3 décimales.

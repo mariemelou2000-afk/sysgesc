@@ -52,6 +52,7 @@ final readonly class LectureReferentiels
             (int) $nombres['a_verifier'],
             (int) $nombres['sans_traduction'],
             array_map($this->decrireChamp(...), array_values($liste->champs)),
+            !$liste->fermee,
         );
     }
 

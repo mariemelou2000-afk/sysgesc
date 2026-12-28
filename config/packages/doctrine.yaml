@@ -14,6 +14,9 @@ doctrine:
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: false
         controller_resolver: { auto_mapping: false }
+        dql:
+            string_functions: { JSON_VALEUR: App\Commun\Dql\JsonValeur }
+            numeric_functions: { ANNEES_ENTRE: App\Commun\Dql\AnneesEntre, DISTANCE_M: App\Commun\Dql\DistanceMetres }
         filters:
             fiches_supprimees: { class: App\Etablissement\Base\SansFichesSupprimees, enabled: true }
         mappings:

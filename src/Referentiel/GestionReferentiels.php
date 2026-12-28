@@ -48,6 +48,9 @@ final readonly class GestionReferentiels
 
     public function creer(Definition $liste, SaisieElement $saisie): Referentiel
     {
+        if ($liste->fermee) {
+            throw new ErreurMetier('referentiel.liste_fermee', statut: 409);
+        }
         $valeurs = $this->controler($liste, $saisie, null);
 
         $arguments = ['code' => $saisie->code, 'libelleFr' => trim($saisie->libelleFr), 'libelleEn' => $this->vide($saisie->libelleEn)];

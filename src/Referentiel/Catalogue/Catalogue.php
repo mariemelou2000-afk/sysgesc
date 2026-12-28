@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Referentiel\Catalogue;
 
+use App\Recherche\Entity\ChampFiltrable;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\CategorieMedia;
@@ -54,6 +55,7 @@ final readonly class Catalogue
         'dossier' => [TypeActe::class, TypeExtension::class, TypePiece::class],
         'profil' => [CategorieMedia::class, TypeLocal::class, Commodite::class, ListeDiverse::class],
         'organisation' => [UniteOrganisationnelle::class],
+        'consultation' => [ChampFiltrable::class],
     ];
     private const array PORTEES = [
         Departement::class => ['region'],
@@ -64,6 +66,9 @@ final readonly class Catalogue
         ListeDiverse::class => ['liste'],
         UniteOrganisationnelle::class => ['direction', 'parent'],
     ];
+
+    /** Éléments créés par la plateforme : seuls le libellé, l'ordre et l'état se changent. */
+    private const array FERMEES = [ChampFiltrable::class];
 
     public function __construct(private EntityManagerInterface $em)
     {
@@ -98,6 +103,9 @@ final readonly class Catalogue
     private function definir(string $groupe, string $classe): Definition
     {
         $meta = $this->em->getClassMetadata($classe);
+        if (\in_array($classe, self::FERMEES, true)) {
+            return new Definition($meta->getTableName(), $groupe, $classe, [], [], fermee: true);
+        }
         $communs = $this->em->getClassMetadata(Zone::class)->getFieldNames(); // Gabarit R seul.
 
         $champs = [];

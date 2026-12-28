@@ -8,6 +8,7 @@ use App\Codification\Entity\RegleCodeType;
 use App\Codification\Versions;
 use App\Commun\Normalisation;
 use App\Import\Entity\AliasImport;
+use App\Recherche\SynchronisationFiltres;
 use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
@@ -59,6 +60,7 @@ final class ChargeurReferentiels
         private readonly EntityManagerInterface $em,
         private readonly LecteurCsv $lecteur,
         private readonly Versions $versions,
+        private readonly SynchronisationFiltres $filtres,
     ) {
         $this->bilan = new BilanChargement();
     }
@@ -80,6 +82,7 @@ final class ChargeurReferentiels
             $this->reglesCodeType();
             $this->delegations();
             $this->alias();
+            $this->filtres->completer($this->em, $this->bilan);
             $this->versionner();
         });
 

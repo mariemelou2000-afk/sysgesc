@@ -10,6 +10,7 @@ use App\Codification\Entity\RegleCodeType;
 use App\Codification\Versions;
 use App\Commun\Erreur\ErreurMetier;
 use App\Import\Entity\AliasImport;
+use App\Recherche\SynchronisationFiltres;
 use App\Referentiel\Chargement\ChargeurReferentiels;
 use App\Referentiel\Chargement\LecteurCsv;
 use App\Referentiel\EffetExtension;
@@ -195,7 +196,7 @@ final class ChargerReferentielsTest extends KernelTestCase
 
     private function chargeur(string $dossier): ChargeurReferentiels
     {
-        return new ChargeurReferentiels($this->em, new LecteurCsv($dossier), self::getContainer()->get(Versions::class));
+        return new ChargeurReferentiels($this->em, new LecteurCsv($dossier), self::getContainer()->get(Versions::class), self::getContainer()->get(SynchronisationFiltres::class));
     }
 
     /** Copie modifiable des fichiers, supprimée à la fin du test. */

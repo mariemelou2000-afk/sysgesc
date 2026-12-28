@@ -22,12 +22,14 @@ final readonly class Definition
         public array $portee,
         /** Éléments accessibles à l'utilisateur ; vide : tous. */
         public ?Limite $limite = null,
+        /** Aucun élément ne s'y ajoute à la main. */
+        public bool $fermee = false,
     ) {
     }
 
     public function limitee(?Limite $limite): self
     {
-        return new self($this->nom, $this->groupe, $this->classe, $this->champs, $this->portee, $limite);
+        return new self($this->nom, $this->groupe, $this->classe, $this->champs, $this->portee, $limite, $this->fermee);
     }
 
     public function champ(string $propriete): Champ

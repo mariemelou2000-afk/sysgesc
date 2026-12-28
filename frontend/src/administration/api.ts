@@ -21,6 +21,8 @@ export interface DescriptionListe {
   a_verifier: number;
   traductions_manquantes: number;
   champs: Champ[];
+  /** Faux : les éléments sont créés par la plateforme. */
+  ajout: boolean;
 }
 
 export interface Lien {

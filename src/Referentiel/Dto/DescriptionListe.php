@@ -17,6 +17,8 @@ final readonly class DescriptionListe
         public int $aVerifier,
         public int $traductionsManquantes,
         public array $champs,
+        /** Un élément peut-il y être ajouté ? */
+        public bool $ajout = true,
     ) {
     }
 }

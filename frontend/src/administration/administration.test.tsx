@@ -27,6 +27,7 @@ const specialite = {
   nombre: 2,
   a_verifier: 1,
   traductions_manquantes: 0,
+  ajout: true,
   champs: [
     { ...champ, nom: 'natures', libelle: 'Natures techniques', type: 'liens', requis: false, liste: 'nature_technique' },
     { ...champ, nom: 'code_matricule', libelle: 'Code du matricule', type: 'texte', longueur: 1 },

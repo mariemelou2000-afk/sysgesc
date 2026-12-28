@@ -184,9 +184,11 @@ function Contenu({ donnees }: { donnees: PageListe }) {
             defaultChecked={filtre('traduction_manquante') === 'oui'}
           />
         </TiroirFiltres>
-        <Link className="lien bouton" to={`${adresse}/nouveau`} state={etatRetour}>
-          {t('liste.ajouter')}
-        </Link>
+        {liste.ajout && (
+          <Link className="lien bouton" to={`${adresse}/nouveau`} state={etatRetour}>
+            {t('liste.ajouter')}
+          </Link>
+        )}
       </div>
       <MessageErreur erreur={deplacement.error} />
       <Tableau

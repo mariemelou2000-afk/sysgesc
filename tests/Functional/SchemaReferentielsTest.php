@@ -29,7 +29,7 @@ final class SchemaReferentielsTest extends KernelTestCase
         'sous_systeme', 'mode_fonctionnement', 'cycle', 'regime', 'zone', 'statut_etablissement',
         'raison_non_fonctionnel', 'nature_technique', 'type_acte', 'type_extension', 'type_piece',
         'categorie_media', 'type_local', 'commodite', 'liste_diverse', 'famille_niveau', 'niveau',
-        'option_niveau', 'specialite', 'unite_organisationnelle',
+        'option_niveau', 'specialite', 'unite_organisationnelle', 'champ_filtrable',
     ];
     private const array AUTRES = [
         'regle_code_type', 'type_enseignement_famille', 'specialite_nature', 'delegation_referentiel',
