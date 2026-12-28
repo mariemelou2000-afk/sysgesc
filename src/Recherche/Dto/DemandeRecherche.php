@@ -24,7 +24,7 @@ final readonly class DemandeRecherche
         public ?array $colonnes = null,
         public string $tri = 'NOM',
         public bool $decroissant = false,
-        #[Assert\Positive]
+        #[Assert\Range(min: 1, max: 1_000_000)]
         public int $page = 1,
         public ?int $par_page = null,
         #[Assert\All([new Assert\Type('int')])]

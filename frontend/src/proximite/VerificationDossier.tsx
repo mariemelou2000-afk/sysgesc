@@ -6,10 +6,10 @@ import type { Point } from '../carte/creerCarte';
 import { ZoneTexte } from '../composants/Champ';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Tiroir } from '../composants/Tiroir';
-import { CLE_ETABLISSEMENTS, RACINE, type Fiche } from '../etablissements/api';
+import { RACINE, type Fiche } from '../etablissements/api';
 import { formaterDateHeure } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
-import { useOptionsProximite, type Voisinage } from './api';
+import { CLE_OPTIONS_PROXIMITE, cleVerification, useOptionsProximite, type Voisinage } from './api';
 import { ChoixRayon } from './ChoixRayon';
 import { BilanVoisins, CarteVoisins, ListeVoisins } from './ResultatVoisins';
 import './textes';
@@ -32,13 +32,15 @@ export function VerificationDossier({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation('proximite');
   const requetes = useQueryClient();
   const adresse = `${RACINE}/${String(fiche.id)}/proximite`;
-  const cle = [...CLE_ETABLISSEMENTS, String(fiche.id), 'proximite'];
+  const cle = cleVerification(fiche.id);
   const { data: etat, error } = useQuery({ queryKey: cle, queryFn: () => lire<EtatVerification>(adresse) });
   const action = useMutation({
     mutationFn: ({ methode, suite, saisie }: { methode: 'POST' | 'PUT'; suite: string; saisie: unknown }) => ecrire<EtatVerification>(methode, `${adresse}${suite}`, saisie),
     onSuccess: (recu) => {
       requetes.setQueryData(cle, recu);
     },
+    // Le nombre de recherches restantes a pu changer.
+    onSettled: () => requetes.invalidateQueries({ queryKey: CLE_OPTIONS_PROXIMITE }),
   });
   if (!etat) {
     return error ? <MessageErreur erreur={error} /> : <p role="status">{t('chargement')}</p>;
@@ -130,6 +132,7 @@ function Relance({ rayon, desactive, onRelancer }: { rayon: number | undefined; 
       }}
     >
       <ChoixRayon options={options} rayon={retenu} onChange={setChoisi} />
+      <p className="discret">{t('restantes', { nombre: options.restantes })}</p>
     </Tiroir>
   );
 }

@@ -11,6 +11,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class PointMesure
 {
     public function __construct(
+        #[Assert\Positive]
         public ?int $etablissement = null,
         #[Assert\Range(min: -90, max: 90)]
         public ?float $latitude = null,

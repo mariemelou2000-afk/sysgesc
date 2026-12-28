@@ -24,6 +24,7 @@ use App\Immatriculation\Entity\VerificationProximite;
 use App\Referentiel\Secteur;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /** Voisins d'un établissement à immatriculer (US-099, RG-108) : l'outil informe, le validateur décide. */
 final readonly class VerificationsProximite
@@ -46,7 +47,15 @@ final readonly class VerificationsProximite
         }
         $centre = $this->centre($e);
         // Position renvoyée sans changement : la vérification faite vaut toujours.
-        if (null !== $centre && !$this->vautEncore($this->derniere($e), $centre)) {
+        $derniere = $this->derniere($e);
+        if (null !== $centre && !$this->vautEncore($derniere, $centre)) {
+            try {
+                // La première de chaque dossier est toujours faite (RG-108) ; déplacer ensuite le point est une recherche comme une autre.
+                $this->proximite->compter($auteur, duJour: null !== $derniere);
+            } catch (HttpExceptionInterface) {
+                // La position est gardée ; l'écran dit que la vérification reste à faire.
+                return;
+            }
             $this->enregistrer($e, $centre, $this->proximite->rayonDefaut(), $auteur);
         }
     }
@@ -58,8 +67,9 @@ final readonly class VerificationsProximite
             throw new ErreurMetier('dossier.etat_incompatible', statut: 409);
         }
         $rayon = $this->proximite->rayon($rayonM);
+        $centre = $this->centre($e) ?? throw new ErreurMetier('proximite.sans_position');
         $this->proximite->compter($auteur);
-        $this->enregistrer($e, $this->centre($e) ?? throw new ErreurMetier('proximite.sans_position'), $rayon, $auteur);
+        $this->enregistrer($e, $centre, $rayon, $auteur);
     }
 
     /** L'appelant vérifie le droit de valider. */

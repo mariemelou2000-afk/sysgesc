@@ -8,6 +8,9 @@ import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { EtatDossier } from '../immatriculation/EtatDossier';
 import { Progression } from '../immatriculation/Progression';
+import { cleVerification } from '../proximite/api';
+import { VerificationDossier } from '../proximite/VerificationDossier';
+import { usePermission } from '../session/useSession';
 import { CLE_ETABLISSEMENTS, enregistrerRubrique, RACINE, useOptionsSaisie, type Fiche } from './api';
 import { rubrique, type CleRubrique } from './rubriques';
 import './textes';
@@ -18,6 +21,7 @@ const ETAPES: CleRubrique[] = ['identite', 'actes', 'localisation', 'position', 
 export function NouvelEtablissement() {
   const { t } = useTranslation('etablissements');
   const options = useOptionsSaisie();
+  const peutVerifier = usePermission('proximite.verifier');
   const naviguer = useNavigate();
   const requetes = useQueryClient();
   const [fiche, setFiche] = useState<Fiche>();
@@ -28,6 +32,10 @@ export function NouvelEtablissement() {
       : await ecrire<Fiche>('POST', RACINE, saisie);
     setFiche(recue);
     await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
+    if (cle === 'position') {
+      // Le récapitulatif déjà ouvert montre les voisins de la nouvelle position.
+      void requetes.invalidateQueries({ queryKey: cleVerification(recue.id) });
+    }
   }
 
   function voirLaFiche(id = fiche?.id) {
@@ -71,15 +79,18 @@ export function NouvelEtablissement() {
               cle: 'recapitulatif',
               titre: t('rubrique.recapitulatif'),
               contenu: () => fiche?.dossier && (
-                <EtatDossier
-                  fiche={fiche}
-                  dossier={fiche.dossier}
-                  onFiche={(recue) => {
-                    setFiche(recue);
-                    void requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
-                    voirLaFiche(recue.id);
-                  }}
-                />
+                <>
+                  <EtatDossier
+                    fiche={fiche}
+                    dossier={fiche.dossier}
+                    onFiche={(recue) => {
+                      setFiche(recue);
+                      void requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
+                      voirLaFiche(recue.id);
+                    }}
+                  />
+                  {peutVerifier && <VerificationDossier fiche={fiche} />}
+                </>
               ),
               enregistrer: () => Promise.resolve(),
             }]}

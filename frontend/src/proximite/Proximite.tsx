@@ -62,14 +62,10 @@ function Recherche({ options }: { options: OptionsProximite }) {
       : { ...communs, centre: choisi.type, latitude: choisi.latitude, longitude: choisi.longitude };
   };
   const [demande, setDemande] = useState(() => lire(initiale));
-  const { data, error, isFetching } = useProximite(demande);
+  const { data, error, isFetching, refetch } = useProximite(demande);
   const peutExporter = usePermission('etablissement.exporter');
-  const fichier = useMutation({ mutationFn: (format: string) => telechargerFichier(`${RACINE_PROXIMITE}/export.${format}`, demande) });
+  const fichier = useMutation({ mutationFn: (format: string) => telechargerFichier(`${RACINE_PROXIMITE}/export.${format}`, { ...demande, jeton: data?.jeton }) });
 
-  const choisir = (choisi: Centre) => {
-    setCentre(choisi);
-    setDemande(lire(choisi));
-  };
   // Le serveur dit où se trouve l'établissement choisi.
   const recu = data?.centre;
   const placeRecue = centre?.type === 'ETABLISSEMENT' && recu?.id === centre.id ? recu : null;
@@ -88,6 +84,7 @@ function Recherche({ options }: { options: OptionsProximite }) {
         return t('centre.ma_position', { precision: formaterDistance(centre.precision, langue) });
     }
   };
+  // Chaque recherche compte dans la journée : choisir un lieu n'en lance pas, seul le bouton le fait.
   // Des résultats d'une autre demande ne doivent pas passer pour ceux de l'écran.
   const aJour = JSON.stringify(demande) === JSON.stringify(lire(centre));
 
@@ -105,7 +102,7 @@ function Recherche({ options }: { options: OptionsProximite }) {
             disabled={localisation === 'en_cours'}
             onClick={() => {
               localiser(setLocalisation, ({ latitude: nord, longitude: est, precision }) => {
-                choisir({ type: 'MA_POSITION', latitude: nord, longitude: est, precision });
+                setCentre({ type: 'MA_POSITION', latitude: nord, longitude: est, precision });
               });
             }}
           >
@@ -118,7 +115,7 @@ function Recherche({ options }: { options: OptionsProximite }) {
           <summary>{t('centre.etablissement')}</summary>
           <ChoixEtablissement
             onChoisir={({ id, nom }) => {
-              choisir({ type: 'ETABLISSEMENT', id, nom });
+              setCentre({ type: 'ETABLISSEMENT', id, nom });
             }}
           />
         </details>
@@ -127,7 +124,7 @@ function Recherche({ options }: { options: OptionsProximite }) {
           <SaisiePoint
             bouton={t('centre.utiliser_point')}
             onPoint={(saisi) => {
-              choisir({ type: 'POINT', ...saisi });
+              setCentre({ type: 'POINT', ...saisi });
             }}
           />
         </details>
@@ -137,7 +134,14 @@ function Recherche({ options }: { options: OptionsProximite }) {
         className="recherche-voisins"
         onSubmit={(evenement) => {
           evenement.preventDefault();
-          setDemande(lire(centre));
+          if (aJour) {
+            // Rien n'a changé : seul un échec justifie de redemander, car chaque recherche compte dans la journée.
+            if (error) {
+              void refetch();
+            }
+          } else {
+            setDemande(lire(centre));
+          }
         }}
       >
         <ChoixRayon options={options} rayon={rayon} onChange={setRayon} />
@@ -167,6 +171,7 @@ function Recherche({ options }: { options: OptionsProximite }) {
             setInactifs(target.checked);
           }}
         />
+        <p className="discret">{t('restantes', { nombre: options.restantes })}</p>
         <button type="submit" className="principal" disabled={!centre || isFetching}>
           {t('chercher')}
         </button>
@@ -182,7 +187,7 @@ function Recherche({ options }: { options: OptionsProximite }) {
         rayon={rayon}
         voisins={data && !error && aJour ? data.resultats : AUCUN}
         onPointer={(touche) => {
-          choisir({ type: 'POINT', ...arrondirPoint(touche) });
+          setCentre({ type: 'POINT', ...arrondirPoint(touche) });
         }}
       />
       {data && !error && aJour && (

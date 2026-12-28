@@ -54,6 +54,8 @@ final class DistancesTest extends ApiTestCase
         $this->envoyer('POST', self::DISTANCES, ['points' => [['etablissement' => $a->getId()], ['etablissement' => $b->getId()], ['latitude' => 3.848, 'longitude' => 11.5021]]]);
         self::assertSame([['A', 'B', null], [1001, 1001], 2002], [$this->colonne('points', 'nom'), $this->lu('segments'), $this->lu('total')]);
 
+        $this->envoyer('POST', self::DISTANCES, ['points' => [['etablissement' => 0], ['etablissement' => $a->getId()]]]);
+        self::assertResponseStatusCodeSame(422);
         $this->envoyer('POST', self::DISTANCES, ['points' => [['etablissement' => $a->getId()]]]);
         $this->verifierRefus(['points' => 'distance.deux_points']);
         $this->envoyer('POST', self::DISTANCES, ['points' => [['etablissement' => $a->getId()], ['latitude' => 3]]]);

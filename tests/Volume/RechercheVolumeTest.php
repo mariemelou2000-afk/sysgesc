@@ -54,6 +54,17 @@ final class RechercheVolumeTest extends ApiTestCase
                     $trop[] = "$role $nom";
                 }
             }
+            // Le plus chargé d'abord : tout le pays, puis une région, puis une ville.
+            foreach ([[1.6, 13.1, 8.4, 16.3, 6], [3.0, 6.0, 10.0, 13.0, 9], [3.7, 4.0, 11.3, 11.7, 13]] as [$sud, $nord, $ouest, $est, $zoom]) {
+                $debut = hrtime(true);
+                $this->envoyer('POST', self::ADRESSE.'/carte', ['sud' => $sud, 'nord' => $nord, 'ouest' => $ouest, 'est' => $est, 'zoom' => $zoom]);
+                $duree = (hrtime(true) - $debut) / 1e9;
+                self::assertResponseIsSuccessful();
+                fwrite(\STDERR, \sprintf("\n%-12s carte, zoom %-16d %5d ms", $role, $zoom, $duree * 1000));
+                if ($duree >= self::SECONDES_MAXIMUM) {
+                    $trop[] = "$role carte $zoom";
+                }
+            }
         }
         self::assertSame([], $trop);
 

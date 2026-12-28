@@ -375,6 +375,7 @@ recherche:
     colonne_inconnue: "Une des colonnes demandées n'existe pas, ou ne vous est pas ouverte."
 
 proximite:
+    plafond_quotidien: "Vous avez déjà fait vos %maximum% recherches de proximité du jour. Réessayez demain."
     sans_position: "Placez d'abord l'établissement sur la carte."
     non_effectuee: "Vérification de proximité non effectuée."
     centre_incomplet: "Indiquez le centre de la recherche."
@@ -401,6 +402,14 @@ proximite:
         ma_position: "Ma position"
         rayon: "Rayon (m)"
         date: "Date"
+        total: "Établissements trouvés"
+        lignes: "Lignes de ce fichier (les plus proches)"
+        filtres: "Filtres"
+        filtre: "%champ% : %valeurs%"
+        aucun_filtre: "Aucun"
+        inactifs: "Fermés et clandestins inclus"
+        arrondissement: "Arrondissement"
+        estime: "%lieu%, estimé d'après l'établissement localisé le plus proche"
         sans_position_arrondissement: "Sans position dans l'arrondissement"
         sans_position_departement: "Sans position dans le département"
 

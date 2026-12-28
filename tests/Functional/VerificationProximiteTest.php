@@ -72,6 +72,33 @@ final class VerificationProximiteTest extends ApiTestCase
         self::assertSame([4, null, 1000], [$this->nombre(), $this->lu('verification.commentaire'), $this->lu('verification.rayon_m')]);
     }
 
+    /** La première vérification d'un dossier est toujours faite ; ensuite, déplacer le point est une recherche comme une autre. */
+    public function testPlafondQuotidien(): void
+    {
+        $ids = [$this->creerFicheComplete()->getId(), $this->creerFiche(nom: 'Second')->getId()];
+        $this->agir(Role::Agent, 'DESG');
+        for ($i = 0; $i <= 11; ++$i) {
+            $this->envoyer('PUT', self::ADRESSE."/$ids[0]/position", ['latitude' => 3.8 + $i / 100] + self::ICI);
+            self::assertResponseIsSuccessful();
+        }
+        self::assertSame(11, $this->nombre());
+        $this->client->request('GET', self::ADRESSE."/$ids[0]/proximite");
+        self::assertSame([true, 3.9], [$this->lu('a_refaire'), $this->lu('verification.centre.latitude')]);
+        $this->envoyer('POST', self::ADRESSE."/$ids[0]/proximite", []);
+        self::assertSame([429, 'proximite.plafond_quotidien'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+
+        $this->envoyer('PUT', self::ADRESSE."/$ids[1]/position", self::ICI);
+        self::assertSame(12, $this->nombre());
+        // La limite par minute, elle, vaut pour tous les dossiers.
+        $debit = self::getContainer()->get('limiter.proximite_compte');
+        $compte = $this->em()->getRepository(VerificationProximite::class)->findOneBy([], ['id' => 'DESC'])?->getUtilisateur()->getId();
+        $debit->create((string) $compte)->consume(60 - 14);
+        $troisieme = $this->creerFiche(nom: 'Troisième')->getId();
+        $this->envoyer('PUT', self::ADRESSE."/$troisieme/position", self::ICI);
+        self::assertResponseIsSuccessful();
+        self::assertSame(12, $this->nombre());
+    }
+
     public function testRefuses(): void
     {
         $fiche = $this->placer($this->creerFicheComplete());

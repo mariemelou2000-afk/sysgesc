@@ -62,6 +62,8 @@ framework:
         inscription_envoi: { policy: sliding_window, limit: '%app.inscription.envois_max_par_heure%', interval: '1 hour' }
         # Par compte : personne ne doit reconstituer le répertoire par balayage (RG-106).
         proximite_compte: { policy: sliding_window, limit: '%app.proximite.limite_debit_par_minute%', interval: '1 minute' }
+        # La clé porte la date : le compte repart de zéro chaque jour.
+        proximite_jour: { policy: fixed_window, limit: '%app.proximite.recherches_par_jour%', interval: '1 day' }
     validation:
         email_validation_mode: html5
 

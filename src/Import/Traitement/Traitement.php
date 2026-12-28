@@ -16,6 +16,7 @@ use App\Codification\CodesMatricule;
 use App\Codification\NumerosIsoles;
 use App\Codification\Sequence;
 use App\Codification\Versions;
+use App\Commun\Base\Statistiques;
 use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Normalisation;
@@ -70,6 +71,8 @@ final readonly class Traitement
     private const int CODES_INCONNUS = 20;
     /** Pannes de suite qui arrêtent l'import. */
     private const int PANNES = 5;
+    /** Remplies en masse par un import, et lues par la recherche. */
+    private const array TABLES = [Etablissement::class, Acte::class, ChefEtablissement::class, ClasseOuverte::class, Fondateur::class, PositionGps::class];
 
     /** @param array{latitude: array{float, float}, longitude: array{float, float}} $emprise */
     public function __construct(
@@ -90,6 +93,7 @@ final readonly class Traitement
         private Journal $journal,
         private Notifier $notifier,
         private LoggerInterface $logger,
+        private Statistiques $statistiques,
         #[Autowire(param: 'app.gps.emprise')]
         private array $emprise,
         #[Autowire(param: 'app.import.lignes_maximum')]
@@ -497,10 +501,10 @@ final readonly class Traitement
 
     private function terminer(int $lotId): void
     {
-        $this->em->wrapInTransaction(function () use ($lotId): void {
+        $execute = $this->em->wrapInTransaction(function () use ($lotId): bool {
             $lot = $this->em->find(ImportLot::class, $lotId, LockMode::PESSIMISTIC_WRITE);
             if (null === $lot || StatutLot::EnCours !== $lot->getStatut()) {
-                return;
+                return false;
             }
             $lot->terminer($this->calendrier->maintenant());
             $lot->avertir([
@@ -510,7 +514,7 @@ final readonly class Traitement
             ]);
             $this->em->flush();
             if ($lot->estSimulation()) {
-                return;
+                return false;
             }
             $auteur = $lot->getCreePar();
             $this->audit->agirPour($auteur->getId());
@@ -524,7 +528,17 @@ final readonly class Traitement
             if (null !== $valeur) {
                 $this->alertes->signalerImport($valeur);
             }
+
+            return true;
         });
+        if ($execute) {
+            try {
+                $this->statistiques->actualiser(self::TABLES);
+            } catch (\Throwable $erreur) {
+                // L'import est terminé et reste valable : seules les recherches peuvent être lentes.
+                $this->logger->warning('Statistiques non actualisées.', ['lot' => $lotId, 'exception' => $erreur]);
+            }
+        }
     }
 
     private function prevenir(ImportLot $lot, Utilisateur $auteur): void

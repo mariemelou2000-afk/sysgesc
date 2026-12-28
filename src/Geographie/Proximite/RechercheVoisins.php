@@ -116,7 +116,8 @@ final readonly class RechercheVoisins
             }
             $requete->andWhere("$champ IN (:$liste)")->setParameter($liste, array_values($ids));
         }
-        if (!$demande->inactifs && [] !== $this->inactifs) {
+        // Un statut demandé est une réponse à cette question : l'écarter en silence laisserait croire à l'absence de voisins.
+        if (!$demande->inactifs && [] === $demande->statuts && [] !== $this->inactifs) {
             $requete->andWhere('s.code NOT IN (:inactifs)')->setParameter('inactifs', $this->inactifs);
         }
 

@@ -109,10 +109,13 @@ parameters:
     app.proximite.rayon_defaut_km: 1
     app.proximite.rayon_max_km: 50
     app.proximite.limite_debit_par_minute: 60
+    app.proximite.recherches_par_jour: 10 # par compte
     # Les plus proches ; le nombre total est toujours indiqué.
     app.proximite.resultats_maximum: 200
     # Vrai : un dossier sans vérification de proximité ne peut pas être soumis (RG-108).
     app.proximite.obligatoire_avant_soumission: false
+    # Vrai : après un import, MariaDB recompte ses tables pour bien choisir ses index (US-091).
+    app.base.actualiser_statistiques: true
     # Codes des statuts écartés, sauf demande contraire.
     app.proximite.statuts_inactifs: [FERME, CLANDESTIN]
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».
@@ -168,6 +171,7 @@ services:
 
 when@test:
     parameters:
+        app.base.actualiser_statistiques: false # Cette commande validerait la transaction du test
         app.fichiers.dossier: '%kernel.cache_dir%/fichiers'
         app.inscription.defi_bits: 4
         app.inscription.defi_secondes: 0

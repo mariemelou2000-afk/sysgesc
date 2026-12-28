@@ -95,8 +95,11 @@ final class ProximiteTest extends ApiTestCase
     public function testLimiteDeDebit(): void
     {
         $this->agir(Role::Consultation, 'DESG');
-        for ($i = 0; $i < 60; ++$i) {
-            $this->envoyer('POST', self::PROXIMITE.(0 === $i % 20 ? '/export.csv' : ''), self::POINT);
+        // L'export d'un résultat affiché ne compte pas dans la journée, mais bien dans la minute.
+        $this->envoyer('POST', self::PROXIMITE, self::POINT);
+        $affichee = [...self::POINT, 'jeton' => $this->lu('jeton')];
+        for ($i = 1; $i < 60; ++$i) {
+            $this->envoyer('POST', self::PROXIMITE.'/export.csv', $affichee);
             self::assertResponseIsSuccessful();
         }
         $this->envoyer('POST', self::PROXIMITE, self::POINT);
@@ -106,6 +109,43 @@ final class ProximiteTest extends ApiTestCase
         $this->agir(Role::Agent, 'DESG');
         $this->envoyer('POST', self::PROXIMITE, self::POINT);
         self::assertResponseIsSuccessful();
+    }
+
+    /** Dix recherches par jour et par compte ; exporter le résultat affiché n'en est pas une autre. */
+    public function testPlafondQuotidien(): void
+    {
+        $this->agir(Role::Agent, 'DESG');
+        $this->client->request('GET', self::PROXIMITE);
+        self::assertSame(10, $this->lu('restantes'));
+        // Refusée avant de chercher : elle ne compte pas.
+        $this->envoyer('POST', self::PROXIMITE, [...self::POINT, 'rayon_m' => 1]);
+        self::assertResponseStatusCodeSame(422);
+        $this->envoyer('POST', self::PROXIMITE, self::POINT);
+        self::assertSame(9, $this->lu('restantes'));
+        $affichee = [...self::POINT, 'jeton' => $this->lu('jeton')];
+        foreach ([[$affichee, 9], [self::POINT, 8], [['jeton' => 'faux'] + $affichee, 7], [['latitude' => 3.9] + $affichee, 6]] as [$demande, $restantes]) {
+            $this->envoyer('POST', self::PROXIMITE.'/export.csv', $demande);
+            self::assertResponseIsSuccessful();
+            $this->client->request('GET', self::PROXIMITE);
+            self::assertSame($restantes, $this->lu('restantes'));
+        }
+        for ($i = 0; $i < 6; ++$i) {
+            $this->envoyer('POST', self::PROXIMITE, self::POINT);
+            self::assertResponseIsSuccessful();
+        }
+        foreach (['', '/export.xlsx'] as $suite) {
+            $this->envoyer('POST', self::PROXIMITE.$suite, self::POINT);
+            self::assertSame([429, 'proximite.plafond_quotidien'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+        }
+        self::assertStringContainsString('10', (string) json_encode($this->lu('message')));
+        $this->envoyer('POST', self::PROXIMITE.'/export.csv', $affichee);
+        self::assertResponseIsSuccessful();
+        // Le jeton d'un compte ne sert pas à un autre, qui a son propre plafond.
+        $this->agir(Role::Directeur, 'DESG');
+        $this->envoyer('POST', self::PROXIMITE.'/export.csv', $affichee);
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', self::PROXIMITE);
+        self::assertSame(9, $this->lu('restantes'));
     }
 
     /** CA : un point exactement sur le rayon est inclus ; sans position, un établissement est compté, pas listé. */
@@ -149,6 +189,7 @@ final class ProximiteTest extends ApiTestCase
             [[], ['Anglophone', 'Technique']],
             [['inactifs' => true], ['Clandestin', 'Anglophone', 'Technique']],
             [['inactifs' => true, 'statuts' => ['CLANDESTIN']], ['Clandestin']],
+            [['statuts' => ['CLANDESTIN']], ['Clandestin']],
             [['secteurs' => ['PUBLIC']], ['Technique']],
             [['ordres' => ['PRIVE_LAIC'], 'types' => ['GENERAL', 'TECHNIQUE'], 'sous_systemes' => ['ANGLOPHONE']], ['Anglophone']],
         ] as [$filtres, $attendus]) {
@@ -185,12 +226,14 @@ final class ProximiteTest extends ApiTestCase
         $this->immatriculer($this->placer($this->creerFiche('TECHNIQUE', '=Ailleurs', 'YAOUNDE_1'), 0.001));
         $this->placer($this->creerFiche(nom: 'Ici', arrondissement: 'YAOUNDE_1'), 0.002);
         $this->agir(Role::Agent, 'DESG');
-        $this->envoyer('POST', self::PROXIMITE.'/export.csv', self::POINT);
+        $this->envoyer('POST', self::PROXIMITE.'/export.csv', [...self::POINT, 'types' => ['TECHNIQUE', 'GENERAL'], 'secteurs' => ['PUBLIC']]);
         self::assertResponseIsSuccessful();
         $lignes = array_map(static fn (string $l): array => str_getcsv($l, ';', escape: ''), explode("\r\n", trim(substr((string) $this->client->getResponse()->getContent(), 3))));
-        self::assertSame(['Nom', 'Matricule', "Type d'enseignement", 'Ordre', 'Secteur', 'Sous-système', 'Statut', 'Latitude', 'Longitude', 'Distance (m)', 'Dans votre périmètre', 'Centre', 'Rayon (m)', 'Date', "Sans position dans l'arrondissement", 'Sans position dans le département'], $lignes[0]);
+        self::assertSame(['Nom', 'Matricule', "Type d'enseignement", 'Ordre', 'Secteur', 'Sous-système', 'Statut', 'Latitude', 'Longitude', 'Distance (m)', 'Dans votre périmètre', 'Centre', 'Rayon (m)', 'Établissements trouvés', 'Lignes de ce fichier (les plus proches)', 'Filtres', 'Fermés et clandestins inclus', 'Date', 'Arrondissement', "Sans position dans l'arrondissement", 'Sans position dans le département'], $lignes[0]);
         self::assertSame(["'=Ailleurs", '111', 'Non', '3.848 ; 11.5021', '1000'], [$lignes[1][0], $lignes[1][9], $lignes[1][10], $lignes[1][11], $lignes[1][12]]);
         self::assertSame(['Ici', 'Oui'], [$lignes[2][0], $lignes[2][10]]);
+        self::assertSame(['2', '2', "Secteur : Public ; Type d'enseignement : Général, Technique", 'Non'], \array_slice($lignes[1], 13, 4));
+        self::assertSame("Yaoundé 1, estimé d'après l'établissement localisé le plus proche", $lignes[1][18]);
 
         $this->envoyer('POST', self::PROXIMITE.'/export.xlsx', self::POINT);
         $chemin = tempnam(sys_get_temp_dir(), 'test') ?: self::fail();

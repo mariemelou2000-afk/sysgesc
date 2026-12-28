@@ -6,7 +6,7 @@
   "lien": "Chercher les établissements proches",
   "centre": {
     "titre": "Autour de quel lieu ?",
-    "aide": "Touchez la carte, ou choisissez ci-dessous.",
+    "aide": "Touchez la carte ou choisissez ci-dessous, puis touchez « Chercher les voisins ».",
     "aucun": "Aucun lieu choisi",
     "point": "Point {{latitude}} ; {{longitude}}",
     "ma_position": "Ma position, à {{precision}} près",
@@ -14,7 +14,7 @@
     "vie_privee": "Votre position sert seulement à cette recherche. Elle n'est pas enregistrée.",
     "etablissement": "Autour d'un établissement",
     "coordonnees": "Autour de coordonnées",
-    "utiliser_point": "Chercher autour de ce point"
+    "utiliser_point": "Choisir ce point"
   },
   "rayon": "Rayon : {{rayon}}",
   "filtres": "Filtrer les établissements",
@@ -27,6 +27,7 @@
   },
   "inactifs": "Inclure les établissements fermés ou clandestins",
   "chercher": "Chercher les voisins",
+  "restantes": "Recherches restantes aujourd'hui : {{nombre}}",
   "a_relancer": "Les critères ont changé : touchez « Chercher les voisins » pour mettre les résultats à jour.",
   "total": "Établissements trouvés à {{rayon}} ou moins : {{nombre}}",
   "plafond": "Seuls les {{nombre}} plus proches sont affichés. Réduisez le rayon ou ajoutez des filtres.",

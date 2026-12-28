@@ -41,6 +41,8 @@ export function Tiroir({
 
   function soumettre(evenement: SubmitEvent<HTMLFormElement>) {
     evenement.preventDefault();
+    // Un tiroir ouvert depuis un formulaire par étapes ne doit pas valider l'étape.
+    evenement.stopPropagation();
     onValider(new FormData(evenement.currentTarget));
     fermer();
   }

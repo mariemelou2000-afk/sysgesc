@@ -41,7 +41,13 @@ final readonly class Proximite
         private Calendrier $calendrier,
         private TranslatorInterface $traducteur,
         #[Target('proximite_compte.limiter')]
-        private RateLimiterFactoryInterface $limiteur,
+        private RateLimiterFactoryInterface $parMinute,
+        #[Target('proximite_jour.limiter')]
+        private RateLimiterFactoryInterface $parJour,
+        #[Autowire(param: 'app.proximite.recherches_par_jour')]
+        private int $maximumParJour,
+        #[Autowire(param: 'kernel.secret')]
+        private string $secret,
         #[Autowire(param: 'app.proximite.rayon_defaut_km')]
         private int|float $rayonDefautKm,
         #[Autowire(param: 'app.proximite.rayon_max_km')]
@@ -55,6 +61,7 @@ final readonly class Proximite
         $this->droits->exiger($compte, Permission::ProximiteVerifier);
 
         return [
+            'restantes' => $this->restantes($compte),
             'rayon_minimum_m' => self::RAYON_MINIMUM_M, 'rayon_defaut_m' => $this->rayonDefaut(), 'rayon_maximum_m' => (int) round($this->rayonMaximumKm * 1000),
             'filtres' => array_map($this->valeurs->proposer(...), [
                 'secteurs' => 'secteur', 'ordres' => 'ordre', 'types' => 'type_enseignement', 'sous_systemes' => 'sous_systeme', 'statuts' => 'statut_etablissement',
@@ -70,6 +77,7 @@ final readonly class Proximite
         $this->noter(ActionAudit::Proximite, $centre, $voisinage);
 
         return ['centre' => null === $centre->etablissement ? null : ['id' => $centre->etablissement->getId(), 'nom' => $centre->etablissement->getNom(), 'latitude' => $centre->latitude, 'longitude' => $centre->longitude]]
+            + ['restantes' => $this->restantes($compte), 'jeton' => $this->jeton($demande, $compte)]
             + $this->presentation->presenter($voisinage, $compte);
     }
 
@@ -93,7 +101,7 @@ final readonly class Proximite
             }
             $lignes[] = [...$ligne, $this->traducteur->trans(true === $resultat['hors_perimetre'] ? 'proximite.export.non' : 'proximite.export.oui')];
         }
-        $criteres = $this->criteres($centre, $voisinage, $presente);
+        $criteres = $this->criteres($demande, $centre, $voisinage, $presente);
         $nom = $this->traducteur->trans('proximite.export.fichier');
         if ($excel) {
             return FichierExcel::reponse("$nom.xlsx",
@@ -125,10 +133,44 @@ final readonly class Proximite
         return $rayonM;
     }
 
-    /** Par compte, et non par adresse : c'est lui qui pourrait reconstituer le répertoire par balayage. */
-    public function compter(Utilisateur $compte): void
+    /**
+     * Par compte, et non par adresse : c'est lui qui pourrait reconstituer le répertoire par balayage.
+     *
+     * @param bool $duJour compte aussi dans le plafond quotidien
+     */
+    public function compter(Utilisateur $compte, bool $duJour = true): void
     {
-        Debit::compter($this->limiteur, (string) $compte->getId());
+        Debit::compter($this->parMinute, (string) $compte->getId());
+        if ($duJour) {
+            $this->compterDuJour($compte);
+        }
+    }
+
+    private function compterDuJour(Utilisateur $compte): void
+    {
+        if (!$this->parJour->create($this->jour($compte))->consume()->isAccepted()) {
+            throw new ErreurMetier('proximite.plafond_quotidien', ['maximum' => $this->maximumParJour], 429);
+        }
+    }
+
+    private function restantes(Utilisateur $compte): int
+    {
+        return $this->parJour->create($this->jour($compte))->consume(0)->getRemainingTokens();
+    }
+
+    /** Le compte repart de zéro à minuit, heure du Cameroun. */
+    private function jour(Utilisateur $compte): string
+    {
+        return $compte->getId().'-'.$this->calendrier->aujourdhui()->format('Y-m-d');
+    }
+
+    /**
+     * Prouve que ce compte vient de faire cette recherche : l'exporter n'en est pas une seconde. Signé plutôt que
+     * retenu ici, car la demande peut porter la position de la personne.
+     */
+    private function jeton(DemandeProximite $demande, Utilisateur $compte): string
+    {
+        return hash_hmac('sha256', json_encode([$this->jour($compte), ['jeton' => null] + get_object_vars($demande)], \JSON_THROW_ON_ERROR), $this->secret);
     }
 
     /** @param array<string, mixed> $autres */
@@ -144,9 +186,13 @@ final readonly class Proximite
     /** @return array{Centre, Voisinage} */
     private function executer(DemandeProximite $demande, Utilisateur $compte): array
     {
-        $this->compter($compte);
+        $this->compter($compte, duJour: false);
         $rayon = $this->rayon($demande->rayon_m);
         $centre = $this->centre($demande, $compte);
+        // Après ces contrôles : un rayon ou un lieu refusé n'entame pas le plafond du jour.
+        if (null === $demande->jeton || !hash_equals($this->jeton($demande, $compte), $demande->jeton)) {
+            $this->compterDuJour($compte);
+        }
 
         return [$centre, $this->recherche->chercher($centre, $rayon, $demande, $compte)];
     }
@@ -166,11 +212,11 @@ final readonly class Proximite
     }
 
     /**
-     * @param array{sans_position: array<string, mixed>|null, ...} $presente
+     * @param array{total: int, resultats: list<array<string, mixed>>, sans_position: array<string, mixed>|null, ...} $presente
      *
      * @return list<array{string, string|int|null}>
      */
-    private function criteres(Centre $centre, Voisinage $voisinage, array $presente): array
+    private function criteres(DemandeProximite $demande, Centre $centre, Voisinage $voisinage, array $presente): array
     {
         $lieu = match ($centre->type) {
             TypeCentre::Etablissement => (string) $centre->etablissement?->getNom(),
@@ -180,10 +226,32 @@ final readonly class Proximite
         $t = fn (string $cle): string => $this->traducteur->trans("proximite.export.$cle");
         $nombre = static fn (string $cle): ?int => \is_int($presente['sans_position'][$cle] ?? null) ? $presente['sans_position'][$cle] : null;
 
+        $sans = $presente['sans_position'];
+        $arrondissement = \is_string($sans['arrondissement'] ?? null) ? $sans['arrondissement'] : null;
+
         return [
             [$t('centre'), $lieu], [$t('rayon'), $voisinage->rayonM],
+            // Le fichier s'arrête aux plus proches : ces deux nombres disent s'il en manque.
+            [$t('total'), $presente['total']], [$t('lignes'), \count($presente['resultats'])],
+            [$t('filtres'), $this->filtres($demande)],
+            // Un statut choisi l'emporte.
+            [$t('inactifs'), [] === $demande->statuts ? $t($demande->inactifs ? 'oui' : 'non') : null],
             [$t('date'), $this->calendrier->maintenant()->setTimezone(new \DateTimeZone(Calendrier::FUSEAU))->format('Y-m-d H:i')],
+            [$t('arrondissement'), true === ($sans['approximatif'] ?? null) ? $this->traducteur->trans('proximite.export.estime', ['%lieu%' => (string) $arrondissement]) : $arrondissement],
             [$t('sans_position_arrondissement'), $nombre('nombre_arrondissement')], [$t('sans_position_departement'), $nombre('nombre_departement')],
         ];
+    }
+
+    private function filtres(DemandeProximite $demande): string
+    {
+        $lus = [];
+        foreach (['secteur' => ['secteur', array_column($demande->secteurs, 'value')], 'ordre' => ['ordre', $demande->ordres], 'type' => ['type_enseignement', $demande->types], 'sous_systeme' => ['sous_systeme', $demande->sous_systemes], 'statut' => ['statut_etablissement', $demande->statuts]] as $champ => [$liste, $codes]) {
+            if ([] !== $codes) {
+                $libelles = array_intersect_key(array_column($this->valeurs->proposer($liste), 'libelle', 'code'), array_flip($codes));
+                $lus[] = $this->traducteur->trans('proximite.export.filtre', ['%champ%' => $this->traducteur->trans("proximite.export.$champ"), '%valeurs%' => implode(', ', $libelles)]);
+            }
+        }
+
+        return [] === $lus ? $this->traducteur->trans('proximite.export.aucun_filtre') : implode(' ; ', $lus);
     }
 }

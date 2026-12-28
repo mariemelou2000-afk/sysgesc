@@ -22,7 +22,8 @@ final readonly class DemandeProximite
      * @param list<string>  $types
      * @param list<string>  $sous_systemes
      * @param list<string>  $statuts
-     * @param bool          $inactifs      établissements fermés et clandestins compris (RG-109)
+     * @param bool          $inactifs      établissements fermés et clandestins compris (RG-109) ; sans effet si des statuts sont choisis
+     * @param string|null   $jeton         reçu avec les résultats affichés : les exporter n'est pas une nouvelle recherche
      */
     public function __construct(
         public TypeCentre $centre,
@@ -47,6 +48,7 @@ final readonly class DemandeProximite
         #[Assert\All([new Assert\Type('string')])]
         public array $statuts = [],
         public bool $inactifs = false,
+        public ?string $jeton = null,
     ) {
     }
 }

@@ -228,6 +228,11 @@ final class RechercheTest extends ApiTestCase
         $this->rechercher(autres: ['page' => 9, 'par_page' => 7, 'tri' => 'COMPLETUDE']);
         self::assertSame([1, 1, 25], [$this->lu('page'), $this->lu('pages'), $this->lu('par_page')]);
 
+        foreach ([0, \PHP_INT_MAX] as $page) {
+            $this->envoyer('POST', self::RECHERCHE, ['page' => $page]);
+            self::assertResponseStatusCodeSame(422);
+        }
+
         $codes = ['REGION', 'ORDRE', 'SECTEUR', 'STATUT_DEPUIS', 'COMPLETUDE', 'CHEF_NOM', 'NOMBRE_CLASSES'];
         $this->envoyer('PUT', '/api/session/langue', ['langue' => 'en']);
         $this->rechercher(autres: ['colonnes' => $codes, 'tri' => 'ORDRE']);
@@ -325,8 +330,10 @@ final class RechercheTest extends ApiTestCase
         $this->rechercher();
         self::assertSame(['VILLE', 'CHEF_NOM'], $this->colonne('colonnes'));
         self::assertSame(['Ville', 'TEXTE'], [$this->lu('colonnes.0.libelle'), $this->lu('colonnes.0.type')]);
-        $this->envoyer('PUT', self::ADRESSE.'/colonnes', ['colonnes' => ['VILLE', 'e.nom']]);
-        self::assertResponseStatusCodeSame(422);
+        foreach (['e.nom', ['VILLE']] as $colonne) {
+            $this->envoyer('PUT', self::ADRESSE.'/colonnes', ['colonnes' => ['VILLE', $colonne]]);
+            self::assertResponseStatusCodeSame(422);
+        }
 
         $this->em()->getConnection()->executeStatement("UPDATE utilisateur SET role = 'CONSULTATION' WHERE id = ".$compte->getId());
         $this->client->getCookieJar()->clear();

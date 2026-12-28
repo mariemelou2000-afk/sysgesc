@@ -100,7 +100,7 @@ La vérification de proximité voit les établissements de **toutes les directio
 - Elle exige la permission `proximite.verifier` (créateurs de dossiers, validateurs, directeurs, consultation, super-administrateur ; **pas** le compte établissement).
 - Pour un établissement **hors du périmètre** de l'utilisateur, la réponse ne contient que : **nom, matricule, type, ordre, secteur, sous-système, statut, position (pour l'affichage), distance**. Aucune coordonnée de contact, aucun fondateur, aucun lien vers la fiche, aucune donnée de profil.
 - Pour un établissement **dans le périmètre**, les informations habituelles et le lien vers la fiche sont fournis.
-- Chaque requête est **journalisée** (utilisateur, type de centre, centre arrondi à 3 décimales — ou, pour « ma position », le seul arrondissement approximatif —, rayon, nombre de résultats) et **limitée en débit** (ex. 60 requêtes/minute) pour empêcher de reconstituer le répertoire par balayage.
+- Chaque requête est **journalisée** (utilisateur, type de centre, centre arrondi à 3 décimales — ou, pour « ma position », le seul arrondissement approximatif —, rayon, nombre de résultats) et **limitée en débit** (ex. 60 requêtes/minute, et **10 recherches par jour et par compte**, réglable : `app.proximite.recherches_par_jour`) pour empêcher de reconstituer le répertoire par balayage.
 - L'export des lignes hors périmètre contient seulement ces colonnes minimales.
 
 ### 7.5 Alerte automatique dans le dossier d'immatriculation

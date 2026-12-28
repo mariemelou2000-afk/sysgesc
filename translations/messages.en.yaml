@@ -375,6 +375,7 @@ recherche:
     colonne_inconnue: "One of the requested columns does not exist or is not available to you."
 
 proximite:
+    plafond_quotidien: "You have already made your %maximum% nearby searches for today. Try again tomorrow."
     sans_position: "First place the school on the map."
     non_effectuee: "Nearby schools check not done."
     centre_incomplet: "Give the centre of the search."
@@ -401,6 +402,14 @@ proximite:
         ma_position: "My location"
         rayon: "Radius (m)"
         date: "Date"
+        total: "Schools found"
+        lignes: "Rows in this file (the nearest)"
+        filtres: "Filters"
+        filtre: "%champ%: %valeurs%"
+        aucun_filtre: "None"
+        inactifs: "Closed and unapproved included"
+        arrondissement: "Subdivision"
+        estime: "%lieu%, estimated from the nearest located school"
         sans_position_arrondissement: "Without location in the subdivision"
         sans_position_departement: "Without location in the division"
 

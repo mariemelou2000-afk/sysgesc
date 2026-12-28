@@ -31,9 +31,12 @@ final readonly class ChampsFixes
     public const string GALERIE_MINIMUM = ':galerie_minimum';
     /** Remplacé par le périmètre du compte sur « x » : un doublon hors périmètre ne se révèle pas (docs/12, 27/12/2026). */
     public const string PERIMETRE = '{perimetre}';
-    /** Chef en poste : la prise de fonction la plus récente, sans les nominations à venir (RG-36). */
-    public const string CHEF_EN_POSTE = ChefEtablissement::class.' x WHERE x.etablissement = e AND x.datePriseFonction <= '.self::AUJOURDHUI
-        .' AND NOT EXISTS (SELECT xb.id FROM '.ChefEtablissement::class.' xb WHERE xb.etablissement = e AND xb.datePriseFonction <= '.self::AUJOURDHUI.' AND xb.datePriseFonction > x.datePriseFonction)';
+    /**
+     * Chef en poste : la prise de fonction la plus récente, sans les nominations à venir (RG-36).
+     * L'égalité de date suit l'index unique : « aucune plus récente » prenait vingt secondes sans statistiques à jour.
+     */
+    public const string CHEF_EN_POSTE = ChefEtablissement::class.' x WHERE x.etablissement = e'
+        .' AND x.datePriseFonction = (SELECT MAX(xb.datePriseFonction) FROM '.ChefEtablissement::class.' xb WHERE xb.etablissement = e AND xb.datePriseFonction <= '.self::AUJOURDHUI.')';
     public const string FONDATEUR = Fondateur::class.' x WHERE x.etablissement = e';
     private const string MEDIAS = Media::class.' x JOIN x.categorieMedia xc WHERE x.etablissement = e';
     private const array NOMBRE_CONNU = [Operateur::Minimum, Operateur::Maximum, Operateur::Entre, Operateur::Egal, Operateur::Different];
@@ -166,7 +169,8 @@ final readonly class ChampsFixes
             new Champ('FONDATEUR_PROFESSION', $g, T::Texte, 'x.profession', self::FONDATEUR, permission: $p),
             new Champ('CHEF_NOM', $g, T::Texte, 'x.nom', self::CHEF_EN_POSTE, permission: $p),
             new Champ('CHEF_DEPUIS', $g, T::Date, 'x.datePriseFonction', self::CHEF_EN_POSTE, permission: $p),
-            new Champ('SANS_CHEF', $g, T::Booleen, 'NOT EXISTS (SELECT x.id FROM '.self::CHEF_EN_POSTE.')', permission: $p),
+            // Dès qu'un chef a pris ses fonctions, il y en a un en poste : chercher le plus récent serait inutile, et très lent.
+            new Champ('SANS_CHEF', $g, T::Booleen, 'NOT EXISTS (SELECT x.id FROM '.ChefEtablissement::class.' x WHERE x.etablissement = e AND x.datePriseFonction <= '.self::AUJOURDHUI.')', permission: $p),
             new Champ('TELEPHONE', $g, T::Texte, 'e.telephone', permission: $p),
             new Champ('EMAIL', $g, T::Texte, 'e.email', permission: $p),
             new Champ('ADRESSE', $g, T::Texte, 'e.adresse', permission: $p),
