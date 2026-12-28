@@ -28,7 +28,7 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Rappeler aux établissements ce qui manque à leur profil (tâche planifiée, chaque jour ; au plus un rappel par semaine et par établissement) | `php bin/console app:compte-etablissement:rappeler-profils` |
 | Effacer ce qui a dépassé sa durée de conservation : photos rejetées, journal des inscriptions, codes expirés (tâche planifiée, chaque jour) | `php bin/console app:donnees:purger` |
 | Tests PHP (bases `sysgesc_test`, `sysgesc_test_2`…, une par processus) | `composer test` ; un seul fichier : `php vendor/bin/phpunit tests/Functional/…` |
-| Mesurer un import de 10 000 lignes (environ 4 min, hors de `composer test`) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` |
+| Mesurer sur 10 000 établissements, hors de `composer test` : l'import (environ 4 min) puis la recherche (30 s) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` ; une seule mesure : ajouter `/RechercheVolumeTest.php` |
 | Tests front | `npm test` |
 | Installer le navigateur des tests visuels (une fois) | `npx playwright install --only-shell chromium` |
 | Tests visuels (320, 360, 768 et 1280 px) | `npm run test:visuel` ; après un changement d'aspect voulu : `npm run test:visuel -- --update-snapshots=all`, puis relire les images de `frontend/visuel/captures/` |

@@ -16,7 +16,7 @@ doctrine:
         controller_resolver: { auto_mapping: false }
         dql:
             string_functions: { JSON_VALEUR: App\Commun\Dql\JsonValeur }
-            numeric_functions: { ANNEES_ENTRE: App\Commun\Dql\AnneesEntre, DISTANCE_M: App\Commun\Dql\DistanceMetres }
+            numeric_functions: { ANNEES_ENTRE: App\Commun\Dql\AnneesEntre, ENTIER: App\Commun\Dql\Entier, DISTANCE_M: App\Commun\Dql\DistanceMetres }
         filters:
             fiches_supprimees: { class: App\Etablissement\Base\SansFichesSupprimees, enabled: true }
         mappings:

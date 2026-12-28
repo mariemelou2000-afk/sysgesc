@@ -18,7 +18,6 @@ use App\Referentiel\Entity\TypePiece;
 /** Complétude du profil écrite pour la base : mêmes règles que App\Etablissement\Completude, à changer ensemble. */
 final readonly class ExpressionCompletude
 {
-    /** Sans arrondi : la valeur affichée en est la partie entière. */
     public static function pourcentage(): string
     {
         $faits = $comptes = [];
@@ -28,7 +27,7 @@ final readonly class ExpressionCompletude
             $comptes[] = null === $compte ? '1' : "CASE WHEN $compte THEN 1 ELSE 0 END";
         }
 
-        return '(100 * ('.implode(' + ', $faits).') / ('.implode(' + ', $comptes).'))';
+        return 'ENTIER(100 * ('.implode(' + ', $faits).') / ('.implode(' + ', $comptes).'))';
     }
 
     /** @return array<string, string> élément manquant => condition */

@@ -48,6 +48,10 @@ parameters:
     # Rôles qui peuvent accorder leur propre rang ; les autres, un rang strictement inférieur (docs/03 §6).
     app.delegation.rang_egal: [DIRECTEUR]
     app.administration.lignes_par_page: 25
+    # Recherche (US-091) : lignes par page au choix, la première par défaut ; taille d'un arbre de filtres.
+    app.recherche.lignes_par_page: [25, 50, 100]
+    app.recherche.profondeur_maximum: 5
+    app.recherche.filtres_maximum: 50
     # Au-delà, l'export Excel est refusé (mémoire) et le CSV proposé ; l'export différé viendra avec US-098.
     app.export.excel_lignes_maximum: 5000
     # Coordonnées du fondateur exigées à la saisie (US-033) [À CONFIRMER].

@@ -42,17 +42,16 @@ final readonly class ChampsDerives
             TypeValeur::Choix => [TypeFiltre::Liste, 'x.valeurChoix'],
         };
         $relation = EtablissementCommodite::class.' x JOIN x.commodite xc WHERE x.etablissement = e AND xc.code = '.self::litteral($c);
-        $renseigne = "EXISTS (SELECT x.id FROM $relation)";
         if (TypeFiltre::Booleen === $type) {
             return new Champ(
                 self::code('COMMODITE', $c), 'equipements', $type, "EXISTS (SELECT x.id FROM $relation AND x.valeurBool = TRUE)",
-                renseigne: $renseigne, operateurs: [Operateur::Oui, Operateur::Non, Operateur::Vide], source: self::source($c),
+                renseigne: "EXISTS (SELECT x.id FROM $relation)", operateurs: [Operateur::Oui, Operateur::Non, Operateur::Vide], source: self::source($c),
             );
         }
 
         return new Champ(
             self::code('COMMODITE', $c), 'equipements', $type, $colonne, $relation, null === $c->liste ? null : "liste_diverse:$c->liste",
-            renseigne: $renseigne, source: self::source($c),
+            renseigne: 'x.id IS NOT NULL', source: self::source($c),
         );
     }
 

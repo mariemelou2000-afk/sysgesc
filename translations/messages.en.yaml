@@ -378,6 +378,16 @@ demande_compte:
 media:
     legende_validee: "This photo has already been reviewed: only an officer can change its caption."
     galerie_pleine: "The gallery is limited to %maximum% photos: delete one first."
+recherche:
+    illisible: "These filters cannot be read. Clear them and start again."
+    filtre_inconnu: "One of the filters does not exist or is not available to you."
+    comparaison_inconnue: "One of the filters does not support this comparison."
+    valeur_incorrecte: "The value of one of the filters is missing or incorrect."
+    valeur_inconnue: "One of the selected values is no longer in its list."
+    trop_de_filtres: "Too many filters: %maximum% at most."
+    trop_profond: "Too many nested groups: %maximum% levels at most."
+    colonne_inconnue: "One of the requested columns does not exist or is not available to you."
+
 filtre:
     groupe:
         identite: "Identity"

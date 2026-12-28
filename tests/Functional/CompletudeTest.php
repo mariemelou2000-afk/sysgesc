@@ -15,6 +15,8 @@ use App\Etablissement\Entity\PositionGps;
 use App\Etablissement\SourcePosition;
 use App\Fichier\FichierDepose;
 use App\Notification\Entity\Notification;
+use App\Recherche\Dto\DemandeRecherche;
+use App\Recherche\RechercheEtablissements;
 use App\Referentiel\Entity\CategorieMedia;
 use App\Referentiel\Entity\Commodite;
 use App\Referentiel\Entity\Niveau;
@@ -171,9 +173,29 @@ final class CompletudeTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         $this->relireTout();
         $pourcentage = $this->lu('completude.pourcentage');
+        $this->verifierRecherche($pourcentage, $this->colonne('completude.elements'), $this->colonne('completude.elements', 'fait'));
         $faits = array_filter($this->colonne('completude.elements', 'fait'));
 
         return [\is_int($pourcentage) ? $pourcentage : self::fail('Pourcentage absent.'), array_values(array_intersect_key($this->colonne('completude.elements'), $faits))];
+    }
+
+    /**
+     * La recherche calcule la même complétude dans la base (US-091).
+     *
+     * @param list<mixed> $codes
+     * @param list<mixed> $faits
+     */
+    private function verifierRecherche(mixed $pourcentage, array $codes, array $faits): void
+    {
+        $admin = $this->em()->getRepository(Utilisateur::class)->findOneBy(['email' => 'super@minesec.test']) ?? $this->creerUtilisateur('super@minesec.test', role: Role::SuperAdmin);
+        $recherche = self::getContainer()->get(RechercheEtablissements::class);
+        $page = $recherche->page(new DemandeRecherche('Lycée', ['champ' => 'COMPLETUDE', 'operateur' => 'egal', 'valeur' => $pourcentage], colonnes: ['COMPLETUDE']), $admin);
+        self::assertSame([['COMPLETUDE' => $pourcentage]], array_column($page['lignes'], 'valeurs'), (string) json_encode($page));
+        foreach (['LOGO', 'COUVERTURE', 'GALERIE', 'POSITION', 'CLASSES', 'COMMODITES', 'CHEF', 'DIPLOME'] as $code) {
+            $rang = array_search($code, $codes, true);
+            $manque = false !== $rang && false === $faits[$rang];
+            self::assertSame($manque ? 1 : 0, $recherche->page(new DemandeRecherche('Lycée', ['champ' => 'CHAMPS_MANQUANTS', 'operateur' => 'un', 'valeur' => [$code]]), $admin)['total'], $code);
+        }
     }
 
     /** Requêtes et commandes vident la mémoire de Doctrine : les objets du test doivent la suivre. */

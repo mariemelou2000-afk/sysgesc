@@ -8,7 +8,6 @@ use App\Referentiel\Entity\Ordre;
 use App\Utilisateur\Entity\PerimetreUtilisateur;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
-use Doctrine\ORM\Query\Expr;
 use Doctrine\ORM\QueryBuilder;
 
 /**
@@ -24,38 +23,52 @@ final readonly class FiltrePerimetre
     }
 
     /** @param string $alias établissement dans la requête */
-    public function appliquer(QueryBuilder $requete, string $alias, Utilisateur $compte, Permission $permission): void
+    public function appliquer(QueryBuilder $requete, string $alias, Utilisateur $compte, Permission $permission, string $prefixe = 'perimetre'): void
+    {
+        $condition = $this->condition($requete, $alias, $compte, $permission, $prefixe);
+        if (null !== $condition) {
+            $requete->andWhere($condition);
+        }
+    }
+
+    /**
+     * La condition seule, pour une sous-requête ; ses paramètres sont ajoutés à la requête.
+     *
+     * @param string $prefixe propre à chaque emploi dans une même requête
+     *
+     * @return string|null absente : tous les établissements
+     */
+    public function condition(QueryBuilder $requete, string $alias, Utilisateur $compte, Permission $permission, string $prefixe): ?string
     {
         $portee = $permission->portee();
         if (!\in_array($portee, [Portee::Lecture, Portee::Ecriture], true)) {
             throw new \LogicException("Permission sans périmètre : $permission->value");
         }
         if (!$this->droits->possede($compte, $permission)) {
-            $requete->andWhere('1 = 0');
-
-            return;
+            return '1 = 0';
         }
         if (Role::SuperAdmin === $compte->getRole()) {
-            return;
+            return null;
         }
         if (Role::Etablissement === $compte->getRole()) {
-            $requete->andWhere("$alias.id = :perimetre_etablissement")->setParameter('perimetre_etablissement', $compte->getEtablissementId() ?? 0);
+            $requete->setParameter("{$prefixe}_etablissement", $compte->getEtablissementId() ?? 0);
 
-            return;
+            return "$alias.id = :{$prefixe}_etablissement";
         }
 
         $lignes = [];
         foreach ($compte->getPerimetres() as $rang => $ligne) {
-            $condition = $this->condition($requete, $alias, $ligne, Portee::Lecture === $portee, "perimetre_$rang");
+            $condition = $this->conditionLigne($requete, $alias, $ligne, Portee::Lecture === $portee, "{$prefixe}_$rang");
             if (null !== $condition) {
                 $lignes[] = $condition;
             }
         }
+
         // Aucune ligne utilisable : aucun établissement, jamais tous.
-        $requete->andWhere([] === $lignes ? '1 = 0' : new Expr\Orx($lignes));
+        return [] === $lignes ? '1 = 0' : '('.implode(' OR ', $lignes).')';
     }
 
-    private function condition(QueryBuilder $requete, string $alias, PerimetreUtilisateur $ligne, bool $lecture, string $prefixe): ?string
+    private function conditionLigne(QueryBuilder $requete, string $alias, PerimetreUtilisateur $ligne, bool $lecture, string $prefixe): ?string
     {
         if ($ligne->estGlobalLecture()) {
             return $lecture ? '1 = 1' : null;

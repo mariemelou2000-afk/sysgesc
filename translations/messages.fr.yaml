@@ -378,6 +378,16 @@ demande_compte:
 media:
     legende_validee: "Cette photo est déjà examinée : seul un agent peut changer sa légende."
     galerie_pleine: "La galerie est limitée à %maximum% photos : supprimez-en une d'abord."
+recherche:
+    illisible: "Ces filtres sont illisibles. Effacez-les et recommencez."
+    filtre_inconnu: "Un des filtres n'existe pas, ou ne vous est pas ouvert."
+    comparaison_inconnue: "Un des filtres ne permet pas cette comparaison."
+    valeur_incorrecte: "La valeur d'un des filtres manque ou est incorrecte."
+    valeur_inconnue: "Une des valeurs choisies n'existe plus dans sa liste."
+    trop_de_filtres: "Trop de filtres : %maximum% au plus."
+    trop_profond: "Trop de groupes les uns dans les autres : %maximum% niveaux au plus."
+    colonne_inconnue: "Une des colonnes demandées n'existe pas, ou ne vous est pas ouverte."
+
 filtre:
     groupe:
         identite: "Identité"

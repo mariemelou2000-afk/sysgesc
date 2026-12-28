@@ -230,8 +230,8 @@ final readonly class ChampsFixes
 
         return [
             new Champ('CREE_PAR', $g, T::Texte, "CONCAT(COALESCE(x.prenom, ''), ' ', x.nom)", Utilisateur::class.' x WHERE x = e.creePar', permission: Permission::DonneesPersonnellesVoir, renseigne: 'x.id IS NOT NULL'),
-            new Champ('CREE_LE', $g, T::Date, 'e.creeLe'),
-            new Champ('MODIFIE_LE', $g, T::Date, 'e.modifieLe'),
+            new Champ('CREE_LE', $g, T::Date, 'e.creeLe', horodate: true),
+            new Champ('MODIFIE_LE', $g, T::Date, 'e.modifieLe', horodate: true),
             // Mêmes éléments que la mention « à compléter » de l'import (docs/08 §3).
             new Champ('A_COMPLETER', $g, T::Booleen, implode(' OR ', [
                 'e.arrondissement IS NULL', 'e.sousSysteme IS NULL', 'e.cycle IS NULL', 'e.modeFonctionnement IS NULL', 'e.regime IS NULL',

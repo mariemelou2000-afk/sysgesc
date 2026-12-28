@@ -68,6 +68,27 @@ final readonly class Valeurs
         ], $this->elements($liste));
     }
 
+    /** @return class-string<Referentiel>|null absente : liste fixe */
+    public function table(string $liste): ?string
+    {
+        return str_starts_with($liste, self::DIVERSE) ? ListeDiverse::class : self::TABLES[$liste] ?? null;
+    }
+
+    /** @return array<array-key, Referentiel|string> identifiant => élément, ou code => libellé pour une liste fixe */
+    public function tous(string $liste): array
+    {
+        $fixes = self::fixes($liste);
+        if (null !== $fixes) {
+            return array_combine($fixes, array_map(fn (string $code): string => $this->traducteur->trans("filtre.valeur.$liste.$code"), $fixes));
+        }
+        $elements = [];
+        foreach ($this->elements($liste) as $element) {
+            $elements[(int) $element->getId()] = $element;
+        }
+
+        return $elements;
+    }
+
     /**
      * @param list<string> $codes
      *
