@@ -66,7 +66,8 @@ Points d'attention :
 
 ### Instantané (`matricule_instantane`)
 ```json
-{"arrondissement":{"code":"7IH","libelle":"Douala III"},"ordre":{"code":"PRIVE_LAIC","code_matricule":"2"},
+{"region":{"code":"…","code_matricule":"7"},"departement":{"code":"…","code_matricule":"7I"},
+ "arrondissement":{"code":"…","code_matricule":"7IH","libelle_fr":"Douala III"},"ordre":{"code":"PRIVE_LAIC","code_matricule":"2"},
  "type":{"code":"GENERAL","code_matricule":"GS","natures":[]},"sous_systeme":{"code_matricule":"F"},
  "mode":{"code_matricule":"D"},"cycles":{"code_matricule":"10"},"numero_ordre":4526,
  "annee":{"annee":2026,"code":"126"},"genere_le":"2026-12-09T10:00:00Z","version_codification":12}

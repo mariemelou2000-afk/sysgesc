@@ -101,7 +101,7 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 `etablissement_id`*, `categorie_media_id`*, `fichier` (chemin hors dossier public), `miniature`, `legende`, `statut`* (`EN_ATTENTE`/`VALIDE`/`REJETE`), `valide_par_id`, `valide_le`, `motif_rejet`, `taille`, `mime`. Seuls les médias `VALIDE` sont diffusables hors du personnel habilité.
 
 ### `piece_jointe`
-`entite_type`, `entite_id`, `type_piece_id`*, `fichier`, `nom_original`, `taille`, `mime`, `empreinte` (SHA-256), `cree_par_id`. Stockage hors dossier public ; accès contrôlé par voter.
+`etablissement_id`*, `type_piece_id`*, `fichier`, `nom_original`, `taille`, `mime`, `empreinte` (SHA-256), `cree_par_id`. Stockage hors dossier public ; accès contrôlé par voter.
 
 ### Profil
 - `classe_ouverte` : `etablissement_id`*, `niveau_id`*, `option_niveau_id` (général), `specialite_id` (technique). Contraintes : exactement un des deux (option/spécialité) ou aucun (niveau « standard » du général) ; niveau compatible avec le **type** et le **sous-système** de l'établissement (un bilingue voit les niveaux FR **et** EN ; un polyvalent voit général **et** technique) ; **spécialité autorisée uniquement si elle appartient à l'une des natures de l'établissement** (RG-42). Unique (`etablissement_id`, `niveau_id`, `option_niveau_id`, `specialite_id`).
@@ -113,10 +113,11 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 - `transfert_direction` : `etablissement_id`, `de_direction_id`, `vers_direction_id`, `acte_id`, `initie_par_id`, `date_transfert`.
 
 ## 5. Dossier, attestation, import, notifications
-- `dossier_immatriculation` : `etablissement_id`*, `statut`* (**source de vérité** du workflow), `source` (`SAISIE`/`IMPORT`), `soumis_par_id`, `soumis_le`, `valide_par_id`, `valide_le`, `motif_rejet`, `commentaire_interne`, `annee_ouverture_proposee`. (Un établissement peut avoir un dossier en cours à la fois.)
+- `dossier_immatriculation` : `etablissement_id`*, `statut`* (**source de vérité** du workflow), `source` (`SAISIE`/`IMPORT`), `soumis_par_id`, `soumis_le`, `valide_par_id`, `valide_le`, `motif_rejet`, `commentaire_interne`, `annee_ouverture_proposee`. (Un seul dossier par établissement au module 1 : `etablissement_id` unique.)
 - `unite_organisationnelle` : arbre direction → sous-direction → service ; `libelle_fr`, `libelle_en`, `sigle` (ex. SDSGEPESG, SFS), `secteur` (pour une sous-direction), utilisée pour l'en-tête et le numéro de l'attestation. L'utilisateur est rattaché à une unité (`utilisateur.unite_id`).
-- `gabarit_attestation` : `direction_id`, `secteur`, `fichier_docx`, `actif`.
-- `attestation` : `etablissement_id`*, `numero_attestation` (texte libre, **modifiable**), `date_attestation`, `fichier_docx` (généré), `fichier_signe` (scan), `statut` (`GENEREE`/`SIGNEE`/`REMISE`/`ANNULEE`), `motif_annulation`, `annulee_par_id`, `annulee_le`, `jeton_verification` (aléatoire, pour le QR), `genere_par_id`, `genere_le`.
+- `gabarit_attestation` : `direction_id`*, `secteur`*, `version`*, `actif`, `fichier_docx`*, `nom_original`, `empreinte` (SHA-256), `cree_par_id`, `cree_le`. Unique (`direction_id`, `secteur`, `version`) ; un nouveau dépôt désactive le précédent, qui est conservé.
+- `attestation` : `etablissement_id`*, `statut` (`GENEREE`/`SIGNEE`/`REMISE`/`ANNULEE`), `numero_attestation` (texte libre, **modifiable** avant signature), `date_attestation`, `ville_emission`, `unite_id` (unité de l'en-tête), `piece_signee_id` (scan, dans `piece_jointe`), `remise_le`, `remise_a`, `motif_annulation`, `annulee_par_id`, `annulee_le`, `jeton_verification` (aléatoire, unique, pour le QR).
+- `attestation_version` : un document généré, jamais modifié ; `attestation_id`*, `numero`* (unique dans l'attestation), `fichier_docx`*, `nom`, `empreinte` (SHA-256), `gabarit_id` (vide : gabarit provisoire), `genere_par_id`, `genere_le`, et ce qui a été **imprimé** : `numero_attestation`, `date_attestation`, `matricule`, `donnees` (JSON des données de l'établissement, comparées au répertoire par la page de vérification).
 - `import_lot` (`fichier`, `statut`, `simulation`, `compteurs`, `cree_par_id`) et `import_ligne` (`lot_id`, `numero_ligne`, `donnees` JSON, `resultat`, `erreurs` JSON, `etablissement_id`).
 - `notification` : `destinataire_utilisateur_id`* (une ligne par destinataire résolu), `type`* (ex. `RAPPEL_PHOTOS`, `GPS_A_VALIDER`, `DOSSIER_A_VALIDER`, `DOSSIER_RENVOYE`, `MEDIA_VALIDE`), `cle_message`* et `parametres` (JSON ; rendu dans la langue du destinataire), `lien` (écran de l'application), `entite_type`, `entite_id`, `lu_le`, `courriel_envoye_le`, `courriel_tentatives`, `courriel_erreur`, `cree_le`.
 - `preference_notification` : `utilisateur_id`, `type`, `canal` (`APPLICATION`/`COURRIEL`), `actif` (tous actifs par défaut).
@@ -135,11 +136,19 @@ DELIMITER //
 CREATE TRIGGER etablissement_matricule_immuable
 BEFORE UPDATE ON etablissement FOR EACH ROW
 BEGIN
+  -- BINARY : la comparaison ordinaire ignore les majuscules et les espaces de fin.
   IF OLD.matricule IS NOT NULL AND
-     (NEW.matricule IS NULL OR NEW.matricule <> OLD.matricule
+     (NOT (BINARY NEW.matricule <=> BINARY OLD.matricule)
       OR NOT (NEW.numero_ordre <=> OLD.numero_ordre)
+      OR NOT (NEW.annee_ouverture_matricule <=> OLD.annee_ouverture_matricule)
       OR NOT (NEW.matricule_instantane <=> OLD.matricule_instantane)
-      OR NOT (NEW.codification_version_id <=> OLD.codification_version_id)) THEN
+      OR NOT (NEW.codification_version_id <=> OLD.codification_version_id))
+     AND (NOT (NEW.numero_ordre <=> OLD.numero_ordre)
+      OR NOT EXISTS (
+        SELECT 1 FROM matricule_historique h
+        WHERE h.id = (SELECT MAX(d.id) FROM matricule_historique d WHERE d.etablissement_id = OLD.id)
+          AND BINARY h.ancien_matricule = BINARY OLD.matricule
+          AND BINARY h.nouveau_matricule = BINARY NEW.matricule)) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Le matricule est immuable';
   END IF;
 END//
@@ -152,7 +161,7 @@ BEGIN
 END//
 DELIMITER ;
 ```
-La « correction exceptionnelle » du super-administrateur (`matricule.correction_exceptionnelle`) passe par une procédure dédiée, qui désactive explicitement le trigger dans une transaction, exige un motif, journalise avant/après et conserve l'ancien matricule dans `matricule_historique` (`etablissement_id`, `ancien_matricule`, `motif`, `cree_par_id`, `cree_le`).
+La « correction exceptionnelle » du super-administrateur (`matricule.correction_exceptionnelle`) passe par une procédure dédiée, qui exige un motif, journalise avant/après et inscrit d'abord la correction dans `matricule_historique` (`etablissement_id`, `ancien_matricule`, `nouveau_matricule`, `motif`, `cree_par_id`, `cree_le`), table que des triggers rendent elle-même non modifiable. Le trigger d'immuabilité reste **toujours actif** : il n'accepte un nouveau matricule que si la dernière ligne de l'historique annonce exactement ce changement, à numéro d'ordre égal (`12`, 27/12/2026).
 
 ## 7. Index recommandés
 `etablissement` : (`direction_courante_id`, `ordre_id`, `branche_id`), (`arrondissement_id`), (`statut_dossier`), `matricule` (unique), (`nom`), (`latitude_courante`, `longitude_courante`) ; `journal_audit` : (`entite`, `entite_id`), (`cree_le`) ; `classe_ouverte` : (`etablissement_id`).
