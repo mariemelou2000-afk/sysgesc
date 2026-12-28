@@ -9,6 +9,9 @@ use App\Audit\Entity\JournalAudit;
 use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Cycle;
+use App\Referentiel\Entity\ModeFonctionnement;
+use App\Referentiel\Entity\Regime;
+use App\Referentiel\Entity\SousSysteme;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuMatricules;
 use App\Utilisateur\Role;
@@ -62,6 +65,29 @@ final class ImmuabiliteMatriculeTest extends ApiTestCase
             self::assertResponseIsSuccessful($rubrique.$this->client->getResponse()->getContent());
         }
         self::assertSame(['Lycée Renommé', self::MATRICULE], [$this->lu('nom'), $this->lu('matricule')]);
+        self::assertSame($avant, $this->composantes());
+    }
+
+    /** US-060, CA : après validation, un changement de mode, de cycles, de régime ou de sous-système n'altère pas le matricule. */
+    public function testLeProfilChangeSansLeMatricule(): void
+    {
+        $avant = $this->composantes();
+        foreach ([new ModeFonctionnement('SOIR', 'Cours du soir', 'Evening school', 'N'), new Cycle('DEUX_CYCLES', 'Deux cycles', 'Both cycles', '11'), new Regime('INTERNAT', 'Internat', 'Boarding')] as $element) {
+            $this->em()->persist($element);
+        }
+        $this->em()->flush();
+        $profil = ['sous_systeme' => $this->idDe(SousSysteme::class, 'ANGLOPHONE'), 'cycle' => $this->idDe(Cycle::class, 'DEUX_CYCLES'), 'mode_fonctionnement' => $this->idDe(ModeFonctionnement::class, 'SOIR'), 'regime' => $this->idDe(Regime::class, 'INTERNAT')];
+
+        $this->agir(Role::Agent, 'DESG');
+        $this->envoyer('PUT', $this->adresse('/profil'), $profil);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->agir(Role::Responsable, 'DESG/PUBLIC');
+        $this->envoyer('PUT', $this->adresse('/profil'), $profil);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['ANGLOPHONE', 'DEUX_CYCLES', 'SOIR', 'INTERNAT', self::MATRICULE], [
+            $this->lu('profil.sous_systeme.code'), $this->lu('profil.cycle.code'), $this->lu('profil.mode_fonctionnement.code'), $this->lu('profil.regime.code'), $this->lu('matricule'),
+        ]);
         self::assertSame($avant, $this->composantes());
     }
 

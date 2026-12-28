@@ -368,6 +368,18 @@ test('modification : l’empreinte affichée est renvoyée, une saisie sans effe
   expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.entetes).toMatchObject({ 'X-Empreinte': 'e-contacts' });
 });
 
+test('profil : un matricule attribué est annoncé comme inchangé', async () => {
+  const annonce = /Le matricule est définitif/;
+  serveur();
+  ouvrir('/etablissements/7/modifier/profil');
+  await screen.findByLabelText('Sous-système');
+  expect(screen.queryByText(annonce)).not.toBeInTheDocument();
+  cleanup();
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, matricule: '2FA1GSFJP14526126' }] });
+  ouvrir('/etablissements/7/modifier/profil');
+  expect(await screen.findByText(annonce)).toBeInTheDocument();
+});
+
 test('actes : un type de pièce désactivé est expliqué', async () => {
   serveur({ [`GET ${API}/options`]: [200, { ...options, types_piece: options.types_piece.filter(({ code }) => code !== 'ARRETE_OUVERTURE') }] });
   ouvrir('/etablissements/7/modifier/actes');

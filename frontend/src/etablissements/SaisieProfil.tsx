@@ -18,6 +18,7 @@ export function SaisieProfil({ fiche, options, erreur }: ProprietesSaisie) {
 
   return (
     <>
+      {fiche?.matricule && <p>{t('profil.matricule_inchange')}</p>}
       {listes.map(([champ, choix]) => (
         <ChampChoix
           key={champ}

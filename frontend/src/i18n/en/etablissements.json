@@ -182,7 +182,8 @@
     "zoom_plus": "Zoom in"
   },
   "profil": {
-    "titre_aide": "Reference of the land title or lease."
+    "titre_aide": "Reference of the land title or lease.",
+    "matricule_inchange": "The registration number is final: these changes do not alter it."
   },
   "rubrique": {
     "actes": "Orders",

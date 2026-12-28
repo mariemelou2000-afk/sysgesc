@@ -182,7 +182,8 @@
     "zoom_plus": "Agrandir la carte"
   },
   "profil": {
-    "titre_aide": "Référence du titre foncier ou du bail."
+    "titre_aide": "Référence du titre foncier ou du bail.",
+    "matricule_inchange": "Le matricule est définitif : ces changements ne le modifient pas."
   },
   "rubrique": {
     "actes": "Actes",
