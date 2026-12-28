@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { ecrire } from '../api/client';
 import { ZoneTexte } from '../composants/Champ';
 import { Definitions } from '../composants/Definitions';
@@ -9,12 +10,15 @@ import { formaterCoordonnee, formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { CLE_ETABLISSEMENTS, RACINE, type Fiche, type Position } from './api';
 import type { Point } from '../carte/creerCarte';
+import '../proximite/textes';
+import { usePermission } from '../session/useSession';
 import { CarteDifferee } from './CarteDifferee';
 import './textes';
 
 /** Position courante sur la carte (US-065), proposition à traiter, puis historique pour ceux qui y prennent part. */
 export function PositionFiche({ fiche }: { fiche: Fiche }) {
-  const { t, i18n } = useTranslation('etablissements');
+  const { t, i18n } = useTranslation(['etablissements', 'proximite']);
+  const peutChercherAutour = usePermission('proximite.verifier');
   const langue = i18n.language as Langue;
   const coordonnees = ({ latitude, longitude }: Point) =>
     t('position.coordonnees', { latitude: formaterCoordonnee(latitude, langue), longitude: formaterCoordonnee(longitude, langue) });
@@ -29,6 +33,13 @@ export function PositionFiche({ fiche }: { fiche: Fiche }) {
         ]}
       />
       {(fiche.position ?? attente) && <CarteDifferee point={fiche.position} attente={attente} />}
+      {fiche.position && peutChercherAutour && (
+        <p>
+          <Link className="lien" to={`/proximite?etablissement=${String(fiche.id)}`}>
+            {t('proximite:lien')}
+          </Link>
+        </p>
+      )}
       {attente && (
         <ul className="legende-carte">
           {fiche.position && (

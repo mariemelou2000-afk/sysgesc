@@ -1,0 +1,54 @@
+{
+  "titre": "Nearby schools",
+  "retour": "Back to schools",
+  "chargement": "Loading…",
+  "explication": "Finds the schools around a place, across all directorates. Distances are in a straight line.",
+  "lien": "Find nearby schools",
+  "centre": {
+    "titre": "Around which place?",
+    "aide": "Tap the map, or choose below.",
+    "aucun": "No place chosen",
+    "point": "Point {{latitude}} ; {{longitude}}",
+    "ma_position": "My location, within {{precision}}",
+    "utiliser_position": "Around my location",
+    "vie_privee": "Your location is used for this search only. It is not stored.",
+    "etablissement": "Around a school",
+    "coordonnees": "Around coordinates",
+    "utiliser_point": "Search around this point"
+  },
+  "rayon": "Radius: {{rayon}}",
+  "filtres": "Filter schools",
+  "liste": {
+    "secteurs": "Sector",
+    "ordres": "Ownership",
+    "types": "Type of education",
+    "sous_systemes": "Subsystem",
+    "statuts": "Status"
+  },
+  "inactifs": "Include closed or unapproved schools",
+  "chercher": "Find neighbours",
+  "a_relancer": "The criteria have changed: tap “Find neighbours” to update the results.",
+  "total": "Schools found within {{rayon}}: {{nombre}}",
+  "plafond": "Only the {{nombre}} nearest are shown. Reduce the radius or add filters.",
+  "sans_position": "Without a validated location, so impossible to detect: {{nombre_arrondissement}} in {{arrondissement}} subdivision, {{nombre_departement}} in {{departement}} division.",
+  "approximatif": "The subdivision is estimated from the nearest located school.",
+  "sans_lieu": "No school has a validated location: the search cannot detect anything.",
+  "carte": "Map of nearby schools",
+  "voisins": "Nearby schools",
+  "aucun": "No located school within this radius.",
+  "hors_perimetre": "Outside your scope",
+  "concurrent": "Private, same type and same subsystem",
+  "sans_matricule": "No registration number yet",
+  "colonne": {
+    "nom": "School",
+    "distance": "Distance",
+    "matricule": "Registration number",
+    "type": "Type",
+    "ordre": "Ownership",
+    "statut": "Status"
+  },
+  "export": {
+    "xlsx": "Export to Excel",
+    "csv": "Export to CSV"
+  }
+}

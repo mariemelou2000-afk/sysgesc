@@ -1,5 +1,6 @@
 import { expect, test, type Request } from '@playwright/test';
 import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, matrice, options, session, trajet } from '../src/etablissements/jeu';
+import { avecProximite, optionsProximite, proximite } from '../src/proximite/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -242,4 +243,20 @@ test('distances', async ({ page }) => {
   await page.goto('/distances/matrice?etablissements=7,8');
   await expect(page.getByText('850 m').first()).toBeVisible();
   await controler(page, 'distances-matrice');
+});
+
+test('recherche de proximité', async ({ page }) => {
+  await page.route('**/api/session', (route) => route.fulfill({ json: avecProximite }));
+  await page.route('**/api/proximite', (route) => route.fulfill({ json: route.request().method() === 'GET' ? optionsProximite : proximite }));
+  await page.goto('/proximite');
+  await expect(page.getByText('Aucun lieu choisi')).toBeVisible();
+  await controler(page, 'proximite-depart');
+  await page.goto('/proximite?etablissement=7');
+  await expect(page.getByRole('table')).toBeVisible();
+  await controler(page, 'proximite-lieu');
+  await page.getByText('Établissements trouvés').scrollIntoViewIfNeeded();
+  await page.getByRole('group', { name: 'Carte des établissements proches' }).scrollIntoViewIfNeeded();
+  await controler(page, 'proximite-carte');
+  await page.getByRole('table').scrollIntoViewIfNeeded();
+  await controler(page, 'proximite-voisins');
 });

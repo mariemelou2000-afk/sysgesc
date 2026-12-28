@@ -10,6 +10,7 @@ import type imports from './fr/imports.json';
 import type immatriculation from './fr/immatriculation.json';
 import type inscription from './fr/inscription.json';
 import type notifications from './fr/notifications.json';
+import type proximite from './fr/proximite.json';
 import type recherche from './fr/recherche.json';
 import type carte from './fr/carte.json';
 import type utilisateurs from './fr/utilisateurs.json';
@@ -30,6 +31,7 @@ declare module 'i18next' {
       immatriculation: typeof immatriculation;
       inscription: typeof inscription;
       notifications: typeof notifications;
+      proximite: typeof proximite;
       recherche: typeof recherche;
       carte: typeof carte;
       utilisateurs: typeof utilisateurs;

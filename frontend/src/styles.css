@@ -1620,3 +1620,35 @@ button[aria-pressed='true'] {
   font-size: 1.125rem;
   font-weight: 600;
 }
+
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.champ input[type='range'] {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  accent-color: var(--couleur-principale);
+}
+
+.carte .bulle .lien {
+  display: block;
+}
+
+/* Concurrence directe : un anneau de plus, pas seulement une couleur. */
+.marqueur.concurrent .signe {
+  background: #8a3b00;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px #8a3b00;
+}
+
+/* À la suite d'un nom, l'étiquette passe entière à la ligne. */
+.etiquette.entiere {
+  display: inline-block;
+}
+
+.recherche-voisins {
+  margin-top: 1.5rem;
+}

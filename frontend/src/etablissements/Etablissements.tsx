@@ -17,11 +17,12 @@ import { useEtat } from '../recherche/useEtat';
 import { Vues } from '../recherche/Vues';
 import { usePermission } from '../session/useSession';
 import '../comptes/textes';
+import '../proximite/textes';
 import '../recherche/textes';
 import './textes';
 
 export function Etablissements() {
-  const { t, i18n } = useTranslation(['etablissements', 'comptes', 'recherche']);
+  const { t, i18n } = useTranslation(['etablissements', 'comptes', 'recherche', 'proximite']);
   const langue = i18n.language as Langue;
   const { etat, changer, adresse } = useEtat();
   const { state } = useLocation() as { state: { message?: 'supprime' } | null };
@@ -31,6 +32,7 @@ export function Etablissements() {
   const [selection, setSelection] = useState<ReadonlyMap<number, string>>(new Map());
   const { aValider, tri, decroissant } = etat;
   const peutExporter = usePermission('etablissement.exporter');
+  const peutChercherAutour = usePermission('proximite.verifier');
 
   const trier = (code: string) => () => {
     changer({ tri: code, decroissant: tri === code && !decroissant });
@@ -151,6 +153,11 @@ export function Etablissements() {
               <Link className="lien bouton" to={`/etablissements/carte${adresse}`} state={{ selection: [...selection.keys()] }}>
                 {t('recherche:selection.carte')}
               </Link>
+              {selection.size === 1 && peutChercherAutour && (
+                <Link className="lien bouton" to={`/proximite?etablissement=${String([...selection.keys()][0])}`}>
+                  {t('proximite:lien')}
+                </Link>
+              )}
               {selection.size > 1 && selection.size <= MATRICE_MAXIMUM && (
                 <Link className="lien bouton" to={`/distances/matrice?etablissements=${[...selection.keys()].join(',')}`}>
                   {t('recherche:selection.distances')}

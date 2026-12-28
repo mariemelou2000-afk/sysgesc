@@ -22,6 +22,8 @@ import { useEtat } from './useEtat';
 import { Vues } from './Vues';
 import '../carte/textes';
 import '../etablissements/textes';
+import '../proximite/textes';
+import { usePermission } from '../session/useSession';
 import './textes';
 
 const COULEURS = ['SECTEUR', 'TYPE_ENSEIGNEMENT', 'STATUT'] as const;
@@ -58,8 +60,9 @@ let derniereVue: { cle: string; vue: Vue } | undefined;
 
 /** Carte des établissements trouvés, avec les filtres de la liste (US-094). */
 export function CarteRepertoire() {
-  const { t, i18n } = useTranslation(['carte', 'recherche', 'etablissements']);
+  const { t, i18n } = useTranslation(['carte', 'recherche', 'etablissements', 'proximite']);
   const langue = i18n.language as Langue;
+  const peutChercherAutour = usePermission('proximite.verifier');
   const { etat, changer, adresse } = useEtat();
   const { state } = useLocation() as { state: { selection?: number[] } | null };
   const [selection, setSelection] = useState(state?.selection);
@@ -249,10 +252,15 @@ export function CarteRepertoire() {
           </>
         }
       />
-      <p>
+      <p className="liens">
         <Link className="lien" to="/distances">
           {t('recherche:vues.distances')}
         </Link>
+        {peutChercherAutour && (
+          <Link className="lien" to="/proximite">
+            {t('proximite:lien')}
+          </Link>
+        )}
       </p>
       <p role="status">
         {localisation && t(`localisation.${localisation}`)}
@@ -298,7 +306,8 @@ function zones(filtre: Noeud | null): FormeCarte[] {
 }
 
 function Infos({ point, retour }: { point: PointCarte; retour: string }) {
-  const { t } = useTranslation(['carte', 'etablissements']);
+  const { t } = useTranslation(['carte', 'etablissements', 'proximite']);
+  const peutChercherAutour = usePermission('proximite.verifier');
   return (
     <>
       <p>
@@ -312,6 +321,11 @@ function Infos({ point, retour }: { point: PointCarte; retour: string }) {
       <Link className="lien" to={`/etablissements/${String(point.id)}`} state={{ filtres: retour }}>
         {t('voir_fiche')}
       </Link>
+      {peutChercherAutour && (
+        <Link className="lien" to={`/proximite?etablissement=${String(point.id)}`}>
+          {t('proximite:lien')}
+        </Link>
+      )}
     </>
   );
 }

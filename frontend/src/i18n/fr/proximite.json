@@ -1,0 +1,54 @@
+{
+  "titre": "Recherche de proximité",
+  "retour": "Retour aux établissements",
+  "chargement": "Chargement…",
+  "explication": "Trouve les établissements autour d'un lieu, toutes directions confondues. Les distances sont en ligne droite.",
+  "lien": "Chercher les établissements proches",
+  "centre": {
+    "titre": "Autour de quel lieu ?",
+    "aide": "Touchez la carte, ou choisissez ci-dessous.",
+    "aucun": "Aucun lieu choisi",
+    "point": "Point {{latitude}} ; {{longitude}}",
+    "ma_position": "Ma position, à {{precision}} près",
+    "utiliser_position": "Autour de ma position",
+    "vie_privee": "Votre position sert seulement à cette recherche. Elle n'est pas enregistrée.",
+    "etablissement": "Autour d'un établissement",
+    "coordonnees": "Autour de coordonnées",
+    "utiliser_point": "Chercher autour de ce point"
+  },
+  "rayon": "Rayon : {{rayon}}",
+  "filtres": "Filtrer les établissements",
+  "liste": {
+    "secteurs": "Secteur",
+    "ordres": "Ordre",
+    "types": "Type d'enseignement",
+    "sous_systemes": "Sous-système",
+    "statuts": "Statut"
+  },
+  "inactifs": "Inclure les établissements fermés ou clandestins",
+  "chercher": "Chercher les voisins",
+  "a_relancer": "Les critères ont changé : touchez « Chercher les voisins » pour mettre les résultats à jour.",
+  "total": "Établissements trouvés à {{rayon}} ou moins : {{nombre}}",
+  "plafond": "Seuls les {{nombre}} plus proches sont affichés. Réduisez le rayon ou ajoutez des filtres.",
+  "sans_position": "Sans position validée, donc impossibles à détecter : {{nombre_arrondissement}} dans l'arrondissement {{arrondissement}}, {{nombre_departement}} dans le département {{departement}}.",
+  "approximatif": "L'arrondissement est estimé d'après l'établissement localisé le plus proche.",
+  "sans_lieu": "Aucun établissement n'a de position validée : la recherche ne peut rien détecter.",
+  "carte": "Carte des établissements proches",
+  "voisins": "Établissements proches",
+  "aucun": "Aucun établissement localisé dans ce rayon.",
+  "hors_perimetre": "Hors de votre périmètre",
+  "concurrent": "Privé, même type et même sous-système",
+  "sans_matricule": "Pas encore de matricule",
+  "colonne": {
+    "nom": "Établissement",
+    "distance": "Distance",
+    "matricule": "Matricule",
+    "type": "Type",
+    "ordre": "Ordre",
+    "statut": "Statut"
+  },
+  "export": {
+    "xlsx": "Exporter en Excel",
+    "csv": "Exporter en CSV"
+  }
+}
