@@ -198,7 +198,8 @@
     "profil": "Profil d'immatriculation",
     "recapitulatif": "Récapitulatif",
     "statut": "Statut",
-    "classes": "Classes ouvertes"
+    "classes": "Classes ouvertes",
+    "equipements": "Équipements et locaux"
   },
   "statut": {
     "depuis": "Depuis le {{date}}"
@@ -220,5 +221,19 @@
     "introuvable": "Rien ne correspond à cette recherche.",
     "total": "Classes déclarées : {{nombre}}",
     "nombre": "Classes : {{nombre}}"
+  },
+  "equipements": {
+    "explication": "Laissez « Non renseigné » si vous ne savez pas. Pour un local qui n'existe pas, écrivez 0.",
+    "commodites": "Équipements et commodités",
+    "locaux": "Locaux",
+    "non_renseigne": "Non renseigné",
+    "oui": "Oui",
+    "non": "Non",
+    "precision": "Précisez : {{question}}",
+    "nombre": "Nombre : {{local}}",
+    "specialite": "Spécialité servie",
+    "sans_specialite": "Aucune en particulier",
+    "ajouter": "Ajouter : {{local}}",
+    "retirer": "Retirer : {{local}}"
   }
 }

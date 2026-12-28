@@ -28,6 +28,7 @@ final readonly class GestionFiche
         private Controles $controles,
         private Calendrier $calendrier,
         private ClassesOuvertes $classes,
+        private Equipements $equipements,
     ) {
     }
 
@@ -68,6 +69,7 @@ final readonly class GestionFiche
         $etablissement->cycle = $cycle;
         $etablissement->modeFonctionnement = $mode;
         $etablissement->regime = $regime;
+        $this->equipements->regimeChange($etablissement);
         $etablissement->titrePropriete = Controle::texte($saisie->titrePropriete);
         $etablissement->superficieM2 = $saisie->superficieM2;
         $this->enregistrer($etablissement, $auteur);

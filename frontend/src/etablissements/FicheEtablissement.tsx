@@ -52,7 +52,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation(['etablissements', 'immatriculation', 'attestation', 'comptes']);
   const langue = i18n.language as Langue;
   const requetes = useQueryClient();
-  const { statuts, localisation, homonymes, contacts, profil, classes, pieces, actes, fondateur, chefs, droits } = fiche;
+  const { statuts, localisation, homonymes, contacts, profil, classes, equipements, pieces, actes, fondateur, chefs, droits } = fiche;
 
   return (
     <>
@@ -207,6 +207,25 @@ function Contenu({ fiche }: { fiche: Fiche }) {
             />
           </Fragment>
         ))}
+      </Section>
+
+      <Section fiche={fiche} cle="equipements" modifiable={droits.equipements}>
+        <Definitions
+          lignes={
+            equipements.commodites.length + equipements.locaux.length > 0
+              ? [
+                  ...equipements.commodites.map(({ commodite, bool, nombre, choix, precision }): [string, ReactNode] => [
+                    commodite.libelle,
+                    precision ?? choix?.libelle ?? (nombre === null ? t(bool ? 'equipements.oui' : 'equipements.non') : formaterNombre(nombre, langue)),
+                  ]),
+                  ...equipements.locaux.map(({ type_local, specialite, nombre }): [string, ReactNode] => [
+                    [type_local.libelle, specialite?.libelle].filter(Boolean).join(' — '),
+                    formaterNombre(nombre, langue),
+                  ]),
+                ]
+              : [[t('rubrique.equipements'), null]]
+          }
+        />
       </Section>
 
       <Section fiche={fiche} cle="fondateur" modifiable={droits.immatriculation}>

@@ -4,6 +4,7 @@ import { lireActes, SaisieActes } from './SaisieActes';
 import { lireChefs, SaisieChefs } from './SaisieChefs';
 import { lireClasses, SaisieClasses } from './SaisieClasses';
 import { lireContacts, SaisieContacts } from './SaisieContacts';
+import { lireEquipements, SaisieEquipements } from './SaisieEquipements';
 import { lireFondateur, SaisieFondateur } from './SaisieFondateur';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
 import { lireLocalisation, SaisieLocalisation } from './SaisieLocalisation';
@@ -66,6 +67,7 @@ export const RUBRIQUES = {
   profil: { droit: 'immatriculation', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
   fondateur: { droit: 'immatriculation', saisie: (p) => <SaisieFondateur {...p} />, lire: lireFondateur },
   classes: { droit: 'classes', sansListes: true, saisie: (p) => <SaisieClasses {...p} />, lire: lireClasses },
+  equipements: { droit: 'equipements', sansListes: true, saisie: (p) => <SaisieEquipements {...p} />, lire: lireEquipements },
   // Repart de la fiche dès qu'un chef est créé, comme pour les actes.
   chefs: {
     droit: 'chefs',

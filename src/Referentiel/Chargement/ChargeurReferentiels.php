@@ -184,7 +184,13 @@ final class ChargeurReferentiels
 
     private function gestion(): void
     {
-        foreach ([Regime::class => 'regimes.csv', Zone::class => 'zones.csv', RaisonNonFonctionnel::class => 'raisons_non_fonctionnel.csv'] as $classe => $fichier) {
+        $this->liste(Regime::class, 'regimes.csv', static function (LigneCsv $l, string $code): Regime {
+            $regime = new Regime($code, $l->texte('libelle_fr'), $l->facultatif('libelle_en'));
+            $regime->internat = $l->estOui('internat');
+
+            return $regime;
+        });
+        foreach ([Zone::class => 'zones.csv', RaisonNonFonctionnel::class => 'raisons_non_fonctionnel.csv'] as $classe => $fichier) {
             $this->listeSimple($classe, $fichier);
         }
         $this->liste(StatutEtablissement::class, 'statuts_etablissement.csv', static function (LigneCsv $l, string $code): StatutEtablissement {
@@ -234,7 +240,7 @@ final class ChargeurReferentiels
 
             return $type;
         });
-        $this->liste(Commodite::class, 'commodites_profil.csv', static function (LigneCsv $l, string $code): Commodite {
+        $this->liste(Commodite::class, 'commodites_profil.csv', function (LigneCsv $l, string $code): Commodite {
             $commodite = new Commodite(
                 $code,
                 $l->texte('libelle_fr'),
@@ -242,6 +248,8 @@ final class ChargeurReferentiels
                 TypeValeur::tryFrom($l->texte('type_valeur')) ?? throw $l->erreur('valeur_inconnue', 'type_valeur'),
             );
             $commodite->liste = $l->facultatif('liste_associee');
+            $commodite->siCommodite = null === $l->facultatif('si_commodite') ? null : $this->lien(Commodite::class, $l, 'si_commodite');
+            $commodite->siInternat = $l->estOui('si_internat');
 
             return $commodite;
         });
@@ -334,7 +342,7 @@ final class ChargeurReferentiels
         $this->versions->creer(self::COMMENTAIRE_VERSION);
     }
 
-    /** @param class-string<Direction|FamilleNiveau|NatureTechnique|Regime|Zone|RaisonNonFonctionnel> $classe */
+    /** @param class-string<Direction|FamilleNiveau|NatureTechnique|Zone|RaisonNonFonctionnel> $classe */
     private function listeSimple(string $classe, string $fichier): void
     {
         $this->liste($classe, $fichier, static fn (LigneCsv $l, string $code): Referentiel => new $classe($code, $l->texte('libelle_fr'), $l->facultatif('libelle_en')));

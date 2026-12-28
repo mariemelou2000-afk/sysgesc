@@ -11,4 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'regime')]
 class Regime extends Referentiel
 {
+    /** Reçoit des internes : les commodités de l'internat lui sont demandées. */
+    #[ORM\Column(options: ['default' => false])]
+    public bool $internat = false;
 }

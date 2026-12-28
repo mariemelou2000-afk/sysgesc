@@ -1,20 +1,20 @@
-code,libelle_fr,libelle_en,type_valeur,liste_associee,note
-STATUT_FONCIER,Statut foncier,Land status,CHOIX,STATUT_FONCIER,
-SITE_PROVISOIRE,Site provisoire,Temporary site,BOOLEEN,,
-SUPERFICIE_DISPONIBLE_M2,Superficie disponible pour extension (m²),Area available for extension (m²),NOMBRE,,
-DISTANCE_ETAB_PUBLIC,Distance de l'établissement public le plus proche,Distance to the nearest public school,CHOIX,DISTANCE_ETAB_PUBLIC,
-VOIE_ACCES,Nature des voies d'accès,Access road type,CHOIX,VOIE_ACCES,
-ELECTRICITE,Branchement électrique fonctionnel,Working electricity connection,BOOLEEN,,
-SOURCE_ELECTRICITE,Type d'alimentation électrique,Power supply type,CHOIX,SOURCE_ELECTRICITE,Si ELECTRICITE = oui
-EAU_POTABLE,Source d'eau potable,Drinking water source,BOOLEEN,,
-SOURCE_EAU,Type d'approvisionnement en eau,Water supply type,CHOIX,SOURCE_EAU,Si EAU_POTABLE = oui
-AIRES_JEU,Aires de jeu aménagées,Equipped playgrounds,BOOLEEN,,
-ESPACE_VERT,Espace vert,Green space,BOOLEEN,,Cité dans la demande ; absent du questionnaire Excel
-CLOTURE,Établissement clôturé,School fenced,BOOLEEN,,
-INTERNET,Connexion Internet,Internet connection,BOOLEEN,,
-PHARMACIE,Boîte à pharmacie (premiers soins),First-aid kit,BOOLEEN,,
-CANTINE_FONCTIONNELLE,Cantine fonctionnelle,Functional canteen,BOOLEEN,,
-GESTION_CANTINE,Gestion de la cantine,Canteen management,CHOIX,GESTION_CANTINE,Si CANTINE_FONCTIONNELLE = oui
-ACCESSIBILITE_HANDICAP,Infrastructures adaptées aux personnes handicapées,Facilities adapted for people with disabilities,BOOLEEN,,
-INTERNAT_PLACES_FILLES,Internat : places filles,Boarding: places for girls,NOMBRE,,Si régime internat/mixte
-INTERNAT_PLACES_GARCONS,Internat : places garçons,Boarding: places for boys,NOMBRE,,Si régime internat/mixte
+code,libelle_fr,libelle_en,type_valeur,liste_associee,si_commodite,si_internat,note
+STATUT_FONCIER,Statut foncier,Land status,CHOIX,STATUT_FONCIER,,non,
+SITE_PROVISOIRE,Site provisoire,Temporary site,BOOLEEN,,,non,
+SUPERFICIE_DISPONIBLE_M2,Superficie disponible pour extension (m²),Area available for extension (m²),NOMBRE,,,non,
+DISTANCE_ETAB_PUBLIC,Distance de l'établissement public le plus proche,Distance to the nearest public school,CHOIX,DISTANCE_ETAB_PUBLIC,,non,
+VOIE_ACCES,Nature des voies d'accès,Access road type,CHOIX,VOIE_ACCES,,non,
+ELECTRICITE,Branchement électrique fonctionnel,Working electricity connection,BOOLEEN,,,non,
+SOURCE_ELECTRICITE,Type d'alimentation électrique,Power supply type,CHOIX,SOURCE_ELECTRICITE,ELECTRICITE,non,
+EAU_POTABLE,Source d'eau potable,Drinking water source,BOOLEEN,,,non,
+SOURCE_EAU,Type d'approvisionnement en eau,Water supply type,CHOIX,SOURCE_EAU,EAU_POTABLE,non,
+AIRES_JEU,Aires de jeu aménagées,Equipped playgrounds,BOOLEEN,,,non,
+ESPACE_VERT,Espace vert,Green space,BOOLEEN,,,non,Cité dans la demande ; absent du questionnaire Excel
+CLOTURE,Établissement clôturé,School fenced,BOOLEEN,,,non,
+INTERNET,Connexion Internet,Internet connection,BOOLEEN,,,non,
+PHARMACIE,Boîte à pharmacie (premiers soins),First-aid kit,BOOLEEN,,,non,
+CANTINE_FONCTIONNELLE,Cantine fonctionnelle,Functional canteen,BOOLEEN,,,non,
+GESTION_CANTINE,Gestion de la cantine,Canteen management,CHOIX,GESTION_CANTINE,CANTINE_FONCTIONNELLE,non,
+ACCESSIBILITE_HANDICAP,Infrastructures adaptées aux personnes handicapées,Facilities adapted for people with disabilities,BOOLEEN,,,non,
+INTERNAT_PLACES_FILLES,Internat : places filles,Boarding: places for girls,NOMBRE,,,oui,
+INTERNAT_PLACES_GARCONS,Internat : places garçons,Boarding: places for boys,NOMBRE,,,oui,

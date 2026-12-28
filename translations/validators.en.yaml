@@ -26,6 +26,8 @@ code_matricule:
     inchange: "This code is already the current value."
     pris: "This code is already used."
 referentiel:
+    commodite_utilisee: "Schools have already answered this question, or another one depends on it: deactivate it and create a new one."
+    commodite_condition: "Choose a \"yes or no\" question that depends on no other one. A question that others depend on cannot become conditional."
     code_format: "Use unaccented capitals, digits and \"_\" between words."
     code_matricule_verrouille: "The registration number code is changed on the codes screen."
     code_pris: "This code already exists in the list."
@@ -130,3 +132,11 @@ classe:
     nature_utilisee: "Some open classes use a removed technical field. Remove those classes first."
     type_utilise: "Some open classes do not exist in this type of education. Remove them first."
     non_proposee: "This class does not match the school's type, sub-system or technical fields."
+commodite:
+    precision_requise: "Please specify your answer."
+    condition: "This question does not apply to this school."
+local:
+    en_double: "This row appears twice: add the numbers together."
+    specialite: "Only a workshop can be linked to a specialty."
+nombre:
+    limites: "Enter a number between {{ min }} and {{ max }}."

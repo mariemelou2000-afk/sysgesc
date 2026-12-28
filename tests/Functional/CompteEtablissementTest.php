@@ -21,6 +21,7 @@ final class CompteEtablissementTest extends ApiTestCase
         'api_notifications_preferences', 'api_notifications_regler',
         'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_chefs',
         'api_etablissements_classes_proposees', 'api_etablissements_classes',
+        'api_etablissements_equipements_proposes', 'api_etablissements_equipements',
         'api_etablissements_position', 'api_carte',
     ];
 

@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Etablissement\Dto;
+
+use Symfony\Component\Validator\Constraints as Assert;
+
+/** Réponse à une commodité : une seule valeur, selon son type. */
+final readonly class SaisieReponse
+{
+    public function __construct(
+        public int $commodite,
+        public ?bool $bool = null,
+        #[Assert\Range(notInRangeMessage: 'nombre.limites', min: 0, max: 99999999)]
+        public ?int $nombre = null,
+        /** Identifiant dans la liste de la commodité. */
+        public ?int $choix = null,
+        #[Assert\Length(max: 255, maxMessage: 'referentiel.trop_long')]
+        public ?string $precision = null,
+    ) {
+    }
+}

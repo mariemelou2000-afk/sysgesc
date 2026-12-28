@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { carte, classesProposees, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { carte, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
     '/api/etablissements/filtres': filtres,
     '/api/etablissements/7': fiche,
     '/api/etablissements/7/classes': classesProposees,
+    '/api/etablissements/7/equipements': equipementsProposes,
     '/api/geographie': geographie,
     '/api/carte': carte,
   };
@@ -73,6 +74,15 @@ test('classes ouvertes', async ({ page }) => {
   await page.getByText('1ère année').click();
   await expect(page.getByLabel('HOT — Hôtellerie')).toBeVisible();
   await controler(page, 'etablissement-classes');
+});
+
+test('équipements et locaux', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/equipements');
+  await page.getByLabel("Type d'alimentation électrique").selectOption('262');
+  await expect(page.getByLabel(/^Précisez/)).toBeVisible();
+  await controler(page, 'etablissement-equipements');
+  await page.getByLabel('Nombre : Atelier').scrollIntoViewIfNeeded();
+  await controler(page, 'etablissement-equipements-locaux');
 });
 
 test('pièces jointes', async ({ page }) => {

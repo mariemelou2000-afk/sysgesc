@@ -1,4 +1,4 @@
-import type { ClassesProposees, Fiche, Filtres, Geographie, Liste, OptionsSaisie, ReglagesCarte } from './api';
+import type { ClassesProposees, EquipementsProposes, Fiche, Filtres, Geographie, Liste, OptionsSaisie, Question, ReglagesCarte } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
@@ -84,6 +84,25 @@ export const classesProposees: ClassesProposees = {
   specialites,
 };
 
+const question = (id: number, libelle: string, type_valeur: Question['type_valeur'], choix: Question['choix'] = [], si_commodite: number | null = null): Question => ({
+  id, code: `C${String(id)}`, libelle, type_valeur, si_commodite, choix,
+});
+const atelier = { id: 272, code: 'ATELIER', libelle: 'Atelier' };
+const salles = { id: 271, code: 'SALLE_CLASSE', libelle: 'Salles de classe ordinaires' };
+const electricite = { id: 251, code: 'C251', libelle: 'Branchement électrique fonctionnel' };
+const eneo = { id: 261, code: 'ENEO', libelle: 'ENEO (SONEL)' };
+
+export const equipementsProposes: EquipementsProposes = {
+  commodites: [
+    question(251, electricite.libelle, 'BOOLEEN'),
+    question(252, "Type d'alimentation électrique", 'CHOIX', [{ ...eneo, a_preciser: false }, { id: 262, code: 'AUTRE', libelle: 'Autres (à préciser)', a_preciser: true }], 251),
+    question(253, 'Cantine fonctionnelle', 'BOOLEEN'),
+    question(254, 'Superficie disponible pour extension (m²)', 'NOMBRE'),
+  ],
+  locaux: [{ ...salles, par_specialite: false }, { ...atelier, par_specialite: true }],
+  specialites,
+};
+
 export const fiche: Fiche = {
   id: 7,
   nom: 'Lycée de Test',
@@ -156,6 +175,17 @@ export const fiche: Fiche = {
     { famille: general, sous_systeme: francophone, niveau: niveau(212, '4ème'), option: espagnol, specialite: null },
     { famille: technique, sous_systeme: francophone, niveau: niveau(213, '1ère année'), option: null, specialite: { id: 231, code: 'CG', libelle: 'Comptabilité et gestion' } },
   ],
+  equipements: {
+    commodites: [
+      { commodite: electricite, bool: true, nombre: null, choix: null, precision: null },
+      { commodite: { id: 252, code: 'C252', libelle: "Type d'alimentation électrique" }, bool: null, nombre: null, choix: eneo, precision: null },
+      { commodite: { id: 253, code: 'C253', libelle: 'Cantine fonctionnelle' }, bool: false, nombre: null, choix: null, precision: null },
+    ],
+    locaux: [
+      { type_local: salles, specialite: null, nombre: 12 },
+      { type_local: atelier, specialite: { id: 239, code: 'HOT', libelle: 'Hôtellerie' }, nombre: 1 },
+    ],
+  },
   chefs: [
     { id: 151, nom: 'Marthe Test', date_prise_fonction: '2023-09-04', telephone: '+237 600 00 00 02', email: null, en_cours: true },
     { id: 152, nom: 'Paul Test', date_prise_fonction: '2018-09-03', telephone: null, email: null, en_cours: false },
@@ -172,10 +202,10 @@ export const fiche: Fiche = {
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
   empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
-  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, classes: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
+  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, classes: true, equipements: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
 };
 
-export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, classes: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
+export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, classes: false, equipements: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
 
 export const carte: ReglagesCarte = {
   tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',

@@ -154,6 +154,9 @@ referentiel:
         valeur_absente: 'Chargement annulé. %fichier%, ligne %ligne% : la colonne « %colonne% » est vide.'
         valeur_inconnue: 'Chargement annulé. %fichier%, ligne %ligne% : valeur inconnue dans la colonne « %colonne% ».'
     champ:
+        internat: "Reçoit des internes"
+        si_internat: "Demandée seulement avec un internat"
+        si_commodite: "Demandée si la réponse est « oui » à"
         acronyme_en: "Acronyme anglais"
         acronyme_fr: "Acronyme français"
         code_matricule: "Code du matricule"

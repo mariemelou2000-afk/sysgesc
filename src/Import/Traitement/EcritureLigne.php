@@ -20,6 +20,7 @@ use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Etablissement\Entity\PositionGps;
 use App\Etablissement\Entity\StatutHistorique;
+use App\Etablissement\Equipements;
 use App\Etablissement\RegleClasses;
 use App\Etablissement\SourcePosition;
 use App\Etablissement\TypePersonne;
@@ -63,6 +64,7 @@ final readonly class EcritureLigne
         private ContexteAudit $audit,
         private TranslatorInterface $traducteur,
         private ChangementChef $changement,
+        private Equipements $equipements,
         #[Autowire(param: 'app.import.position_validee')]
         private bool $positionValidee,
     ) {
@@ -256,6 +258,9 @@ final readonly class EcritureLigne
         $e->cycle = $this->choisir($e->cycle, Cycle::class, $d, Colonne::Cycles, $changements);
         $e->modeFonctionnement = $this->choisir($e->modeFonctionnement, ModeFonctionnement::class, $d, Colonne::ModeFonctionnement, $changements);
         $e->regime = $this->choisir($e->regime, Regime::class, $d, Colonne::Regime, $changements);
+        if (\in_array(Colonne::Regime, $changements, true)) {
+            $this->equipements->regimeChange($e);
+        }
         $e->zone = $this->choisir($e->zone, Zone::class, $d, Colonne::Zone, $changements);
         $e->arrondissement = $this->choisir($e->arrondissement, Arrondissement::class, $d, Colonne::Arrondissement, $changements);
         foreach (['ville' => Colonne::Ville, 'chefferie' => Colonne::Chefferie, 'adresse' => Colonne::Adresse, 'telephone' => Colonne::Telephone, 'email' => Colonne::Email, 'siteWeb' => Colonne::SiteWeb] as $champ => $colonne) {

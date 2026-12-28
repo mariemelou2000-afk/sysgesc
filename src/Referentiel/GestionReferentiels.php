@@ -288,6 +288,10 @@ final readonly class GestionReferentiels
         if (Commodite::class === $liste->classe && (TypeValeur::Choix->value === $valeurs['typeValeur']) !== (null !== $valeurs['liste'])) {
             $this->refuser($refus, 'champs.liste', 'referentiel.commodite_liste');
         }
+        if (Commodite::class === $liste->classe) {
+            \assert(null === $element || $element instanceof Commodite);
+            $this->controlerCommodite($element, $valeurs, $refus);
+        }
         if (UniteOrganisationnelle::class === $liste->classe) {
             $this->controlerUnite($element, $valeurs, $refus);
         }
@@ -321,6 +325,29 @@ final readonly class GestionReferentiels
             $lie = $valeurs[$propriete] ?? null;
             if ($lie instanceof Referentiel && !$liste->limite->contient($lie)) {
                 $this->refuser($refus, 'champs.'.$liste->champ($propriete)->nom, 'referentiel.famille_non_deleguee');
+            }
+        }
+    }
+
+    /**
+     * La condition est une question « oui ou non » posée à tous ; le type et la liste d'une question à laquelle on a répondu ne changent plus.
+     *
+     * @param array<string, mixed> $valeurs
+     */
+    private function controlerCommodite(?Commodite $element, array $valeurs, ConstraintViolationList $refus): void
+    {
+        $condition = $valeurs['siCommodite'] ?? null;
+        $depend = null !== $element && null !== $this->em->getRepository(Commodite::class)->findOneBy(['siCommodite' => $element]);
+        if ($condition instanceof Commodite && ($condition === $element || $depend || TypeValeur::Booleen !== $condition->typeValeur || null !== $condition->siCommodite)) {
+            $this->refuser($refus, 'champs.si_commodite', 'referentiel.commodite_condition');
+        }
+        if (null === $element) {
+            return;
+        }
+        $utilisee = ($this->usages->compter(Commodite::class, [$element])[(int) $element->getId()] ?? 0) > 0;
+        foreach (['typeValeur' => ['type_valeur', $element->typeValeur->value], 'liste' => ['liste', $element->liste]] as $propriete => [$champ, $actuelle]) {
+            if ($utilisee && $valeurs[$propriete] !== $actuelle) {
+                $this->refuser($refus, "champs.$champ", 'referentiel.commodite_utilisee');
             }
         }
     }

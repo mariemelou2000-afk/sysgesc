@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type Carte from './Carte';
-import { aucunDroit, carte, classesProposees, fiche, filtres, geographie, liste, options, session } from './jeu';
+import { aucunDroit, carte, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from './jeu';
 
 // Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
 vi.mock('./Carte', () => ({
@@ -416,6 +416,38 @@ test('classes : ce qui empêche de les proposer est expliqué', async () => {
   serveur({ [`GET ${API}/7/classes`]: [200, { sous_systeme_requis: true, groupes: [], specialites: [] }] });
   ouvrir('/etablissements/7/modifier/classes');
   expect(await screen.findByText(/Le sous-système n'est pas renseigné/)).toBeInTheDocument();
+});
+
+test('équipements : questions conditionnelles, vide distinct de non, un atelier par spécialité', async () => {
+  const appels = serveur({ [`GET ${API}/7/equipements`]: [200, equipementsProposes], [`PUT ${API}/7/equipements`]: [200, enregistree] });
+  ouvrir('/etablissements/7/modifier/equipements');
+  expect(await screen.findByLabelText("Type d'alimentation électrique")).toHaveValue('261');
+  saisir('Branchement électrique fonctionnel', 'false');
+  expect(screen.queryByLabelText("Type d'alimentation électrique")).not.toBeInTheDocument();
+  saisir('Branchement électrique fonctionnel', 'true');
+  saisir("Type d'alimentation électrique", '262');
+  saisir("Précisez : Type d'alimentation électrique", 'Éolienne');
+  saisir('Cantine fonctionnelle', '');
+  saisir('Superficie disponible pour extension (m²)', '1 500');
+  saisir('Salles de classe ordinaires', '0');
+  cliquer('Ajouter : Atelier');
+  fireEvent.change(screen.getAllByLabelText('Nombre : Atelier')[1] as HTMLElement, { target: { value: '3' } });
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  const vide = { bool: null, nombre: null, choix: null, precision: null };
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    commodites: [
+      { ...vide, commodite: 251, bool: true },
+      { ...vide, commodite: 252, choix: 262, precision: 'Éolienne' },
+      { ...vide, commodite: 253 },
+      { ...vide, commodite: 254, nombre: 1500 },
+    ],
+    locaux: [
+      { type_local: 271, specialite: null, nombre: 0 },
+      { type_local: 272, specialite: 239, nombre: 1 },
+      { type_local: 272, specialite: null, nombre: 3 },
+    ],
+  });
 });
 
 test('actes : un type de pièce désactivé est expliqué', async () => {

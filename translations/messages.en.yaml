@@ -154,6 +154,9 @@ referentiel:
         valeur_absente: 'Loading cancelled. %fichier%, line %ligne%: column "%colonne%" is empty.'
         valeur_inconnue: 'Loading cancelled. %fichier%, line %ligne%: unknown value in column "%colonne%".'
     champ:
+        internat: "Takes boarders"
+        si_internat: "Asked only with boarding"
+        si_commodite: "Asked if the answer is \"yes\" to"
         acronyme_en: "English acronym"
         acronyme_fr: "French acronym"
         code_matricule: "Registration number code"

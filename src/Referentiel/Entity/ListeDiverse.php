@@ -13,6 +13,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\AttributeOverrides([new ORM\AttributeOverride(name: 'code', column: new ORM\Column(length: 64))])]
 class ListeDiverse extends Referentiel
 {
+    /** Code du choix « Autres (à préciser) », le même dans toutes les listes : il demande une précision. */
+    public const string AUTRE = 'AUTRE';
+
     public function __construct(
         string $code,
         string $libelleFr,

@@ -16,6 +16,14 @@ class Commodite extends Referentiel
     #[ORM\Column(length: 64, nullable: true)]
     public ?string $liste = null;
 
+    /** Demandée seulement si la réponse à cette autre commodité est « oui ». */
+    #[ORM\ManyToOne]
+    public ?Commodite $siCommodite = null;
+
+    /** Demandée seulement si le régime reçoit des internes. */
+    #[ORM\Column(options: ['default' => false])]
+    public bool $siInternat = false;
+
     public function __construct(
         string $code,
         string $libelleFr,

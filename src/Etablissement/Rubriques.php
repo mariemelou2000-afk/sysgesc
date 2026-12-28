@@ -67,7 +67,7 @@ final readonly class Rubriques
     {
         $identite = array_intersect_key($fiche, array_flip(['nom', 'type_enseignement', 'ordre', 'branche', 'natures']));
         $rubriques = ['identite' => $identite, self::DOSSIER => [$fiche['statut_dossier'], \is_array($fiche['dossier']) ? $fiche['dossier']['soumis_le'] : null]];
-        foreach (['statut', 'actes', 'localisation', 'contacts', 'profil', 'fondateur', 'chefs', 'classes'] as $cle) {
+        foreach (['statut', 'actes', 'localisation', 'contacts', 'profil', 'fondateur', 'chefs', 'classes', 'equipements'] as $cle) {
             $rubriques[$cle] = $fiche[$cle];
         }
 

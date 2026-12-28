@@ -214,6 +214,9 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 28/12/2026 | Une classe de l'enseignement technique se déclare toujours avec une spécialité ; un niveau seul n'est accepté que dans le général et le normal. `[À CONFIRMER]` : existe-t-il un tronc commun sans spécialité ? | RG-51 ne cite que le général ; `docs/04` §4 parle du « niveau standard du général » | Agent, à valider |
 | 28/12/2026 | Sans sous-système renseigné, aucun niveau francophone ou anglophone n'est proposé : l'écran demande de le choisir d'abord. Un élément désactivé reste sur les fiches qui l'utilisent, sans être proposé aux autres. | RG-50, AGENTS.md §4.1 | Agent, à valider |
 | 28/12/2026 | Le refus d'un changement qui rendrait fausse une classe déclarée vaut aussi pour les listes : famille ou sous-système d'un niveau, portée d'une option, natures d'une spécialité, familles d'un type. | Suite de la décision du même jour | Agent, à valider |
+| 28/12/2026 | Commodités et locaux : une réponse absente vaut « non renseigné », zéro local vaut « aucun ». La précision est exigée avec « Autres (à préciser) ». Si le régime ne reçoit plus d'internes, les réponses sur l'internat sont effacées (trace dans l'audit). | RG-52 | Agent, à valider |
+| 28/12/2026 | Un atelier peut se rattacher à n'importe quelle spécialité active, même hors des natures de l'établissement. | RG-110 ne pose pas de limite ; un établissement général peut avoir un atelier de couture | Agent, à valider |
+| 28/12/2026 | Le type et la liste d'une commodité ne changent plus dès qu'un établissement y a répondu ; une condition ne porte que sur une question « oui ou non » posée à tous. | Garder les réponses vraies | Agent, à valider |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.

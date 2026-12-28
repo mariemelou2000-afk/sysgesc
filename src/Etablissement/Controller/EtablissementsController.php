@@ -14,12 +14,14 @@ use App\Etablissement\Dto\SaisieActes;
 use App\Etablissement\Dto\SaisieChefs;
 use App\Etablissement\Dto\SaisieClasses;
 use App\Etablissement\Dto\SaisieContacts;
+use App\Etablissement\Dto\SaisieEquipements;
 use App\Etablissement\Dto\SaisieFondateur;
 use App\Etablissement\Dto\SaisieIdentite;
 use App\Etablissement\Dto\SaisieLocalisation;
 use App\Etablissement\Dto\SaisieProfil;
 use App\Etablissement\Dto\SaisieStatut;
 use App\Etablissement\Entity\Etablissement;
+use App\Etablissement\Equipements;
 use App\Etablissement\Fondateurs;
 use App\Etablissement\GestionFiche;
 use App\Etablissement\GestionIdentite;
@@ -167,6 +169,21 @@ final readonly class EtablissementsController
         $etablissement = $this->modifiable($id, $compte, 'classes_ouvertes');
 
         return $this->enregistrer('classes', $etablissement, $compte, static fn () => $classes->enregistrer($etablissement, $saisie, $compte));
+    }
+
+    /** Questions du formulaire, selon les listes et le régime. */
+    #[Route('/{id}/equipements', name: '_equipements_proposes', methods: ['GET'])]
+    public function equipementsProposes(int $id, #[CurrentUser] Utilisateur $compte, Equipements $equipements): JsonResponse
+    {
+        return new JsonResponse($equipements->proposer($this->modifiable($id, $compte, 'commodites', 'locaux')));
+    }
+
+    #[Route('/{id}/equipements', name: '_equipements', methods: ['PUT'])]
+    public function equipements(int $id, #[MapRequestPayload] SaisieEquipements $saisie, #[CurrentUser] Utilisateur $compte, Equipements $equipements): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'commodites', 'locaux');
+
+        return $this->enregistrer('equipements', $etablissement, $compte, static fn () => $equipements->enregistrer($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/statut', name: '_statut', methods: ['PUT'])]

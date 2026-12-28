@@ -198,7 +198,8 @@
     "profil": "Registration profile",
     "recapitulatif": "Summary",
     "statut": "Status",
-    "classes": "Open classes"
+    "classes": "Open classes",
+    "equipements": "Facilities and premises"
   },
   "statut": {
     "depuis": "Since {{date}}"
@@ -220,5 +221,19 @@
     "introuvable": "Nothing matches this search.",
     "total": "Declared classes: {{nombre}}",
     "nombre": "Classes: {{nombre}}"
+  },
+  "equipements": {
+    "explication": "Leave \"Not provided\" if you do not know. For premises that do not exist, enter 0.",
+    "commodites": "Facilities and amenities",
+    "locaux": "Premises",
+    "non_renseigne": "Not provided",
+    "oui": "Yes",
+    "non": "No",
+    "precision": "Specify: {{question}}",
+    "nombre": "Number: {{local}}",
+    "specialite": "Specialty served",
+    "sans_specialite": "None in particular",
+    "ajouter": "Add: {{local}}",
+    "retirer": "Remove: {{local}}"
   }
 }

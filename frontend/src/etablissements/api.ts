@@ -124,6 +124,35 @@ export interface ClassesProposees {
   specialites: (Lien & { acronyme: string })[];
 }
 
+/** Réponse à une commodité : une seule des trois valeurs, selon la question. */
+export interface ReponseFiche {
+  commodite: Lien;
+  bool: boolean | null;
+  nombre: number | null;
+  choix: Lien | null;
+  precision: string | null;
+}
+
+export interface LocalFiche {
+  type_local: Lien;
+  /** Atelier seulement. */
+  specialite: Lien | null;
+  nombre: number;
+}
+
+export type Question = Lien & {
+  type_valeur: 'BOOLEEN' | 'NOMBRE' | 'CHOIX';
+  /** Posée seulement si la réponse à cette autre question est « oui ». */
+  si_commodite: number | null;
+  choix: (Lien & { a_preciser: boolean })[];
+};
+
+export interface EquipementsProposes {
+  commodites: Question[];
+  locaux: (Lien & { par_specialite: boolean })[];
+  specialites: (Lien & { acronyme: string })[];
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -169,6 +198,8 @@ export interface Fiche {
     superficie_m2: number | null;
   };
   classes: Classe[];
+  /** Seulement ce qui est renseigné. */
+  equipements: { commodites: ReponseFiche[]; locaux: LocalFiche[] };
   /** Du plus récent au plus ancien ; `null` : même accès que les contacts. */
   chefs: Chef[] | null;
   /** `null` : pas encore saisi, ou caché (`droits.personnelles`). */
@@ -179,7 +210,7 @@ export interface Fiche {
   /** Par rubrique : à renvoyer avec la modification, pour ne pas écraser celle d'un autre. */
   empreintes: Partial<Record<string, string>>;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; classes: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
+  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; classes: boolean; equipements: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
 }
 
 export type TypeEnseignement = Lien & {
