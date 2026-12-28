@@ -21,6 +21,7 @@ use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Normalisation;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ChefEtablissement;
+use App\Etablissement\Entity\ClasseOuverte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Etablissement\Entity\PositionGps;
@@ -382,7 +383,7 @@ final readonly class Traitement
         $parFiche = static function (array $entites): array {
             $groupes = [];
             foreach ($entites as $entite) {
-                \assert($entite instanceof Acte || $entite instanceof ChefEtablissement || $entite instanceof Fondateur);
+                \assert($entite instanceof Acte || $entite instanceof ChefEtablissement || $entite instanceof Fondateur || $entite instanceof ClasseOuverte);
                 $groupes[(int) $entite->getEtablissement()->getId()][] = $entite;
             }
 
@@ -395,6 +396,8 @@ final readonly class Traitement
         $chefs = $parFiche([] === $existants ? [] : $this->em->getRepository(ChefEtablissement::class)->findBy($fiches));
         /** @var array<int, list<Fondateur>> $fondateurs */
         $fondateurs = $parFiche([] === $existants ? [] : $this->em->getRepository(Fondateur::class)->findBy($fiches));
+        /** @var array<int, list<ClasseOuverte>> $classes */
+        $classes = $parFiche([] === $existants ? [] : $this->em->getRepository(ClasseOuverte::class)->findBy($fiches));
         $attestes = $positions = [];
         if ([] !== $existants) {
             /** @var list<int|string> $ids */
@@ -408,7 +411,7 @@ final readonly class Traitement
         return new Paquet(
             (int) $lot->getId(), $lot->getCreePar(), $this->calendrier->maintenant(), $this->calendrier->aujourdhui(), $existants,
             array_fill_keys(array_map(Paquet::cle(...), $repetes), true), array_fill_keys(array_map(intval(...), $pris), true), $this->homonymes($lot, $lignes, $lues),
-            $actes, array_map(static fn (array $f): Fondateur => $f[0], $fondateurs), $chefs, $corriges, $attestes, $positions,
+            $actes, array_map(static fn (array $f): Fondateur => $f[0], $fondateurs), $chefs, $corriges, $attestes, $positions, $classes,
         );
     }
 

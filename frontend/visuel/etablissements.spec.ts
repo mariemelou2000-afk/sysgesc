@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { carte, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { carte, classesProposees, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
     '/api/etablissements/options': options,
     '/api/etablissements/filtres': filtres,
     '/api/etablissements/7': fiche,
+    '/api/etablissements/7/classes': classesProposees,
     '/api/geographie': geographie,
     '/api/carte': carte,
   };
@@ -64,6 +65,14 @@ test('modification du profil', async ({ page }) => {
   await page.goto('/etablissements/7/modifier/profil');
   await expect(page.getByLabel('Sous-système')).toHaveValue('51');
   await controler(page, 'etablissement-profil');
+});
+
+test('classes ouvertes', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/classes');
+  await page.getByText('4ème').click();
+  await page.getByText('1ère année').click();
+  await expect(page.getByLabel('HOT — Hôtellerie')).toBeVisible();
+  await controler(page, 'etablissement-classes');
 });
 
 test('pièces jointes', async ({ page }) => {

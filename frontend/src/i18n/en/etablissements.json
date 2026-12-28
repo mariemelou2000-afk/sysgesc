@@ -197,7 +197,8 @@
     "position": "GPS position",
     "profil": "Registration profile",
     "recapitulatif": "Summary",
-    "statut": "Status"
+    "statut": "Status",
+    "classes": "Open classes"
   },
   "statut": {
     "depuis": "Since {{date}}"
@@ -208,5 +209,16 @@
     "explication": "Only for records created by mistake, such as a duplicate. This is no longer possible once a registration number is assigned.",
     "question": "“{{nom}}” will no longer appear on the platform. You cannot undo this.",
     "titre": "Record created by mistake"
+  },
+  "classes": {
+    "explication": "Tick the classes open in the school.",
+    "sous_systeme_requis": "The sub-system is not filled in: French-speaking or English-speaking levels cannot be offered yet. An officer must choose it in the registration profile.",
+    "aucun_niveau": "No level exists yet for this type of education.",
+    "aucune_specialite": "No specialty is linked to this school's technical fields. A super-administrator must classify them.",
+    "sans_option": "No option",
+    "recherche": "Find in the list",
+    "introuvable": "Nothing matches this search.",
+    "total": "Declared classes: {{nombre}}",
+    "nombre": "Classes: {{nombre}}"
   }
 }

@@ -13,12 +13,14 @@ use App\Codification\ReglesCodeType;
 use App\Commun\Langue\Langue;
 use App\Commun\Normalisation;
 use App\CompteEtablissement\ChangementChef;
+use App\Etablissement\ClassesOuvertes;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Etablissement\Entity\PositionGps;
 use App\Etablissement\Entity\StatutHistorique;
+use App\Etablissement\RegleClasses;
 use App\Etablissement\SourcePosition;
 use App\Etablissement\TypePersonne;
 use App\Import\Message;
@@ -200,6 +202,16 @@ final readonly class EcritureLigne
             $d->refuser('hors_perimetre');
 
             return new Issue(ResultatLigne::Erreur);
+        }
+        if (isset($paquet->classes[$id])) {
+            $sousSysteme = $this->entite(SousSysteme::class, $d->element(Colonne::SousSysteme)) ?? $e->sousSysteme;
+            if (!ClassesOuvertes::admises(new RegleClasses($type, $sousSysteme, $natures), $paquet->classes[$id])) {
+                // Comme à l'écran : la fiche garde ses classes ouvertes, et donc ce qui les permet (RG-43).
+                $e->definirIdentite(...$avant);
+                $d->refuser('classes_ouvertes');
+
+                return new Issue(ResultatLigne::Erreur);
+            }
         }
         $this->suivre($e, $paquet, $ligne);
 

@@ -12,6 +12,7 @@ use App\Referentiel\Dto\ClassementNatures;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\Referentiel;
 use App\Referentiel\Entity\Specialite;
+use App\Referentiel\Usage\ClassesDeclarees;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -33,6 +34,7 @@ final readonly class ClassementSpecialites
         private Libelleur $libelleur,
         private TranslatorInterface $traducteur,
         private Journal $journal,
+        private ClassesDeclarees $classes,
     ) {
     }
 
@@ -80,7 +82,12 @@ final readonly class ClassementSpecialites
             }
         }
         try {
-            $this->em->flush();
+            $this->em->wrapInTransaction(function () use ($ajout): void {
+                $this->em->flush();
+                if (!$ajout) {
+                    $this->classes->exigerCoherentes();
+                }
+            });
         } catch (UniqueConstraintViolationException) {
             // Un autre administrateur vient d'ajouter la même nature.
             throw new ErreurMetier('erreur.conflit', statut: 409);

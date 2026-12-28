@@ -34,6 +34,7 @@ final readonly class GestionIdentite
         private Statuts $statuts,
         private Droits $droits,
         private Calendrier $calendrier,
+        private ClassesOuvertes $classes,
     ) {
     }
 
@@ -62,6 +63,9 @@ final readonly class GestionIdentite
     {
         $controle = $this->controles->ouvrir();
         [$type, $ordre, $branche, $natures] = $this->lire($controle, $saisie, $auteur, $etablissement);
+        if (null !== $type) {
+            $this->classes->controlerIdentite($controle, $etablissement, $type, ...$natures);
+        }
         $premier = null === $saisie->statut ? null : $this->lireStatut($controle, $saisie->statut, $etablissement);
         $controle->terminer($saisie);
         \assert(null !== $type && null !== $ordre);

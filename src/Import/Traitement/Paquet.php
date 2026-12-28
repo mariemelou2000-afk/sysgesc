@@ -6,6 +6,7 @@ namespace App\Import\Traitement;
 
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ChefEtablissement;
+use App\Etablissement\Entity\ClasseOuverte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Etablissement\Entity\PositionGps;
@@ -28,6 +29,7 @@ final class Paquet
      * @param array<string, Etablissement>                         $corriges   par ancien matricule, remplacé depuis par une correction
      * @param array<int, true>                                     $attestes   établissements qui ont une attestation : leur RN est définitif
      * @param array<int, PositionGps>                              $positions  en attente de validation
+     * @param array<int, list<ClasseOuverte>>                      $classes
      */
     public function __construct(
         public readonly int $lot,
@@ -44,6 +46,7 @@ final class Paquet
         public readonly array $corriges,
         public readonly array $attestes,
         public readonly array $positions,
+        public readonly array $classes,
     ) {
     }
 

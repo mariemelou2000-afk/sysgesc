@@ -125,3 +125,8 @@ attestation:
 inscription:
     conditions_requises: "Acceptez les conditions d'utilisation pour continuer."
     code_format: "Indiquez les 6 chiffres reçus."
+classe:
+    sous_systeme_utilise: "Des classes ouvertes n'existent pas dans ce sous-système. Retirez-les d'abord."
+    nature_utilisee: "Des classes ouvertes utilisent une nature retirée. Retirez d'abord ces classes."
+    type_utilise: "Des classes ouvertes n'existent pas dans ce type d'enseignement. Retirez-les d'abord."
+    non_proposee: "Cette classe ne correspond pas au type, au sous-système ou aux natures de l'établissement."

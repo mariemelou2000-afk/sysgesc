@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type Carte from './Carte';
-import { aucunDroit, carte, fiche, filtres, geographie, liste, options, session } from './jeu';
+import { aucunDroit, carte, classesProposees, fiche, filtres, geographie, liste, options, session } from './jeu';
 
 // Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
 vi.mock('./Carte', () => ({
@@ -378,6 +378,44 @@ test('profil : un matricule attribué est annoncé comme inchangé', async () =>
   serveur({ [`GET ${API}/7`]: [200, { ...fiche, matricule: '2FA1GSFJP14526126' }] });
   ouvrir('/etablissements/7/modifier/profil');
   expect(await screen.findByText(annonce)).toBeInTheDocument();
+});
+
+test('classes : cochées par niveau, seules, par option ou par spécialité', async () => {
+  const appels = serveur({ [`GET ${API}/7/classes`]: [200, classesProposees], [`PUT ${API}/7/classes`]: [200, enregistree] });
+  ouvrir('/etablissements/7/modifier/classes');
+  expect(await screen.findByText('Classes déclarées : 3')).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('6ème'));
+
+  const deplier = (nom: string) => {
+    const niveau = screen.getByText(nom).closest('details') as HTMLDetailsElement;
+    niveau.open = true;
+    fireEvent(niveau, new Event('toggle'));
+    return within(niveau);
+  };
+  const quatrieme = deplier('4ème');
+  expect(quatrieme.getByLabelText('Sans option')).toBeChecked();
+  fireEvent.click(quatrieme.getByLabelText('Espagnol'));
+  const technique = deplier('1ère année');
+  fireEvent.change(technique.getByLabelText('Trouver dans la liste'), { target: { value: 'hotel' } });
+  expect(technique.getAllByRole('checkbox')).toHaveLength(1);
+  fireEvent.click(technique.getByLabelText('HOT — Hôtellerie'));
+  expect(screen.getByText('Classes déclarées : 4')).toBeInTheDocument();
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
+    classes: [
+      { niveau: 212, option: null, specialite: null },
+      { niveau: 213, option: null, specialite: 231 },
+      { niveau: 211, option: null, specialite: null },
+      { niveau: 213, option: null, specialite: 239 },
+    ],
+  });
+});
+
+test('classes : ce qui empêche de les proposer est expliqué', async () => {
+  serveur({ [`GET ${API}/7/classes`]: [200, { sous_systeme_requis: true, groupes: [], specialites: [] }] });
+  ouvrir('/etablissements/7/modifier/classes');
+  expect(await screen.findByText(/Le sous-système n'est pas renseigné/)).toBeInTheDocument();
 });
 
 test('actes : un type de pièce désactivé est expliqué', async () => {

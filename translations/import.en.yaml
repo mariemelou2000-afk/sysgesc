@@ -9,6 +9,7 @@ bloc:
     sous_systeme: "Sub-system"
     type: "Type of education"
 ligne:
+    classes_ouvertes: "This row changes the type, sub-system or technical fields that open classes depend on. First remove those classes from the school record."
     a_completer: "Record to be completed: %champs%."
     acte_incomplet: "The reference and the date go together: this order is not imported."
     autre_direction: "This school is managed by a different department from the one for this type of education. An import does not transfer a school."

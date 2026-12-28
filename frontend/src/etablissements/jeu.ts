@@ -1,4 +1,4 @@
-import type { Fiche, Filtres, Geographie, Liste, OptionsSaisie, ReglagesCarte } from './api';
+import type { ClassesProposees, Fiche, Filtres, Geographie, Liste, OptionsSaisie, ReglagesCarte } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
@@ -58,6 +58,30 @@ export const geographie: Geographie = {
     { id: 83, code: 'YAOUNDE_1', libelle: 'Yaoundé 1', departement: 82 },
     { id: 84, code: 'YAOUNDE_2', libelle: 'Yaoundé 2', departement: 82 },
   ],
+};
+
+const general = { id: 201, code: 'GENERAL', libelle: 'Enseignement général' };
+const technique = { id: 202, code: 'TECHNIQUE', libelle: 'Enseignement technique' };
+const francophone = { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' };
+const niveau = (id: number, libelle: string) => ({ id, code: `N${String(id)}`, libelle });
+const espagnol = { id: 221, code: '4EME_ESP', libelle: 'Espagnol' };
+const specialites = [
+  ['CG', 'Comptabilité et gestion'], ['ACC', 'Action et communication commerciales'], ['FIG', "Fiscalité et informatique de gestion"],
+  ['SES', 'Sciences économiques et sociales'], ['SAC', 'Secrétariat et administration'], ['BANQ', 'Banque'], ['ASSUR', 'Assurance'],
+  ['TOUR', 'Tourisme'], ['HOT', 'Hôtellerie'], ['MARK', 'Mercatique'], ['TRANS', 'Transit et transport'], ['BUR', 'Bureautique'], ['ESF', 'Économie sociale et familiale'],
+].map(([acronyme = '', libelle = ''], rang) => ({ id: 231 + rang, code: acronyme, acronyme, libelle }));
+
+/** Établissement polyvalent. */
+export const classesProposees: ClassesProposees = {
+  sous_systeme_requis: false,
+  groupes: [
+    {
+      famille: general, sous_systeme: francophone, par_specialite: false,
+      niveaux: [{ ...niveau(211, '6ème'), options: [] }, { ...niveau(212, '4ème'), options: [espagnol, { id: 222, code: '4EME_ALL', libelle: 'Allemand' }] }],
+    },
+    { famille: technique, sous_systeme: francophone, par_specialite: true, niveaux: [{ ...niveau(213, '1ère année'), options: [] }] },
+  ],
+  specialites,
 };
 
 export const fiche: Fiche = {
@@ -127,6 +151,11 @@ export const fiche: Fiche = {
     sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },
     cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: null,
   },
+  classes: [
+    { famille: general, sous_systeme: francophone, niveau: niveau(212, '4ème'), option: null, specialite: null },
+    { famille: general, sous_systeme: francophone, niveau: niveau(212, '4ème'), option: espagnol, specialite: null },
+    { famille: technique, sous_systeme: francophone, niveau: niveau(213, '1ère année'), option: null, specialite: { id: 231, code: 'CG', libelle: 'Comptabilité et gestion' } },
+  ],
   chefs: [
     { id: 151, nom: 'Marthe Test', date_prise_fonction: '2023-09-04', telephone: '+237 600 00 00 02', email: null, en_cours: true },
     { id: 152, nom: 'Paul Test', date_prise_fonction: '2018-09-03', telephone: null, email: null, en_cours: false },
@@ -143,10 +172,10 @@ export const fiche: Fiche = {
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
   empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
-  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
+  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, classes: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
 };
 
-export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
+export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, classes: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
 
 export const carte: ReglagesCarte = {
   tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',

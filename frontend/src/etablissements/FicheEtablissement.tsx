@@ -17,6 +17,7 @@ import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
 import '../attestation/textes';
 import '../comptes/textes';
+import { regrouper } from './SaisieClasses';
 import './textes';
 
 export function FicheEtablissement() {
@@ -51,7 +52,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation(['etablissements', 'immatriculation', 'attestation', 'comptes']);
   const langue = i18n.language as Langue;
   const requetes = useQueryClient();
-  const { statuts, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
+  const { statuts, localisation, homonymes, contacts, profil, classes, pieces, actes, fondateur, chefs, droits } = fiche;
 
   return (
     <>
@@ -191,6 +192,21 @@ function Contenu({ fiche }: { fiche: Fiche }) {
             [t('champ.superficie_m2'), profil.superficie_m2 && formaterNombre(profil.superficie_m2, langue)],
           ]}
         />
+      </Section>
+
+      <Section fiche={fiche} cle="classes" modifiable={droits.classes}>
+        {classes.length === 0 && <Definitions lignes={[[t('rubrique.classes'), null]]} />}
+        {regrouper(classes).map(({ titre, niveaux }) => (
+          <Fragment key={titre}>
+            <h3>{titre}</h3>
+            <Definitions
+              lignes={niveaux.map(({ libelle, classes: ouvertes }) => [
+                libelle,
+                ouvertes.map(({ option, specialite }) => (option ?? specialite)?.libelle ?? t('classes.sans_option')).join(', '),
+              ])}
+            />
+          </Fragment>
+        ))}
       </Section>
 
       <Section fiche={fiche} cle="fondateur" modifiable={droits.immatriculation}>

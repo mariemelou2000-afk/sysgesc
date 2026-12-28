@@ -14,12 +14,15 @@ use App\Referentiel\Catalogue\TypeChamp;
 use App\Referentiel\Dto\SaisieElement;
 use App\Referentiel\Entity\Commodite;
 use App\Referentiel\Entity\ListeDiverse;
+use App\Referentiel\Entity\Niveau;
 use App\Referentiel\Entity\OptionNiveau;
 use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Referentiel;
+use App\Referentiel\Entity\Specialite;
 use App\Referentiel\Entity\StatutEtablissement;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\UniteOrganisationnelle;
+use App\Referentiel\Usage\ClassesDeclarees;
 use App\Referentiel\Usage\Usages;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
@@ -39,6 +42,7 @@ final readonly class GestionReferentiels
         private ValidateurCode $codes,
         private Versions $versions,
         private TranslatorInterface $traducteur,
+        private ClassesDeclarees $classes,
     ) {
     }
 
@@ -81,6 +85,11 @@ final readonly class GestionReferentiels
             $this->remplir($liste, $element, $saisie, $valeurs);
             if ($portee !== $this->portee($liste, $element)) {
                 $element->setRang($this->dernierRang($liste, $element) + 1);
+            }
+            // Famille, sous-système, portée ou natures d'un élément déjà déclaré par des établissements.
+            if (\in_array($liste->classe, [Niveau::class, OptionNiveau::class, Specialite::class, TypeEnseignement::class], true)) {
+                $this->em->flush();
+                $this->classes->exigerCoherentes();
             }
         });
     }

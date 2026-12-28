@@ -11,4 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'famille_niveau')]
 class FamilleNiveau extends Referentiel
 {
+    /** Seule famille dont les classes s'ouvrent par spécialité (RG-50) ; élément livré, donc de code figé. */
+    public const string TECHNIQUE = 'TECHNIQUE';
 }

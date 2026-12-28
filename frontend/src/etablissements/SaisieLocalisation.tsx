@@ -12,7 +12,7 @@ import './textes';
 const RESULTATS = 8;
 
 /** Sans accents ni majuscules : « yaounde 1 » trouve « Yaoundé 1 ». */
-function simplifier(nom: string): string {
+export function simplifier(nom: string): string {
   return nom.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 

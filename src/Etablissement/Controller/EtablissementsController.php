@@ -9,8 +9,10 @@ use App\Acces\Droits;
 use App\Acces\Permission;
 use App\Etablissement\Actes;
 use App\Etablissement\Chefs;
+use App\Etablissement\ClassesOuvertes;
 use App\Etablissement\Dto\SaisieActes;
 use App\Etablissement\Dto\SaisieChefs;
+use App\Etablissement\Dto\SaisieClasses;
 use App\Etablissement\Dto\SaisieContacts;
 use App\Etablissement\Dto\SaisieFondateur;
 use App\Etablissement\Dto\SaisieIdentite;
@@ -150,6 +152,21 @@ final readonly class EtablissementsController
         $etablissement = $this->modifiable($id, $compte, 'chef_etablissement', ...($saisie->corrige() ? ['chefs_precedents'] : []));
 
         return $this->enregistrer('chefs', $etablissement, $compte, static fn () => $chefs->enregistrer($etablissement, $saisie, $compte));
+    }
+
+    /** Classes que l'établissement peut déclarer. */
+    #[Route('/{id}/classes', name: '_classes_proposees', methods: ['GET'])]
+    public function classesProposees(int $id, #[CurrentUser] Utilisateur $compte, ClassesOuvertes $classes): JsonResponse
+    {
+        return new JsonResponse($classes->proposer($this->modifiable($id, $compte, 'classes_ouvertes')));
+    }
+
+    #[Route('/{id}/classes', name: '_classes', methods: ['PUT'])]
+    public function classes(int $id, #[MapRequestPayload] SaisieClasses $saisie, #[CurrentUser] Utilisateur $compte, ClassesOuvertes $classes): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'classes_ouvertes');
+
+        return $this->enregistrer('classes', $etablissement, $compte, static fn () => $classes->enregistrer($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/statut', name: '_statut', methods: ['PUT'])]

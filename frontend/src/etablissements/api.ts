@@ -100,6 +100,30 @@ export interface Dossier {
   annee_ouverture: number | null;
 }
 
+/** Niveau ouvert, seul ou avec une option ou une spécialité. */
+export interface Classe {
+  famille: Lien;
+  sous_systeme: Lien | null;
+  niveau: Lien;
+  option: Lien | null;
+  specialite: Lien | null;
+}
+
+export interface GroupeNiveaux {
+  famille: Lien;
+  sous_systeme: Lien | null;
+  /** Ces niveaux s'ouvrent avec une spécialité ; les autres, seuls ou avec une option. */
+  par_specialite: boolean;
+  niveaux: (Lien & { options: Lien[] })[];
+}
+
+/** Ce que l'établissement peut déclarer, selon son type, son sous-système et ses natures. */
+export interface ClassesProposees {
+  sous_systeme_requis: boolean;
+  groupes: GroupeNiveaux[];
+  specialites: (Lien & { acronyme: string })[];
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -144,6 +168,7 @@ export interface Fiche {
     titre_propriete: string | null;
     superficie_m2: number | null;
   };
+  classes: Classe[];
   /** Du plus récent au plus ancien ; `null` : même accès que les contacts. */
   chefs: Chef[] | null;
   /** `null` : pas encore saisi, ou caché (`droits.personnelles`). */
@@ -154,7 +179,7 @@ export interface Fiche {
   /** Par rubrique : à renvoyer avec la modification, pour ne pas écraser celle d'un autre. */
   empreintes: Partial<Record<string, string>>;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
+  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; classes: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
 }
 
 export type TypeEnseignement = Lien & {

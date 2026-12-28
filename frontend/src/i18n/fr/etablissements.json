@@ -197,7 +197,8 @@
     "position": "Position GPS",
     "profil": "Profil d'immatriculation",
     "recapitulatif": "Récapitulatif",
-    "statut": "Statut"
+    "statut": "Statut",
+    "classes": "Classes ouvertes"
   },
   "statut": {
     "depuis": "Depuis le {{date}}"
@@ -208,5 +209,16 @@
     "explication": "Réservé aux fiches créées par erreur, par exemple un doublon. Ce n'est plus possible une fois le matricule attribué.",
     "question": "« {{nom}} » n'apparaîtra plus dans la plateforme. Vous ne pourrez pas annuler.",
     "titre": "Fiche créée par erreur"
+  },
+  "classes": {
+    "explication": "Cochez les classes ouvertes dans l'établissement.",
+    "sous_systeme_requis": "Le sous-système n'est pas renseigné : les niveaux francophones ou anglophones ne peuvent pas encore être proposés. Un agent doit le choisir dans le profil d'immatriculation.",
+    "aucun_niveau": "Aucun niveau n'existe encore pour ce type d'enseignement.",
+    "aucune_specialite": "Aucune spécialité n'est rattachée aux natures techniques de cet établissement. Un super-administrateur doit les classer.",
+    "sans_option": "Sans option",
+    "recherche": "Trouver dans la liste",
+    "introuvable": "Rien ne correspond à cette recherche.",
+    "total": "Classes déclarées : {{nombre}}",
+    "nombre": "Classes : {{nombre}}"
   }
 }

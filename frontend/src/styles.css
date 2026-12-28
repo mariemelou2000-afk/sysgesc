@@ -1094,6 +1094,39 @@ section + section {
   overflow-wrap: anywhere;
 }
 
+/* Groupe replié d'un formulaire long. */
+.depliant {
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--couleur-trait);
+}
+
+.depliant > summary {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--cible);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.depliant > summary::before {
+  flex: none;
+  content: '▸' / '';
+}
+
+.depliant[open] > summary::before {
+  content: '▾' / '';
+}
+
+.depliant > summary > :first-child {
+  flex: 1;
+}
+
+.depliant > summary > :last-child {
+  font-weight: 400;
+}
+
 /* Champ piège des formulaires publics : seul un robot le voit. */
 .piege {
   position: absolute;

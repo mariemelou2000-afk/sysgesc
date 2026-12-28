@@ -27,6 +27,7 @@ final readonly class GestionFiche
         private EntityManagerInterface $em,
         private Controles $controles,
         private Calendrier $calendrier,
+        private ClassesOuvertes $classes,
     ) {
     }
 
@@ -57,6 +58,7 @@ final readonly class GestionFiche
     {
         $controle = $this->controles->ouvrir();
         $sousSysteme = $controle->choisir(SousSysteme::class, $saisie->sousSysteme, 'sous_systeme', $etablissement->sousSysteme);
+        $this->classes->controlerSousSysteme($controle, $etablissement, $sousSysteme);
         $cycle = $controle->choisir(Cycle::class, $saisie->cycle, 'cycle', $etablissement->cycle);
         $mode = $controle->choisir(ModeFonctionnement::class, $saisie->modeFonctionnement, 'mode_fonctionnement', $etablissement->modeFonctionnement);
         $regime = $controle->choisir(Regime::class, $saisie->regime, 'regime', $etablissement->regime);

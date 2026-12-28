@@ -9,6 +9,7 @@ bloc:
     sous_systeme: "Sous-système"
     type: "Type d'enseignement"
 ligne:
+    classes_ouvertes: "Cette ligne change le type, le sous-système ou les natures alors que des classes ouvertes en dépendent. Retirez d'abord ces classes dans la fiche."
     a_completer: "Fiche à compléter : %champs%."
     acte_incomplet: "La référence et la date vont ensemble : cet acte n'est pas repris."
     autre_direction: "Cet établissement est géré par une autre direction que celle de ce type d'enseignement. Un import ne transfère pas un établissement."

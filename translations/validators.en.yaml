@@ -125,3 +125,8 @@ attestation:
 inscription:
     conditions_requises: "Accept the terms of use to continue."
     code_format: "Enter the 6 digits you received."
+classe:
+    sous_systeme_utilise: "Some open classes do not exist in this sub-system. Remove them first."
+    nature_utilisee: "Some open classes use a removed technical field. Remove those classes first."
+    type_utilise: "Some open classes do not exist in this type of education. Remove them first."
+    non_proposee: "This class does not match the school's type, sub-system or technical fields."

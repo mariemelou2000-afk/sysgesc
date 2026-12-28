@@ -11,6 +11,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'sous_systeme')]
 class SousSysteme extends Referentiel
 {
+    /** Reçoit les niveaux de tous les sous-systèmes (RG-50) ; élément livré, donc de code figé. */
+    public const string BILINGUE = 'BILINGUE';
+
     public function __construct(
         string $code,
         string $libelleFr,

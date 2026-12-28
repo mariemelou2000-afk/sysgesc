@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Fiche, OptionsSaisie } from './api';
 import { lireActes, SaisieActes } from './SaisieActes';
 import { lireChefs, SaisieChefs } from './SaisieChefs';
+import { lireClasses, SaisieClasses } from './SaisieClasses';
 import { lireContacts, SaisieContacts } from './SaisieContacts';
 import { lireFondateur, SaisieFondateur } from './SaisieFondateur';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
@@ -64,6 +65,7 @@ export const RUBRIQUES = {
   },
   profil: { droit: 'immatriculation', saisie: (p) => <SaisieProfil {...p} />, lire: lireProfil },
   fondateur: { droit: 'immatriculation', saisie: (p) => <SaisieFondateur {...p} />, lire: lireFondateur },
+  classes: { droit: 'classes', sansListes: true, saisie: (p) => <SaisieClasses {...p} />, lire: lireClasses },
   // Repart de la fiche dès qu'un chef est créé, comme pour les actes.
   chefs: {
     droit: 'chefs',

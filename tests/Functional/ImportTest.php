@@ -22,6 +22,7 @@ use App\Import\Traitement\TraiterImport;
 use App\Notification\Entity\Notification;
 use App\Referentiel\Entity\Direction;
 use App\Tests\ApiTestCase;
+use App\Tests\JeuClasses;
 use App\Tests\JeuTraitements;
 use App\Utilisateur\Role;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -32,6 +33,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 /** US-053 : simulation, exécution et rapport (RG-60 à RG-62, docs/08). */
 final class ImportTest extends ApiTestCase
 {
+    use JeuClasses;
     use JeuTraitements;
 
     protected function setUp(): void
@@ -100,6 +102,20 @@ final class ImportTest extends ApiTestCase
         $e = $this->fiche();
         self::assertSame(['Lycée Renommé', 'Yaoundé', '699001122', 'EXTERNAT', 'NON_FONCTIONNEL', 4000], [$e->getNom(), $e->ville, $e->telephone, $e->regime?->getCode(), $e->getStatut()->getCode(), $e->getNumeroOrdre()]);
         self::assertSame([1, 2, 1, 1, 2], array_map(fn (string $classe): int => $this->em()->getRepository($classe)->count(), [Etablissement::class, Acte::class, Fondateur::class, ChefEtablissement::class, StatutHistorique::class]));
+    }
+
+    /** docs/12, 28/12/2026 : un import ne rend pas fausse une classe ouverte ; le reste de la fiche se met à jour. */
+    public function testUnImportGardeLesClassesOuvertes(): void
+    {
+        $this->creerNiveaux();
+        $this->agir(Role::Directeur, 'DESG');
+        $this->importer(self::ligne());
+        $this->ouvrirClasses($this->fiche(), '6EME');
+        $adresse = $this->importer(self::ligne(['sous_systeme' => 'English-speaking', 'nom' => 'Lycée Renommé']));
+        self::assertSame(['ERREUR'], array_column($this->lignes($adresse), 'resultat'));
+        self::assertSame(['Lycée Importé', 'FRANCOPHONE'], [$this->fiche()->getNom(), $this->fiche()->sousSysteme?->getCode()]);
+        $this->importer(self::ligne(['nom' => 'Lycée Renommé']));
+        self::assertSame('Lycée Renommé', $this->fiche()->getNom());
     }
 
     /** RG-125 : un import qui ferme l'établissement coupe aussi la session de son compte. */

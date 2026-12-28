@@ -35,6 +35,7 @@ final readonly class LectureEtablissements
         private ChampsEtablissement $champs,
         private Dossiers $dossiers,
         private DonneesValidees $donneesValidees,
+        private ClassesOuvertes $classes,
     ) {
     }
 
@@ -108,6 +109,7 @@ final readonly class LectureEtablissements
                 'titre_propriete' => $e->titrePropriete,
                 'superficie_m2' => $e->superficieM2,
             ],
+            'classes' => $this->classes->lister($e),
             // Même accès que les contacts.
             'chefs' => $this->voitContacts($compte, $e) ? $this->chefs->lister($e) : null,
             // Vides aussi quand « droits.personnelles » est faux.
@@ -122,6 +124,7 @@ final readonly class LectureEtablissements
                 'supprimer' => $e->estSupprimable() && $this->droits->permet($compte, Permission::EtablissementSupprimer, $e),
                 'contacts' => $modifiable,
                 'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
+                'classes' => $modifiable && $this->champs->permet($compte, 'classes_ouvertes'),
                 'position' => $libre && $proposeur,
                 'position_valider' => $this->droits->permet($compte, Permission::GpsValider, $e),
                 'matricule_corriger' => null !== $e->getMatricule() && $this->droits->permet($compte, Permission::MatriculeCorrectionExceptionnelle, $e),
