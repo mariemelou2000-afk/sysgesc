@@ -374,6 +374,19 @@ recherche:
     trop_profond: "Too many nested groups: %maximum% levels at most."
     colonne_inconnue: "One of the requested columns does not exist or is not available to you."
 
+distance:
+    deux_points: "Choose at least two points."
+    trop_de_points: "A route has 50 points at most."
+    point_incomplet: "This point does not have both coordinates."
+    matrice_taille: "Choose 2 to 20 schools."
+    etablissement_inconnu: "One of the schools does not exist, or is not within your scope."
+    sans_position: "%nom% has no validated location: its distance cannot be measured."
+    export:
+        fichier: distances
+        feuille: "Distances (km)"
+        etablissement: "School"
+        matricule: "Registration number"
+
 export:
     fichier: "schools"
     vide: "No school to export with these criteria."

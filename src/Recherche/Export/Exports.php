@@ -172,7 +172,7 @@ final readonly class Exports
         $temporaire = tempnam(sys_get_temp_dir(), 'export') ?: throw new \RuntimeException('Fichier temporaire indisponible.');
         try {
             if (FormatExport::Csv === $export->getFormat()) {
-                FichierCsv::ecrire($temporaire, $entetes, $lignes(), Langue::Anglais === $export->getLangue() ? ',' : ';');
+                FichierCsv::ecrire($temporaire, $entetes, $lignes(), $export->getLangue()->separateurCsv());
             } else {
                 FichierExcel::ecrire(
                     $temporaire,

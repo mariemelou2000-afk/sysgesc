@@ -11,13 +11,13 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class FichierCsv
 {
     /**
-     * @param list<string>           $entetes
-     * @param iterable<list<string>> $lignes
+     * @param list<string>                                             $entetes
+     * @param iterable<list<string|int|float|\DateTimeInterface|null>> $lignes
      */
-    public static function reponse(string $nom, array $entetes, iterable $lignes): Response
+    public static function reponse(string $nom, array $entetes, iterable $lignes, string $separateur = ';'): Response
     {
         $flux = fopen('php://temp', 'r+') ?: throw new \RuntimeException('Fichier temporaire indisponible.');
-        self::remplir($flux, $entetes, $lignes, ';');
+        self::remplir($flux, $entetes, $lignes, $separateur);
         rewind($flux);
         $contenu = (string) stream_get_contents($flux);
         fclose($flux);
@@ -54,6 +54,8 @@ final readonly class FichierCsv
             fputcsv($flux, array_map(static fn (string|int|float|\DateTimeInterface|null $v): string => match (true) {
                 $v instanceof \DateTimeInterface => $v->format('Y-m-d'),
                 \is_string($v) => self::neutraliser($v),
+                // Là où Excel sépare par un point-virgule, il lit « 1.001 » comme mille un.
+                \is_float($v) && ';' === $separateur => str_replace('.', ',', (string) $v),
                 default => (string) $v,
             }, $ligne), $separateur, escape: '', eol: "\r\n");
         }

@@ -1,0 +1,34 @@
+{
+  "titre": "Mesurer une distance",
+  "retour": "Retour aux établissements",
+  "chargement": "Chargement…",
+  "explication": "Touchez des points sur la carte, choisissez des établissements ou saisissez des coordonnées. La distance est en ligne droite, pas par la route.",
+  "carte": "Carte du trajet",
+  "trajet": "Points choisis",
+  "vide": "Choisissez au moins deux points.",
+  "point": "Point {{rang}}",
+  "depuis": "à {{distance}} du point précédent",
+  "retirer": "Retirer le point {{rang}}",
+  "retirer_court": "Retirer",
+  "total": "Distance en ligne droite : {{distance}} ({{metres}} m)",
+  "cadrer": "Voir tous les points",
+  "effacer": "Tout effacer",
+  "ajouter": "Ajouter un point",
+  "ajouter_point": "Ajouter ces coordonnées",
+  "latitude": "Latitude",
+  "longitude": "Longitude",
+  "choix": {
+    "mots": "Établissement : nom ou matricule",
+    "chercher": "Chercher",
+    "aucun": "Aucun établissement placé sur la carte ne correspond.",
+    "trop": "Voici les dix premiers. Précisez votre recherche si le vôtre n'y est pas."
+  },
+  "matrice": {
+    "titre": "Tableau des distances",
+    "explication": "Distances en ligne droite entre les établissements choisis, {{maximum}} au plus.",
+    "taille": "Choisissez de 2 à {{maximum}} établissements dans la liste.",
+    "etablissement": "Établissement",
+    "xlsx": "Exporter en Excel",
+    "csv": "Exporter en CSV"
+  }
+}

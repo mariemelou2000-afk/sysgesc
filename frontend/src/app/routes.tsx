@@ -142,6 +142,14 @@ const demandes: RouteObject[] = [
 
 const imports: RouteObject[] = [
   {
+    path: '/distances',
+    lazy: async () => ({ Component: (await import('../distances/Distances')).Distances }),
+  },
+  {
+    path: '/distances/matrice',
+    lazy: async () => ({ Component: (await import('../distances/MatriceDistances')).MatriceDistances }),
+  },
+  {
     path: '/exports',
     lazy: async () => ({ Component: (await import('../recherche/MesExports')).MesExports }),
   },

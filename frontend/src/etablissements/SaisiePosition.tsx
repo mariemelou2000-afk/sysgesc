@@ -7,15 +7,9 @@ import { formaterCoordonnee } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import type { Point } from '../carte/creerCarte';
 import { CarteDifferee } from './CarteDifferee';
+import { DEGRES, nombre } from './coordonnees';
 import type { ProprietesSaisie } from './rubriques';
 import './textes';
-
-const DEGRES = String.raw`\s*\d{1,2}([.,]\d+)?\s*`;
-const COMPLET = new RegExp(`^${DEGRES}$`);
-
-function nombre(saisie: string): number | null {
-  return COMPLET.test(saisie) ? Number(saisie.trim().replace(',', '.')) : null;
-}
 
 /** Trois façons de saisir : pointer sur la carte, utiliser la position de l'appareil, taper les coordonnées. */
 export function SaisiePosition({ fiche, erreur }: ProprietesSaisie) {

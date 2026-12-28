@@ -42,14 +42,33 @@ final readonly class FichierExcel
         $classeur->close();
     }
 
+    /** Un petit export, sans garder de fichier. */
+    public static function reponse(string $nom, Feuille ...$feuilles): BinaryFileResponse
+    {
+        $chemin = self::temporaire();
+        self::ecrire($chemin, ...$feuilles);
+
+        return self::servir($chemin, $nom);
+    }
+
     /** Classeur construit en mémoire, avec ses listes déroulantes. */
     public static function envoyer(Spreadsheet $classeur, string $nom): BinaryFileResponse
     {
-        $chemin = tempnam(sys_get_temp_dir(), 'export') ?: throw new \RuntimeException('Fichier temporaire indisponible.');
+        $chemin = self::temporaire();
         // Une liste déroulante citée ailleurs n'est pas une formule à calculer.
         (new Xlsx($classeur))->setPreCalculateFormulas(false)->save($chemin);
         $classeur->disconnectWorksheets();
 
+        return self::servir($chemin, $nom);
+    }
+
+    private static function temporaire(): string
+    {
+        return tempnam(sys_get_temp_dir(), 'export') ?: throw new \RuntimeException('Fichier temporaire indisponible.');
+    }
+
+    private static function servir(string $chemin, string $nom): BinaryFileResponse
+    {
         return (new BinaryFileResponse($chemin, headers: [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $nom),

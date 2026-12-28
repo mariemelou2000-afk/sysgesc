@@ -50,7 +50,7 @@ export function surRefusDAuthentification(signaler: () => void): () => void {
   };
 }
 
-async function requete<T>(methode: string, chemin: string, donnees?: unknown, autres?: Record<string, string>): Promise<T> {
+async function appeler(methode: string, chemin: string, donnees?: unknown, autres?: Record<string, string>): Promise<Response> {
   const entetes: Record<string, string> = { Accept: 'application/json', ...autres };
   if (methode !== 'GET' && jetonCsrf) {
     entetes['X-CSRF-Token'] = jetonCsrf;
@@ -64,13 +64,18 @@ async function requete<T>(methode: string, chemin: string, donnees?: unknown, au
     options.body = JSON.stringify(donnees);
   }
 
-  let reponse: Response;
   try {
-    reponse = await fetch(`/api${chemin}`, options);
+    return await fetch(`/api${chemin}`, options);
   } catch {
     throw new ErreurApi(undefined, undefined, '');
   }
+}
 
+async function requete<T>(methode: string, chemin: string, donnees?: unknown, autres?: Record<string, string>): Promise<T> {
+  return interpreter<T>(await appeler(methode, chemin, donnees, autres));
+}
+
+async function interpreter<T>(reponse: Response): Promise<T> {
   const texte = await reponse.text();
   let corps: unknown;
   try {
@@ -105,18 +110,36 @@ export async function ecrire<T = undefined>(
   donnees?: unknown,
   entetes?: Record<string, string>,
 ): Promise<T> {
+  return avecJeton(() => requete<T>(methode, chemin, donnees, entetes));
+}
+
+async function avecJeton<T>(envoyer: () => Promise<T>): Promise<T> {
   if (!jetonCsrf) {
     await lireSession();
   }
   try {
-    return await requete<T>(methode, chemin, donnees, entetes);
+    return await envoyer();
   } catch (erreur) {
     if (erreur instanceof ErreurApi && erreur.cle === 'erreur.csrf') {
       await lireSession();
-      return requete<T>(methode, chemin, donnees, entetes);
+      return envoyer();
     }
     throw erreur;
   }
+}
+
+/** Fichier produit par une demande qui ne doit pas s'écrire dans une adresse, comme des coordonnées. */
+export async function telechargerFichier(chemin: string, donnees: unknown): Promise<void> {
+  const reponse = await avecJeton(async () => {
+    const recue = await appeler('POST', chemin, donnees);
+    return recue.ok ? recue : interpreter<Response>(recue);
+  });
+  const adresse = URL.createObjectURL(await reponse.blob());
+  const lien = document.createElement('a');
+  lien.href = adresse;
+  lien.download = /filename="?([^";]+)/.exec(reponse.headers.get('Content-Disposition') ?? '')?.[1] ?? '';
+  lien.click();
+  URL.revokeObjectURL(adresse);
 }
 
 export async function connecter(email: string, motDePasse: string): Promise<Session> {

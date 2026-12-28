@@ -22,7 +22,8 @@
     "titre": "Selection",
     "nombre": "Schools selected: {{nombre}}",
     "vider": "Clear the selection",
-    "carte": "View on the map"
+    "carte": "View on the map",
+    "distances": "Measure the distances"
   },
   "editeur": {
     "ajouter": "Add a filter",
@@ -144,6 +145,7 @@
   "vues": {
     "titre": "Display",
     "liste": "List",
-    "carte": "Map"
+    "carte": "Map",
+    "distances": "Measure a distance"
   }
 }

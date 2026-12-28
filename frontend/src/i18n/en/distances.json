@@ -1,0 +1,34 @@
+{
+  "titre": "Measure a distance",
+  "retour": "Back to schools",
+  "chargement": "Loading…",
+  "explication": "Tap points on the map, choose schools or enter coordinates. The distance is in a straight line, not by road.",
+  "carte": "Map of the route",
+  "trajet": "Chosen points",
+  "vide": "Choose at least two points.",
+  "point": "Point {{rang}}",
+  "depuis": "{{distance}} from the previous point",
+  "retirer": "Remove point {{rang}}",
+  "retirer_court": "Remove",
+  "total": "Straight-line distance: {{distance}} ({{metres}} m)",
+  "cadrer": "Show all points",
+  "effacer": "Clear all",
+  "ajouter": "Add a point",
+  "ajouter_point": "Add these coordinates",
+  "latitude": "Latitude",
+  "longitude": "Longitude",
+  "choix": {
+    "mots": "School: name or registration number",
+    "chercher": "Search",
+    "aucun": "No school placed on the map matches.",
+    "trop": "Here are the first ten. Refine your search if yours is not listed."
+  },
+  "matrice": {
+    "titre": "Distance table",
+    "explication": "Straight-line distances between the chosen schools, {{maximum}} at most.",
+    "taille": "Choose 2 to {{maximum}} schools in the list.",
+    "etablissement": "School",
+    "xlsx": "Export to Excel",
+    "csv": "Export to CSV"
+  }
+}

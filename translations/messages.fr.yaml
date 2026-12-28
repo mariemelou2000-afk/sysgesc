@@ -374,6 +374,19 @@ recherche:
     trop_profond: "Trop de groupes les uns dans les autres : %maximum% niveaux au plus."
     colonne_inconnue: "Une des colonnes demandées n'existe pas, ou ne vous est pas ouverte."
 
+distance:
+    deux_points: "Choisissez au moins deux points."
+    trop_de_points: "Un trajet compte 50 points au plus."
+    point_incomplet: "Ce point n'a pas ses deux coordonnées."
+    matrice_taille: "Choisissez de 2 à 20 établissements."
+    etablissement_inconnu: "Un des établissements n'existe pas, ou n'est pas dans votre périmètre."
+    sans_position: "%nom% n'a pas de position validée : sa distance ne peut pas être mesurée."
+    export:
+        fichier: distances
+        feuille: "Distances (km)"
+        etablissement: "Établissement"
+        matricule: "Matricule"
+
 export:
     fichier: "etablissements"
     vide: "Aucun établissement à exporter avec ces critères."

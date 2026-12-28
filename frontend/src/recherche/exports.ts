@@ -10,6 +10,7 @@ export interface Export {
   expire_le: string;
 }
 
+export const FORMATS = ['xlsx', 'csv'] as const;
 export const RACINE_EXPORTS = '/exports';
 export const CLE_EXPORTS = ['exports'];
 

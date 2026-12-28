@@ -249,6 +249,11 @@ export function CarteRepertoire() {
           </>
         }
       />
+      <p>
+        <Link className="lien" to="/distances">
+          {t('recherche:vues.distances')}
+        </Link>
+      </p>
       <p role="status">
         {localisation && t(`localisation.${localisation}`)}
         {zone && t(premier ? `zone.${zone}_fin` : `zone.${zone}_debut`)}

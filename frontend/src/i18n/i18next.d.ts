@@ -4,6 +4,7 @@ import type attestation from './fr/attestation.json';
 import type commun from './fr/commun.json';
 import type comptes from './fr/comptes.json';
 import type demonstration from './fr/demonstration.json';
+import type distances from './fr/distances.json';
 import type etablissements from './fr/etablissements.json';
 import type imports from './fr/imports.json';
 import type immatriculation from './fr/immatriculation.json';
@@ -23,6 +24,7 @@ declare module 'i18next' {
       commun: typeof commun;
       comptes: typeof comptes;
       demonstration: typeof demonstration;
+      distances: typeof distances;
       etablissements: typeof etablissements;
       imports: typeof imports;
       immatriculation: typeof immatriculation;

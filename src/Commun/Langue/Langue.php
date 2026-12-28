@@ -17,4 +17,10 @@ enum Langue: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    /** Celui qu'Excel attend : la virgule est déjà prise par les décimales françaises. */
+    public function separateurCsv(): string
+    {
+        return self::Anglais === $this ? ',' : ';';
+    }
 }

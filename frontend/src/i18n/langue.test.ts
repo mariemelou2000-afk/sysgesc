@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { formaterDate, formaterNombre } from './formats';
+import { formaterDate, formaterDistance, formaterNombre } from './formats';
 import { detecterLangue } from './langue';
 
 test.each([
@@ -20,4 +20,9 @@ test('dates à l’heure de Douala et nombres selon la langue', () => {
   expect(formaterDate(date, 'en')).toBe('01/01/2027');
   expect(formaterNombre(1234.5, 'fr')).toMatch(/^1\s234,5$/);
   expect(formaterNombre(1234.5, 'en')).toBe('1,234.5');
+});
+
+test('les distances sont arrondies à 10 m près', () => {
+  expect([4, 994, 995, 12_346].map((metres) => formaterDistance(metres, 'fr'))).toEqual(['0 m', '990 m', '1 km', '12,35 km']);
+  expect(formaterDistance(12_346, 'en')).toBe('12.35 km');
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, matrice, options, session, trajet } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -16,6 +16,8 @@ test.beforeEach(async ({ page }) => {
     '/api/etablissements/7/medias': categoriesMedias,
     '/api/geographie': geographie,
     '/api/carte': carte,
+    '/api/distances': trajet,
+    '/api/distances/matrice': matrice,
     '/api/etablissements/carte': reponseCarte,
   };
   const repondre = (requete: Request) => reponses[new URL(requete.url()).pathname] ?? {};
@@ -226,4 +228,18 @@ test('carte du répertoire', async ({ page }) => {
   await point.click();
   await expect(page.getByRole('link', { name: 'Voir la fiche' })).toBeVisible();
   await controler(page, 'etablissements-carte-bulle');
+});
+test('distances', async ({ page }) => {
+  await page.goto('/distances');
+  for (const degres of ['3,87', '3,88']) {
+    await page.getByLabel('Latitude').fill(degres);
+    await page.getByLabel('Longitude').fill('11,52');
+    await page.getByRole('button', { name: 'Ajouter ces coordonnées' }).click();
+  }
+  await expect(page.getByText('Distance en ligne droite')).toBeVisible();
+  await page.getByRole('button', { name: 'Voir tous les points' }).click();
+  await controler(page, 'distances-trajet');
+  await page.goto('/distances/matrice?etablissements=7,8');
+  await expect(page.getByText('850 m').first()).toBeVisible();
+  await controler(page, 'distances-matrice');
 });

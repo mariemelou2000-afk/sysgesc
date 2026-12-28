@@ -341,4 +341,9 @@ export const enregistres = [
   ],
   legende: [{ code: 'PUBLIC', libelle: 'Public' }, { code: 'PRIVE', libelle: 'Privé' }],
   localises: 45, sans_position: 3, emprise: { sud: 3.871234, nord: 9.3, ouest: 9.7, est: 13.4 },
-};
+};const lieux = [
+  { id: 7, nom: 'Lycée de Test', matricule: null, latitude: 3.871234, longitude: 11.52 },
+  { id: 8, nom: 'Lycée de Garoua', matricule: '5BA2PJ1260042', latitude: 3.88, longitude: 11.52 },
+];
+export const trajet = { points: [{ ...lieux[0], id: null, nom: null }, lieux[0]], segments: [1001], total: 1001 };
+export const matrice = { etablissements: lieux, distances: [[0, 850], [850, 0]] };

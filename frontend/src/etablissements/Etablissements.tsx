@@ -6,6 +6,7 @@ import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { Pagination } from '../composants/Pagination';
 import { Tableau } from '../composants/Tableau';
+import { MATRICE_MAXIMUM } from '../distances/api';
 import { formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { useColonnes, useRecherche, type Colonne, type Ligne } from '../recherche/api';
@@ -150,6 +151,11 @@ export function Etablissements() {
               <Link className="lien bouton" to={`/etablissements/carte${adresse}`} state={{ selection: [...selection.keys()] }}>
                 {t('recherche:selection.carte')}
               </Link>
+              {selection.size > 1 && selection.size <= MATRICE_MAXIMUM && (
+                <Link className="lien bouton" to={`/distances/matrice?etablissements=${[...selection.keys()].join(',')}`}>
+                  {t('recherche:selection.distances')}
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {

@@ -1574,3 +1574,49 @@ button[aria-pressed='true'] {
     flex: none;
   }
 }
+
+/* Distances et proximité. */
+.actions-carte,
+.saisie-point,
+.choix-etablissement > form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin: 0.5rem 0 1rem;
+}
+
+.saisie-point .champ,
+.choix-etablissement .champ {
+  flex: 1 1 8rem;
+  margin: 0;
+}
+
+.etapes-trajet li {
+  margin-bottom: 0.5rem;
+}
+
+.etapes-trajet li > span {
+  overflow-wrap: anywhere;
+}
+
+.etapes-trajet li > button {
+  margin-left: 0.5rem;
+}
+
+.choix-lignes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choix-lignes button {
+  width: 100%;
+  margin-bottom: 0.25rem;
+  text-align: left;
+}
+
+.resultat-distance {
+  font-size: 1.125rem;
+  font-weight: 600;
+}

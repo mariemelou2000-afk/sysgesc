@@ -27,6 +27,12 @@ export function formaterNombre(nombre: number, langue: Langue): string {
   return new Intl.NumberFormat(REGIONS[langue]).format(nombre);
 }
 
+/** À 10 m près : mètres sous un kilomètre, kilomètres au-delà. */
+export function formaterDistance(metres: number, langue: Langue): string {
+  const arrondie = Math.round(metres / 10) * 10;
+  return arrondie < 1000 ? `${String(arrondie)} m` : `${new Intl.NumberFormat(REGIONS[langue], { maximumFractionDigits: 2 }).format(arrondie / 1000)} km`;
+}
+
 /** Degrés décimaux, à une dizaine de centimètres près. */
 export function formaterCoordonnee(degres: number, langue: Langue): string {
   return new Intl.NumberFormat(REGIONS[langue], { maximumFractionDigits: 6 }).format(degres);

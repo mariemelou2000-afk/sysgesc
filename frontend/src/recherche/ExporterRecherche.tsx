@@ -9,10 +9,9 @@ import { formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { criteres, type ChoixColonnes } from './api';
 import type { Etat } from './etat';
-import { adresseFichier, CLE_EXPORTS, RACINE_EXPORTS, telecharger, type Export } from './exports';
+import { adresseFichier, CLE_EXPORTS, FORMATS, RACINE_EXPORTS, telecharger, type Export } from './exports';
 import './textes';
 
-const FORMATS = ['xlsx', 'csv'] as const;
 
 interface Proprietes {
   etat: Etat;

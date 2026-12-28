@@ -22,7 +22,8 @@
     "titre": "Sélection",
     "nombre": "Établissements sélectionnés : {{nombre}}",
     "vider": "Vider la sélection",
-    "carte": "Voir sur la carte"
+    "carte": "Voir sur la carte",
+    "distances": "Mesurer les distances"
   },
   "editeur": {
     "ajouter": "Ajouter un filtre",
@@ -144,6 +145,7 @@
   "vues": {
     "titre": "Affichage",
     "liste": "Liste",
-    "carte": "Carte"
+    "carte": "Carte",
+    "distances": "Mesurer une distance"
   }
 }
