@@ -1,0 +1,42 @@
+{
+  "titre": "Import des établissements",
+  "chargement": "Chargement…",
+  "retour": "Tous mes imports",
+  "accueil": {
+    "aide": "L'import reprend les établissements déjà immatriculés, avec leur matricule. Il n'en crée jamais de nouveau.",
+    "aucun": "Aucun import pour le moment.",
+    "envoyer": "Envoyer un fichier",
+    "etape_envoi": "2. Envoyer le fichier rempli",
+    "etape_modele": "1. Télécharger le modèle",
+    "formats": "Fichier Excel (.xlsx) ou CSV.",
+    "modele": "Télécharger le modèle",
+    "modele_aide": "Le modèle est préparé pour votre périmètre, avec les listes à jour. Téléchargez-le avant chaque nouvel import.",
+    "precedents": "Mes imports"
+  },
+  "colonne": {
+    "date": "Envoyé le",
+    "etat": "État",
+    "fichier": "Fichier",
+    "auteur": "Envoyé par"
+  },
+  "colonnes": {
+    "aide": "Pour chaque colonne de votre fichier, choisissez le champ de la plateforme. Une colonne ignorée ne sera pas importée.",
+    "enregistrer": "Enregistrer la correspondance",
+    "enregistree": "Correspondance enregistrée.",
+    "exemple": "Exemple : {{valeur}}",
+    "ignorer": "Ignorer cette colonne",
+    "ignorees": "Colonnes ignorées : {{noms}}.",
+    "manquantes": "Colonnes indispensables à désigner : {{noms}}.",
+    "modifier": "Vérifier ou modifier la correspondance",
+    "reconnues": "Colonnes reconnues : {{nombre}} sur {{total}}.",
+    "titre": "Colonnes du fichier"
+  },
+  "etat": {
+    "DEPOSE": "À simuler",
+    "ECHEC": "Interrompu",
+    "EXECUTION": "Import en cours",
+    "IMPORTE": "Importé",
+    "SIMULATION": "Simulation en cours",
+    "SIMULE": "Simulé"
+  }
+}

@@ -112,6 +112,7 @@
     "type_deduit": "Type d'enseignement : {{type}}"
   },
   "liste": {
+    "importer": "Importer",
     "a_valider": "Dossiers à valider",
     "toutes": "Tous les établissements",
     "ajouter": "Nouvel établissement",

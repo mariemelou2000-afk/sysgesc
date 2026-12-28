@@ -1,0 +1,100 @@
+colonne:
+    adresse: "Adresse"
+    arrondissement: "Arrondissement"
+    branche: "Branche de l'enseignement normal"
+    chef_email: "Courriel du chef d'établissement"
+    chef_nom: "Nom du chef d'établissement"
+    chef_prise_fonction: "Prise de fonction du chef d'établissement"
+    chef_telephone: "Téléphone du chef d'établissement"
+    chefferie: "Chefferie de 3e degré ou quartier"
+    cycles: "Cycles"
+    date_creation: "Date de l'arrêté de création"
+    date_ouverture: "Date de l'arrêté d'ouverture"
+    date_rn: "Date du RN"
+    date_statut: "Date du statut"
+    date_transformation: "Date de l'arrêté de transformation"
+    departement: "Département"
+    direction_creation: "Direction d'origine"
+    email: "Courriel de l'établissement"
+    fondateur_email: "Courriel du fondateur"
+    fondateur_nom: "Nom ou raison sociale du fondateur"
+    fondateur_profession: "Profession du fondateur"
+    fondateur_sexe: "Sexe du fondateur"
+    fondateur_telephone: "Téléphone du fondateur"
+    fondateur_type: "Type de fondateur"
+    latitude: "Latitude"
+    longitude: "Longitude"
+    matricule: "Matricule"
+    mode_fonctionnement: "Mode de fonctionnement"
+    natures_techniques: "Natures techniques"
+    nom: "Nom de l'établissement"
+    numero_rn: "Numéro du RN"
+    ordre: "Ordre"
+    raison_non_fonctionnel: "Raison de non-fonctionnement"
+    ref_creation: "Référence de l'arrêté de création"
+    ref_ouverture: "Référence de l'arrêté d'ouverture"
+    ref_transformation: "Référence de l'arrêté de transformation"
+    regime: "Régime"
+    region: "Région"
+    site_web: "Site web"
+    sous_systeme: "Sous-système"
+    statut: "Statut de l'établissement"
+    telephone: "Téléphone de l'établissement"
+    type_enseignement: "Type d'enseignement"
+    ville: "Ville"
+    zone: "Zone"
+fichier:
+    sans_version: "Ce fichier ne vient pas du modèle de la plateforme : vérifiez bien la correspondance des colonnes."
+    version_differente: "Ce fichier vient d'une autre version du modèle. Ses colonnes sont reconnues ; téléchargez le nouveau modèle pour vos prochains imports."
+fondateur_type:
+    MORALE: "Personne morale"
+    PHYSIQUE: "Personne physique"
+modele:
+    exemple:
+        nom: "Lycée Exemple"
+        reference: "N° 123/MINESEC"
+    feuille:
+        etablissements: "Établissements"
+        geographie: "Géographie"
+        instructions: "Instructions"
+        listes: "Listes"
+    instruction:
+        dates:
+            texte: "Écrivez les dates sous la forme JJ/MM/AAAA, par exemple 07/09/1998."
+            titre: "Dates"
+        erreurs:
+            texte: "Un matricule recopié deux fois ; la lettre I écrite 1 ou l ; une date d'ouverture antérieure à la date de création ; un établissement hors de votre périmètre ; une valeur absente de la feuille « Listes »."
+            titre: "Erreurs fréquentes"
+        etapes:
+            texte: "1. Remplissez la deuxième feuille, une ligne par établissement, %maximum% lignes au plus. 2. Enregistrez le fichier au format .xlsx. 3. Envoyez-le sur la plateforme. 4. Lancez la simulation : elle ne modifie rien. 5. Corrigez les lignes en erreur, puis lancez l'import."
+            titre: "Comment faire"
+        exemple:
+            texte: "La ligne dont le matricule est « %exemple% » n’est jamais importée. Vous pouvez la garder ou la supprimer."
+            titre: "Ligne d'exemple"
+        listes:
+            texte: "Choisissez une valeur dans la liste de la cellule. Les libellés français et anglais sont acceptés. Toutes les valeurs sont dans la feuille « Listes » ; les régions, départements et arrondissements, dans la feuille « Géographie »."
+            titre: "Listes de choix"
+        matricule:
+            texte: "Recopiez le matricule existant sans rien changer, par exemple 7IH2GSFD104526126 : 16 ou 17 caractères, sans espace. Un matricule d'un ancien format est accepté et conservé tel quel. L'import n'en crée jamais de nouveau."
+            titre: "Matricule"
+        natures:
+            texte: "Séparez-les par un point-virgule, par exemple : Commercial ; Industriel."
+            titre: "Plusieurs natures techniques"
+        obligatoires:
+            texte: "Elles portent un astérisque (*) et un fond vert : %colonnes%. Sans matricule, nom, ordre ou type d'enseignement, la ligne est refusée. Pour l'enseignement normal, la branche est aussi nécessaire. S'il manque autre chose, la fiche est créée et reste à compléter."
+            titre: "Colonnes obligatoires"
+        reimport:
+            texte: "Un établissement déjà importé est reconnu à son matricule : il est mis à jour, jamais créé deux fois. Une cellule vide n'efface rien."
+            titre: "Envoyer de nouveau un fichier"
+        vides:
+            texte: "Toutes les autres colonnes peuvent rester vides. Une colonne ajoutée par vous est ignorée, avec un avertissement."
+            titre: "Colonnes facultatives"
+    liste:
+        erreur: "Cette valeur n'est pas dans la liste. Vérifiez-la : la ligne serait refusée à l'import."
+        plusieurs: "Plusieurs valeurs possibles, séparées par un point-virgule."
+        titre: "Valeur inconnue"
+    titre: "Import des établissements existants"
+    version: "Version du modèle : %version%"
+sexe:
+    F: "Féminin"
+    M: "Masculin"

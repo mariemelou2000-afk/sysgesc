@@ -15,6 +15,7 @@ class TypeEnseignement extends Referentiel
 {
     /** Code cité par une règle (RG-45) ; élément livré, donc de code figé. */
     public const string GENERAL = 'GENERAL';
+    public const string POLYVALENT = 'POLYVALENT';
 
     #[ORM\Column(options: ['default' => false])]
     public bool $necessiteNatures = false;

@@ -1,0 +1,100 @@
+colonne:
+    adresse: "Address"
+    arrondissement: "Subdivision"
+    branche: "Teacher training branch"
+    chef_email: "Head of school email"
+    chef_nom: "Head of school name"
+    chef_prise_fonction: "Head of school start date"
+    chef_telephone: "Head of school phone"
+    chefferie: "Third-class chiefdom or neighbourhood"
+    cycles: "Cycles"
+    date_creation: "Creation order date"
+    date_ouverture: "Opening order date"
+    date_rn: "National register date"
+    date_statut: "Status date"
+    date_transformation: "Transformation order date"
+    departement: "Division"
+    direction_creation: "Original department"
+    email: "School email"
+    fondateur_email: "Founder email"
+    fondateur_nom: "Founder name or company name"
+    fondateur_profession: "Founder occupation"
+    fondateur_sexe: "Founder sex"
+    fondateur_telephone: "Founder phone"
+    fondateur_type: "Founder type"
+    latitude: "Latitude"
+    longitude: "Longitude"
+    matricule: "Registration number"
+    mode_fonctionnement: "Operating mode"
+    natures_techniques: "Technical fields"
+    nom: "School name"
+    numero_rn: "National register number"
+    ordre: "School ownership"
+    raison_non_fonctionnel: "Reason for not operating"
+    ref_creation: "Creation order reference"
+    ref_ouverture: "Opening order reference"
+    ref_transformation: "Transformation order reference"
+    regime: "Boarding type"
+    region: "Region"
+    site_web: "Website"
+    sous_systeme: "Sub-system"
+    statut: "School status"
+    telephone: "School phone"
+    type_enseignement: "Type of education"
+    ville: "Town"
+    zone: "Area"
+fichier:
+    sans_version: "This file does not come from the platform template: check the column matching carefully."
+    version_differente: "This file comes from another version of the template. Its columns are recognised; download the new template for your next imports."
+fondateur_type:
+    MORALE: "Organisation"
+    PHYSIQUE: "Individual"
+modele:
+    exemple:
+        nom: "Example High School"
+        reference: "No. 123/MINESEC"
+    feuille:
+        etablissements: "Schools"
+        geographie: "Geography"
+        instructions: "Instructions"
+        listes: "Lists"
+    instruction:
+        dates:
+            texte: "Write dates as DD/MM/YYYY, for example 07/09/1998."
+            titre: "Dates"
+        erreurs:
+            texte: "A registration number copied twice; the letter I written as 1 or l; an opening date before the creation date; a school outside your scope; a value missing from the “Lists” sheet."
+            titre: "Common mistakes"
+        etapes:
+            texte: "1. Fill in the second sheet, one row per school, %maximum% rows at most. 2. Save the file as .xlsx. 3. Send it to the platform. 4. Run the simulation: it changes nothing. 5. Correct the rows with errors, then run the import."
+            titre: "How to proceed"
+        exemple:
+            texte: "The row whose registration number is “%exemple%” is never imported. You can keep it or delete it."
+            titre: "Example row"
+        listes:
+            texte: "Choose a value from the list in the cell. French and English labels are both accepted. All values are in the “Lists” sheet; regions, divisions and subdivisions are in the “Geography” sheet."
+            titre: "Drop-down lists"
+        matricule:
+            texte: "Copy the existing registration number without any change, for example 7IH2GSFD104526126: 16 or 17 characters, no space. A number in an older format is accepted and kept as it is. The import never creates a new one."
+            titre: "Registration number"
+        natures:
+            texte: "Separate them with a semicolon, for example: Commercial; Industrial."
+            titre: "Several technical fields"
+        obligatoires:
+            texte: "They have an asterisk (*) and a green background: %colonnes%. Without a registration number, name, ownership or type of education, the row is rejected. Teacher training schools also need the branch. If anything else is missing, the record is created and remains to be completed."
+            titre: "Required columns"
+        reimport:
+            texte: "A school already imported is recognised by its registration number: it is updated, never created twice. An empty cell erases nothing."
+            titre: "Sending a file again"
+        vides:
+            texte: "All other columns can be left empty. A column you add is ignored, with a warning."
+            titre: "Optional columns"
+    liste:
+        erreur: "This value is not in the list. Check it: the row would be rejected on import."
+        plusieurs: "Several values allowed, separated by a semicolon."
+        titre: "Unknown value"
+    titre: "Import of existing schools"
+    version: "Template version: %version%"
+sexe:
+    F: "Female"
+    M: "Male"

@@ -43,8 +43,14 @@ final readonly class FichierExcel
         $feuille->freezePane('A2');
         $feuille->getDefaultColumnDimension()->setWidth(22);
 
+        return self::envoyer($classeur, $nom);
+    }
+
+    public static function envoyer(Spreadsheet $classeur, string $nom): BinaryFileResponse
+    {
         $chemin = tempnam(sys_get_temp_dir(), 'export') ?: throw new \RuntimeException('Fichier temporaire indisponible.');
-        (new Xlsx($classeur))->save($chemin);
+        // Une liste déroulante citée ailleurs n'est pas une formule à calculer.
+        (new Xlsx($classeur))->setPreCalculateFormulas(false)->save($chemin);
         $classeur->disconnectWorksheets();
 
         return (new BinaryFileResponse($chemin, headers: [

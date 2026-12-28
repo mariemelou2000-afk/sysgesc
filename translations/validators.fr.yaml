@@ -1,6 +1,12 @@
 alias:
     deja_reconnu: "Cette graphie est déjà reconnue dans cette liste."
     illisible: "Indiquez une graphie avec des lettres ou des chiffres lisibles."
+import:
+    colonne_en_double: "Ce champ est déjà associé à une autre colonne."
+    format: "Envoyez un classeur Excel (.xlsx) sans macro, ou un fichier CSV. Un ancien fichier .xls doit d'abord être enregistré en .xlsx."
+    illisible: "Ce fichier ne peut pas être lu. Il est peut-être abîmé ou protégé par un mot de passe."
+    modele_ancien: "Téléchargez le nouveau modèle : celui-ci est trop ancien."
+    vide: "Ce fichier est vide."
 email:
     invalide: "Cette adresse électronique n'est pas valide."
     requis: 'Indiquez votre adresse électronique.'

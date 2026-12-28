@@ -1,6 +1,12 @@
 alias:
     deja_reconnu: "This spelling is already recognised in this list."
     illisible: "Enter a spelling with readable letters or digits."
+import:
+    colonne_en_double: "This field is already linked to another column."
+    format: "Send an Excel workbook (.xlsx) without macros, or a CSV file. Save an old .xls file as .xlsx first."
+    illisible: "This file cannot be read. It may be damaged or password-protected."
+    modele_ancien: "Download the new template: this one is too old."
+    vide: "This file is empty."
 email:
     invalide: 'This email address is not valid.'
     requis: 'Enter your email address.'

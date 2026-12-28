@@ -112,6 +112,7 @@
     "type_deduit": "Type of education: {{type}}"
   },
   "liste": {
+    "importer": "Import",
     "a_valider": "Applications to approve",
     "toutes": "All schools",
     "ajouter": "New school",

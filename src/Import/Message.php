@@ -38,7 +38,7 @@ final readonly class Message implements \JsonSerializable
             $parametres["%$nom%"] = \is_array($valeur) ? $valeur[$langue->value] : (string) $valeur;
         }
 
-        return $traducteur->trans("ligne.$this->cle", $parametres, 'import');
+        return $traducteur->trans($this->cle, $parametres, 'import');
     }
 
     /** @return array{cle: string, parametres: array<string, string|int|array{fr: string, en: string}>, champ: string|null} */

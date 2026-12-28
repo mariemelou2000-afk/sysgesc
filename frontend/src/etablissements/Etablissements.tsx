@@ -30,6 +30,7 @@ export function Etablissements() {
   const geographie = useGeographie().data;
   const peutCreer = usePermission('etablissement.creer');
   const peutValider = usePermission('immatriculation.valider');
+  const peutImporter = usePermission('import.lancer');
   const aValider = parametres.has('a_valider');
   const peutExporter = usePermission('etablissement.exporter');
   const filtre = (nom: string) => parametres.get(nom) ?? '';
@@ -93,6 +94,11 @@ export function Etablissements() {
         {peutCreer && (
           <Link className="lien bouton" to="/etablissements/nouveau">
             {t('liste.ajouter')}
+          </Link>
+        )}
+        {peutImporter && (
+          <Link className="lien bouton" to="/imports">
+            {t('liste.importer')}
           </Link>
         )}
       </div>

@@ -38,6 +38,11 @@ parameters:
     app.attestation.prefixe_numero: 'MINESEC/SG'
     # Numéro d'ordre à partir duquel les super-administrateurs sont prévenus, sur 9 999 (RG-13 bis).
     app.sequence.seuil_alerte: 9000
+    # Import (docs/08). Le fichier est lu ligne par ligne : ces limites protègent surtout d'un mauvais fichier.
+    app.import.fichier_mo_maximum: 15
+    app.import.lignes_maximum: 20000
+    # Un modèle plus ancien est refusé ; à relever quand une colonne change de sens (VersionModele).
+    app.import.version_minimale: 1
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.
     app.gps.emprise:
         latitude: [1.6, 13.1]

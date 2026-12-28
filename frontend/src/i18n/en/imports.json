@@ -1,0 +1,42 @@
+{
+  "titre": "School import",
+  "chargement": "Loading…",
+  "retour": "All my imports",
+  "accueil": {
+    "aide": "The import brings in schools that are already registered, with their registration number. It never creates a new one.",
+    "aucun": "No import yet.",
+    "envoyer": "Send a file",
+    "etape_envoi": "2. Send the completed file",
+    "etape_modele": "1. Download the template",
+    "formats": "Excel file (.xlsx) or CSV.",
+    "modele": "Download the template",
+    "modele_aide": "The template is prepared for your scope, with up-to-date lists. Download it before each new import.",
+    "precedents": "My imports"
+  },
+  "colonne": {
+    "date": "Sent on",
+    "etat": "State",
+    "fichier": "File",
+    "auteur": "Sent by"
+  },
+  "colonnes": {
+    "aide": "For each column in your file, choose the matching platform field. An ignored column will not be imported.",
+    "enregistrer": "Save the matching",
+    "enregistree": "Matching saved.",
+    "exemple": "Example: {{valeur}}",
+    "ignorer": "Ignore this column",
+    "ignorees": "Ignored columns: {{noms}}.",
+    "manquantes": "Essential columns still to match: {{noms}}.",
+    "modifier": "Check or change the matching",
+    "reconnues": "Recognised columns: {{nombre}} of {{total}}.",
+    "titre": "File columns"
+  },
+  "etat": {
+    "DEPOSE": "Ready to simulate",
+    "ECHEC": "Interrupted",
+    "EXECUTION": "Import in progress",
+    "IMPORTE": "Imported",
+    "SIMULATION": "Simulation in progress",
+    "SIMULE": "Simulated"
+  }
+}

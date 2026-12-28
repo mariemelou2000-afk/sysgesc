@@ -119,6 +119,17 @@ const etablissements: RouteObject[] = [
   },
 ];
 
+const imports: RouteObject[] = [
+  {
+    path: '/imports',
+    lazy: async () => ({ Component: (await import('../imports/Imports')).Imports }),
+  },
+  {
+    path: '/imports/:id',
+    lazy: async () => ({ Component: (await import('../imports/Import')).Import }),
+  },
+];
+
 const comptes: RouteObject[] = [
   {
     path: '/notifications',
@@ -158,6 +169,7 @@ export const routes: RouteObject[] = [
       },
       administration,
       ...etablissements,
+      ...imports,
       ...comptes,
       ...demonstration,
       { path: '*', element: <Accueil /> },
