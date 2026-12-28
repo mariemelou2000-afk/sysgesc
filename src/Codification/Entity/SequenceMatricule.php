@@ -56,6 +56,15 @@ class SequenceMatricule
         $this->initialiseeLe = $date;
     }
 
+    /** Numéro suivant, une fois le matricule accepté (docs/06 §4). */
+    public function attribuer(int $numero): void
+    {
+        if (!$this->initialisee || $numero !== $this->derniereValeur + 1 || $numero > self::MAXIMUM) {
+            throw new \LogicException("Numéro d'ordre hors séquence : $numero.");
+        }
+        $this->derniereValeur = $numero;
+    }
+
     public function getId(): int
     {
         return $this->id;

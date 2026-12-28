@@ -43,12 +43,12 @@ final class SequenceMatriculeTest extends ApiTestCase
         $this->client->request('GET', self::ADRESSE);
         self::assertResponseIsSuccessful();
         self::assertSame([
-            'initialisee' => false, 'derniere_valeur' => 0, 'maximum' => 9999,
+            'initialisee' => false, 'derniere_valeur' => 0, 'maximum' => 9999, 'seuil_alerte' => 9000,
             'origine' => null, 'motif' => null, 'auteur' => null, 'initialisee_le' => null,
         ], $this->corps());
 
         try {
-            self::getContainer()->get(Sequence::class)->exigerInitialisee();
+            $this->em()->getConnection()->transactional(static fn () => self::getContainer()->get(Sequence::class)->verrouiller());
             self::fail('E07 attendu.');
         } catch (ErreurMetier $refus) {
             self::assertSame(409, $refus->getStatusCode());
@@ -68,7 +68,7 @@ final class SequenceMatriculeTest extends ApiTestCase
             [$this->corps()['initialisee'], $this->corps()['derniere_valeur'], $this->corps()['origine'], $this->corps()['motif'], $this->corps()['auteur']],
         );
         self::assertNotNull($this->corps()['initialisee_le']);
-        self::getContainer()->get(Sequence::class)->exigerInitialisee();
+        self::assertSame(0, $this->em()->getConnection()->transactional(static fn (): int => self::getContainer()->get(Sequence::class)->verrouiller()->getDerniereValeur()));
 
         $this->initialiser(4526, 'Registre papier');
         self::assertResponseIsSuccessful();

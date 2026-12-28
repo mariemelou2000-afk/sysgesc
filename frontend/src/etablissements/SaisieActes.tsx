@@ -26,12 +26,15 @@ export function SaisieActes({ fiche, options, erreur, onFiche }: ProprietesSaisi
   if (!fiche) {
     return null;
   }
+  // Après la validation, ces deux arrêtés sont réservés aux validateurs.
+  const libres = fiche.droits.immatriculation;
   const communs = { fiche, options, erreur, onFiche };
 
   return (
     <>
       <p>{t('actes.explication')}</p>
-      {(['CREATION', 'OUVERTURE'] as const).map((code) => (
+      {!libres && <p>{t('actes.reserves')}</p>}
+      {(libres ? (['CREATION', 'OUVERTURE'] as const) : []).map((code) => (
         <fieldset key={code}>
           <legend>{t(`actes.${code}`)}</legend>
           <ChampsActe

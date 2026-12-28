@@ -19,11 +19,14 @@ final readonly class Rubriques
 {
     /** Facultatif : sans lui, l'écriture n'est pas comparée. */
     public const string ENTETE = 'X-Empreinte';
+    /** Transitions du dossier : la seule rubrique qui change une fiche verrouillée. */
+    public const string DOSSIER = 'dossier';
 
     public function __construct(
         private EntityManagerInterface $em,
         private LectureEtablissements $lecture,
         private RequestStack $requetes,
+        private DonneesValidees $donneesValidees,
     ) {
     }
 
@@ -37,8 +40,22 @@ final readonly class Rubriques
             if (null !== $lue && $lue !== self::empreintes($this->lecture->presenter($etablissement, $compte))[$rubrique]) {
                 throw new ErreurMetier('etablissement.modifie_ailleurs', statut: 409);
             }
+            if (self::DOSSIER !== $rubrique) {
+                self::exigerModifiable($etablissement);
+            }
+            if (\in_array($rubrique, DonneesValidees::RUBRIQUES, true)) {
+                $this->donneesValidees->exiger($etablissement, $compte);
+            }
             $ecrire();
         });
+    }
+
+    /** À appeler une fois la fiche verrouillée en base et relue. */
+    public static function exigerModifiable(Etablissement $etablissement): void
+    {
+        if ($etablissement->estVerrouille()) {
+            throw new ErreurMetier('dossier.verrouille', statut: 409);
+        }
     }
 
     /**
@@ -49,7 +66,7 @@ final readonly class Rubriques
     public static function empreintes(array $fiche): array
     {
         $identite = array_intersect_key($fiche, array_flip(['nom', 'type_enseignement', 'ordre', 'branche', 'natures']));
-        $rubriques = ['identite' => $identite];
+        $rubriques = ['identite' => $identite, self::DOSSIER => [$fiche['statut_dossier'], \is_array($fiche['dossier']) ? $fiche['dossier']['soumis_le'] : null]];
         foreach (['statut', 'actes', 'localisation', 'contacts', 'profil', 'fondateur', 'chefs'] as $cle) {
             $rubriques[$cle] = $fiche[$cle];
         }

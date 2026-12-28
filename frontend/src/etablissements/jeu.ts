@@ -65,6 +65,20 @@ export const fiche: Fiche = {
   nom: 'Lycée de Test',
   matricule: null,
   statut_dossier: 'BROUILLON',
+  dossier: {
+    statut: 'BROUILLON', soumis_le: null, soumis_par: null, valide_le: null, valide_par: null, motif_rejet: null, commentaire: null,
+    rubriques: ['identite', 'actes', 'localisation', 'profil', 'fondateur', 'pieces'],
+    manques: [
+      { rubrique: 'actes', champ: 'ouverture', message: "Renseignez l'arrêté d'ouverture : référence et date." },
+      { rubrique: 'profil', champ: 'cycle', message: 'Choisissez les cycles.' },
+      { rubrique: 'pieces', champ: 'pieces.arrete_ouverture', message: "Ajoutez la pièce : Copie de l'arrêté d'ouverture." },
+    ],
+    conseils: [{ rubrique: 'chefs', champ: 'chefs', message: "Le chef d'établissement n'est pas renseigné." }],
+    avertissements: [],
+    actions: ['mettre_en_attente', 'soumettre'],
+    validation_par_un_autre: false,
+    annee_ouverture: 2026,
+  },
   direction: desg,
   type_enseignement: { id: 11, code: 'GENERAL', libelle: 'Général' },
   ordre: { id: 22, code: 'PRIVE_LAIC', libelle: 'Privé laïc' },
@@ -126,18 +140,18 @@ export const fiche: Fiche = {
     },
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
-  empreintes: { identite: 'e-identite', contacts: 'e-contacts' },
-  droits: { modifier: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true },
+  empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
+  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false },
 };
 
-export const aucunDroit = { modifier: false, supprimer: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false };
+export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false };
 
 export const carte: ReglagesCarte = {
   tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',
   emprise: { latitude: [1.6, 13.1], longitude: [8.4, 16.3] },
 };
 
-export const filtres: Filtres = { ...options, excel_maximum: 5000 };
+export const filtres: Filtres = { ...options, statuts_dossier: ['BROUILLON', 'INCOMPLET', 'A_VALIDER', 'VALIDE', 'REJETE'], excel_maximum: 5000 };
 
 export const liste: Liste = {
   etablissements: [

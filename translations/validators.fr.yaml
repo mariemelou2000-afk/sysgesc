@@ -88,3 +88,24 @@ chef:
     date_deja_prise: "Un autre chef d'établissement a déjà cette date de prise de fonction."
 gps:
     hors_emprise: "Cette valeur doit être comprise entre {{ min }} et {{ max }} : la position est hors du Cameroun."
+dossier:
+    annee: "Entrez une année de {{ minimum }} à {{ maximum }}."
+    arrondissement: "Choisissez l'arrondissement."
+    branche: "Choisissez la branche."
+    chef: "Le chef d'établissement n'est pas renseigné. Il servira à l'établissement pour créer son compte."
+    creation: "Renseignez l'arrêté de création : référence et date."
+    cycle: "Choisissez les cycles."
+    fondateur: "Renseignez le fondateur."
+    mode_fonctionnement: "Choisissez le mode de fonctionnement."
+    natures: "Choisissez au moins une nature technique."
+    ouverture: "Renseignez l'arrêté d'ouverture : référence et date."
+    piece: "Ajoutez la pièce : {{ type }}."
+    position: "La position GPS n'est pas encore validée."
+    regime: "Choisissez le régime."
+    sous_systeme: "Choisissez le sous-système."
+gabarit:
+    balises_absentes: "Balises indispensables absentes : {{ balises }}."
+    balises_inconnues: "Balises inconnues : {{ balises }}. Corrigez-les dans Word."
+    document: "Envoyez un document Word (.docx) sans macro, sans objet incorporé et sans lien vers l'extérieur."
+attestation:
+    rn_definitif: "Le RN ne se modifie plus : une attestation existe déjà."

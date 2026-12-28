@@ -30,7 +30,7 @@ final readonly class InterfaceController
         methods: ['GET'],
         priority: -100,
     )]
-    public function __invoke(): Response
+    public function __invoke(string $chemin): Response
     {
         $contenu = is_file($this->index) ? file_get_contents($this->index) : false;
         if (false === $contenu) {
@@ -41,6 +41,8 @@ final readonly class InterfaceController
         return new Response($contenu, headers: [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache',
+            // L'adresse d'une vérification ne doit être connue que par le QR code : ni moteur de recherche, ni site tiers.
+            ...(str_starts_with($chemin, 'verifier/') ? ['X-Robots-Tag' => 'noindex', 'Referrer-Policy' => 'no-referrer'] : []),
         ]);
     }
 }

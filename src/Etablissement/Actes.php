@@ -19,6 +19,7 @@ use App\Referentiel\Entity\TypeExtension;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /** Arrêtés de création, d'ouverture et d'extension (US-032). Le droit est vérifié par le contrôleur. */
 final readonly class Actes
@@ -31,6 +32,7 @@ final readonly class Actes
         private Controles $controles,
         private Calendrier $calendrier,
         private Liens $liens,
+        private DonneesValidees $donneesValidees,
     ) {
     }
 
@@ -44,6 +46,13 @@ final readonly class Actes
         foreach (self::UNIQUES as $champ => $code) {
             $acte = array_find($actes, static fn (Acte $a): bool => $a->getTypeActe()->getCode() === $code);
             $recu = $saisie->{$champ};
+            // Après la validation, un agent ajoute des extensions sans renvoyer ces deux arrêtés.
+            if (!$this->donneesValidees->modifiables($etablissement, $auteur)) {
+                if (!$recu->estVide() || null !== $recu->piece) {
+                    throw new AccessDeniedException();
+                }
+                continue;
+            }
             // Rien de saisi : le dossier est simplement incomplet. Un acte enregistré, lui, ne s'efface pas.
             if (null === $acte && $recu->estVide()) {
                 continue;

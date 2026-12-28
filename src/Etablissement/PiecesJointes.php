@@ -14,6 +14,7 @@ use App\Fichier\FichierDepose;
 use App\Fichier\Stockage;
 use App\Referentiel\Entity\TypePiece;
 use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,6 +30,7 @@ final readonly class PiecesJointes
         private Calendrier $calendrier,
         private Journal $journal,
         private Liens $liens,
+        private DonneesValidees $donneesValidees,
     ) {
     }
 
@@ -36,12 +38,15 @@ final readonly class PiecesJointes
     {
         $controle = $this->controles->ouvrir();
         $typePiece = $controle->choisir(TypePiece::class, $type, 'type_piece', requis: true);
+        if (TypePiece::ATTESTATION_SIGNEE === $typePiece?->getCode()) {
+            $controle->refuser('type_piece', 'referentiel.valeur_inconnue');
+        }
         $controle->terminer($type);
         if (null === $typePiece) {
             throw new \LogicException('Type de pièce absent après contrôle.');
         }
 
-        return $this->enregistrer($etablissement, $recu, function (FichierDepose $depose) use ($etablissement, $typePiece, $auteur): PieceJointe {
+        return $this->enregistrer($etablissement, $typePiece, $recu, $auteur, function (FichierDepose $depose) use ($etablissement, $typePiece, $auteur): PieceJointe {
             $piece = new PieceJointe($etablissement, $typePiece, $depose, $auteur, $this->calendrier->maintenant());
             $this->em->persist($piece);
 
@@ -51,7 +56,10 @@ final readonly class PiecesJointes
 
     public function remplacer(PieceJointe $piece, ?UploadedFile $recu, Utilisateur $auteur): void
     {
-        $this->enregistrer($piece->getEtablissement(), $recu, function (FichierDepose $depose) use ($piece, $auteur): PieceJointe {
+        if (TypePiece::ATTESTATION_SIGNEE === $piece->getTypePiece()->getCode()) {
+            throw new NotFoundHttpException();
+        }
+        $this->enregistrer($piece->getEtablissement(), $piece->getTypePiece(), $recu, $auteur, function (FichierDepose $depose) use ($piece, $auteur): PieceJointe {
             $piece->remplacer($depose, $auteur, $this->calendrier->maintenant());
 
             return $piece;
@@ -98,12 +106,21 @@ final readonly class PiecesJointes
     }
 
     /** @param \Closure(FichierDepose): PieceJointe $ecrire */
-    private function enregistrer(Etablissement $etablissement, ?UploadedFile $recu, \Closure $ecrire): PieceJointe
+    private function enregistrer(Etablissement $etablissement, TypePiece $type, ?UploadedFile $recu, Utilisateur $auteur, \Closure $ecrire): PieceJointe
     {
         $depose = $this->stockage->deposer($recu, 'pieces/'.$etablissement->getId());
         try {
-            $piece = $ecrire($depose);
-            $this->em->flush();
+            $piece = $this->em->getConnection()->transactional(function () use ($etablissement, $type, $auteur, $ecrire, $depose): PieceJointe {
+                $this->em->refresh($etablissement, LockMode::PESSIMISTIC_WRITE);
+                Rubriques::exigerModifiable($etablissement);
+                if (\in_array($type->getCode(), TypePiece::ARRETES_VALIDES, true)) {
+                    $this->donneesValidees->exiger($etablissement, $auteur);
+                }
+                $piece = $ecrire($depose);
+                $this->em->flush();
+
+                return $piece;
+            });
         } catch (\Throwable $erreur) {
             $this->stockage->abandonner($depose);
             throw $erreur;

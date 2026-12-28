@@ -28,6 +28,16 @@ parameters:
     # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
     app.fichiers.image_cote_maximum: 2500
     app.fichiers.image_megapixels_maximum: 30
+    # Vrai : la personne qui a soumis un dossier ne peut pas le valider elle-même (US-043, docs/12 H8).
+    app.immatriculation.separation_des_taches: true
+    # Attestation (docs/09). Le gabarit provisoire sert tant qu'une direction n'a pas déposé le sien [À CONFIRMER].
+    app.attestation.gabarit_provisoire: '%kernel.project_dir%/ressources/attestation/gabarit-provisoire.docx'
+    app.attestation.gabarit_mo_maximum: 5
+    app.attestation.ville: 'Yaoundé'
+    # Début du numéro proposé, avant la direction : N°____/MINESEC/SG/DESG/…
+    app.attestation.prefixe_numero: 'MINESEC/SG'
+    # Numéro d'ordre à partir duquel les super-administrateurs sont prévenus, sur 9 999 (RG-13 bis).
+    app.sequence.seuil_alerte: 9000
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.
     app.gps.emprise:
         latitude: [1.6, 13.1]
@@ -45,6 +55,17 @@ parameters:
         # À l'auteur de la proposition.
         GPS_VALIDEE: { permission: gps.proposer }
         GPS_REJETEE: { permission: gps.proposer }
+        DOSSIER_A_VALIDER: { permission: immatriculation.valider }
+        # Aux autres validateurs, quand l'un d'eux a traité le dossier.
+        DOSSIER_TRAITE: { permission: immatriculation.valider }
+        # À l'agent qui a soumis.
+        DOSSIER_VALIDE: { permission: immatriculation.soumettre }
+        DOSSIER_RENVOYE: { permission: immatriculation.soumettre }
+        DOSSIER_REJETE: { permission: immatriculation.soumettre }
+        # Aux super-administrateurs, seuls à détenir cette permission.
+        SEQUENCE_SEUIL: &sequence { permission: matricule.correction_exceptionnelle, super_admin: true }
+        SEQUENCE_EPUISEE: *sequence
+        SEQUENCE_INCOHERENTE: *sequence
     # Minutes d'attente avant chaque nouvel essai d'un courriel.
     app.notifications.reprises: [1, 5, 30]
     app.notifications.par_page: 20
@@ -66,6 +87,7 @@ when@test:
             <<: *types
             NOTIFICATION_TEST: { permission: gps.valider }
     services:
+        App\Tests\Command\: { resource: '../tests/Command/', autowire: true, autoconfigure: true }
         App\Tests\Controller\:
             resource: '../tests/Controller/'
             tags: [controller.service_arguments]

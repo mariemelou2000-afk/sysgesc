@@ -69,11 +69,44 @@ export interface ReglagesCarte {
   emprise: Record<'latitude' | 'longitude', [minimum: number, maximum: number]>;
 }
 
+/** Élément à compléter, avec la rubrique où le saisir. */
+export interface Manque {
+  rubrique: string;
+  champ: string;
+  message: string;
+}
+
+export type ActionDossier = 'mettre_en_attente' | 'reprendre' | 'soumettre' | 'rouvrir' | 'valider' | 'renvoyer' | 'rejeter';
+
+export interface Dossier {
+  statut: StatutDossier;
+  soumis_le: string | null;
+  soumis_par: string | null;
+  valide_le: string | null;
+  valide_par: string | null;
+  motif_rejet: string | null;
+  commentaire: string | null;
+  /** Rubriques où il peut manquer quelque chose. */
+  rubriques: string[];
+  manques: Manque[];
+  /** Utiles, jamais bloquants. */
+  conseils: Manque[];
+  /** Codes absents : la validation sera refusée tant qu'un super-administrateur ne les a pas ajoutés. */
+  avertissements: string[];
+  actions: ActionDossier[];
+  /** L'utilisateur a soumis ce dossier : il ne peut pas le valider lui-même. */
+  validation_par_un_autre: boolean;
+  /** Année de l'arrêté d'ouverture, proposée au validateur. */
+  annee_ouverture: number | null;
+}
+
 export interface Fiche {
   id: number;
   nom: string;
   matricule: string | null;
   statut_dossier: StatutDossier;
+  /** `null` : l'utilisateur ne traite pas les dossiers. */
+  dossier: Dossier | null;
   direction: Lien;
   type_enseignement: Lien;
   ordre: Lien;
@@ -118,7 +151,7 @@ export interface Fiche {
   /** Par rubrique : à renvoyer avec la modification, pour ne pas écraser celle d'un autre. */
   empreintes: Partial<Record<string, string>>;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean };
+  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean };
 }
 
 export type TypeEnseignement = Lien & {
@@ -175,6 +208,7 @@ export interface Filtres {
   ordres: Lien[];
   sous_systemes: Lien[];
   statuts: Lien[];
+  statuts_dossier: StatutDossier[];
   /** Au-delà de ce nombre de lignes, seul le CSV est proposé. */
   excel_maximum: number;
 }
@@ -196,6 +230,11 @@ export const CLE_ETABLISSEMENTS = ['etablissements'];
 export function enregistrerRubrique(lue: Fiche, cle: string, saisie: unknown) {
   const empreinte = lue.empreintes[cle];
   return ecrire<Fiche>('PUT', `${RACINE}/${String(lue.id)}/${cle}`, saisie, empreinte ? { 'X-Empreinte': empreinte } : undefined);
+}
+
+/** Transition du dossier ; refusée si un autre l'a déjà fait changer d'état. */
+export function agirSurDossier(lue: Fiche, adresse: string, saisie?: unknown) {
+  return ecrire<Fiche>('POST', `${RACINE}/${String(lue.id)}/dossier/${adresse}`, saisie, { 'X-Empreinte': lue.empreintes['dossier'] ?? '' });
 }
 
 export function useListe(parametres: string) {

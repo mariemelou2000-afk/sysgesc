@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Etablissement\Entity;
 
 use App\Acces\CibleProtegee;
+use App\Codification\Entity\CodificationVersion;
+use App\Codification\MatriculeCompose;
 use App\Etablissement\StatutDossier;
+use App\Immatriculation\Entity\DossierImmatriculation;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\Cycle;
@@ -141,9 +144,39 @@ class Etablissement implements CibleProtegee
     #[ORM\Column(type: Types::SMALLINT, unique: true, nullable: true)]
     private ?int $numeroOrdre = null;
 
-    /** Miroir en lecture seule de dossier_immatriculation.statut (RG-84), alimenté par US-040. */
+    /** Année codée dans le matricule. */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true)]
+    private ?int $anneeOuvertureMatricule = null;
+
+    /**
+     * Codes et libellés au moment de la génération (docs/06 §4).
+     *
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $matriculeInstantane = null;
+
+    #[ORM\ManyToOne]
+    private ?CodificationVersion $codificationVersion = null;
+
+    /** « RN n° … du … » de l'attestation ; égal au numéro d'ordre (RG-15) [À CONFIRMER]. */
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $numeroRn = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateRn = null;
+
+    /** Miroir en lecture seule de dossier_immatriculation.statut (RG-84) : voir refleter(). */
     #[ORM\Column(length: 20)]
     private StatutDossier $statutDossier = StatutDossier::Brouillon;
+
+    /**
+     * Un seul au module 1. Une collection n'est lue qu'au besoin, donc jamais pour une liste.
+     *
+     * @var Collection<int, DossierImmatriculation>
+     */
+    #[ORM\OneToMany(targetEntity: DossierImmatriculation::class, mappedBy: 'etablissement', cascade: ['persist', 'refresh'])]
+    private Collection $dossiers;
 
     /** Fiche créée par erreur : SansFichesSupprimees l'écarte de toutes les lectures. */
     #[ORM\Column(nullable: true)]
@@ -178,6 +211,7 @@ class Etablissement implements CibleProtegee
         private \DateTimeImmutable $creeLe,
     ) {
         $this->natures = new ArrayCollection();
+        $this->dossiers = new ArrayCollection([new DossierImmatriculation($this)]);
         $this->directionCreation = $this->directionCourante = $typeEnseignement->direction;
         $this->statut = $statut;
         $this->statutDepuis = $statutDepuis;
@@ -247,6 +281,42 @@ class Etablissement implements CibleProtegee
     {
         $this->modifiePar = $auteur;
         $this->modifieLe = $date;
+    }
+
+    /** Réservé à GenerationMatricule, une seule fois (RG-10). */
+    public function immatriculer(MatriculeCompose $compose, \DateTimeImmutable $date): void
+    {
+        if (null !== $this->matricule) {
+            throw new \LogicException('Le matricule est immuable.');
+        }
+        $this->numeroOrdre = $compose->numero;
+        $this->numeroRn = \sprintf('%04d', $compose->numero);
+        $this->dateRn = $date;
+        $this->recopier($compose);
+    }
+
+    /** Avant la première attestation seulement (RG-15). */
+    public function corrigerRn(?string $numero, ?\DateTimeImmutable $date): void
+    {
+        $this->numeroRn = $numero;
+        $this->dateRn = $date;
+    }
+
+    /** Réservé à Corrections, après la ligne d'historique : sans elle, la base refuse (US-042). */
+    public function corrigerMatricule(MatriculeCompose $compose): void
+    {
+        if (null === $this->matricule || $compose->numero !== $this->numeroOrdre) {
+            throw new \LogicException("Une correction garde le numéro d'ordre.");
+        }
+        $this->recopier($compose);
+    }
+
+    private function recopier(MatriculeCompose $compose): void
+    {
+        $this->matricule = $compose->matricule;
+        $this->anneeOuvertureMatricule = $compose->annee;
+        $this->matriculeInstantane = $compose->instantane;
+        $this->codificationVersion = $compose->version;
     }
 
     /** Un matricule est définitif, et sa fiche avec lui ; la base le garantit aussi. */
@@ -340,9 +410,52 @@ class Etablissement implements CibleProtegee
         return $this->numeroOrdre;
     }
 
+    public function getAnneeOuvertureMatricule(): ?int
+    {
+        return $this->anneeOuvertureMatricule;
+    }
+
+    /** @return array<string, mixed>|null */
+    public function getMatriculeInstantane(): ?array
+    {
+        return $this->matriculeInstantane;
+    }
+
+    public function getCodificationVersion(): ?CodificationVersion
+    {
+        return $this->codificationVersion;
+    }
+
+    public function getNumeroRn(): ?string
+    {
+        return $this->numeroRn;
+    }
+
+    public function getDateRn(): ?\DateTimeImmutable
+    {
+        return $this->dateRn;
+    }
+
     public function getStatutDossier(): StatutDossier
     {
         return $this->statutDossier;
+    }
+
+    public function getDossier(): DossierImmatriculation
+    {
+        return $this->dossiers->first() ?: throw new \LogicException('Établissement sans dossier.');
+    }
+
+    /** Réservé à DossierImmatriculation::setStatut(). */
+    public function refleter(DossierImmatriculation $dossier): void
+    {
+        $this->statutDossier = $dossier->getStatut();
+    }
+
+    /** Relue par un validateur, ou rejetée : rien ne change avant un renvoi ou une réouverture (docs/12, 27/12/2026). */
+    public function estVerrouille(): bool
+    {
+        return \in_array($this->statutDossier, [StatutDossier::AValider, StatutDossier::Rejete], true);
     }
 
     public function getCreePar(): ?Utilisateur

@@ -80,6 +80,16 @@ test('actes', async ({ page }) => {
   await controler(page, 'etablissement-actes-avertissement');
 });
 
+test('actes et pièces, dossier validé vu par un agent', async ({ page }) => {
+  await page.route('**/api/etablissements/7', (route) => route.fulfill({ json: { ...fiche, statut_dossier: 'VALIDE', droits: { ...fiche.droits, immatriculation: false } } }));
+  await page.goto('/etablissements/7/modifier/actes');
+  await expect(page.getByText(/seul un validateur/)).toBeVisible();
+  await controler(page, 'etablissement-actes-reserves');
+  await page.goto('/etablissements/7/modifier/pieces');
+  await expect(page.getByText(/seul un validateur/)).toBeVisible();
+  await controler(page, 'etablissement-pieces-reservees');
+});
+
 test('fondateur', async ({ page }) => {
   await page.goto('/etablissements/7/modifier/fondateur');
   await expect(page.getByLabel('Raison sociale')).toBeVisible();

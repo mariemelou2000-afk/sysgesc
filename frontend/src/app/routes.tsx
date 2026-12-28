@@ -66,6 +66,10 @@ const administration: RouteObject = {
         lazy: async () => ({ Component: (await import('../administration/FicheElement')).FicheElement }),
       },
       {
+        path: '/administration/gabarits',
+        lazy: async () => ({ Component: (await import('../attestation/Gabarits')).Gabarits }),
+      },
+      {
         path: '/administration/sequence',
         lazy: async () => ({ Component: (await import('../administration/Sequence')).Sequence }),
       },
@@ -89,6 +93,18 @@ const etablissements: RouteObject[] = [
     path: '/etablissements/:id',
     lazy: async () => ({
       Component: (await import('../etablissements/FicheEtablissement')).FicheEtablissement,
+    }),
+  },
+  {
+    path: '/etablissements/:id/attestation',
+    lazy: async () => ({
+      Component: (await import('../attestation/AttestationsFiche')).AttestationsFiche,
+    }),
+  },
+  {
+    path: '/etablissements/:id/matricule',
+    lazy: async () => ({
+      Component: (await import('../immatriculation/CorrectionMatricule')).CorrectionMatricule,
     }),
   },
   {
@@ -132,6 +148,10 @@ export const routes: RouteObject[] = [
       { path: '/connexion', element: <Connexion /> },
       { path: '/mot-de-passe/oublie', element: <MotDePasseOublie /> },
       { path: '/mot-de-passe/reinitialiser', element: <ReinitialiserMotDePasse /> },
+      {
+        path: '/verifier/:jeton',
+        lazy: async () => ({ Component: (await import('../attestation/Verification')).Verification }),
+      },
       administration,
       ...etablissements,
       ...comptes,

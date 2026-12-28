@@ -311,6 +311,29 @@ test('actes : une extension datée d’avant la création est signalée, sans bl
   expect(extension.queryByText(avertissement)).not.toBeInTheDocument();
 });
 
+test('dossier validé : un agent n’ajoute que des extensions et ne touche plus aux deux arrêtés', async () => {
+  const validee = { ...fiche, statut_dossier: 'VALIDE', droits: { ...fiche.droits, immatriculation: false } };
+  const appels = serveur({ [`GET ${API}/7`]: [200, validee], [`PUT ${API}/7/actes`]: [200, validee] });
+  ouvrir('/etablissements/7');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  for (const rubrique of ['Identité', 'Localisation', "Profil d'immatriculation", 'Fondateur']) {
+    expect(screen.queryByRole('link', { name: `Modifier : ${rubrique}` })).not.toBeInTheDocument();
+  }
+  fireEvent.click(screen.getByRole('link', { name: 'Modifier : Actes' }));
+  expect(await screen.findByText(/seul un validateur/)).toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: 'Arrêté de création' })).not.toBeInTheDocument();
+  cliquer('Enregistrer');
+  await screen.findByRole('heading', { name: 'Lycée de Test' });
+  const vide = { reference: null, date: null, objet: null, piece: null };
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toMatchObject({ creation: vide, ouverture: vide, extensions: [{ id: 132 }] });
+
+  cleanup();
+  serveur({ [`GET ${API}/7`]: [200, validee] });
+  ouvrir('/etablissements/7/modifier/pieces');
+  expect(await screen.findByRole('link', { name: /^arrete-creation/ })).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^(Remplacer|Ajouter un fichier).*(création|creation|ouverture)/)).not.toBeInTheDocument();
+});
+
 test('fiche : l’extension mal datée y est signalée aussi', async () => {
   serveur({ [`GET ${API}/7`]: [200, { ...fiche, actes: fiche.actes.map((acte) => (acte.type_extension ? { ...acte, date: '1999-01-10' } : acte)) }] });
   ouvrir('/etablissements/7');
@@ -477,4 +500,35 @@ test('position : rejet avec motif, puis validation, depuis la fiche', async () =
   expect(await screen.findByText('Motif : Au milieu du fleuve')).toBeInTheDocument();
   expect(appels.findLast(({ cle }) => cle.endsWith('/rejet'))?.donnees).toEqual({ motif: 'Au milieu du fleuve' });
   expect(screen.queryByRole('button', { name: 'Valider la position' })).not.toBeInTheDocument();
+});
+
+test('dossier incomplet : ce qui manque mène à la rubrique, et la soumission attend', async () => {
+  const appels = serveur({ [`POST ${API}/7/dossier/attente`]: [200, { ...fiche, statut_dossier: 'INCOMPLET', dossier: { ...fiche.dossier, statut: 'INCOMPLET', commentaire: 'Diplôme attendu', actions: ['reprendre', 'soumettre'] } }] });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText('Rubriques complètes : 3 sur 6')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Choisissez les cycles.' })).toHaveAttribute('href', '/etablissements/7/modifier/profil');
+  expect(screen.getByRole('button', { name: 'Soumettre à validation' })).toBeDisabled();
+
+  cliquer("Mettre en attente d'un complément");
+  saisir('Ce qui est attendu', 'Diplôme attendu');
+  cliquer('Mettre en attente');
+  expect(await screen.findByRole('button', { name: 'Reprendre la saisie' })).toBeInTheDocument();
+  expect(screen.getByText('Diplôme attendu')).toBeInTheDocument();
+  expect(appels.findLast(({ cle }) => cle.startsWith('POST'))).toMatchObject({ donnees: { commentaire: 'Diplôme attendu' } });
+});
+
+test('dossier complet : soumis, il se verrouille', async () => {
+  const complet = { ...fiche, dossier: { ...fiche.dossier, manques: [], conseils: [] } };
+  const soumis = {
+    ...fiche, statut_dossier: 'A_VALIDER', droits: aucunDroit,
+    dossier: { ...complet.dossier, statut: 'A_VALIDER', avertissements: ["L'arrondissement Yaoundé 1 n'a pas de code."], soumis_le: '2026-12-27T10:00:00+00:00', soumis_par: 'Marthe Test', actions: [] },
+  };
+  serveur({ [`GET ${API}/7`]: [200, complet], [`POST ${API}/7/dossier/soumission`]: [200, soumis] });
+  ouvrir('/etablissements/7');
+  await screen.findByText('Rien ne manque : le dossier peut être soumis.');
+  cliquer('Soumettre à validation');
+  expect(await screen.findByText(/Le dossier attend un validateur/)).toBeInTheDocument();
+  expect(screen.getByText(/par Marthe Test/)).toBeInTheDocument();
+  expect(screen.getByText("L'arrondissement Yaoundé 1 n'a pas de code.")).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Soumettre à validation' })).not.toBeInTheDocument();
 });

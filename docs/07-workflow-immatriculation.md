@@ -28,7 +28,7 @@ Les établissements importés reçoivent un dossier `VALIDE` (source `IMPORT`). 
 6. **Profil d'immatriculation** : sous-système ; cycles ; régime ; mode de fonctionnement ; titre de propriété et superficie.
 7. **Fondateur** : personne physique ou morale.
 8. **Chefs d'établissement** : nom, prise de fonction, contacts.
-9. **Pièces** : demande d'immatriculation, arrêtés, diplôme du fondateur.
+9. **Pièces** : arrêtés de création et d'ouverture ; demande d'immatriculation et diplôme du fondateur (facultatifs).
 10. **Récapitulatif** : liste des champs manquants, bouton « Soumettre à validation ».
 
 Une barre d'état affiche à tout moment ce qui manque pour soumettre.
@@ -55,7 +55,7 @@ Une barre d'état affiche à tout moment ce qui manque pour soumettre.
 | Pièces jointes | diplôme du fondateur, arrêtés de création, d'ouverture, d'extension |
 
 ## 5. Après la validation
-1. Le matricule et le RN sont figés. L'établissement apparaît dans le répertoire.
+1. Le matricule et le RN sont figés. L'identité, la localisation, le profil d'immatriculation, le fondateur et les arrêtés de création et d'ouverture (avec leurs pièces) ne sont plus modifiables que par un compte ayant `immatriculation.valider` dans son périmètre. L'établissement apparaît dans le répertoire.
 2. L'établissement **crée lui-même son compte** (`14`, RG-120) tant qu'il est « ouvert et fonctionnel » ; si une adresse figure au dossier, un courriel l'y invite, sinon la direction lui communique l'adresse de la plateforme.
 3. L'agent ou le responsable **génère l'attestation Word** (`09`), ajuste numéro et date, imprime, fait signer.
 4. Le scan signé est téléversé ; statut de l'attestation `SIGNEE`, puis `REMISE`.

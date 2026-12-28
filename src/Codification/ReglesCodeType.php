@@ -144,7 +144,7 @@ final readonly class ReglesCodeType
     }
 
     /** @param iterable<NatureTechnique> $natures */
-    private static function signature(iterable $natures): string
+    public static function signature(iterable $natures): string
     {
         $codes = [];
         foreach ($natures as $nature) {

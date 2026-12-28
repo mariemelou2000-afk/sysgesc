@@ -113,6 +113,8 @@ export interface EtatSequence {
   /** Dernier numéro d'ordre attribué. */
   derniere_valeur: number;
   maximum: number;
+  /** Numéro à partir duquel les super-administrateurs sont prévenus. */
+  seuil_alerte: number;
   origine: 'IMPORT' | 'MANUELLE' | null;
   motif: string | null;
   auteur: string | null;

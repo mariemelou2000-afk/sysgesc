@@ -7,6 +7,7 @@ import { ecrire } from '../api/client';
 import { Definitions } from '../composants/Definitions';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
+import { EtatDossier } from '../immatriculation/EtatDossier';
 import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
@@ -14,6 +15,7 @@ import { CLE_ETABLISSEMENTS, precedeCreation, RACINE, useFiche, type Acte, type 
 import { LienPiece } from './ChampPiece';
 import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
+import '../attestation/textes';
 import './textes';
 
 export function FicheEtablissement() {
@@ -45,8 +47,9 @@ export function FicheEtablissement() {
 }
 
 function Contenu({ fiche }: { fiche: Fiche }) {
-  const { t, i18n } = useTranslation('etablissements');
+  const { t, i18n } = useTranslation(['etablissements', 'immatriculation', 'attestation']);
   const langue = i18n.language as Langue;
+  const requetes = useQueryClient();
   const { statuts, localisation, homonymes, contacts, profil, pieces, actes, fondateur, chefs, droits } = fiche;
 
   return (
@@ -55,11 +58,38 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         <span className="etiquette">{t(`dossier.${fiche.statut_dossier}`)}</span>
         <span className="etiquette">{fiche.matricule ?? t('fiche.sans_matricule')}</span>
       </p>
+      {droits.attestation && (
+        <p>
+          <Link className="lien" to={`/etablissements/${String(fiche.id)}/attestation`}>
+            {t('attestation:lien')}
+          </Link>
+        </p>
+      )}
+      {droits.matricule_corriger && (
+        <p>
+          <Link className="lien" to={`/etablissements/${String(fiche.id)}/matricule`}>
+            {t('immatriculation:correction.lien')}
+          </Link>
+        </p>
+      )}
       <p className="discret">
         {t('fiche.modifiee', { date: formaterDate(new Date(fiche.modifie_le), langue) })}
       </p>
 
-      <Section fiche={fiche} cle="identite" modifiable={droits.modifier}>
+      {fiche.dossier && (
+        <section>
+          <h2>{t('rubrique.dossier')}</h2>
+          <EtatDossier
+            fiche={fiche}
+            dossier={fiche.dossier}
+            onFiche={(recue) => {
+              requetes.setQueryData([...CLE_ETABLISSEMENTS, String(fiche.id)], recue);
+            }}
+          />
+        </section>
+      )}
+
+      <Section fiche={fiche} cle="identite" modifiable={droits.immatriculation}>
         <Definitions
           lignes={[
             [t('champ.type_enseignement'), fiche.type_enseignement.libelle],
@@ -95,7 +125,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
-      <Section fiche={fiche} cle="localisation" modifiable={droits.modifier}>
+      <Section fiche={fiche} cle="localisation" modifiable={droits.immatriculation}>
         {homonymes.length > 0 && (
           <div className="banniere">
             <p>{t('localisation.homonymes')}</p>
@@ -140,7 +170,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         )}
       </Section>
 
-      <Section fiche={fiche} cle="profil" modifiable={droits.modifier}>
+      <Section fiche={fiche} cle="profil" modifiable={droits.immatriculation}>
         <Definitions
           lignes={[
             [t('champ.sous_systeme'), profil.sous_systeme?.libelle],
@@ -153,7 +183,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
-      <Section fiche={fiche} cle="fondateur" modifiable={droits.modifier}>
+      <Section fiche={fiche} cle="fondateur" modifiable={droits.immatriculation}>
         {droits.personnelles ? (
           <Definitions
             lignes={

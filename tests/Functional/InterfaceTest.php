@@ -19,6 +19,16 @@ final class InterfaceTest extends WebTestCase
         self::assertSelectorExists('#racine');
     }
 
+    /** Une page de vérification ne doit se trouver que par le QR code (US-046). */
+    public function testLaVerificationEchappeAuxMoteursDeRecherche(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/verifier/0123456789abcdef0123456789abcdef');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('X-Robots-Tag', 'noindex');
+        self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
+    }
+
     /** @return iterable<string, array{string}> */
     public static function adressesDeLInterface(): iterable
     {

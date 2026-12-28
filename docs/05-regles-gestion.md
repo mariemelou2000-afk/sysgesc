@@ -5,19 +5,19 @@ Source de vérité métier. Chaque règle a un identifiant `RG-xx` référencé 
 ## A. Immatriculation et actes
 - **RG-01** Un établissement ne peut recevoir un matricule que si le dossier contient : **référence et date de l'arrêté de création**, **référence et date de l'arrêté d'ouverture**, et tous les champs obligatoires de la fiche et du profil d'immatriculation (nom, ordre, type, sous-système, cycles, mode, régime, arrondissement, fondateur), ainsi que, **selon le type**, la **branche** (type normal, RG-44) et **au moins une nature technique** (types technique et polyvalent, RG-41). Le **chef d'établissement** et le **diplôme du fondateur** ne sont **pas** obligatoires à l'immatriculation ; ils comptent dans l'indicateur de complétude.
 - **RG-02** La transformation/extension est **facultative** à l'immatriculation. Si renseignée, référence et date sont obligatoires ensemble.
-- **RG-03** Les pièces **demande d'immatriculation, arrêté de création, arrêté d'ouverture** sont téléversées (PDF/image) ; leur absence bloque la validation (configurable par `type_piece.obligatoire_validation`). Le **diplôme du fondateur** est facultatif par défaut (`obligatoire_validation = non`), modifiable par configuration.
+- **RG-03** Les pièces **arrêté de création** et **arrêté d'ouverture** sont téléversées (PDF/image) ; leur absence bloque la validation (configurable par `type_piece.obligatoire_validation`). La **demande d'immatriculation** est **facultative** : un établissement qui a ses deux arrêtés doit être immatriculé, qu'il l'ait demandé ou non. Le **diplôme du fondateur** est facultatif par défaut (`obligatoire_validation = non`), modifiable par configuration.
 - **RG-04** À tout moment de sa vie, un établissement peut recevoir des **arrêtés d'extension**. Chaque extension est enregistrée avec référence, date, type et pièce ; ses effets automatiques sont définis par `type_extension.effet`.
 - **RG-05** L'enregistrement d'un dossier (brouillon ou incomplet) est possible **sans** générer le matricule. La génération intervient à la **validation** (`07`).
 - **RG-06** La date de création précède ou égale la date d'ouverture ; les dates futures sont refusées. Une date d'ouverture antérieure à la date de création déclenche un blocage.
 
 ## B. Matricule
-- **RG-10** Le matricule est généré **une fois**, à la validation, selon `06`. Il est ensuite **immuable**, même si les données de l'établissement évoluent (extension, changement de direction, de statut, de nom, etc.).
+- **RG-10** Le matricule est généré **une fois**, à la validation, selon `06`. Il est ensuite **immuable**, même si les données de l'établissement évoluent (extension, changement de direction, de statut, de nom, etc.). Seule exception : la correction d'une **erreur d'attribution** par le super-administrateur (`06` §5).
 - **RG-11** L'algorithme lit les codes **au moment de la génération** ; modifier un code du référentiel ne change jamais un matricule existant.
 - **RG-12** Les matricules importés sont conservés tels quels, même non conformes ; ils sont marqués `matricule_conforme = faux` et signalés.
 - **RG-13** Le numéro d'ordre est une séquence **nationale unique** (0001 à 9999), tous types et ordres confondus. Au premier import, la séquence démarre à (plus grand numéro d'ordre des matricules conformes importés) + 1 ; si l'import ne permet pas de la déterminer, l'administrateur la fixe. La séquence est **non initialisée** à l'installation : tant qu'elle ne l'est pas, **aucun matricule ne peut être généré** (erreur E07). Elle est initialisée soit par l'import (valeur = plus grand numéro d'ordre importé), soit manuellement par le super-administrateur (installation sans données héritées : valeur et confirmation explicites). Une initialisation ou un import ne peut que **relever** la valeur, jamais l'abaisser. Une contrainte d'unicité sur `numero_ordre` sert de second garde-fou (E08).
 - **RG-13 bis** La séquence nationale a une capacité de **9 999**. Une alerte est envoyée au super-administrateur à un seuil configurable (`sequence.seuil_alerte`, défaut 9 000) ; à 9 999 la génération est refusée (E03). La stratégie à adopter est une question ouverte (`12`).
 - **RG-14** Si un code requis est absent (arrondissement, combinaison de natures sans règle, etc.), la validation est **refusée** avec un message précis et **aucun numéro d'ordre n'est consommé**.
-- **RG-15** `numero_rn` = numéro d'ordre généré ; `date_rn` = date de validation (modifiable avant génération de l'attestation). `[À CONFIRMER]`
+- **RG-15** `numero_rn` = numéro d'ordre généré ; `date_rn` = date de validation (modifiable jusqu'à la première attestation ; ensuite, une autre valeur est **refusée**). `[À CONFIRMER]`
 
 ## C. Statut de l'établissement
 - **RG-20** À la création, le statut est **« ouvert et fonctionnel »** par défaut. « Clandestin » n'est pas sélectionnable à la création.
@@ -64,8 +64,8 @@ Source de vérité métier. Chaque règle a un identifiant `RG-xx` référencé 
 
 ## J. Attestation
 - **RG-80** L'attestation est un **.docx** généré à partir d'un gabarit selon la direction et le secteur ; le **numéro** et la **date** restent **modifiables** par l'agent avant signature.
-- **RG-81** L'attestation est signée **à la main** par le ministre sur le document imprimé ; le scan signé peut être téléversé.
-- **RG-82** Le QR code de l'attestation ouvre une page **publique de vérification** (jeton aléatoire) affichant : nom de l'établissement, matricule, statut du dossier, direction. Aucune donnée personnelle.
+- **RG-81** L'attestation est signée **à la main** par le ministre sur le document imprimé ; le scan signé peut être téléversé. Tant qu'il manque, la page de vérification indique « **non encore signée** ».
+- **RG-82** Le QR code de l'attestation ouvre une page **publique de vérification** (jeton aléatoire) affichant : nom de l'établissement, matricule, statut du dossier, direction, date du RN et état de l'attestation (`09` §4). Aucune donnée personnelle.
 
 ## K. Traçabilité et sécurité
 - **RG-90** Toute création, modification ou suppression est journalisée (qui, quand, avant, après).

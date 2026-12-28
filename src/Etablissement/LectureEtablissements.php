@@ -8,7 +8,9 @@ use App\Acces\ChampsEtablissement;
 use App\Acces\Droits;
 use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
+use App\Attestation\Attestations;
 use App\Etablissement\Entity\Etablissement;
+use App\Immatriculation\Dossiers;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
@@ -31,6 +33,8 @@ final readonly class LectureEtablissements
         private Statuts $statuts,
         private Positions $positions,
         private ChampsEtablissement $champs,
+        private Dossiers $dossiers,
+        private DonneesValidees $donneesValidees,
     ) {
     }
 
@@ -51,7 +55,8 @@ final readonly class LectureEtablissements
     /** @return array<string, mixed> */
     public function presenter(Etablissement $e, Utilisateur $compte): array
     {
-        $modifiable = $this->droits->permet($compte, Permission::EtablissementModifier, $e);
+        $libre = !$e->estVerrouille();
+        $modifiable = $libre && $this->droits->permet($compte, Permission::EtablissementModifier, $e);
 
         $personnelles = $this->droits->permet($compte, Permission::DonneesPersonnellesVoir, $e);
         $proposeur = $this->droits->permet($compte, Permission::GpsProposer, $e);
@@ -61,6 +66,8 @@ final readonly class LectureEtablissements
             'nom' => $e->getNom(),
             'matricule' => $e->getMatricule(),
             'statut_dossier' => $e->getStatutDossier()->value,
+            // Vide : le compte ne traite pas les dossiers.
+            'dossier' => $this->dossiers->presenter($e, $compte),
             'direction' => $this->liens->lien($e->getDirectionCourante()),
             'type_enseignement' => $this->liens->lien($e->getTypeEnseignement()),
             'ordre' => $this->liens->lien($e->getOrdre()),
@@ -107,14 +114,18 @@ final readonly class LectureEtablissements
             // Pour l'affichage des boutons ; chaque adresse vérifie le droit de nouveau.
             'droits' => [
                 'modifier' => $modifiable && Role::Etablissement !== $compte->getRole(),
+                // Identité, localisation, profil, fondateur, arrêtés de création et d'ouverture.
+                'immatriculation' => $modifiable && Role::Etablissement !== $compte->getRole() && $this->donneesValidees->modifiables($e, $compte),
                 'supprimer' => $e->estSupprimable() && $this->droits->permet($compte, Permission::EtablissementSupprimer, $e),
                 'contacts' => $modifiable,
                 'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
-                'position' => $proposeur,
+                'position' => $libre && $proposeur,
                 'position_valider' => $this->droits->permet($compte, Permission::GpsValider, $e),
+                'matricule_corriger' => null !== $e->getMatricule() && $this->droits->permet($compte, Permission::MatriculeCorrectionExceptionnelle, $e),
+                'attestation' => Attestations::estImmatricule($e) && $this->droits->permet($compte, Permission::AttestationSuivre, $e),
                 'personnelles' => $personnelles,
                 // Les actes et leurs pièces ont le même droit (docs/03 §3).
-                'actes' => $this->droits->permet($compte, Permission::ActeSaisir, $e),
+                'actes' => $libre && $this->droits->permet($compte, Permission::ActeSaisir, $e),
             ],
         ];
 

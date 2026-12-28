@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Etablissement\Controller;
 
 use App\Acces\Permission;
-use App\Commun\Erreur\ErreurMetier;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\LectureEtablissements;
 use App\Etablissement\PiecesJointes;
+use App\Fichier\Reception;
 use App\Utilisateur\Entity\Utilisateur;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,7 +29,7 @@ final readonly class PiecesJointesController
     public function ajouter(int $id, Request $requete, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $etablissement = $this->modifiable($id, $compte);
-        $fichier = $this->fichier($requete);
+        $fichier = Reception::fichier($requete);
         $type = $requete->request->getString('type_piece');
 
         return new JsonResponse($this->pieces->presenter($this->pieces->ajouter($etablissement, ctype_digit($type) ? (int) $type : null, $fichier, $compte)), 201);
@@ -40,7 +39,7 @@ final readonly class PiecesJointesController
     public function remplacer(int $id, int $piece, Request $requete, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $trouvee = $this->pieces->trouver($this->modifiable($id, $compte), $piece);
-        $this->pieces->remplacer($trouvee, $this->fichier($requete), $compte);
+        $this->pieces->remplacer($trouvee, Reception::fichier($requete), $compte);
 
         return new JsonResponse($this->pieces->presenter($trouvee));
     }
@@ -54,16 +53,5 @@ final readonly class PiecesJointesController
     private function modifiable(int $id, Utilisateur $compte): Etablissement
     {
         return $this->lecture->trouver($id, $compte, Permission::ActeSaisir);
-    }
-
-    private function fichier(Request $requete): ?UploadedFile
-    {
-        $fichier = $requete->files->get('fichier');
-        // Au-delà de post_max_size, PHP vide tout l'envoi : sans ce contrôle, le fichier paraîtrait oublié.
-        if (null === $fichier && $requete->headers->get('Content-Length', '0') > ini_parse_quantity((string) \ini_get('post_max_size'))) {
-            throw new ErreurMetier('erreur.trop_volumineux', statut: 413);
-        }
-
-        return $fichier instanceof UploadedFile ? $fichier : null;
     }
 }

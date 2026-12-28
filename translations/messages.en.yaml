@@ -211,3 +211,60 @@ notification:
     GPS_REJETEE:
         libelle: "GPS position rejected"
         message: "The GPS position proposed for the school %nom% has been rejected. The reason is given on its record."
+    DOSSIER_A_VALIDER:
+        libelle: "Registration application to approve"
+        message: "%nom%: the registration application is waiting for approval."
+    DOSSIER_TRAITE:
+        libelle: "Application handled by another approver"
+        message: "%nom%: another approver has handled the registration application."
+    DOSSIER_VALIDE:
+        libelle: "Registration application approved"
+        message: "%nom% is registered under number %matricule%."
+    DOSSIER_RENVOYE:
+        libelle: "Registration application sent back"
+        message: "%nom%: the application was sent back for correction. The comment is on the record."
+    DOSSIER_REJETE:
+        libelle: "Registration application rejected"
+        message: "%nom%: the application was rejected. The reason is on the record."
+    SEQUENCE_SEUIL:
+        libelle: "Registration number sequence almost exhausted"
+        message: "Serial number %valeur% has just been assigned, out of %maximum%. A decision is needed before the sequence ends."
+    SEQUENCE_EPUISEE:
+        libelle: "Registration number sequence exhausted"
+        message: "An approval was refused: all %maximum% serial numbers are assigned."
+    SEQUENCE_INCOHERENTE:
+        libelle: "Registration number sequence inconsistent"
+        message: "An approval was refused: the number after %valeur% already belongs to a school. Raise the sequence."
+dossier:
+    validation_par_un_autre: "You submitted this application: someone else within your scope must approve it."
+    etat_incompatible: "This action does not match the current state of the application: reload the page."
+    verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."
+matricule:
+    absent: "This school does not have a registration number yet."
+    annee_sans_code: "The opening year %annee% cannot be encoded in a registration number: it must be %minimum% or later."
+    deja_genere: "This school already has the registration number %matricule%, which is final."
+    inchange: "The computed registration number is the same: tick the wrong part, after correcting the record, or change the year."
+    bloc_sans_code: "The record gives no code for “%bloc%”: complete it, or add the missing code."
+    bloc_inconnu: "The code assigned for “%bloc%” is not known: tick this part to compute it from the record."
+    bloc:
+        localisation: "Location"
+        ordre: "Order"
+        type: "Type of education"
+        sous_systeme: "Sub-system"
+        mode: "Operating mode"
+        cycles: "Cycles"
+    apercu_depasse: "The computation has changed since the preview and now gives %matricule%. Check it before confirming."
+    sans_code_arrondissement: "The subdivision %arrondissement% has no code: no registration number can be assigned. A super administrator must add it."
+    sans_code_type: "Missing code for %natures% (%type%): no registration number can be assigned. A super administrator must add the rule."
+    sequence_epuisee: "The national sequence is exhausted: all %maximum% numbers are assigned. The super administrators have been notified."
+    sequence_incoherente: "Serial number %numero% is already in use: the national sequence needs correcting. The super administrators have been notified."
+    trop_long: "The registration number %matricule% is longer than %maximum% characters: the code settings need correcting."
+attestation:
+    deja_annulee: "This certificate has been cancelled: it can no longer be changed."
+    non_immatricule: "The certificate requires an approved application and a registration number."
+    type_et_natures: "%type% (%natures%)"
+    entete:
+        sans_anglais: "\"%unite%\" has no English label: the header will use the French one."
+        sans_direction: "The department is missing from the header."
+        sans_service: "The service will not appear in the header. A super administrator can add it to the list of units."
+        sans_sous_direction: "The sub-department will not appear in the header. A super administrator can add it to the list of units."

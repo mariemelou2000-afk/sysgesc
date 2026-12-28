@@ -87,6 +87,10 @@
     "reessayer": "Try again",
     "titre": "You are offline"
   },
+  "fichier": {
+    "envoi": "Sending the file…",
+    "recu": "File saved: {{nom}}"
+  },
   "champ_invalide": {
     "email": "Enter a complete email address, for example name@domain.cm.",
     "format": "This value does not have the expected format.",

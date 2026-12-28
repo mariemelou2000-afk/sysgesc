@@ -2,10 +2,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ecrire } from '../api/client';
-import { FormulaireEtapes } from '../composants/FormulaireEtapes';
+import { ecrire, lire as lireAdresse } from '../api/client';
+import { FormulaireEtapes, type Etape } from '../composants/FormulaireEtapes';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
+import { EtatDossier } from '../immatriculation/EtatDossier';
+import { Progression } from '../immatriculation/Progression';
 import { CLE_ETABLISSEMENTS, enregistrerRubrique, RACINE, useOptionsSaisie, type Fiche } from './api';
 import { rubrique, type CleRubrique } from './rubriques';
 import './textes';
@@ -28,6 +30,10 @@ export function NouvelEtablissement() {
     await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
   }
 
+  function voirLaFiche(id = fiche?.id) {
+    void naviguer(`/etablissements/${String(id)}`, { replace: true, state: { message: 'enregistre' } });
+  }
+
   return (
     <Page titre={fiche?.nom ?? t('nouveau.titre')} surtitre={t('titre')}>
       <MessageErreur erreur={options.error} />
@@ -35,15 +41,13 @@ export function NouvelEtablissement() {
       {options.data && (
         <>
           <p>{t('nouveau.explication')}</p>
+          {fiche?.dossier && <Progression dossier={fiche.dossier} />}
           <FormulaireEtapes
             libelleFin={t('nouveau.terminer')}
             onTermine={() => {
-              void naviguer(`/etablissements/${String(fiche?.id)}`, {
-                replace: true,
-                state: { message: 'enregistre' },
-              });
+              voirLaFiche();
             }}
-            etapes={ETAPES.map((cle) => ({
+            etapes={[...ETAPES.map((cle): Etape => ({
               cle,
               titre: t(`rubrique.${cle}`),
               // Au retour, l'étape garde le même formulaire : le premier statut s'y corrige encore.
@@ -58,9 +62,27 @@ export function NouvelEtablissement() {
                 const { lire } = rubrique(cle);
                 if (lire) {
                   await enregistrer(cle, lire(donnees));
+                } else if (fiche) {
+                  // Pièces envoyées une à une : relire ce qui manque encore.
+                  setFiche(await lireAdresse<Fiche>(`${RACINE}/${String(fiche.id)}`));
                 }
               },
-            }))}
+            })), {
+              cle: 'recapitulatif',
+              titre: t('rubrique.recapitulatif'),
+              contenu: () => fiche?.dossier && (
+                <EtatDossier
+                  fiche={fiche}
+                  dossier={fiche.dossier}
+                  onFiche={(recue) => {
+                    setFiche(recue);
+                    void requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
+                    voirLaFiche(recue.id);
+                  }}
+                />
+              ),
+              enregistrer: () => Promise.resolve(),
+            }]}
           />
         </>
       )}

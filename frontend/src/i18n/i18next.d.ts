@@ -1,8 +1,10 @@
 import 'i18next';
 import type administration from './fr/administration.json';
+import type attestation from './fr/attestation.json';
 import type commun from './fr/commun.json';
 import type demonstration from './fr/demonstration.json';
 import type etablissements from './fr/etablissements.json';
+import type immatriculation from './fr/immatriculation.json';
 import type notifications from './fr/notifications.json';
 import type utilisateurs from './fr/utilisateurs.json';
 
@@ -12,9 +14,11 @@ declare module 'i18next' {
     defaultNS: 'commun';
     resources: {
       administration: typeof administration;
+      attestation: typeof attestation;
       commun: typeof commun;
       demonstration: typeof demonstration;
       etablissements: typeof etablissements;
+      immatriculation: typeof immatriculation;
       notifications: typeof notifications;
       utilisateurs: typeof utilisateurs;
     };

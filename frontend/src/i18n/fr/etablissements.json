@@ -16,6 +16,7 @@
     "piece_desactivee": "L'envoi d'un fichier n'est pas proposé ici : ce type de pièce est désactivé. Un super-administrateur peut le réactiver.",
     "piece_seule": "Le fichier est conservé. L'arrêté sera enregistré quand sa référence et sa date seront saisies.",
     "reference_date": "{{reference}}, du {{date}}",
+    "reserves": "Dossier validé : seul un validateur peut modifier les arrêtés de création et d'ouverture.",
     "retirer": "Retirer cette extension"
   },
   "champ": {
@@ -109,6 +110,8 @@
     "type_deduit": "Type d'enseignement : {{type}}"
   },
   "liste": {
+    "a_valider": "Dossiers à valider",
+    "toutes": "Tous les établissements",
     "ajouter": "Nouvel établissement",
     "non_renseigne": "Non renseigné",
     "recherche": "Nom ou matricule",
@@ -141,9 +144,7 @@
     "ajouter": "Ajouter un fichier : {{type}}",
     "bouton_ajouter": "Ajouter un fichier",
     "bouton_remplacer": "Remplacer",
-    "envoi": "Envoi du fichier…",
     "formats": "Fichiers acceptés : PDF (20 Mo au plus), photo JPEG ou PNG.",
-    "recue": "Fichier enregistré : {{nom}}",
     "remplacer": "Remplacer : {{nom}}"
   },
   "position": {
@@ -184,12 +185,14 @@
     "actes": "Actes",
     "chefs": "Chefs d'établissement",
     "contacts": "Contacts",
+    "dossier": "Dossier d'immatriculation",
     "fondateur": "Fondateur",
     "identite": "Identité",
     "localisation": "Localisation",
     "pieces": "Pièces jointes",
     "position": "Position GPS",
     "profil": "Profil d'immatriculation",
+    "recapitulatif": "Récapitulatif",
     "statut": "Statut"
   },
   "statut": {

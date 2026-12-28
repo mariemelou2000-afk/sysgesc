@@ -32,6 +32,11 @@ export function Listes() {
             </Link>
           </p>
           <p>
+            <Link className="lien bouton" to="/administration/gabarits">
+              {t('gabarits.titre')}
+            </Link>
+          </p>
+          <p>
             <Link className="lien bouton" to="/administration/delegations">
               {t('delegations.titre')}
             </Link>

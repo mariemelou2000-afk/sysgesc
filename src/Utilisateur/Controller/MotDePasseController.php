@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Utilisateur\Controller;
 
 use App\Commun\Erreur\ErreurMetier;
+use App\Commun\Http\Debit;
 use App\Commun\TachesApresReponse;
 use App\Utilisateur\Dto\DemandeLien;
 use App\Utilisateur\Dto\NouveauMotDePasse;
@@ -15,7 +16,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -36,7 +36,7 @@ final readonly class MotDePasseController
         EnvoiLienReinitialisation $envoi,
         TachesApresReponse $taches,
     ): JsonResponse {
-        $this->limiter($requete);
+        Debit::limiter($this->reinitialisationIpLimiter, $requete);
         $taches->ajouter(static fn () => $envoi->envoyer($demande->email));
 
         // Longueur explicite : le navigateur n'attend pas la fin de l'envoi du courriel.
@@ -51,7 +51,7 @@ final readonly class MotDePasseController
         UserPasswordHasherInterface $hacheur,
         EntityManagerInterface $em,
     ): JsonResponse {
-        $this->limiter($requete);
+        Debit::limiter($this->reinitialisationIpLimiter, $requete);
 
         try {
             $utilisateur = $liens->validateTokenAndFetchUser($nouveau->jeton);
@@ -69,13 +69,5 @@ final readonly class MotDePasseController
         });
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
-    }
-
-    private function limiter(Request $requete): void
-    {
-        $etat = $this->reinitialisationIpLimiter->create($requete->getClientIp())->consume();
-        if (!$etat->isAccepted()) {
-            throw new TooManyRequestsHttpException(max(1, $etat->getRetryAfter()->getTimestamp() - time()));
-        }
     }
 }

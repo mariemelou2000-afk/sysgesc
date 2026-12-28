@@ -66,7 +66,8 @@ Points d'attention :
 
 ### Instantané (`matricule_instantane`)
 ```json
-{"arrondissement":{"code":"7IH","libelle":"Douala III"},"ordre":{"code":"PRIVE_LAIC","code_matricule":"2"},
+{"region":{"code":"…","code_matricule":"7"},"departement":{"code":"…","code_matricule":"7I"},
+ "arrondissement":{"code":"…","code_matricule":"7IH","libelle_fr":"Douala III"},"ordre":{"code":"PRIVE_LAIC","code_matricule":"2"},
  "type":{"code":"GENERAL","code_matricule":"GS","natures":[]},"sous_systeme":{"code_matricule":"F"},
  "mode":{"code_matricule":"D"},"cycles":{"code_matricule":"10"},"numero_ordre":4526,
  "annee":{"annee":2026,"code":"126"},"genere_le":"2026-12-09T10:00:00Z","version_codification":12}
@@ -87,7 +88,7 @@ La séquence est **non initialisée** à l'installation (`initialisee = faux`) :
 ## 5. Immuabilité
 - Applicative : aucune mise à jour du matricule, du numéro d'ordre, de l'instantané ni de la version après génération (le champ n'est pas exposé en écriture ; un test le vérifie).
 - Base de données : triggers (`04`, §6).
-- Seule exception : procédure **correction exceptionnelle** du super-administrateur (motif obligatoire, historique conservé).
+- Seule exception : procédure **correction exceptionnelle** du super-administrateur (motif obligatoire, historique conservé). Il désigne les blocs **faux dès l'attribution** ; eux seuls sont recalculés d'après la fiche corrigée. Les autres gardent leur code de l'instantané, même si la fiche ou les codes ont changé depuis (RG-10, RG-11).
 - L'extension, le changement de statut, de nom, de direction ou de sous-système **ne modifient pas** le matricule.
 
 ## 6. Décodage (import et vérification)

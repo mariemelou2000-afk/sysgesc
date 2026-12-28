@@ -16,6 +16,7 @@
     "piece_desactivee": "File upload is not available here: this document type is deactivated. A super administrator can reactivate it.",
     "piece_seule": "The file is kept. The order will be recorded once its reference and date are entered.",
     "reference_date": "{{reference}}, dated {{date}}",
+    "reserves": "Application approved: only an approver can change the creation and opening orders.",
     "retirer": "Remove this extension"
   },
   "champ": {
@@ -70,7 +71,7 @@
     "BROUILLON": "Draft",
     "INCOMPLET": "Incomplete",
     "REJETE": "Rejected",
-    "VALIDE": "Validated"
+    "VALIDE": "Approved"
   },
   "export": {
     "csv": "Export as CSV",
@@ -109,6 +110,8 @@
     "type_deduit": "Type of education: {{type}}"
   },
   "liste": {
+    "a_valider": "Applications to approve",
+    "toutes": "All schools",
     "ajouter": "New school",
     "non_renseigne": "Not provided",
     "recherche": "Name or registration number",
@@ -141,9 +144,7 @@
     "ajouter": "Add a file: {{type}}",
     "bouton_ajouter": "Add a file",
     "bouton_remplacer": "Replace",
-    "envoi": "Sending the file…",
     "formats": "Accepted files: PDF (20 MB at most), JPEG or PNG photo.",
-    "recue": "File saved: {{nom}}",
     "remplacer": "Replace: {{nom}}"
   },
   "position": {
@@ -184,12 +185,14 @@
     "actes": "Orders",
     "chefs": "Heads of school",
     "contacts": "Contacts",
+    "dossier": "Registration application",
     "fondateur": "Founder",
     "identite": "Identity",
     "localisation": "Location",
     "pieces": "Attached documents",
     "position": "GPS position",
     "profil": "Registration profile",
+    "recapitulatif": "Summary",
     "statut": "Status"
   },
   "statut": {

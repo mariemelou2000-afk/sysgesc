@@ -41,7 +41,7 @@ const surQuatreChiffres = (numero: number) => String(numero).padStart(4, '0');
 
 function Etat({ sequence }: { sequence: EtatSequence }) {
   const { t, i18n } = useTranslation('administration');
-  const { initialisee, derniere_valeur, maximum, initialisee_le, auteur, motif } = sequence;
+  const { initialisee, derniere_valeur, maximum, seuil_alerte, initialisee_le, auteur, motif } = sequence;
 
   if (!initialisee) {
     return <p className="banniere">{t('sequence.non_initialisee')}</p>;
@@ -56,6 +56,9 @@ function Etat({ sequence }: { sequence: EtatSequence }) {
             : t('sequence.epuisee')}
         </strong>
       </p>
+      {derniere_valeur >= seuil_alerte && derniere_valeur < maximum && (
+        <p className="banniere">{t('sequence.bientot_epuisee', { reste: maximum - derniere_valeur })}</p>
+      )}
       {initialisee_le && (
         <p>
           {t('sequence.fixee', {
