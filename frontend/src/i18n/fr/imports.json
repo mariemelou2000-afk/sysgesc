@@ -38,5 +38,69 @@
     "IMPORTE": "Importé",
     "SIMULATION": "Simulation en cours",
     "SIMULE": "Simulé"
+  },
+  "traitement": {
+    "aide_simulation": "La simulation vérifie chaque ligne et montre ce qui serait fait. Elle ne modifie rien.",
+    "annuler": "Annuler",
+    "attente": "Le traitement commence dans la minute. Vous pouvez quitter cet écran.",
+    "avancement": "Lignes traitées : {{position}} sur {{total}}",
+    "confirmer": "Lancer l'import",
+    "confirmer_texte": "Établissements à créer : {{creees}}. À mettre à jour : {{mises_a_jour}}. Les lignes en erreur ne sont pas importées. Un matricule importé ne pourra plus être modifié ni supprimé.",
+    "confirmer_titre": "Confirmer l'import",
+    "executer": "Importer ces établissements",
+    "lecture": "Lecture du fichier…",
+    "reprendre": "Reprendre l'import",
+    "simuler": "Lancer la simulation",
+    "simuler_encore": "Simuler de nouveau",
+    "termine": "Import terminé.",
+    "simule": "Simulation terminée : rien n’a encore été importé.",
+    "titre_import": "Import",
+    "titre_simulation": "Simulation"
+  },
+  "compteur": {
+    "A_COMPLETER": "Fiches à compléter",
+    "AVERTISSEMENT": "Lignes avec avertissement",
+    "CREEE": "Créés",
+    "ERREUR": "En erreur",
+    "IGNOREE": "Ignorés",
+    "MISE_A_JOUR": "Mis à jour",
+    "NON_CONFORME": "Matricules non conformes",
+    "SANS_CHEF": "Sans chef d'établissement",
+    "SANS_CONTACT": "Sans téléphone ni courriel",
+    "SANS_OUVERTURE": "Sans arrêté d'ouverture"
+  },
+  "lignes": {
+    "avertissements": "Avertissements",
+    "changements": "Modifie : {{champs}}",
+    "creer": "Créer quand même",
+    "creer_nom": "Créer quand même : {{nom}}",
+    "erreurs": "Erreurs",
+    "filtre": "Afficher",
+    "ligne": "Ligne {{numero}}",
+    "matricule": "Matricule",
+    "non_reconnu": "non reconnu",
+    "nom": "Établissement",
+    "ouvrir": "Ouvrir la fiche",
+    "ouvrir_nom": "Ouvrir la fiche : {{nom}}",
+    "rapport": "Télécharger le rapport (Excel)",
+    "resultat": "Résultat",
+    "sans_matricule": "Sans matricule",
+    "sans_nom": "Sans nom",
+    "titre": "Détail par ligne",
+    "toutes": "Toutes les lignes",
+    "total": "Lignes : {{nombre}}",
+    "vide": "Aucune ligne."
+  },
+  "resultat": {
+    "CREEE": "Créé",
+    "ERREUR": "En erreur",
+    "IGNOREE": "Ignoré",
+    "MISE_A_JOUR": "Mis à jour"
+  },
+  "prevu": {
+    "CREEE": "À créer",
+    "ERREUR": "En erreur",
+    "IGNOREE": "À ignorer",
+    "MISE_A_JOUR": "À mettre à jour"
   }
 }

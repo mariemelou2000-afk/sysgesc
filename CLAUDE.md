@@ -22,8 +22,9 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Ouvrir l'application | `http://sysgesc.local` (hôte virtuel WAMP dont la racine est le dossier du projet) |
 | Lancer sans hôte virtuel | `composer serveur` (`http://localhost:8000`) |
 | Développer le front | `npm run dev` (relaie `/api` vers `sysgesc.local`, ou vers `API_URL`) |
-| Envoyer les courriels des notifications (tâche planifiée, chaque minute) | `php bin/console messenger:consume courriels --time-limit=50 --memory-limit=128M` |
+| Envoyer les courriels et traiter les imports (tâche planifiée, chaque minute) | `php bin/console messenger:consume courriels imports --time-limit=50 --memory-limit=256M` |
 | Tests PHP (bases `sysgesc_test`, `sysgesc_test_2`…, une par processus) | `composer test` ; un seul fichier : `php vendor/bin/phpunit tests/Functional/…` |
+| Mesurer un import de 10 000 lignes (environ 4 min, hors de `composer test`) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` |
 | Tests front | `npm test` |
 | Installer le navigateur des tests visuels (une fois) | `npx playwright install --only-shell chromium` |
 | Tests visuels (320, 360, 768 et 1280 px) | `npm run test:visuel` ; après un changement d'aspect voulu : `npm run test:visuel -- --update-snapshots=all`, puis relire les images de `frontend/visuel/captures/` |

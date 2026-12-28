@@ -47,25 +47,34 @@ final class IndexListes
     {
         $candidats = $this->candidats($liste, $valeur);
 
-        return 1 === \count($candidats) ? new Resultat($candidats[0]) : new Resultat(null, [] === $candidats ? $this->proches($liste, $valeur) : $candidats);
+        return $this->conclure($liste, $candidats, $valeur);
     }
 
     /** Le département et la région lèvent les homonymes ; s'ils contredisent un nom unique, celui-ci l'emporte. */
     public function arrondissement(string $valeur, ?Element $departement, ?Element $region): Resultat
     {
         $candidats = $this->candidats('arrondissement', $valeur);
-        $proches = [] === $candidats ? $this->proches('arrondissement', $valeur) : $candidats;
         foreach ([[$departement, static fn (Element $a): ?string => $a->departement], [$region, static fn (Element $a): ?string => $a->region]] as [$parent, $lien]) {
             $retenus = null === $parent ? [] : array_values(array_filter($candidats, static fn (Element $a): bool => $lien($a) === $parent->code));
             $candidats = [] === $retenus ? $candidats : $retenus;
         }
 
-        return 1 === \count($candidats) ? new Resultat($candidats[0]) : new Resultat(null, $proches);
+        return $this->conclure('arrondissement', $candidats, $valeur);
     }
 
     public function parCode(string $liste, string $code): ?Element
     {
         return array_find($this->elements[$liste] ?? [], static fn (Element $e): bool => $e->code === $code);
+    }
+
+    /** @param list<Element> $candidats */
+    private function conclure(string $liste, array $candidats, string $valeur): Resultat
+    {
+        return match (\count($candidats)) {
+            0 => new Resultat(null, $this->proches($liste, $valeur), complet: \count($this->elements[$liste] ?? []) <= self::LISTE_COURTE),
+            1 => new Resultat($candidats[0]),
+            default => new Resultat(null, $candidats, ambigu: true),
+        };
     }
 
     /** @return list<Element> */

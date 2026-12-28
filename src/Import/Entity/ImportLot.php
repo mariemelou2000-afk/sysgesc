@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Import\Entity;
 
+use App\Audit\Attribut\NonAudite;
 use App\Fichier\FichierDepose;
 use App\Import\Lecture\Entetes;
 use App\Import\Message;
@@ -15,11 +16,13 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Fichier d'import et son avancement (US-050, US-053). Visible de son auteur et du super-administrateur seulement.
+ * L'avancement n'est pas audité ; le lancement, la fin et chaque fiche écrite le sont.
  *
  * @phpstan-import-type Correspondance from Entetes
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'import_lot')]
+#[NonAudite]
 class ImportLot
 {
     #[ORM\Id]
@@ -101,6 +104,62 @@ class ImportLot
         $this->compteurs = [];
         $this->statut = StatutLot::Depose;
         $this->simulation = true;
+    }
+
+    /** @param bool $reprise les lignes déjà traitées gardent leur résultat */
+    public function lancer(bool $simulation, bool $reprise): void
+    {
+        $this->statut = StatutLot::EnCours;
+        $this->simulation = $simulation;
+        $this->termineLe = null;
+        if (!$reprise) {
+            $this->position = 0;
+            $this->compteurs = [];
+        }
+    }
+
+    public function noterLecture(int $nombre): void
+    {
+        $this->nombreLignes = $nombre;
+    }
+
+    /** @param array<string, int> $compteurs à ajouter */
+    public function avancer(int $position, array $compteurs): void
+    {
+        $this->position = $position;
+        foreach ($compteurs as $nom => $nombre) {
+            $this->compteurs[$nom] = ($this->compteurs[$nom] ?? 0) + $nombre;
+        }
+    }
+
+    public function terminer(\DateTimeImmutable $date): void
+    {
+        $this->statut = StatutLot::Termine;
+        $this->termineLe = $date;
+    }
+
+    public function echouer(Message $raison): void
+    {
+        $this->statut = StatutLot::Echec;
+        $this->avertir([...array_filter($this->getAvertissements(), static fn (Message $m): bool => $m->cle !== $raison->cle), $raison]);
+    }
+
+    /** Un import exécuté ne se rejoue pas : il faut renvoyer le fichier. */
+    public function estExecute(): bool
+    {
+        return !$this->simulation && StatutLot::Termine === $this->statut;
+    }
+
+    /** Simulé jusqu'au bout, avec la correspondance actuelle. */
+    public function estSimule(): bool
+    {
+        return $this->simulation && StatutLot::Termine === $this->statut;
+    }
+
+    /** Exécution interrompue : la reprise repart après la dernière ligne écrite. */
+    public function estInterrompu(): bool
+    {
+        return !$this->simulation && StatutLot::Echec === $this->statut;
     }
 
     /** @return Correspondance */

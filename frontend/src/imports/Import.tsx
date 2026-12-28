@@ -4,6 +4,8 @@ import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { etat, useImport, type DetailImport } from './api';
 import { Correspondance } from './Correspondance';
+import { Lignes } from './Lignes';
+import { Traitement } from './Traitement';
 import './textes';
 
 /** Suivi d'un fichier d'import, étape par étape. */
@@ -13,7 +15,7 @@ export function Import() {
   const { data: lot, error } = useImport(id);
 
   return (
-    <Page titre={lot?.nom ?? t('titre')} surtitre={t('titre')}>
+    <Page titre={lot?.nom ?? t('titre')} surtitre={t('titre')} large>
       <p>
         <Link className="lien" to="/imports">
           {t('retour')}
@@ -40,6 +42,8 @@ function Contenu({ lot }: { lot: DetailImport }) {
         </p>
       ))}
       <Correspondance lot={lot} />
+      <Traitement lot={lot} />
+      {lot.statut !== 'EN_COURS' && lot.position > 0 && <Lignes key={lot.termine_le} lot={lot} />}
     </>
   );
 }

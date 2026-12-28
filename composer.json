@@ -58,6 +58,7 @@
     "conflict": { "symfony/symfony": "*" },
     "scripts": {
         "test": [
+            "Composer\\Config::disableProcessTimeout",
             "@putenv XDEBUG_MODE=off",
             "@php tests/lancer.php"
         ],

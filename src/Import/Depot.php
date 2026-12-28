@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Import;
 
 use App\Commun\Calendrier;
+use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Saisie\Controle;
 use App\Commun\Saisie\Controles;
 use App\Fichier\Stockage;
@@ -90,6 +91,9 @@ final readonly class Depot
     /** @param array<array-key, mixed> $recus position de la colonne => champ ; vide : colonne ignorée */
     public function correspondre(ImportLot $lot, array $recus): void
     {
+        if (StatutLot::EnCours === $lot->getStatut() || !$lot->estSimulation()) {
+            throw new ErreurMetier('import.etat_incompatible', statut: 409);
+        }
         $controle = $this->controles->ouvrir();
         $positions = array_column($lot->getCorrespondance(), 'position');
         $champs = $pris = [];

@@ -29,6 +29,8 @@ commande:
         interactif: 'Cette commande demande le mot de passe : lancez-la dans un terminal interactif.'
         mot_de_passe: 'Mot de passe (la saisie reste invisible)'
         nom: "Nom de la personne"
+import:
+    etat_incompatible: "Cette action n'est pas possible dans l'état actuel de cet import. Rechargez la page."
 connexion:
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:
@@ -217,6 +219,9 @@ notification:
     DOSSIER_TRAITE:
         libelle: "Dossier traité par un autre validateur"
         message: "%nom% : un autre validateur a traité le dossier d'immatriculation."
+    IMPORT_TERMINE:
+        libelle: "Import terminé"
+        message: "Import de %nom% terminé. Établissements créés : %creees% ; mis à jour : %mises_a_jour% ; lignes en erreur : %erreurs%."
     DOSSIER_VALIDE:
         libelle: "Dossier d'immatriculation validé"
         message: "%nom% est immatriculé sous le numéro %matricule%."

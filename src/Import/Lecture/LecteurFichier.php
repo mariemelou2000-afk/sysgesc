@@ -121,8 +121,8 @@ final readonly class LecteurFichier
 
     private static function texte(Cell $cellule): string
     {
-        // Valeur enregistrée par Excel : la formule elle-même n'est jamais évaluée.
-        $valeur = $cellule instanceof Cell\FormulaCell ? $cellule->getComputedValue() : $cellule->getValue();
+        // Valeur enregistrée par Excel : la formule elle-même n'est jamais évaluée. Sans valeur, c'est un texte qui commence par « = ».
+        $valeur = $cellule instanceof Cell\FormulaCell ? $cellule->getComputedValue() ?? $cellule->getValue() : $cellule->getValue();
 
         return match (true) {
             $cellule instanceof Cell\ErrorCell => '',

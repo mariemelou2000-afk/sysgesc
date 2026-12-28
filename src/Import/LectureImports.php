@@ -8,6 +8,7 @@ use App\Acces\Droits;
 use App\Acces\Permission;
 use App\Import\Entity\ImportLot;
 use App\Import\Modele\Colonne;
+use App\Import\Traitement\Traitement;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
 use Doctrine\ORM\EntityManagerInterface;
@@ -52,6 +53,13 @@ final readonly class LectureImports
             'colonnes' => $lot->getCorrespondance(),
             'champs' => array_map(fn (Colonne $c): array => ['code' => $c->value, 'libelle' => $this->libelle($c), 'indispensable' => \in_array($c, Colonne::INDISPENSABLES, true)], Colonne::cases()),
             'manquantes' => array_map($this->libelle(...), $lot->getManquantes()),
+            // Pour l'affichage des boutons ; chaque adresse vérifie de nouveau.
+            'actions' => array_keys(array_filter([
+                'correspondre' => StatutLot::EnCours !== $lot->getStatut() && $lot->estSimulation(),
+                'simuler' => Traitement::peutSimuler($lot),
+                'executer' => $lot->estSimule(),
+                'reprendre' => $lot->estInterrompu(),
+            ])),
         ];
     }
 

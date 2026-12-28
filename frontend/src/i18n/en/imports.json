@@ -38,5 +38,69 @@
     "IMPORTE": "Imported",
     "SIMULATION": "Simulation in progress",
     "SIMULE": "Simulated"
+  },
+  "traitement": {
+    "aide_simulation": "The simulation checks every row and shows what would be done. It changes nothing.",
+    "annuler": "Cancel",
+    "attente": "Processing starts within a minute. You can leave this screen.",
+    "avancement": "Rows processed: {{position}} of {{total}}",
+    "confirmer": "Start the import",
+    "confirmer_texte": "Schools to create: {{creees}}. To update: {{mises_a_jour}}. Rows with errors are not imported. An imported registration number can no longer be changed or deleted.",
+    "confirmer_titre": "Confirm the import",
+    "executer": "Import these schools",
+    "lecture": "Reading the file…",
+    "reprendre": "Resume the import",
+    "simuler": "Run the simulation",
+    "simuler_encore": "Simulate again",
+    "termine": "Import complete.",
+    "simule": "Simulation complete: nothing has been imported yet.",
+    "titre_import": "Import",
+    "titre_simulation": "Simulation"
+  },
+  "compteur": {
+    "A_COMPLETER": "Records to complete",
+    "AVERTISSEMENT": "Rows with a warning",
+    "CREEE": "Created",
+    "ERREUR": "With errors",
+    "IGNOREE": "Skipped",
+    "MISE_A_JOUR": "Updated",
+    "NON_CONFORME": "Numbers not in current format",
+    "SANS_CHEF": "Without a head of school",
+    "SANS_CONTACT": "Without phone or email",
+    "SANS_OUVERTURE": "Without an opening order"
+  },
+  "lignes": {
+    "avertissements": "Warnings",
+    "changements": "Changes: {{champs}}",
+    "creer": "Create anyway",
+    "creer_nom": "Create anyway: {{nom}}",
+    "erreurs": "Errors",
+    "filtre": "Show",
+    "ligne": "Row {{numero}}",
+    "matricule": "Registration number",
+    "non_reconnu": "not recognised",
+    "nom": "School",
+    "ouvrir": "Open the record",
+    "ouvrir_nom": "Open the record: {{nom}}",
+    "rapport": "Download the report (Excel)",
+    "resultat": "Result",
+    "sans_matricule": "No registration number",
+    "sans_nom": "No name",
+    "titre": "Details by row",
+    "toutes": "All rows",
+    "total": "Rows: {{nombre}}",
+    "vide": "No row."
+  },
+  "resultat": {
+    "CREEE": "Created",
+    "ERREUR": "Error",
+    "IGNOREE": "Skipped",
+    "MISE_A_JOUR": "Updated"
+  },
+  "prevu": {
+    "CREEE": "To create",
+    "ERREUR": "With errors",
+    "IGNOREE": "To skip",
+    "MISE_A_JOUR": "To update"
   }
 }

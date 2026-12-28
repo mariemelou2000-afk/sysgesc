@@ -79,7 +79,7 @@ class DossierImmatriculation
         return $this->statut;
     }
 
-    /** Réservé au workflow « dossier » : la fiche change avec le dossier, dans la même écriture. */
+    /** Réservé au workflow « dossier » et à Etablissement::importer() : la fiche change avec le dossier, dans la même écriture. */
     public function setStatut(StatutDossier $statut): void
     {
         $this->statut = $statut;

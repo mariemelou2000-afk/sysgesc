@@ -8,8 +8,14 @@ namespace App\Import\Rapprochement;
 final readonly class Resultat
 {
     /** @param list<Element> $propositions les plus proches, ou toute la liste si elle est courte */
-    public function __construct(public ?Element $element, public array $propositions = [])
-    {
+    public function __construct(
+        public ?Element $element,
+        public array $propositions = [],
+        /** Plusieurs éléments portent ce nom : les propositions sont ceux-là. */
+        public bool $ambigu = false,
+        /** Les propositions sont toute la liste. */
+        public bool $complet = false,
+    ) {
     }
 
     /** @return array{fr: string, en: string} */

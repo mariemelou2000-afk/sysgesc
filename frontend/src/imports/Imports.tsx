@@ -21,7 +21,7 @@ export function Imports() {
   const naviguer = useNavigate();
 
   return (
-    <Page titre={t('titre')}>
+    <Page titre={t('titre')} large>
       <p>{t('accueil.aide')}</p>
       <section>
         <h2>{t('accueil.etape_modele')}</h2>

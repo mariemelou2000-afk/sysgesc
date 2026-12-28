@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { depose, resumeDepose, session } from '../src/imports/jeu';
+import { depose, enCours, lignes, resumeDepose, session, simule } from '../src/imports/jeu';
 import { controler } from './controle';
 
 const servir = (page: Page, reponses: Record<string, unknown>) =>
@@ -19,4 +19,23 @@ test('import : correspondance des colonnes', async ({ page }) => {
   await page.goto('/imports/4');
   await expect(page.getByLabel('N° immatriculation')).toBeVisible();
   await controler(page, 'import-colonnes');
+});
+
+test('import : simulation terminée', async ({ page }) => {
+  await servir(page, { '/api/imports/4': simule, '/api/imports/4/lignes': lignes });
+  await page.goto('/imports/4');
+  await expect(page.getByText('Institut Bilingue de Bonabéri')).toBeVisible();
+  await controler(page, 'import-simule');
+  await page.getByRole('heading', { name: 'Détail par ligne' }).scrollIntoViewIfNeeded();
+  await page.getByText('7IH1GSFD100210099').scrollIntoViewIfNeeded();
+  await controler(page, 'import-lignes');
+  await page.getByRole('button', { name: 'Importer ces établissements' }).click();
+  await controler(page, 'import-confirmation');
+});
+
+test('import : traitement en cours, en anglais', async ({ page }) => {
+  await servir(page, { '/api/session': { ...session, utilisateur: { ...session.utilisateur, langue: 'en' } }, '/api/imports/4': enCours });
+  await page.goto('/imports/4');
+  await expect(page.getByText('Rows processed: 400 of 1250')).toBeVisible();
+  await controler(page, 'import-en-cours-en');
 });

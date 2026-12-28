@@ -128,6 +128,11 @@ final readonly class Dossiers
         $actions = array_values(array_filter(array_keys($permises), fn (string $t): bool => $this->workflow->can($dossier, $t)));
         $unAutre = \in_array('valider', $actions, true) && $this->separation->empeche($compte, $dossier);
         $ouvert = StatutDossier::Valide !== $dossier->getStatut();
+        // Un établissement importé naît validé, parfois incomplet (docs/08 §3). Ses pièces ne sont pas dans le fichier.
+        $manques = $ouvert || SourceDossier::Import === $dossier->getSource() ? $this->controlesDossier->manques($e) : [];
+        if (!$ouvert) {
+            $manques = array_values(array_filter($manques, static fn (Manque $m): bool => 'pieces' !== $m->rubrique));
+        }
 
         return [
             'statut' => $dossier->getStatut()->value,
@@ -138,7 +143,7 @@ final readonly class Dossiers
             'motif_rejet' => $dossier->motifRejet,
             'commentaire' => $dossier->commentaireInterne,
             'rubriques' => ControlesDossier::RUBRIQUES,
-            'manques' => $ouvert ? array_map($this->decrire(...), $this->controlesDossier->manques($e)) : [],
+            'manques' => array_map($this->decrire(...), $manques),
             'conseils' => $ouvert ? array_map($this->decrire(...), $this->controlesDossier->conseils($e)) : [],
             // Codes à créer par le super-administrateur : la soumission est possible, pas la validation (RG-14).
             'avertissements' => $ouvert ? array_map($this->traduire(...), $this->generation->obstacles($e, $this->generation->anneeOuverture($e))) : [],

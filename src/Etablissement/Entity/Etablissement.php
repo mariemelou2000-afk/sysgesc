@@ -10,6 +10,7 @@ use App\Codification\MatriculeCompose;
 use App\Codification\MatriculeDecode;
 use App\Etablissement\StatutDossier;
 use App\Immatriculation\Entity\DossierImmatriculation;
+use App\Immatriculation\SourceDossier;
 use App\Referentiel\Entity\Arrondissement;
 use App\Referentiel\Entity\Branche;
 use App\Referentiel\Entity\Cycle;
@@ -226,6 +227,26 @@ class Etablissement implements CibleProtegee
         $this->statutDepuis = $statutDepuis;
         $this->modifieLe = $creeLe;
         $this->definirIdentite($nom, $typeEnseignement, $ordre, $branche, $natures);
+    }
+
+    /**
+     * Établissement déjà immatriculé (docs/08 §4) : son dossier naît validé, sans passer par le circuit de validation.
+     *
+     * @param list<NatureTechnique> $natures
+     * @param Direction|null        $origine    direction d'origine d'un polyvalent ; vide : celle du type
+     * @param array<string, mixed>  $instantane
+     */
+    public static function importer(
+        string $nom, TypeEnseignement $type, Ordre $ordre, ?Branche $branche, array $natures, StatutEtablissement $statut, \DateTimeImmutable $statutDepuis,
+        ?Direction $origine, MatriculeDecode $matricule, array $instantane, ?int $numero, Utilisateur $auteur, \DateTimeImmutable $date,
+    ): self {
+        $e = new self($nom, $type, $ordre, $branche, $natures, $statut, $statutDepuis, $auteur, $date);
+        $e->directionCreation = $origine ?? $e->directionCreation;
+        $e->dossiers = new ArrayCollection([$dossier = new DossierImmatriculation($e, SourceDossier::Import)]);
+        $dossier->setStatut(StatutDossier::Valide);
+        $e->reprendreMatricule($matricule, $instantane, $numero);
+
+        return $e;
     }
 
     /**

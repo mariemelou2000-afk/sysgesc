@@ -171,6 +171,7 @@ final class AuditListener
             $this->contexte->utilisateurId(),
             $this->contexte->ip(),
             $this->horloge->now()->setTimezone(new \DateTimeZone('UTC')),
+            $this->contexte->origine($entite),
         );
     }
 
@@ -186,6 +187,7 @@ final class AuditListener
             'utilisateur_id' => $entree->getUtilisateurId(),
             'ip' => $entree->getIp(),
             'cree_le' => $entree->getCreeLe(),
+            'origine' => $entree->getOrigine(),
         ], ['avant' => Types::JSON, 'apres' => Types::JSON, 'cree_le' => Types::DATETIME_IMMUTABLE]);
     }
 

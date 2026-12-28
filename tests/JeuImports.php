@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Import\Modele\VersionModele;
+use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -39,7 +40,8 @@ trait JeuImports
         $classeur->openToFile($chemin);
         $classeur->getCurrentSheet()->setName('Données');
         foreach ($lignes as $ligne) {
-            $classeur->addRow(Row::fromValues($ligne));
+            // Du texte : « =1+1 » serait sinon une formule.
+            $classeur->addRow(new Row(array_map(static fn (string|int|\DateTimeImmutable $v): Cell => \is_string($v) ? new Cell\StringCell($v, null) : Cell::fromValue($v), $ligne)));
         }
         if (null !== $version) {
             $classeur->addNewSheetAndMakeItCurrent()->setName(VersionModele::FEUILLE);

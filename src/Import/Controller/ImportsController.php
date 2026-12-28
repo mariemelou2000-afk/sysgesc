@@ -12,6 +12,8 @@ use App\Fichier\Reception;
 use App\Import\Depot;
 use App\Import\LectureImports;
 use App\Import\Modele\GenerateurModele;
+use App\Import\Rapport;
+use App\Import\Traitement\Traitement;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,7 +26,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 #[Route('/api/imports', name: 'api_imports', requirements: ['id' => '\d{1,9}'])]
 final readonly class ImportsController
 {
-    public function __construct(private LectureImports $lecture, private Depot $depot, private Droits $droits)
+    public function __construct(private LectureImports $lecture, private Depot $depot, private Traitement $traitement, private Droits $droits)
     {
     }
 
@@ -70,5 +72,55 @@ final readonly class ImportsController
         $this->depot->correspondre($lot, $colonnes);
 
         return new JsonResponse($this->lecture->presenter($lot));
+    }
+
+    /** N'écrit rien dans le répertoire ; traitée en arrière-plan. */
+    #[Route('/{id}/simulation', name: '_simuler', methods: ['POST'])]
+    public function simuler(int $id, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        return $this->lancer($id, true, $compte);
+    }
+
+    #[Route('/{id}/execution', name: '_executer', methods: ['POST'])]
+    public function executer(int $id, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        return $this->lancer($id, false, $compte);
+    }
+
+    /** Filtres : resultat (CREEE, MISE_A_JOUR, IGNOREE, ERREUR, AVERTISSEMENT) et page. */
+    #[Route('/{id}/lignes', name: '_lignes', methods: ['GET'])]
+    public function lignes(int $id, Request $requete, #[CurrentUser] Utilisateur $compte, Rapport $rapport): JsonResponse
+    {
+        $lot = $this->lecture->trouver($id, $compte);
+
+        return new JsonResponse($rapport->page($lot, $requete->query->getString('resultat'), $requete->query->getInt('page', 1)));
+    }
+
+    /** Décision devant un homonyme. Corps : {"creer": true}. */
+    #[Route('/{id}/lignes/{rang}', name: '_decider', requirements: ['rang' => '\d{1,9}'], methods: ['PUT'])]
+    public function decider(int $id, int $rang, Request $requete, #[CurrentUser] Utilisateur $compte, Rapport $rapport): Response
+    {
+        $lot = $this->lecture->trouver($id, $compte);
+        $creer = $requete->getPayload()->all()['creer'] ?? null;
+        if (!\is_bool($creer)) {
+            throw new BadRequestHttpException();
+        }
+        $rapport->decider($lot, $rang, $creer);
+
+        return new Response(status: 204);
+    }
+
+    #[Route('/{id}/rapport.xlsx', name: '_rapport', methods: ['GET'])]
+    public function rapport(int $id, #[CurrentUser] Utilisateur $compte, Rapport $rapport): Response
+    {
+        return $rapport->exporter($this->lecture->trouver($id, $compte));
+    }
+
+    private function lancer(int $id, bool $simulation, Utilisateur $compte): JsonResponse
+    {
+        $lot = $this->lecture->trouver($id, $compte);
+        $this->traitement->lancer($lot, $simulation);
+
+        return new JsonResponse($this->lecture->presenter($lot), 202);
     }
 }

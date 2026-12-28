@@ -14,4 +14,6 @@ enum ActionAudit: string
     case Deconnexion = 'DECONNEXION';
     case Export = 'EXPORT';
     case Telechargement = 'TELECHARGEMENT';
+    /** Lancement et fin d'un import ; chaque fiche écrite a aussi sa propre entrée. */
+    case Import = 'IMPORT';
 }

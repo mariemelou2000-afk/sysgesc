@@ -44,7 +44,7 @@ export function Correspondance({ lot }: { lot: DetailImport }) {
       <p>{t('colonnes.reconnues', { nombre: reconnues.length, total: colonnes.length })}</p>
       {ignorees.length > 0 && <p>{t('colonnes.ignorees', { noms: ignorees.map(({ entete }) => entete).join(', ') })}</p>}
       {manquantes.length > 0 && <p className="erreur">{t('colonnes.manquantes', { noms: manquantes.join(', ') })}</p>}
-      {ouvert ? (
+      {ouvert && lot.actions.includes('correspondre') ? (
         <form onSubmit={envoyer}>
           <p>{t('colonnes.aide')}</p>
           {colonnes.map(({ position, entete, champ, exemple }) => (
@@ -72,7 +72,7 @@ export function Correspondance({ lot }: { lot: DetailImport }) {
           </div>
         </form>
       ) : (
-        <p>
+        lot.actions.includes('correspondre') && <p>
           <button
             type="button"
             onClick={() => {

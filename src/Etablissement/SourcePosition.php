@@ -8,4 +8,5 @@ enum SourcePosition: string
 {
     case Etablissement = 'ETABLISSEMENT';
     case Agent = 'AGENT';
+    case Import = 'IMPORT';
 }

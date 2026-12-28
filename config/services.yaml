@@ -43,6 +43,10 @@ parameters:
     app.import.lignes_maximum: 20000
     # Un modèle plus ancien est refusé ; à relever quand une colonne change de sens (VersionModele).
     app.import.version_minimale: 1
+    # Faux : une position importée attend la validation d'un agent (RG-32).
+    app.import.position_validee: true
+    # Temps de traitement d'un import avant de laisser passer les courriels ; moins que la durée de la tâche planifiée.
+    app.import.secondes_par_message: 20
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.
     app.gps.emprise:
         latitude: [1.6, 13.1]
@@ -67,6 +71,8 @@ parameters:
         DOSSIER_VALIDE: { permission: immatriculation.soumettre }
         DOSSIER_RENVOYE: { permission: immatriculation.soumettre }
         DOSSIER_REJETE: { permission: immatriculation.soumettre }
+        # À l'auteur de l'import.
+        IMPORT_TERMINE: { permission: immatriculation.valider, super_admin: true }
         # Aux super-administrateurs, seuls à détenir cette permission.
         SEQUENCE_SEUIL: &sequence { permission: matricule.correction_exceptionnelle, super_admin: true }
         SEQUENCE_EPUISEE: *sequence

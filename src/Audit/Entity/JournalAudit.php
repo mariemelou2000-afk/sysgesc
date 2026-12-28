@@ -48,6 +48,9 @@ class JournalAudit
         private ?string $ip,
         #[ORM\Column]
         private \DateTimeImmutable $creeLe,
+        /** « import:<lot>:<ligne> » ; vide pour une action à l'écran. */
+        #[ORM\Column(length: 40, nullable: true)]
+        private ?string $origine = null,
     ) {
     }
 
@@ -91,6 +94,11 @@ class JournalAudit
     public function getIp(): ?string
     {
         return $this->ip;
+    }
+
+    public function getOrigine(): ?string
+    {
+        return $this->origine;
     }
 
     public function getCreeLe(): \DateTimeImmutable

@@ -33,8 +33,12 @@ framework:
             courriels:
                 dsn: 'doctrine://default?queue_name=courriels&auto_setup=0'
                 retry_strategy: { service: App\Notification\Reprises }
+            # Un message dure au plus une minute : s'il est perdu (coupure), il est repris au bout de cinq.
+            imports:
+                dsn: 'doctrine://default?queue_name=imports&auto_setup=0&redeliver_timeout=300'
         routing:
             App\Notification\Message\EnvoyerCourriel: courriels
+            App\Import\Traitement\TraiterImport: imports
     rate_limiter:
         connexion_ip: { policy: sliding_window, limit: 50, interval: '15 minutes' }
         reinitialisation_ip: { policy: sliding_window, limit: 20, interval: '15 minutes' }

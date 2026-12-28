@@ -65,6 +65,9 @@ export function EtatDossier({ fiche, dossier, onFiche }: Proprietes) {
             <p className="discret">{t('complet_soumettre')}</p>
           </>
         ))}
+      {dossier.statut === 'VALIDE' && dossier.manques.length > 0 && (
+        <Liste fiche={fiche} titre={t('a_completer')} elements={dossier.manques} />
+      )}
       {enCours && dossier.conseils.length > 0 && <Liste fiche={fiche} titre={t('conseils')} elements={dossier.conseils} />}
       {dossier.avertissements.map((message) => (
         <p key={message} className="banniere">
