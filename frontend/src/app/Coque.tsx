@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { SelecteurLangue } from '../composants/SelecteurLangue';
 import { Cloche } from '../notifications/Cloche';
+import { ChangerMotDePasse } from '../pages/ChangerMotDePasse';
 import { HorsLigne } from '../pages/HorsLigne';
 import { useLangueDuCompte, useSession } from '../session/useSession';
 import { EtatConnexion } from './EtatConnexion';
@@ -14,7 +15,8 @@ export function Coque() {
   useLangueDuCompte();
   const { t } = useTranslation();
   const compte = useSession().data?.utilisateur;
-  const permissions = compte?.permissions ?? [];
+  const aChanger = compte?.mot_de_passe_a_changer ?? false;
+  const permissions = (!aChanger && compte?.permissions) || [];
   const appareilConnecte = useAppareilConnecte();
   const { horsLigne, essaiEnCours, reessayer } = useOuvertHorsLigne();
 
@@ -70,7 +72,7 @@ export function Coque() {
         <Link className="lien marque" to="/">
           {t('application.sigle')}
         </Link>
-        <Cloche />
+        {!aChanger && <Cloche />}
         <SelecteurLangue />
         <EtatConnexion />
       </header>
@@ -85,6 +87,8 @@ export function Coque() {
       <main id="contenu" tabIndex={-1}>
         {horsLigne ? (
           <HorsLigne essaiEnCours={essaiEnCours} onReessayer={reessayer} />
+        ) : aChanger ? (
+          <ChangerMotDePasse />
         ) : (
           <Outlet />
         )}

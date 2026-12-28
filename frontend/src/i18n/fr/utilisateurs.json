@@ -87,11 +87,12 @@
     "enregistrer": "Enregistrer",
     "lecture_seule": "Vous ne pouvez pas modifier ce compte.",
     "motif": "Motif de la suspension : {{motif}}",
-    "retour": "Retour aux comptes"
+    "retour": "Retour aux comptes",
+    "provisoire": "Un mot de passe provisoire est en attente de changement, valable jusqu'au {{date}}."
   },
   "message": {
     "enregistre": "Modifications enregistrées.",
-    "invitation_echouee": "Le courriel n'a pas pu partir. Utilisez « Réinitialiser le mot de passe » pour envoyer un nouveau lien.",
+    "invitation_echouee": "Le courriel n'est pas parti. De nouveaux essais auront lieu automatiquement. Si la personne attend, donnez-lui un mot de passe provisoire ou demandez à un super-administrateur de le faire.",
     "invite": "Un courriel a été envoyé avec un lien pour choisir le mot de passe."
   },
   "acces": {
@@ -108,5 +109,11 @@
     "suspendre": "Suspendre le compte",
     "suspendre_aide": "La personne est déconnectée aussitôt et ne peut plus se connecter jusqu'à la levée de la suspension.",
     "titre": "Accès au compte"
+  },
+  "provisoire": {
+    "donner": "Donner un mot de passe provisoire",
+    "aide": "À utiliser si le courriel n'arrive pas. Le mot de passe actuel et les liens envoyés cessent de fonctionner. Un nouveau mot de passe s'affichera une seule fois : transmettez-le directement à la personne, qui devra le changer dès sa première connexion.",
+    "donne": "Mot de passe provisoire :",
+    "consigne": "Notez-le maintenant : il ne sera plus affiché. Donnez-le de vive voix à son titulaire seulement."
   }
 }

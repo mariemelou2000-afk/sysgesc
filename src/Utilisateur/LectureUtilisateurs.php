@@ -101,11 +101,14 @@ final readonly class LectureUtilisateurs
             'cree_par' => $compte->getCreePar()?->getEmail(),
             'cree_le' => $compte->getCreeLe()->format(\DATE_ATOM),
             'derniere_connexion_le' => $compte->getDerniereConnexionLe()?->format(\DATE_ATOM),
+            // Rempli : mot de passe provisoire pas encore changé.
+            'provisoire_expire_le' => $compte->getMotDePasseProvisoireExpireLe()?->format(\DATE_ATOM),
             // Ce que l'auteur peut faire sur ce compte ; GestionUtilisateurs le vérifie de nouveau.
             'droits' => [
                 'modifier' => $this->delegation->peutModifier($auteur, $compte),
                 'changer_adresse' => $this->delegation->peutChangerAdresse($auteur, $compte),
                 'suspendre' => $this->delegation->peutSuspendre($auteur, $compte),
+                'provisoire' => $this->delegation->peutDonnerProvisoire($auteur, $compte),
                 'retablir' => $this->delegation->peutRetablir($auteur, $compte),
             ],
         ];

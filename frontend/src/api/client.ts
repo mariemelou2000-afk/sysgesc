@@ -24,7 +24,14 @@ export class ErreurApi extends Error {
 
 export interface Session {
   /** `permissions` : pour les menus ; le serveur vérifie chaque droit. */
-  utilisateur: { email: string; role: string; langue: 'fr' | 'en'; permissions: string[] } | null;
+  utilisateur: {
+    email: string;
+    role: string;
+    langue: 'fr' | 'en';
+    permissions: string[];
+    /** Mot de passe provisoire : le serveur refuse tout le reste. */
+    mot_de_passe_a_changer?: boolean;
+  } | null;
   jeton_csrf: string;
 }
 

@@ -38,8 +38,8 @@ const compte = {
     { direction: null, secteur: null, branche: null, global_lecture: true },
   ],
   etat: 'ACTIF', motif_suspension: null, cree_par: 'admin@minesec.test',
-  cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: null,
-  droits: { modifier: true, changer_adresse: true, suspendre: true, retablir: true },
+  cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: null, provisoire_expire_le: null,
+  droits: { modifier: true, changer_adresse: true, suspendre: true, provisoire: false, retablir: true },
 };
 
 function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
@@ -152,12 +152,12 @@ test('un courriel qui ne part pas est signalé', async () => {
   ouvrir('/utilisateurs/7');
   fireEvent.click(await screen.findByRole('button', { name: 'Réinitialiser le mot de passe' }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirmer', hidden: true }));
-  expect(await screen.findByText(/n'a pas pu partir/)).toBeInTheDocument();
+  expect(await screen.findByText(/n'est pas parti/)).toBeInTheDocument();
 });
 
 test('son propre compte : aucune action sur l’accès, rôle fixe', async () => {
   serveur({
-    [`GET ${API}/1`]: [200, { ...compte, id: 1, email: 'admin@minesec.test', role: 'SUPER_ADMIN', perimetres: [], droits: { modifier: true, changer_adresse: true, suspendre: false, retablir: false } }],
+    [`GET ${API}/1`]: [200, { ...compte, id: 1, email: 'admin@minesec.test', role: 'SUPER_ADMIN', perimetres: [], droits: { modifier: true, changer_adresse: true, suspendre: false, provisoire: false, retablir: false } }],
   });
   ouvrir('/utilisateurs/1');
   const role = await screen.findByLabelText('Rôle');
@@ -194,7 +194,7 @@ test('le périmètre proposé tient dans celui de l’utilisateur connecté', as
 
 test('un compte créé puis élargi par un autre : lecture seule, mais il se suspend', async () => {
   serveur({
-    [`GET ${API}/7`]: [200, { ...compte, droits: { modifier: false, changer_adresse: true, suspendre: true, retablir: false } }],
+    [`GET ${API}/7`]: [200, { ...compte, droits: { modifier: false, changer_adresse: true, suspendre: true, provisoire: false, retablir: false } }],
   });
   ouvrir('/utilisateurs/7');
   await screen.findByText('Vous ne pouvez pas modifier ce compte.');
@@ -212,4 +212,17 @@ test('compte déjà utilisé : un délégué voit l’adresse sans pouvoir la ch
   expect(adresse).toHaveAttribute('readonly');
   expect(adresse).toHaveAccessibleDescription(/seul un super-administrateur/);
   expect(screen.getByLabelText('Nom')).toBeEnabled();
+});
+
+test('mot de passe provisoire : affiché après confirmation', async () => {
+  const provisoire = { ...compte, droits: { ...compte.droits, provisoire: true } };
+  serveur({
+    [`GET ${API}/7`]: [200, provisoire],
+    [`POST ${API}/7/mot-de-passe-provisoire`]: [200, { ...provisoire, provisoire_expire_le: '2026-12-31T10:00:00+00:00', mot_de_passe_provisoire: 'abcd-efgh-2345' }],
+  });
+  ouvrir('/utilisateurs/7');
+  fireEvent.click(await screen.findByRole('button', { name: 'Donner un mot de passe provisoire' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmer', hidden: true }));
+  expect(await screen.findByText('abcd-efgh-2345')).toBeInTheDocument();
+  expect(screen.getByText(/en attente de changement/)).toBeInTheDocument();
 });

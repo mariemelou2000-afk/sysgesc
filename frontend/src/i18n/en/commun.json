@@ -101,5 +101,8 @@
     "explication": "Sign in again to continue: what you typed has been kept.",
     "quitter": "Leave without saving",
     "titre": "Your session has expired"
+  },
+  "provisoire": {
+    "explication": "The password you were given is temporary. Choose your own to continue: you will be the only one to know it."
   }
 }

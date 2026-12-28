@@ -645,6 +645,12 @@ legend {
 
 /* --- Administration --- */
 
+.mot-de-passe {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .banniere {
   padding: 0.75rem 1rem;
   border: 1px solid var(--couleur-attention);

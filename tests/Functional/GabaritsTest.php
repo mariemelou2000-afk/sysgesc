@@ -134,7 +134,7 @@ final class GabaritsTest extends ApiTestCase
      *
      * @param array<string, array{string, string}|string> $changements fichier interne => contenu, ou [texte cherché, remplaçant]
      */
-    private function docx(array $changements = []): string
+    private function docx(array $changements = [], int $essais = 3): string
     {
         $copie = $this->temporaire();
         copy(\dirname(__DIR__, 2).'/ressources/attestation/gabarit-provisoire.docx', $copie);
@@ -148,7 +148,10 @@ final class GabaritsTest extends ApiTestCase
             }
             $archive->addFromString($nom, $contenu);
         }
-        $archive->close();
+        // Sous Windows, un antivirus peut tenir le fichier : la copie resterait non modifiée, et serait acceptée.
+        if (!@$archive->close()) {
+            return $essais > 1 ? $this->docx($changements, $essais - 1) : self::fail('Gabarit de test non écrit.');
+        }
 
         return $copie;
     }

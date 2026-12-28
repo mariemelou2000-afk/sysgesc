@@ -16,7 +16,7 @@ final class CompteEtablissementTest extends ApiTestCase
     private const string PUBLIQUES = '#^/api/((health|session|connexion|deconnexion)$|mot-de-passe/|verifier/|docs)#';
     /** Recopiées d'AccesApiVoter : l'ouverture d'une adresse se décide à deux endroits. */
     private const array OUVERTES = [
-        'api_session_langue',
+        'api_session_langue', 'api_session_mot_de_passe',
         'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
         'api_notifications_preferences', 'api_notifications_regler',
         'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_chefs',

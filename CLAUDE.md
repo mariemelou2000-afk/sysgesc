@@ -18,6 +18,7 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Migrer la base | `php bin/console doctrine:migrations:migrate --env=dev` |
 | Charger les listes de référence (à relancer sans risque : ajoute seulement ce qui manque) | `php bin/console app:referentiels:charger` |
 | Créer un super-administrateur | `php bin/console app:utilisateur:creer-super-admin` (demande l'adresse, le nom et le mot de passe) |
+| Débloquer un super-administrateur dont les courriels n'arrivent pas | `php bin/console app:utilisateur:mot-de-passe-provisoire <adresse>` (affiche un mot de passe valable 72 h, à changer à la connexion) |
 | Construire le front dans `public/` | `npm run build` |
 | Ouvrir l'application | `http://sysgesc.local` (hôte virtuel WAMP dont la racine est le dossier du projet) |
 | Lancer sans hôte virtuel | `composer serveur` (`http://localhost:8000`) |

@@ -114,6 +114,15 @@ Un utilisateur qui crée un compte ne peut accorder :
 - que des permissions qu'il détient lui-même.
 Il peut suspendre ou réinitialiser les comptes qu'il a créés (et ceux de son périmètre s'il est DIRECTEUR). Toute opération est journalisée.
 
+### Mot de passe provisoire (US-026)
+Quand le courriel d'invitation n'arrive pas, un mot de passe provisoire peut être donné de vive voix : propre à chaque compte, tiré au hasard, affiché une seule fois, valable 72 h (configurable), à changer dès la première connexion.
+| Compte | Qui le donne |
+|---|---|
+| Compte interne **jamais connecté** | qui peut créer ce compte (rôle et périmètre) |
+| Compte interne **déjà utilisé** | `SUPER_ADMIN` seulement |
+| Compte établissement | `compte_etablissement.gerer`, dans son périmètre |
+| `SUPER_ADMIN` | personne à l'écran : commande console |
+
 ## 7. Compte établissement
 **Pas de création automatique** : chaque établissement crée **lui-même** son compte depuis la page publique d'inscription, après **vérification de son identité** (matricule, nom, chef d'établissement en poste, référence de l'arrêté d'ouverture, code envoyé au contact enregistré) ; à défaut, par **demande manuelle** validée par un agent. Détail : `14`.
 - **Un seul compte principal** par établissement, lié à cet établissement ; il ne voit jamais d'autre établissement.

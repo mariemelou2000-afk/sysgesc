@@ -15,6 +15,9 @@ codification:
         proposition_depassee: "The proposed value has changed. Reload the page and check it before confirming."
         non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
+    provisoire:
+        donne: "Temporary password: %mot%   To be changed at first sign-in, before %date% (UTC). It will not be shown again."
+        absent: "No active account matches this address."
     langue_inconnue: 'Unknown language: choose fr or en.'
     referentiels:
         ajoutes: 'Added'
@@ -34,6 +37,7 @@ commande:
 import:
     etat_incompatible: "This action is not possible in the current state of this import. Reload the page."
 connexion:
+    provisoire_expire: "This temporary password has expired. Ask the person who gave it to you for a new one."
     refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
 courriel:
     adresse_changee:
@@ -101,6 +105,7 @@ etablissement:
     export_excel_trop_grand: "The Excel export is limited to %maximum% schools and your selection has %nombre%. Choose the CSV format or add filters."
     fichier_export: schools
 mot_de_passe:
+    a_changer: "Choose your own password first."
     lien_invalide: 'This link is invalid, expired or already used. Request a new one.'
 referentiel:
     csv:
@@ -206,6 +211,9 @@ utilisateur:
     etat_incompatible: "This action does not match the current state of the account: reload the page."
     soi_meme: "You cannot do this to your own account."
 notification:
+    MOT_DE_PASSE_PROVISOIRE:
+        message: "An administrator issued a temporary password for your account, valid for %heures% hours. If you did not ask for it, tell your directorate."
+        libelle: "Temporary password issued"
     GPS_A_VALIDER:
         libelle: "GPS position to validate"
         message: "A GPS position needs validation for the school %nom%."

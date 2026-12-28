@@ -15,6 +15,9 @@ codification:
         proposition_depassee: "La valeur proposée a changé. Rechargez la page et vérifiez-la avant de confirmer."
         non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
+    provisoire:
+        donne: "Mot de passe provisoire : %mot%   À changer à la première connexion, avant le %date% (UTC). Il ne sera plus affiché."
+        absent: "Aucun compte actif ne correspond à cette adresse."
     langue_inconnue: 'Langue inconnue : choisissez fr ou en.'
     referentiels:
         ajoutes: 'Ajoutés'
@@ -34,6 +37,7 @@ commande:
 import:
     etat_incompatible: "Cette action n'est pas possible dans l'état actuel de cet import. Rechargez la page."
 connexion:
+    provisoire_expire: "Ce mot de passe provisoire a expiré. Demandez-en un nouveau à la personne qui vous l'a donné."
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:
     adresse_changee:
@@ -101,6 +105,7 @@ etablissement:
     export_excel_trop_grand: "L'export Excel est limité à %maximum% établissements et votre sélection en compte %nombre%. Choisissez le format CSV ou ajoutez des filtres."
     fichier_export: etablissements
 mot_de_passe:
+    a_changer: "Choisissez d'abord votre propre mot de passe."
     lien_invalide: 'Ce lien est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.'
 referentiel:
     csv:
@@ -206,6 +211,9 @@ utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
 notification:
+    MOT_DE_PASSE_PROVISOIRE:
+        message: "Un administrateur a donné un mot de passe provisoire pour votre compte, valable %heures% heures. Si vous ne l'avez pas demandé, prévenez votre direction."
+        libelle: "Mot de passe provisoire donné"
     GPS_A_VALIDER:
         libelle: "Position GPS à valider"
         message: "Une position GPS est à valider pour l'établissement %nom%."

@@ -6,7 +6,7 @@ import { ecrire, ErreurApi } from '../api/client';
 import { FormulaireEtapes } from '../composants/FormulaireEtapes';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
-import { CLE_UTILISATEURS, RACINE, useOptions, type Envoi } from './api';
+import { CLE_UTILISATEURS, RACINE, useOptions, type Suite } from './api';
 import { CHAMPS_IDENTITE, Droits, Identite, lireDroits, lireIdentite } from './Champs';
 import './textes';
 
@@ -16,7 +16,7 @@ export function NouvelUtilisateur() {
   const naviguer = useNavigate();
   const requetes = useQueryClient();
   const identite = useRef<ReturnType<typeof lireIdentite>>(undefined);
-  const cree = useRef<Envoi>(undefined);
+  const cree = useRef<Suite>(undefined);
 
   async function terminer() {
     await requetes.invalidateQueries({ queryKey: CLE_UTILISATEURS, refetchType: 'none' });
@@ -55,7 +55,7 @@ export function NouvelUtilisateur() {
                 </>
               ),
               enregistrer: async (donnees) => {
-                cree.current = await ecrire<Envoi>('POST', RACINE, {
+                cree.current = await ecrire<Suite>('POST', RACINE, {
                   ...identite.current,
                   ...lireDroits(donnees),
                 });

@@ -95,6 +95,16 @@ final readonly class UtilisateursController
         return new JsonResponse([...$this->lecture->presenter($compte, $auteur), 'courriel_envoye' => $envoye]);
     }
 
+    /** Seule réponse qui contient le mot de passe : il n'est écrit nulle part. */
+    #[Route('/{id}/mot-de-passe-provisoire', name: '_provisoire', methods: ['POST'])]
+    public function provisoire(int $id, #[CurrentUser] Utilisateur $auteur): JsonResponse
+    {
+        $compte = $this->lecture->trouver($id, $auteur);
+        $motDePasse = $this->gestion->donnerProvisoire($compte, $auteur);
+
+        return new JsonResponse([...$this->lecture->presenter($compte, $auteur), 'mot_de_passe_provisoire' => $motDePasse], headers: ['Cache-Control' => 'no-store']);
+    }
+
     /** @param \Closure(Utilisateur): void $action */
     private function changer(int $id, Utilisateur $auteur, \Closure $action): JsonResponse
     {

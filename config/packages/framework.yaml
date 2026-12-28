@@ -38,6 +38,7 @@ framework:
                 dsn: 'doctrine://default?queue_name=imports&auto_setup=0&redeliver_timeout=300'
         routing:
             App\Notification\Message\EnvoyerCourriel: courriels
+            App\Utilisateur\Message\EnvoyerInvitation: courriels
             App\Import\Traitement\TraiterImport: imports
     rate_limiter:
         connexion_ip: { policy: sliding_window, limit: 50, interval: '15 minutes' }

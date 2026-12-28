@@ -12,13 +12,13 @@ const compte = (id: number, prenom: string, nom: string, autres = {}) => ({
     { direction: den, secteur: 'PUBLIC', branche: eniet, global_lecture: false },
   ],
   etat: 'ACTIF', motif_suspension: null, cree_par: 'admin@minesec.test',
-  cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: '2026-12-27T12:00:00+00:00',
-  droits: { modifier: true, changer_adresse: true, suspendre: true, retablir: true }, ...autres,
+  cree_le: '2026-12-27T10:00:00+00:00', derniere_connexion_le: '2026-12-27T12:00:00+00:00', provisoire_expire_le: null,
+  droits: { modifier: true, changer_adresse: true, suspendre: true, provisoire: true, retablir: true }, ...autres,
 });
 const comptes = [
   compte(7, 'Personne', 'Essai'),
   compte(8, 'Autre', 'Exemple', { role: 'CONSULTATION', etat: 'SUSPENDU', motif_suspension: 'Congé', perimetres: [{ direction: null, secteur: null, branche: null, global_lecture: true }] }),
-  compte(9, 'Troisieme', 'Modele', { role: 'DIRECTEUR', derniere_connexion_le: null, perimetres: [{ direction: den, secteur: null, branche: null, global_lecture: false }] }),
+  compte(9, 'Troisieme', 'Modele', { role: 'DIRECTEUR', derniere_connexion_le: null, provisoire_expire_le: null, perimetres: [{ direction: den, secteur: null, branche: null, global_lecture: false }] }),
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -59,4 +59,25 @@ test('nouveau compte, seconde étape', async ({ page }) => {
   await page.getByLabel('Rôle').selectOption('RESPONSABLE');
   await page.getByLabel('Direction', { exact: true }).selectOption('3');
   await controler(page, 'comptes-nouveau');
+});
+
+test('mot de passe provisoire donné', async ({ page }) => {
+  const provisoire = { ...comptes[0], derniere_connexion_le: null, provisoire_expire_le: '2026-12-31T10:00:00+00:00' };
+  await page.route('**/api/admin/utilisateurs/7/mot-de-passe-provisoire', (route) =>
+    route.fulfill({ json: { ...provisoire, mot_de_passe_provisoire: 'k7mp-w3xd-h9ra' } }),
+  );
+  await page.goto('/utilisateurs/7');
+  await page.getByRole('button', { name: 'Donner un mot de passe provisoire' }).click();
+  await page.getByRole('button', { name: 'Confirmer' }).click();
+  await expect(page.getByText('k7mp-w3xd-h9ra')).toBeInViewport();
+  await controler(page, 'comptes-provisoire');
+});
+
+test('mot de passe provisoire à changer, en anglais', async ({ page }) => {
+  await page.route('**/api/session', (route) =>
+    route.fulfill({ json: { utilisateur: { email: 'essai@minesec.test', role: 'AGENT', langue: 'en', permissions: [], mot_de_passe_a_changer: true }, jeton_csrf: 'jeton' } }),
+  );
+  await page.goto('/');
+  await expect(page.getByLabel('New password', { exact: true })).toBeVisible();
+  await controler(page, 'comptes-provisoire-a-changer-en');
 });

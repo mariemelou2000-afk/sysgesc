@@ -28,20 +28,20 @@ final readonly class VerificateurIdentifiants
     }
 
     /**
-     * Null si l'adresse est inconnue, le mot de passe faux, le compte verrouillé, suspendu ou désactivé.
-     * L'appelant ne peut pas distinguer ces cas, et leur durée de traitement est comparable.
+     * Adresse inconnue, mot de passe faux, compte verrouillé, suspendu ou désactivé : même message (MotifRefus::cle)
+     * et durée de traitement comparable.
      */
-    public function verifier(string $email, #[\SensitiveParameter] string $motDePasse): ?Utilisateur
+    public function verifier(string $email, #[\SensitiveParameter] string $motDePasse): Utilisateur|MotifRefus
     {
         $hacheur = $this->hacheurs->getPasswordHasher(Utilisateur::class);
 
-        return $this->em->wrapInTransaction(function () use ($email, $motDePasse, $hacheur): ?Utilisateur {
+        return $this->em->wrapInTransaction(function () use ($email, $motDePasse, $hacheur): Utilisateur|MotifRefus {
             $utilisateur = $this->utilisateurs->parEmailPourMiseAJour($email);
             if (null === $utilisateur) {
                 $hacheur->hash($motDePasse);
                 $this->journal->refus(MotifRefus::CompteInconnu, null);
 
-                return null;
+                return MotifRefus::CompteInconnu;
             }
 
             $valide = $hacheur->verify($utilisateur->getPassword(), $motDePasse);
@@ -51,6 +51,8 @@ final readonly class VerificateurIdentifiants
                 $utilisateur->estSuspendu() => MotifRefus::CompteSuspendu,
                 $utilisateur->estVerrouille($maintenant) => MotifRefus::CompteVerrouille,
                 !$valide => MotifRefus::MotDePasseFaux,
+                // Au-delà, seul un mot de passe juste donne ces réponses.
+                $utilisateur->doitChangerMotDePasse() && $utilisateur->getMotDePasseProvisoireExpireLe() <= $maintenant => MotifRefus::ProvisoireExpire,
                 default => null,
             };
             if (null !== $motif) {
@@ -59,7 +61,7 @@ final readonly class VerificateurIdentifiants
                     $utilisateur->enregistrerEchec($maintenant, $this->seuil, $this->durees);
                 }
 
-                return null;
+                return $motif;
             }
 
             $utilisateur->enregistrerConnexion($maintenant);

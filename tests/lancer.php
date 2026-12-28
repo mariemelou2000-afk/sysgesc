@@ -40,6 +40,11 @@ $attente = [...(glob($racine.'/tests/Functional/*Test.php') ?: [])];
 usort($attente, static fn (string $a, string $b): int => filesize($b) <=> filesize($a));
 array_unshift($attente, $racine.'/tests/Unit', $racine.'/tests/Functional/ValidationsSimultaneesTest.php');
 $attente = array_values(array_unique($attente));
+// « composer test -- Statut Chefs » : seulement les fichiers dont le nom contient l'un de ces mots.
+$mots = array_slice($argv, 1);
+if ([] !== $mots) {
+    $attente = array_values(array_filter($attente, static fn (string $f): bool => array_any($mots, static fn (string $mot): bool => str_contains(basename($f), $mot))));
+}
 
 $debut = microtime(true);
 $total = 0;

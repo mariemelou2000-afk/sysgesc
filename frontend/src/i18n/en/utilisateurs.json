@@ -87,11 +87,12 @@
     "enregistrer": "Save",
     "lecture_seule": "You cannot edit this account.",
     "motif": "Reason for the suspension: {{motif}}",
-    "retour": "Back to accounts"
+    "retour": "Back to accounts",
+    "provisoire": "A temporary password is waiting to be changed, valid until {{date}}."
   },
   "message": {
     "enregistre": "Changes saved.",
-    "invitation_echouee": "The email could not be sent. Use “Reset the password” to send a new link.",
+    "invitation_echouee": "The email was not sent. It will be retried automatically. If the person is waiting, issue a temporary password or ask a super administrator to do it.",
     "invite": "An email has been sent with a link to choose the password."
   },
   "acces": {
@@ -108,5 +109,11 @@
     "suspendre": "Suspend the account",
     "suspendre_aide": "The person is signed out at once and cannot sign in until the suspension is lifted.",
     "titre": "Account access"
+  },
+  "provisoire": {
+    "donner": "Issue a temporary password",
+    "aide": "Use this if the email does not arrive. The current password and any links already sent stop working. A new password will be shown only once: give it directly to the person, who must change it at first sign-in.",
+    "donne": "Temporary password:",
+    "consigne": "Write it down now: it will not be shown again. Give it in person or by phone, and only to the account holder."
   }
 }

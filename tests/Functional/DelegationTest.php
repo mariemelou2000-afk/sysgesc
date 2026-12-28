@@ -38,7 +38,7 @@ final class DelegationTest extends ApiTestCase
         $this->envoyer('POST', self::ADRESSE, $this->saisie(['role' => $accorde, 'perimetres' => [$this->ligne($perimetre)]]));
         self::assertResponseStatusCodeSame(201);
         self::assertSame($auteur->getId(), $this->relire('nouveau@minesec.test')->getCreePar()?->getId());
-        self::assertSame(['modifier' => true, 'changer_adresse' => true, 'suspendre' => true, 'retablir' => true], $this->corps()['droits']);
+        self::assertSame(['modifier' => true, 'changer_adresse' => true, 'suspendre' => true, 'provisoire' => true, 'retablir' => true], $this->corps()['droits']);
     }
 
     /** @return iterable<string, array{Role, list<string>, string, string}> */
@@ -131,7 +131,7 @@ final class DelegationTest extends ApiTestCase
         $adresse = self::ADRESSE.'/'.$compte->getId();
 
         $this->client->request('GET', $adresse);
-        self::assertSame(['modifier' => false, 'changer_adresse' => true, 'suspendre' => true, 'retablir' => false], $this->corps()['droits']);
+        self::assertSame(['modifier' => false, 'changer_adresse' => true, 'suspendre' => true, 'provisoire' => false, 'retablir' => false], $this->corps()['droits']);
         $this->envoyer('PUT', $adresse, $this->saisie(['perimetres' => [$this->ligne('DESG/PRIVE')]]));
         self::assertResponseStatusCodeSame(403);
         $this->envoyer('POST', "$adresse/reinitialisation");
@@ -188,7 +188,7 @@ final class DelegationTest extends ApiTestCase
         $this->relire('corrigee@minesec.test')->enregistrerConnexion(new \DateTimeImmutable());
         $this->em()->flush();
         $this->client->request('GET', $adresse);
-        self::assertSame(['modifier' => true, 'changer_adresse' => false, 'suspendre' => true, 'retablir' => true], $this->corps()['droits']);
+        self::assertSame(['modifier' => true, 'changer_adresse' => false, 'suspendre' => true, 'provisoire' => false, 'retablir' => true], $this->corps()['droits']);
         // Même refus pour une adresse libre ou déjà prise : rien n'est révélé.
         foreach (['autre@minesec.test', self::AUTEUR] as $email) {
             $this->envoyer('PUT', $adresse, $saisie($email));

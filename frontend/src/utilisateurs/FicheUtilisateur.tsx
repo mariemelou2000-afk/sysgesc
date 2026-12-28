@@ -10,6 +10,7 @@ import { Tiroir } from '../composants/Tiroir';
 import { formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { Etat } from './Affichage';
+import { MotDePasseDonne } from './MotDePasseDonne';
 import {
   CLE_UTILISATEURS,
   nomComplet,
@@ -17,8 +18,8 @@ import {
   useCompte,
   useOptions,
   type Compte,
-  type Envoi,
   type Options,
+  type Suite,
 } from './api';
 import { Droits, Identite, lireDroits, lireIdentite } from './Champs';
 import './textes';
@@ -60,10 +61,11 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
   const date = (valeur: string) => formaterDate(new Date(valeur), i18n.language as Langue);
   const requetes = useQueryClient();
   const adresse = `${RACINE}/${String(compte.id)}`;
-  const { modifier, suspendre, retablir } = compte.droits;
+  const { modifier, suspendre, retablir, provisoire } = compte.droits;
 
-  async function actualiser(recu: Compte) {
-    requetes.setQueryData([...CLE_UTILISATEURS, String(compte.id)], recu);
+  async function actualiser(recu: Suite) {
+    // Le mot de passe ne reste pas en mémoire avec le compte.
+    requetes.setQueryData([...CLE_UTILISATEURS, String(compte.id)], { ...recu, mot_de_passe_provisoire: undefined });
     await requetes.invalidateQueries({ queryKey: [...CLE_UTILISATEURS, 'page'], refetchType: 'none' });
   }
   const enregistrement = useMutation({
@@ -72,7 +74,7 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
   });
   const action = useMutation({
     mutationFn: ({ methode, chemin, donnees }: Action) =>
-      ecrire<Envoi>(methode, adresse + chemin, donnees),
+      ecrire<Suite>(methode, adresse + chemin, donnees),
     onSuccess: actualiser,
   });
 
@@ -110,6 +112,12 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
         {compte.derniere_connexion_le &&
           ` ${t('fiche.connexion', { date: date(compte.derniere_connexion_le) })}`}
       </p>
+      {action.data?.mot_de_passe_provisoire && (
+        <MotDePasseDonne motDePasse={action.data.mot_de_passe_provisoire} />
+      )}
+      {compte.provisoire_expire_le && (
+        <p>{t('fiche.provisoire', { date: date(compte.provisoire_expire_le) })}</p>
+      )}
       {!modifier && <p>{t('fiche.lecture_seule')}</p>}
       <form onSubmit={enregistrer}>
         <fieldset className="neutre" disabled={!modifier}>
@@ -142,6 +150,17 @@ function Contenu({ compte, options, arrivee }: Proprietes) {
               >
                 <p>{t('acces.reinitialiser_aide', { email: compte.email })}</p>
               </Tiroir>
+              {provisoire && (
+                <Tiroir
+                  titre={t('provisoire.donner')}
+                  bouton={t('provisoire.donner')}
+                  valider={t('acces.confirmer')}
+                  desactive={action.isPending}
+                  onValider={agir('POST', '/mot-de-passe-provisoire')}
+                >
+                  <p>{t('provisoire.aide')}</p>
+                </Tiroir>
+              )}
               <Tiroir
                 titre={t('acces.suspendre')}
                 bouton={t('acces.suspendre')}

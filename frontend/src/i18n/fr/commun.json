@@ -101,5 +101,8 @@
     "explication": "Reconnectez-vous pour continuer : votre saisie est conservée.",
     "quitter": "Quitter sans enregistrer",
     "titre": "Votre session a expiré"
+  },
+  "provisoire": {
+    "explication": "Le mot de passe qui vous a été donné est provisoire. Choisissez le vôtre pour continuer : vous serez seul à le connaître."
   }
 }

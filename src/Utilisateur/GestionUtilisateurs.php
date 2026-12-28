@@ -16,6 +16,7 @@ use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Repository\UtilisateurRepository;
 use App\Utilisateur\Securite\AvisChangementAdresse;
 use App\Utilisateur\Securite\Invitation;
+use App\Utilisateur\Securite\MotDePasseProvisoire;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -31,6 +32,7 @@ final readonly class GestionUtilisateurs
         private EntityManagerInterface $em,
         private UtilisateurRepository $utilisateurs,
         private Invitation $invitation,
+        private MotDePasseProvisoire $provisoire,
         private AvisChangementAdresse $avisAdresse,
         private Delegation $delegation,
         private TranslatorInterface $traducteur,
@@ -120,6 +122,16 @@ final readonly class GestionUtilisateurs
         $this->em->flush();
 
         return $this->invitation->envoyer($compte);
+    }
+
+    /** Quand le courriel n'arrive pas (US-026) : le mot de passe rendu ne se relit nulle part. */
+    public function donnerProvisoire(Utilisateur $compte, Utilisateur $auteur): string
+    {
+        $this->exigerAutreCompte($compte, $auteur);
+        $this->exigerDroit($this->delegation->peutDonnerProvisoire($auteur, $compte));
+        $this->exigerEtat($compte->peutSeConnecter());
+
+        return $this->provisoire->donner($compte);
     }
 
     /** Contrôle toute la saisie avant de modifier le compte. */

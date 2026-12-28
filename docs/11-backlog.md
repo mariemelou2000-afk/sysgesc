@@ -151,6 +151,9 @@ CA : après import, la prochaine validation reçoit max + 1 ; jamais de collisio
 
 ---
 ## Jalon 6 — Profil de l'établissement
+**US-026 Mot de passe provisoire.** (complète US-022) Quand le courriel n'arrive pas, donner un mot de passe provisoire au lieu du lien : propre au compte, affiché une seule fois, 72 h, changement imposé à la première connexion. Une invitation qui ne part pas est réessayée.
+CA : droits de `03` §6 (cas autorisé et refusé) ; tant que le mot de passe n'est pas changé, le serveur refuse toute autre action ; le nouveau est différent ; expiré, il ne sert plus ; la création est journalisée sans le mot de passe ; le titulaire est notifié.
+
 **US-066 Inscription du compte établissement (page publique).** Parcours en 4 étapes de `14` §3 : identification (matricule, nom, chef en poste, référence d'arrêté d'ouverture), code de vérification au contact enregistré (masqué), création du compte, vérification de l'email.
 CA : RG-120 à RG-124 ; public et privé suivent le même parcours ; tout champ erroné donne le **même message générique** ; un établissement `NON_FONCTIONNEL`, `FERME`, `CLANDESTIN` ou sans matricule est refusé avec ce même message ; un seul compte principal ; parcours complet utilisable sur téléphone, en FR et EN.
 

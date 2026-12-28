@@ -115,3 +115,24 @@ test('lien incomplet : aucun formulaire', () => {
   expect(screen.getByRole('alert')).toHaveTextContent('Le lien est incomplet');
   expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument();
 });
+
+test('mot de passe provisoire : tout écran est remplacé par le changement', async () => {
+  let aChanger = true;
+  const session = () => ({ utilisateur: { email: 'a@b.test', langue: 'fr', role: 'AGENT', permissions: ['etablissement.voir'], mot_de_passe_a_changer: aChanger }, jeton_csrf: 'j' });
+  const appels = simulerServeur({
+    'GET /api/session': () => [200, session()],
+    'PUT /api/session/mot-de-passe': () => {
+      aChanger = false;
+      return [200, session()];
+    },
+  });
+  ouvrir('/');
+  const champ = await screen.findByLabelText('Nouveau mot de passe');
+  expect(screen.queryByRole('link', { name: 'Établissements' })).not.toBeInTheDocument();
+  for (const saisie of [champ, screen.getByLabelText('Confirmer le mot de passe')]) {
+    fireEvent.change(saisie, { target: { value: 'Ma-Nouvelle-Phrase-2026!' } });
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  expect(await screen.findByRole('link', { name: 'Établissements' })).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ mot_de_passe: 'Ma-Nouvelle-Phrase-2026!' });
+});

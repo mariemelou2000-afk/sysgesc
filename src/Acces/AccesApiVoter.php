@@ -24,7 +24,7 @@ final class AccesApiVoter extends Voter
 
     /** Ces routes ne donnent que ce qui appartient au compte ou à son établissement. */
     private const array ROUTES_ETABLISSEMENT = [
-        'api_session_langue',
+        'api_session_langue', 'api_session_mot_de_passe',
         'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
         'api_notifications_preferences', 'api_notifications_regler',
         // Sa fiche : LectureEtablissements limite à son établissement, ChampsEtablissement à ses rubriques.

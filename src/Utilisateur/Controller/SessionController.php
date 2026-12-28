@@ -6,8 +6,11 @@ namespace App\Utilisateur\Controller;
 
 use App\Acces\Droits;
 use App\Acces\Permission;
+use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Langue\Langue;
 use App\Commun\Langue\LangueListener;
+use App\Commun\Saisie\Controles;
+use App\Utilisateur\Dto\ChangementMotDePasse;
 use App\Utilisateur\Dto\ChoixLangue;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Securite\JetonCsrfListener;
@@ -16,6 +19,7 @@ use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -34,6 +38,7 @@ final readonly class SessionController
                 'email' => $utilisateur->getEmail(),
                 'role' => $utilisateur->getRole()->value,
                 'langue' => $utilisateur->getLangue()->value,
+                'mot_de_passe_a_changer' => $utilisateur->doitChangerMotDePasse(),
                 // Pour les menus seulement : chaque adresse vérifie elle-même le droit.
                 'permissions' => array_column(array_filter(Permission::cases(), fn (Permission $p) => $this->droits->possede($utilisateur, $p)), 'value'),
             ],
@@ -66,6 +71,32 @@ final readonly class SessionController
         $em->flush();
 
         return $this->avecLangue($this->etat($utilisateur), $requete, $choix->langue);
+    }
+
+    /** Remplace un mot de passe provisoire (US-026) ; dans les autres cas, le lien « mot de passe oublié » convient. */
+    #[Route('/api/session/mot-de-passe', name: 'api_session_mot_de_passe', methods: ['PUT'])]
+    public function motDePasse(
+        Request $requete,
+        #[CurrentUser] Utilisateur $utilisateur,
+        #[MapRequestPayload] ChangementMotDePasse $saisie,
+        UserPasswordHasherInterface $hacheur,
+        Controles $controles,
+        EntityManagerInterface $em,
+    ): JsonResponse {
+        if (!$utilisateur->doitChangerMotDePasse()) {
+            throw new ErreurMetier('erreur.conflit', statut: 409);
+        }
+        $controle = $controles->ouvrir();
+        if ($hacheur->isPasswordValid($utilisateur, $saisie->motDePasse)) {
+            $controle->refuser('mot_de_passe', 'mot_de_passe.identique');
+        }
+        $controle->terminer($saisie);
+        $utilisateur->definirMotDePasse($hacheur->hashPassword($utilisateur, $saisie->motDePasse));
+        $em->flush();
+        // Cette session continue ; toute autre, ouverte avec le mot de passe provisoire, est coupée.
+        $requete->getSession()->migrate(true);
+
+        return $this->etat($utilisateur);
     }
 
     /** Aligne le cookie de langue sur la préférence du compte (RG-93). */

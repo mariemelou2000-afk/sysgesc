@@ -36,12 +36,16 @@ export interface Compte {
   cree_par: string | null;
   cree_le: string;
   derniere_connexion_le: string | null;
+  /** Rempli : mot de passe provisoire pas encore changé. */
+  provisoire_expire_le: string | null;
   /** Ce que l'utilisateur connecté peut faire sur ce compte. */
-  droits: { modifier: boolean; changer_adresse: boolean; suspendre: boolean; retablir: boolean };
+  droits: { modifier: boolean; changer_adresse: boolean; suspendre: boolean; provisoire: boolean; retablir: boolean };
 }
 
-export interface Envoi extends Compte {
-  courriel_envoye: boolean;
+/** Réponse à une action : le courriel est-il parti, ou le mot de passe à transmettre, montré une seule fois. */
+export interface Suite extends Compte {
+  courriel_envoye?: boolean;
+  mot_de_passe_provisoire?: string;
 }
 
 export interface Options {

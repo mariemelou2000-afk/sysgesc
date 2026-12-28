@@ -44,6 +44,11 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     #[DonneeSensible]
     private string $motDePasse = '';
 
+    /** Rempli : mot de passe donné de vive voix, à changer dès la première connexion et inutilisable après cette date (US-026). */
+    #[ORM\Column(nullable: true)]
+    #[DonneeSensible]
+    private ?\DateTimeImmutable $motDePasseProvisoireExpireLe = null;
+
     #[ORM\Column(length: 20)]
     private Role $role;
 
@@ -251,8 +256,26 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     public function definirMotDePasse(string $motDePasseHache): void
     {
         $this->motDePasse = $motDePasseHache;
+        $this->motDePasseProvisoireExpireLe = null;
         $this->echecsConnexion = 0;
         $this->verrouilleJusquA = null;
+    }
+
+    public function definirMotDePasseProvisoire(string $motDePasseHache, \DateTimeImmutable $expireLe): void
+    {
+        $this->definirMotDePasse($motDePasseHache);
+        $this->motDePasseProvisoireExpireLe = $expireLe;
+    }
+
+    /** Tant que c'est vrai, le compte ne peut rien faire d'autre : MotDePasseProvisoireListener. */
+    public function doitChangerMotDePasse(): bool
+    {
+        return null !== $this->motDePasseProvisoireExpireLe;
+    }
+
+    public function getMotDePasseProvisoireExpireLe(): ?\DateTimeImmutable
+    {
+        return $this->motDePasseProvisoireExpireLe;
     }
 
     public function getLangue(): Langue

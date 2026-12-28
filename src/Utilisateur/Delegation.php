@@ -113,6 +113,18 @@ final readonly class Delegation
         return Role::SuperAdmin === $auteur->getRole() || null === $compte->getDerniereConnexionLe();
     }
 
+    /**
+     * Mot de passe provisoire (US-026) : celui qui le donne le connaît. Sur un compte déjà utilisé, il pourrait agir au nom
+     * d'un collègue : super-administrateur seulement, comme pour l'adresse. Un super-administrateur passe par la console.
+     */
+    public function peutDonnerProvisoire(Utilisateur $auteur, Utilisateur $compte): bool
+    {
+        return !$this->memeCompte($auteur, $compte)
+            && \in_array($compte->getRole(), self::ROLES, true)
+            && $this->peutModifier($auteur, $compte)
+            && (Role::SuperAdmin === $auteur->getRole() || null === $compte->getDerniereConnexionLe());
+    }
+
     /** Suspendre, désactiver ou réinitialiser : n'accorde rien, donc possible même si le périmètre du compte a grandi. */
     public function peutSuspendre(Utilisateur $auteur, Utilisateur $compte): bool
     {

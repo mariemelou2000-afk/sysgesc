@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Security\Core\Exception\BadCredentialsException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
@@ -52,9 +52,9 @@ final class ConnexionAuthenticator extends AbstractAuthenticator
         }
 
         $utilisateur = $this->verificateur->verifier($email, $motDePasse);
-        if (null === $utilisateur) {
+        if ($utilisateur instanceof MotifRefus) {
             $limite->consume();
-            throw new BadCredentialsException();
+            throw new CustomUserMessageAuthenticationException($utilisateur->cle());
         }
 
         return new SelfValidatingPassport(new UserBadge($utilisateur->getUserIdentifier(), static fn () => $utilisateur));
@@ -67,7 +67,7 @@ final class ConnexionAuthenticator extends AbstractAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): never
     {
-        // Même réponse dans tous les cas : ne pas révéler qu'un compte existe ou est verrouillé.
-        throw new ErreurMetier('connexion.refusee', statut: 401);
+        // Même réponse tant que le mot de passe n'est pas le bon : ne pas révéler qu'un compte existe ou est verrouillé.
+        throw new ErreurMetier($exception instanceof CustomUserMessageAuthenticationException ? $exception->getMessageKey() : 'connexion.refusee', statut: 401);
     }
 }
