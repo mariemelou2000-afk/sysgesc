@@ -160,9 +160,15 @@
       "complet": "All existing schools have been imported.",
       "confirmer": "Set the sequence to {{numero}}",
       "fichiers": "Imported files: {{noms}}.",
-      "non_conforme_plus_grand": "A registration number not in the current format seems to carry number {{numero}}, higher than the proposed value. If it is real, set the sequence manually below instead.",
+      "non_conforme_plus_grand": "A registration number not in the current format seems to carry number {{numero}}, which the sequence does not cover. If it is real, set the sequence manually to at least that number. If it was copied wrongly, correct it from its record.",
       "non_conformes": "Registration numbers not in the current format, left out of the calculation: {{nombre}}.",
-      "titre": "Value proposed by the import"
+      "titre": "Value proposed by the import",
+      "etablissement": "School",
+      "matricule": "Registration number",
+      "numero": "Number",
+      "plus_grands": "Highest imported numbers",
+      "isoles": "Far above the other numbers: {{numeros}}. Check them on the documents. A mistake can be corrected from the record, “Correct the registration number”. Once confirmed, the sequence can never go down.",
+      "verifies": "I have checked these numbers on the documents."
     },
     "mise_en_service": {
       "titre": "Going live: order of steps",

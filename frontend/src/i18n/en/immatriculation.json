@@ -43,7 +43,22 @@
     "motif_aide": "Kept in the history, along with the former registration number.",
     "propose": "New registration number",
     "retour": "Back to the record",
-    "titre": "Exceptional correction of the registration number"
+    "titre": "Exceptional correction of the registration number",
+    "saisie": {
+      "actuel": "Current registration number: {{matricule}}",
+      "aide": "This registration number comes from an import. If it was copied wrongly, enter the one shown on the certificate or in the register.",
+      "confirmer": "Replace permanently with {{matricule}}",
+      "fiche": "According to the record",
+      "identique": "This is already the current registration number.",
+      "lecture": "Reading of {{matricule}}",
+      "lu": "In the registration number",
+      "matricule": "Registration number on the document",
+      "matricule_aide": "Copy it exactly, without spaces. Watch out for I, l and 1.",
+      "non_reconnu": "{{valeur}}: not recognised",
+      "partie": "Part",
+      "suggestion": "I, l and 1 may have been confused. Likely number: {{matricule}}. Check it on the document.",
+      "verifier": "Check"
+    }
   },
   "en_attente": "The application is awaiting approval. The record can no longer be changed, except to validate its GPS position.",
   "motif_attente": "What is expected",

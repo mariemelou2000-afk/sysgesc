@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Import;
 
+use App\Audit\ActionAudit;
+use App\Audit\Journal;
 use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Saisie\Controle;
@@ -33,6 +35,7 @@ final readonly class Depot
         private Stockage $stockage,
         private Entetes $entetes,
         private Calendrier $calendrier,
+        private Journal $journal,
         #[Autowire(param: 'app.import.fichier_mo_maximum')]
         private int $maximum,
         #[Autowire(param: 'app.import.version_minimale')]
@@ -78,8 +81,11 @@ final readonly class Depot
             $controle->terminer($recu);
         }
         try {
-            $this->em->persist($lot);
-            $this->em->flush();
+            $this->em->wrapInTransaction(function () use ($lot, $depose): void {
+                $this->em->persist($lot);
+                $this->em->flush();
+                $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lot->getId(), ['etape' => 'depot', 'fichier' => $depose->nom, 'empreinte' => $depose->empreinte]);
+            });
         } catch (\Throwable $erreur) {
             $this->stockage->abandonner($depose);
             throw $erreur;
@@ -109,7 +115,7 @@ final readonly class Depot
         }
         $controle->terminer($recus);
         $lot->correspondre($champs + array_fill_keys($positions, null));
-        $this->em->flush();
+        $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lot->getId(), ['etape' => 'correspondance', 'colonnes' => array_column($lot->getCorrespondance(), 'champ', 'entete')]);
     }
 
     private function format(?UploadedFile $recu, Controle $controle): ?string

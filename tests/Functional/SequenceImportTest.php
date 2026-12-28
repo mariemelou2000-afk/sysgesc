@@ -44,10 +44,8 @@ final class SequenceImportTest extends ApiTestCase
         }
 
         $this->client->request('GET', self::SEQUENCE);
-        self::assertSame(
-            ['valeur' => 4210, 'importes' => 2, 'fichiers' => ['Établissements.xlsx'], 'non_conformes' => 1, 'plus_grand_non_conforme' => 5001],
-            $this->lu('proposition'),
-        );
+        self::assertSame([4210, 2, ['Établissements.xlsx'], [4210, 4000], []], [$this->lu('proposition.valeur'), $this->lu('proposition.importes'), $this->lu('proposition.fichiers'), $this->colonne('proposition.plus_grands', 'numero'), $this->lu('proposition.isoles')]);
+        self::assertSame(['nombre' => 1, 'plus_grand' => 5001], $this->lu('non_conformes'));
         $this->envoyer('PUT', self::SEQUENCE.'/import', ['valeur' => 4210, 'confirmation' => true]);
         self::assertResponseIsSuccessful();
         self::assertSame([true, 4210, 'IMPORT', 'Établissements.xlsx', $admin->getEmail(), null], [$this->lu('initialisee'), $this->lu('derniere_valeur'), $this->lu('origine'), $this->lu('motif'), $this->lu('auteur'), $this->lu('proposition')]);
@@ -79,6 +77,16 @@ final class SequenceImportTest extends ApiTestCase
         $this->envoyer('PUT', self::SEQUENCE.'/import', ['valeur' => 4300, 'confirmation' => true]);
         self::assertResponseIsSuccessful();
         self::assertSame([4300, OrigineSequence::Import], [$this->sequence()->getDerniereValeur(), $this->sequence()->getOrigine()]);
+    }
+
+    /** Aucun matricule conforme : rien à proposer, mais le numéro lisible est signalé, et son responsable prévenu. */
+    public function testSeulementDesNonConformes(): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $this->importer(self::ligne(['matricule' => '1CB1GSFJP14000099']));
+        $this->client->request('GET', self::SEQUENCE);
+        self::assertSame([null, ['nombre' => 1, 'plus_grand' => 4000]], [$this->lu('proposition'), $this->lu('non_conformes')]);
+        self::assertSame(1, $this->em()->getRepository(Notification::class)->count(['type' => 'SEQUENCE_IMPORT']));
     }
 
     /**

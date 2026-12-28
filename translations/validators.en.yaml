@@ -7,6 +7,8 @@ import:
     illisible: "This file cannot be read. It may be damaged or password-protected."
     modele_ancien: "Download the new template: this one is too old."
     vide: "This file is empty."
+matricule:
+    deja_utilise: "Another school already has this registration number."
 email:
     invalide: 'This email address is not valid.'
     requis: 'Enter your email address.'
@@ -49,6 +51,7 @@ classement:
     specialites_requises: "Select at least one speciality."
     trop_de_specialites: "Select fewer specialities at a time."
 sequence:
+    numeros_a_verifier: "Some numbers are far above the others: check them, then tick the box."
     confirmation_requise: "Confirm this value: it can no longer be lowered."
     hors_limites: "Enter a number from {{ min }} to {{ max }}."
     inferieure: "The value cannot be lower than the highest number already assigned: {{ valeur }}."

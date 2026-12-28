@@ -68,7 +68,7 @@ final readonly class Rapport
             throw new ErreurMetier('import.etat_incompatible', statut: 409);
         }
         $ligne->creerQuandMeme = $creer;
-        $this->em->flush();
+        $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lot->getId(), ['etape' => 'decision', 'ligne' => $ligne->getNumeroLigne(), 'matricule' => $ligne->getMatricule(), 'creer_quand_meme' => $creer]);
     }
 
     public function exporter(ImportLot $lot): BinaryFileResponse

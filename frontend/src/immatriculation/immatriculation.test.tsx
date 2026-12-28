@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, test } from 'vitest';
 import { fiche, filtres, geographie, liste, session } from '../etablissements/jeu';
 import { ouvrir, simulerServeur } from '../tests/serveur';
-import { apercuCorrection, aValider } from './jeu';
+import { apercuCorrection, apercuImporte, aValider } from './jeu';
 
 const API = '/api/etablissements';
 const serveur = (reponses: Parameters<typeof simulerServeur>[0]) =>
@@ -113,4 +113,25 @@ test('correction : sans changement ou sans droit, rien à confirmer', async () =
   ouvrir('/etablissements/7');
   await screen.findByRole('heading', { name: 'Lycée de Test' });
   expect(screen.queryByRole('link', { name: 'Corriger le matricule' })).not.toBeInTheDocument();
+});
+
+test('matricule importé mal recopié : proposition, vérification, motif, puis envoi', async () => {
+  const verifie = { ...apercuImporte, saisi: '7IH2GSFD104526126', conforme: true, avertissements: ["Le numéro d'ordre 4526 appartient déjà à un autre établissement."], blocs: apercuImporte.blocs.map((b) => (b.reconnu ? b : { ...b, valeur: '7IH', reconnu: true })) };
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, fiche],
+    [`GET ${API}/7/matricule`]: [200, apercuImporte],
+    [`GET ${API}/7/matricule?saisie=7IH2GSFD104526126`]: [200, verifie],
+    [`POST ${API}/7/matricule/saisie`]: [200, fiche],
+  });
+  ouvrir('/etablissements/7/matricule');
+  expect(await screen.findByText('71H : non reconnu')).toBeInTheDocument();
+  expect(screen.getByLabelText(/Matricule du document/)).toHaveValue('7IH2GSFD104526126');
+  // Rien ne se confirme sans avoir vérifié.
+  expect(screen.queryByLabelText('Motif de la correction')).not.toBeInTheDocument();
+  cliquer('Vérifier');
+  expect(await screen.findByText(/appartient déjà à un autre/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Motif de la correction'), { target: { value: 'I recopié 1' } });
+  cliquer('Remplacer définitivement par 7IH2GSFD104526126');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.find(({ cle }) => cle.startsWith('POST'))?.donnees).toEqual({ matricule: '7IH2GSFD104526126', motif: 'I recopié 1' });
 });

@@ -7,11 +7,13 @@ namespace App\Import\Traitement;
 use App\Acces\Droits;
 use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
+use App\Attestation\Entity\Attestation;
 use App\Audit\ActionAudit;
 use App\Audit\ContexteAudit;
 use App\Audit\Journal;
 use App\Codification\BlocMatricule;
 use App\Codification\CodesMatricule;
+use App\Codification\NumerosIsoles;
 use App\Codification\Sequence;
 use App\Codification\Versions;
 use App\Commun\Calendrier;
@@ -21,8 +23,11 @@ use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
+use App\Etablissement\Entity\PositionGps;
+use App\Etablissement\StatutPosition;
 use App\Fichier\Stockage;
 use App\Immatriculation\AlertesSequence;
+use App\Immatriculation\Entity\MatriculeHistorique;
 use App\Import\Entity\ImportLot;
 use App\Import\Lecture\FichierIllisible;
 use App\Import\Lecture\LecteurFichier;
@@ -62,6 +67,8 @@ final readonly class Traitement
     public const string SANS_CHEF = 'SANS_CHEF';
     public const string SANS_OUVERTURE = 'SANS_OUVERTURE';
     private const int CODES_INCONNUS = 20;
+    /** Pannes de suite qui arrêtent l'import. */
+    private const int PANNES = 5;
 
     /** @param array{latitude: array{float, float}, longitude: array{float, float}} $emprise */
     public function __construct(
@@ -104,8 +111,10 @@ final readonly class Traitement
                 $this->em->getConnection()->executeStatement('UPDATE import_ligne SET resultat = NULL, erreurs = NULL, avertissements = NULL, changements = NULL, homonyme = NULL, numero_ordre = NULL, etablissement_id = NULL WHERE lot_id = ?', [$lot->getId()]);
             }
             $this->em->flush();
-            if (!$simulation) {
-                $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lot->getId(), ['fichier' => $lot->getNomOriginal(), 'empreinte' => $lot->getEmpreinte(), 'lignes' => $lot->getNombreLignes(), 'reprise' => $reprise]);
+            if ($simulation) {
+                $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lot->getId(), ['etape' => 'simulation']);
+            } else {
+                $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lot->getId(), ['etape' => 'execution', 'fichier' => $lot->getNomOriginal(), 'empreinte' => $lot->getEmpreinte(), 'lignes' => $lot->getNombreLignes(), 'reprise' => $reprise]);
             }
             $this->bus->dispatch(new TraiterImport((int) $lot->getId()));
         });
@@ -145,18 +154,37 @@ final readonly class Traitement
             // Une seule ligne en cause ne doit pas arrêter les autres : elles sont reprises une à une.
             $this->logger->warning("Paquet d'import repris ligne par ligne.", ['lot' => $lotId, 'rang' => $lignes[0]['rang'], 'exception' => $erreur]);
             $this->doctrine->resetManager();
+            $enPanne = [];
             foreach ($lignes as $ligne) {
                 try {
                     $this->paquet($lotId, [$ligne]);
+                    $enPanne = [];
                 } catch (\Throwable $erreurLigne) {
                     $this->logger->error("Ligne d'import en erreur.", ['lot' => $lotId, 'ligne' => $ligne['numero_ligne'], 'exception' => $erreurLigne]);
                     $this->doctrine->resetManager();
                     $this->paquet($lotId, [$ligne], enPanne: true);
+                    $enPanne[] = $ligne;
+                    if (self::PANNES === \count($enPanne) || (\count($enPanne) > 1 && \count($enPanne) === \count($lignes))) {
+                        // La cause n'est pas dans les lignes : elles restent à traiter, pour une reprise.
+                        $this->reculer($lotId, $enPanne);
+                        throw $erreurLigne;
+                    }
                 }
             }
         }
 
         return true;
+    }
+
+    /** @param non-empty-list<Ligne> $lignes notées en erreur à tort, les dernières traitées */
+    private function reculer(int $lotId, array $lignes): void
+    {
+        $this->em->clear();
+        $this->em->wrapInTransaction(function () use ($lotId, $lignes): void {
+            $this->em->find(ImportLot::class, $lotId, LockMode::PESSIMISTIC_WRITE)?->avancer($lignes[0]['rang'] - 1, [ResultatLigne::Erreur->value => -\count($lignes)]);
+            $this->em->getConnection()->executeStatement('UPDATE import_ligne SET resultat = NULL, erreurs = NULL WHERE id IN (?)', [array_column($lignes, 'id')], [ArrayParameterType::INTEGER]);
+            $this->em->flush();
+        });
     }
 
     public function interrompre(int $lotId, Message $raison): void
@@ -337,6 +365,12 @@ final readonly class Traitement
         /** @var list<string> $repetes */
         $repetes = $base->fetchFirstColumn('SELECT matricule FROM import_ligne WHERE lot_id = ? AND matricule IN (?) GROUP BY matricule HAVING COUNT(*) > 1', [$lot->getId(), $matricules], [ParameterType::INTEGER, ArrayParameterType::STRING]);
 
+        $inconnus = array_values(array_filter($matricules, static fn (string $m): bool => !isset($existants[Paquet::cle($m)])));
+        $corriges = [];
+        foreach ([] === $inconnus ? [] : $this->em->getRepository(MatriculeHistorique::class)->findBy(['ancienMatricule' => $inconnus], ['id' => 'ASC']) as $h) {
+            $corriges[Paquet::cle($h->getAncienMatricule())] = $h->getEtablissement();
+        }
+
         $numeros = array_values(array_filter(array_map(static fn (DonneesLigne $d): ?int => $d->matricule?->numero, $lues)));
         /** @var list<int|string> $pris */
         $pris = [
@@ -361,11 +395,20 @@ final readonly class Traitement
         $chefs = $parFiche([] === $existants ? [] : $this->em->getRepository(ChefEtablissement::class)->findBy($fiches));
         /** @var array<int, list<Fondateur>> $fondateurs */
         $fondateurs = $parFiche([] === $existants ? [] : $this->em->getRepository(Fondateur::class)->findBy($fiches));
+        $attestes = $positions = [];
+        if ([] !== $existants) {
+            /** @var list<int|string> $ids */
+            $ids = $this->em->createQuery('SELECT DISTINCT IDENTITY(a.etablissement) FROM '.Attestation::class.' a WHERE a.etablissement IN (:etablissement)')->setParameters($fiches)->getSingleColumnResult();
+            $attestes = array_fill_keys(array_map(intval(...), $ids), true);
+            foreach ($this->em->getRepository(PositionGps::class)->findBy([...$fiches, 'statut' => StatutPosition::EnAttente]) as $position) {
+                $positions[(int) $position->getEtablissement()->getId()] = $position;
+            }
+        }
 
         return new Paquet(
             (int) $lot->getId(), $lot->getCreePar(), $this->calendrier->maintenant(), $this->calendrier->aujourdhui(), $existants,
             array_fill_keys(array_map(Paquet::cle(...), $repetes), true), array_fill_keys(array_map(intval(...), $pris), true), $this->homonymes($lot, $lignes, $lues),
-            $actes, array_map(static fn (array $f): Fondateur => $f[0], $fondateurs), $chefs,
+            $actes, array_map(static fn (array $f): Fondateur => $f[0], $fondateurs), $chefs, $corriges, $attestes, $positions,
         );
     }
 
@@ -460,6 +503,7 @@ final readonly class Traitement
             $lot->avertir([
                 ...array_filter($lot->getAvertissements(), static fn (Message $m): bool => \in_array($m->cle, ['fichier.sans_version', 'fichier.version_differente'], true)),
                 ...$this->codesInconnus($lotId),
+                ...$this->numerosIsoles($lotId),
             ]);
             $this->em->flush();
             if ($lot->estSimulation()) {
@@ -468,14 +512,14 @@ final readonly class Traitement
             $auteur = $lot->getCreePar();
             $this->audit->agirPour($auteur->getId());
             try {
-                $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lotId, ['termine' => true, ...$lot->getCompteurs()]);
+                $this->journal->noter(ActionAudit::Import, 'import_lot', (string) $lotId, ['etape' => 'fin', ...$lot->getCompteurs()]);
             } finally {
                 $this->audit->agirPour(null);
             }
             $this->prevenir($lot, $auteur);
-            $proposition = $this->sequence->proposer();
-            if (null !== $proposition) {
-                $this->alertes->signalerImport($proposition['valeur']);
+            $valeur = $this->sequence->aRelever();
+            if (null !== $valeur) {
+                $this->alertes->signalerImport($valeur);
             }
         });
     }
@@ -489,6 +533,20 @@ final readonly class Traitement
             'mises_a_jour' => $compteurs[ResultatLigne::MiseAJour->value] ?? 0,
             'erreurs' => $compteurs[ResultatLigne::Erreur->value] ?? 0,
         ], '/imports/'.$lot->getId(), 'import_lot', $lot->getId()), $auteur);
+    }
+
+    /**
+     * Numéros très au-dessus des autres : signalés dès la simulation, car un matricule importé et la séquence sont définitifs.
+     *
+     * @return list<Message>
+     */
+    private function numerosIsoles(int $lotId): array
+    {
+        /** @var array<int, string> $lus */
+        $lus = $this->em->getConnection()->fetchAllKeyValue("SELECT numero_ordre, matricule FROM import_ligne WHERE lot_id = ? AND numero_ordre IS NOT NULL AND resultat <> 'ERREUR' ORDER BY numero_ordre DESC LIMIT ".(NumerosIsoles::MAXIMUM + 1), [$lotId]);
+        $textes = array_map(static fn (int $n): string => \sprintf('%04d (%s)', $n, $lus[$n]), array_values(array_filter($this->sequence->isoles(array_keys($lus)), static fn (int $n): bool => isset($lus[$n]))));
+
+        return [] === $textes ? [] : [new Message('fichier.numeros_isoles', ['numeros' => implode(', ', $textes)])];
     }
 
     /**

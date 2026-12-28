@@ -11,21 +11,26 @@ import { Page } from '../composants/Page';
 import { CLE_ETABLISSEMENTS, RACINE } from '../etablissements/api';
 import { formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
+import { SaisieMatricule, type ApercuSaisie } from './SaisieMatricule';
 import './textes';
 
 type Bloc = 'localisation' | 'ordre' | 'type' | 'sous_systeme' | 'mode' | 'cycles';
 
-export interface Apercu {
+interface Historique {
+  /** De la plus récente à la plus ancienne. */
+  historique: { id: number; ancien: string; nouveau: string; motif: string; auteur: string; le: string }[];
+}
+
+export interface Apercu extends Historique {
+  mode: 'blocs';
   matricule: string;
   propose: string;
   annee: number;
   /** Code attribué, code que donne la fiche aujourd'hui, et partie recalculée ou non dans « propose ». */
   blocs: { bloc: Bloc; actuel: string | null; fiche: string | null; corrige: boolean }[];
-  /** De la plus récente à la plus ancienne. */
-  historique: { id: number; ancien: string; nouveau: string; motif: string; auteur: string; le: string }[];
 }
 
-/** Recalcule d'après la fiche corrigée les seules parties fausses du matricule (US-042). Réservé au super-administrateur. */
+/** Matricule généré : recalcule d'après la fiche corrigée les seules parties fausses du matricule (US-042). Matricule importé : voir SaisieMatricule. Réservé au super-administrateur. */
 export function CorrectionMatricule() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation('immatriculation');
@@ -33,12 +38,13 @@ export function CorrectionMatricule() {
   const naviguer = useNavigate();
   const requetes = useQueryClient();
   const [parametres, setParametres] = useState('');
-  const { data, error, isFetching } = useQuery({
+  const { data: recu, error, isFetching } = useQuery({
     queryKey: [...CLE_ETABLISSEMENTS, id, 'matricule', parametres],
-    queryFn: () => lire<Apercu>(parametres ? `${adresse}?${parametres}` : adresse),
+    queryFn: () => lire<Apercu | (ApercuSaisie & Historique)>(parametres ? `${adresse}?${parametres}` : adresse),
     placeholderData: keepPreviousData,
     gcTime: 0,
   });
+  const data = recu?.mode === 'blocs' ? recu : undefined;
   const correction = useMutation({
     mutationFn: (saisie: { matricule: string; annee: number; motif: string; blocs: Bloc[] }) => ecrire('POST', adresse, saisie),
     onSuccess: async () => {
@@ -78,9 +84,19 @@ export function CorrectionMatricule() {
           {t('correction.retour')}
         </Link>
       </p>
-      <p>{t('correction.aide')}</p>
+      <p>{t(recu?.mode === 'saisie' ? 'correction.saisie.aide' : 'correction.aide')}</p>
       <MessageErreur erreur={error} />
-      {!data && !error && <p role="status">{t('correction.chargement')}</p>}
+      {!recu && !error && <p role="status">{t('correction.chargement')}</p>}
+      {recu?.mode === 'saisie' && (
+        <SaisieMatricule
+          id={id}
+          apercu={recu}
+          enCours={isFetching}
+          onVerifier={(matricule) => {
+            setParametres(new URLSearchParams({ saisie: matricule }).toString());
+          }}
+        />
+      )}
       {data && (
         <>
           <form onSubmit={calculer}>
@@ -146,21 +162,21 @@ export function CorrectionMatricule() {
               </div>
             </form>
           )}
-          {data.historique.length > 0 && (
-            <section>
-              <h2>{t('correction.historique')}</h2>
-              <Definitions
-                lignes={data.historique.map((ligne) => [
-                  formaterDate(new Date(ligne.le), i18n.language as Langue),
-                  <div key={ligne.id}>
-                    <p>{t('correction.ligne', ligne)}</p>
-                    <p className="multiligne">{ligne.motif}</p>
-                  </div>,
-                ])}
-              />
-            </section>
-          )}
         </>
+      )}
+      {recu && recu.historique.length > 0 && (
+        <section>
+          <h2>{t('correction.historique')}</h2>
+          <Definitions
+            lignes={recu.historique.map((ligne) => [
+              formaterDate(new Date(ligne.le), i18n.language as Langue),
+              <div key={ligne.id}>
+                <p>{t('correction.ligne', ligne)}</p>
+                <p className="multiligne">{ligne.motif}</p>
+              </div>,
+            ])}
+          />
+        </section>
       )}
     </Page>
   );

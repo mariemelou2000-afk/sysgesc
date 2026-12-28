@@ -364,6 +364,23 @@ class Etablissement implements CibleProtegee
         $this->recopier($compose);
     }
 
+    /**
+     * Réservé à CorrectionsImport, après la ligne d'historique : le document porte un autre matricule que le fichier importé.
+     *
+     * @param array<string, mixed> $instantane
+     */
+    public function remplacerMatriculeImporte(MatriculeDecode $lu, array $instantane, ?int $numero): void
+    {
+        if (!$this->matriculeImporte) {
+            throw new \LogicException('Un matricule généré ne se ressaisit pas.');
+        }
+        $this->matricule = $lu->matricule;
+        $this->matriculeConforme = $lu->estConforme();
+        $this->matriculeInstantane = $instantane;
+        $this->numeroOrdre = $lu->estConforme() ? $numero : null;
+        $this->anneeOuvertureMatricule = $lu->estConforme() ? $lu->annee : null;
+    }
+
     private function recopier(MatriculeCompose $compose): void
     {
         $this->matricule = $compose->matricule;

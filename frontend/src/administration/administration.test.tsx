@@ -416,7 +416,7 @@ test('classer sans choisir de nature : le refus est expliqué', async () => {
 const SEQUENCE = '/api/admin/sequence';
 const sequence = {
   initialisee: false, derniere_valeur: 0, maximum: 9999, seuil_alerte: 9000, origine: null, motif: null, auteur: null, initialisee_le: null,
-  import_en_cours: false, import_interrompu: false, proposition: null,
+  import_en_cours: false, import_interrompu: false, proposition: null, non_conformes: { nombre: 0, plus_grand: null },
 };
 
 test('séquence : bannière, confirmation puis initialisation', async () => {
@@ -530,9 +530,9 @@ test('ajouter puis retirer une graphie d’import', async () => {
 });
 
 test('confirmer la séquence proposée par l’import, une fois tous les fichiers importés', async () => {
-  const proposition = { valeur: 4526, importes: 1180, fichiers: ['DESG.xlsx', 'DESTP.xlsx'], non_conformes: 9, plus_grand_non_conforme: 5001 };
+  const proposition = { valeur: 4526, importes: 1180, fichiers: ['DESG.xlsx', 'DESTP.xlsx'], plus_grands: [{ etablissement: 7, nom: 'Lycée Lointain', matricule: '2FA1GSFJP14526099', numero: 4526 }], isoles: [4526] };
   const appels = serveur({
-    [`GET ${SEQUENCE}`]: [200, { ...sequence, proposition }],
+    [`GET ${SEQUENCE}`]: [200, { ...sequence, proposition, non_conformes: { nombre: 9, plus_grand: 5001 } }],
     [`PUT ${SEQUENCE}/import`]: [200, { ...sequence, initialisee: true, derniere_valeur: 4526, origine: 'IMPORT', motif: 'DESG.xlsx, DESTP.xlsx' }],
   });
   ouvrir('/administration/sequence');
@@ -542,14 +542,18 @@ test('confirmer la séquence proposée par l’import, une fois tous les fichier
   const bouton = screen.getByRole('button', { name: 'Fixer la séquence à 4526' });
   expect(bouton).toBeDisabled();
   fireEvent.click(screen.getByLabelText('Tous les établissements existants sont importés.'));
+  // Un numéro isolé demande une vérification de plus.
+  expect(screen.getByRole('link', { name: 'Lycée Lointain' })).toHaveAttribute('href', '/etablissements/7');
+  expect(bouton).toBeDisabled();
+  fireEvent.click(screen.getByLabelText("J'ai vérifié ces numéros sur les documents."));
   fireEvent.click(bouton);
   expect(await screen.findByText(/4527/)).toBeInTheDocument();
-  expect(appels.find(({ cle }) => cle === `PUT ${SEQUENCE}/import`)?.donnees).toEqual({ valeur: 4526, confirmation: true });
+  expect(appels.find(({ cle }) => cle === `PUT ${SEQUENCE}/import`)?.donnees).toEqual({ valeur: 4526, confirmation: true, numeros_verifies: true });
   expect(screen.queryByText('Valeur proposée par l’import')).not.toBeInTheDocument();
 });
 
 test('la séquence attend la fin d’un import', async () => {
-  serveur({ [`GET ${SEQUENCE}`]: [200, { ...sequence, import_en_cours: true, proposition: { valeur: 1, importes: 1, fichiers: [], non_conformes: 0, plus_grand_non_conforme: null } }] });
+  serveur({ [`GET ${SEQUENCE}`]: [200, { ...sequence, import_en_cours: true, proposition: { valeur: 1, importes: 1, fichiers: [], plus_grands: [], isoles: [] } }] });
   ouvrir('/administration/sequence');
   expect(await screen.findByText(/Un import est en cours\./)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Fixer la séquence/ })).not.toBeInTheDocument();

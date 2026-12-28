@@ -36,7 +36,7 @@ final readonly class SequenceController
     #[Route('/import', name: '_import', methods: ['PUT'])]
     public function initialiserDepuisImport(#[MapRequestPayload] ConfirmationImport $saisie): JsonResponse
     {
-        $this->sequence->initialiserDepuisImport((int) $saisie->valeur);
+        $this->sequence->initialiserDepuisImport($saisie);
 
         return new JsonResponse($this->sequence->decrire());
     }

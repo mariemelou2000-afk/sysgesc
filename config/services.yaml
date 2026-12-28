@@ -38,6 +38,8 @@ parameters:
     app.attestation.prefixe_numero: 'MINESEC/SG'
     # Numéro d'ordre à partir duquel les super-administrateurs sont prévenus, sur 9 999 (RG-13 bis).
     app.sequence.seuil_alerte: 9000
+    # Écart avec le numéro précédent à partir duquel un numéro importé est signalé comme douteux [À CONFIRMER].
+    app.sequence.ecart_anormal: 500
     # Import (docs/08). Le fichier est lu ligne par ligne : ces limites protègent surtout d'un mauvais fichier.
     app.import.fichier_mo_maximum: 15
     app.import.lignes_maximum: 20000

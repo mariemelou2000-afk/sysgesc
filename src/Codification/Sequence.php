@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Codification;
 
+use App\Codification\Dto\ConfirmationImport;
 use App\Codification\Dto\InitialisationSequence;
 use App\Codification\Entity\SequenceMatricule;
 use App\Commun\Erreur\ErreurMetier;
@@ -31,6 +32,8 @@ final readonly class Sequence
         private TranslatorInterface $traducteur,
         #[Autowire(param: 'app.sequence.seuil_alerte')]
         private int $seuilAlerte,
+        #[Autowire(param: 'app.sequence.ecart_anormal')]
+        private int $ecartAnormal,
     ) {
     }
 
@@ -53,13 +56,14 @@ final readonly class Sequence
             // Seulement signalé : il peut ne jamais reprendre, par exemple si son auteur n'a plus le droit d'importer.
             'import_interrompu' => $this->executions(StatutLot::Echec) > 0,
             'proposition' => $this->proposer($sequence),
+            'non_conformes' => $this->nonConformes(),
         ];
     }
 
     /**
      * Valeur tirée des matricules importés, si elle dépasse la séquence ou si celle-ci n'est pas initialisée (US-054, RG-13).
      *
-     * @return array{valeur: int, importes: int, fichiers: list<string>, non_conformes: int, plus_grand_non_conforme: int|null}|null
+     * @return array{valeur: int, importes: int, fichiers: list<string>, plus_grands: list<array{etablissement: int, nom: string, matricule: string, numero: int}>, isoles: list<int>}|null
      */
     public function proposer(?SequenceMatricule $sequence = null): ?array
     {
@@ -70,34 +74,77 @@ final readonly class Sequence
         if (0 === $maximum || ($sequence->estInitialisee() && $maximum <= $sequence->getDerniereValeur())) {
             return null;
         }
-        // Un matricule non conforme n'entre pas dans le calcul (RG-13), mais son numéro peut être lisible : à vérifier par une personne.
-        $nonConformes = $this->em->getConnection()->fetchFirstColumn('SELECT matricule FROM etablissement WHERE matricule_importe = 1 AND matricule_conforme = 0');
-        $lisibles = [];
-        foreach ($nonConformes as $matricule) {
-            if (1 === preg_match('/([0-9]{4})[0-9]{3}$/D', \is_string($matricule) ? $matricule : '', $trouve)) {
-                $lisibles[] = (int) $trouve[1];
-            }
-        }
+        /** @var list<array{etablissement: int, nom: string, matricule: string, numero: int}> $plusGrands */
+        $plusGrands = $this->em->createQuery('SELECT e.id AS etablissement, e.nom AS nom, e.matricule AS matricule, e.numeroOrdre AS numero FROM '.Etablissement::class.' e WHERE e.matriculeImporte = TRUE AND e.numeroOrdre IS NOT NULL ORDER BY e.numeroOrdre DESC')
+            ->setMaxResults(NumerosIsoles::MAXIMUM)->getArrayResult();
         $lots = $this->em->getRepository(ImportLot::class)->findBy(['simulation' => false, 'statut' => StatutLot::Termine], ['id' => 'ASC']);
 
         return [
             'valeur' => max($maximum, $this->plusGrandAttribue($sequence)),
             'importes' => (int) $importes['nombre'],
             'fichiers' => array_map(static fn (ImportLot $l): string => $l->getNomOriginal(), $lots),
-            'non_conformes' => \count($nonConformes),
-            'plus_grand_non_conforme' => [] === $lisibles ? null : max($lisibles),
+            // La séquence ne redescend pas : une faute de copie l'épuiserait pour toujours.
+            'plus_grands' => $plusGrands,
+            'isoles' => $this->isoles(),
         ];
     }
 
-    /** Confirme la valeur proposée par l'import. Recalculée sous verrou : si elle a changé, rien n'est écrit. */
-    public function initialiserDepuisImport(int $valeur): void
+    /**
+     * Numéros très au-dessus de tous les autres.
+     *
+     * @param list<int> $autres pas encore enregistrés, par exemple pendant une simulation
+     *
+     * @return list<int>
+     */
+    public function isoles(array $autres = []): array
     {
-        $this->em->wrapInTransaction(function () use ($valeur): void {
+        /** @var list<int> $connus */
+        $connus = $this->em->createQuery('SELECT e.numeroOrdre FROM '.Etablissement::class.' e WHERE e.numeroOrdre IS NOT NULL ORDER BY e.numeroOrdre DESC')
+            ->setMaxResults(NumerosIsoles::MAXIMUM + 1)->getSingleColumnResult();
+        $sequence = $this->lire();
+
+        return NumerosIsoles::chercher([...$connus, ...$autres, ...($sequence->estInitialisee() ? [$sequence->getDerniereValeur()] : [])], $this->ecartAnormal);
+    }
+
+    /**
+     * Un matricule non conforme n'entre pas dans le calcul (RG-13), mais son numéro peut être lisible : à vérifier par une personne.
+     *
+     * @return array{nombre: int, plus_grand: int|null}
+     */
+    public function nonConformes(): array
+    {
+        $matricules = $this->em->getConnection()->fetchFirstColumn('SELECT matricule FROM etablissement WHERE matricule_importe = 1 AND matricule_conforme = 0');
+        $lisibles = [];
+        foreach ($matricules as $matricule) {
+            if (1 === preg_match('/([0-9]{4})[0-9]{3}$/D', \is_string($matricule) ? $matricule : '', $trouve)) {
+                $lisibles[] = (int) $trouve[1];
+            }
+        }
+
+        return ['nombre' => \count($matricules), 'plus_grand' => [] === $lisibles ? null : max($lisibles)];
+    }
+
+    /** Vrai si la séquence ne couvre pas encore tout ce que les imports ont apporté, matricules non conformes compris. */
+    public function aRelever(): ?int
+    {
+        $valeur = max($this->proposer()['valeur'] ?? 0, $this->nonConformes()['plus_grand'] ?? 0);
+
+        return $valeur > ($this->lire()->estInitialisee() ? $this->lire()->getDerniereValeur() : 0) ? $valeur : null;
+    }
+
+    /** Confirme la valeur proposée par l'import. Recalculée sous verrou : si elle a changé, rien n'est écrit. */
+    public function initialiserDepuisImport(ConfirmationImport $saisie): void
+    {
+        $this->em->wrapInTransaction(function () use ($saisie): void {
+            $valeur = (int) $saisie->valeur;
             $sequence = $this->lire(LockMode::PESSIMISTIC_WRITE);
             $this->exigerSansImport();
             $proposition = $this->proposer($sequence);
             if ($valeur !== ($proposition['valeur'] ?? null)) {
                 throw new ErreurMetier('codification.sequence.proposition_depassee', statut: 409);
+            }
+            if ([] !== $proposition['isoles'] && !$saisie->numerosVerifies) {
+                $this->refuser($saisie, 'numeros_verifies', 'sequence.numeros_a_verifier');
             }
             $this->fixer($sequence, $valeur, OrigineSequence::Import, mb_substr(implode(', ', $proposition['fichiers']), 0, 1000));
         });
@@ -123,12 +170,16 @@ final readonly class Sequence
             // Un numéro d'ordre existant peut dépasser la séquence, par exemple après une reprise de données.
             $courante = $this->plusGrandAttribue($sequence);
             if (null === $saisie->valeur || $saisie->valeur < $courante) {
-                $cle = 'sequence.inferieure';
-                $message = $this->traducteur->trans($cle, ['{{ valeur }}' => (string) $courante], 'validators');
-                throw new ValidationFailedException($saisie, new ConstraintViolationList([new ConstraintViolation($message, $cle, [], null, 'valeur', $saisie->valeur)]));
+                $this->refuser($saisie, 'valeur', 'sequence.inferieure', ['{{ valeur }}' => (string) $courante]);
             }
             $this->fixer($sequence, $saisie->valeur, OrigineSequence::Manuelle, trim($saisie->motif));
         });
+    }
+
+    /** @param array<string, string> $parametres */
+    private function refuser(object $saisie, string $champ, string $cle, array $parametres = []): never
+    {
+        throw new ValidationFailedException($saisie, new ConstraintViolationList([new ConstraintViolation($this->traducteur->trans($cle, $parametres, 'validators'), $cle, [], null, $champ, null)]));
     }
 
     private function fixer(SequenceMatricule $sequence, int $valeur, OrigineSequence $origine, string $motif): void

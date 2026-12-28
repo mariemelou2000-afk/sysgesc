@@ -250,6 +250,11 @@ dossier:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du dossier : rechargez la page."
     verrouille: "Ce dossier est en attente de validation ou rejeté : la fiche ne peut pas être modifiée."
 matricule:
+    a_ressaisir: "Ce matricule vient d'un import : saisissez celui qui figure sur le document."
+    non_importe: "Ce matricule a été attribué par la plateforme : il ne se ressaisit pas."
+    saisie:
+        non_conforme: "Ce matricule ne suit pas le format actuel. Il sera conservé tel quel, sans numéro d'ordre. Vérifiez-le sur le document."
+        numero_pris: "Le numéro d'ordre %numero% appartient déjà à un autre établissement. Le matricule sera enregistré sans ce numéro. Vérifiez les deux documents."
     absent: "Cet établissement n'a pas encore de matricule."
     annee_sans_code: "L'année d'ouverture %annee% ne peut pas être codée dans un matricule : elle doit être au moins %minimum%."
     deja_genere: "Cet établissement a déjà le matricule %matricule% : il est définitif."

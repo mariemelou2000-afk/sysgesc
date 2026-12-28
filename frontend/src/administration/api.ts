@@ -126,9 +126,12 @@ export interface EtatSequence {
     valeur: number;
     importes: number;
     fichiers: string[];
-    non_conformes: number;
-    plus_grand_non_conforme: number | null;
+    plus_grands: { etablissement: number; nom: string; matricule: string; numero: number }[];
+    /** Numéros très au-dessus des autres, à vérifier. */
+    isoles: number[];
   } | null;
+  /** Importés hors format ; `plus_grand` : numéro lisible, laissé hors du calcul. */
+  non_conformes: { nombre: number; plus_grand: number | null };
 }
 
 export const ADRESSE_SEQUENCE = '/admin/sequence';

@@ -43,7 +43,22 @@
     "motif_aide": "Conservé dans l'historique. L'ancien matricule y reste aussi.",
     "propose": "Nouveau matricule",
     "retour": "Revenir à la fiche",
-    "titre": "Correction exceptionnelle du matricule"
+    "titre": "Correction exceptionnelle du matricule",
+    "saisie": {
+      "actuel": "Matricule actuel : {{matricule}}",
+      "aide": "Ce matricule vient d'un import. S'il a été mal recopié, saisissez celui qui figure sur l'attestation ou le registre.",
+      "confirmer": "Remplacer définitivement par {{matricule}}",
+      "fiche": "D'après la fiche",
+      "identique": "C'est déjà le matricule actuel.",
+      "lecture": "Lecture de {{matricule}}",
+      "lu": "Dans le matricule",
+      "matricule": "Matricule du document",
+      "matricule_aide": "Recopiez-le exactement, sans espace. Attention à I, l et 1.",
+      "non_reconnu": "{{valeur}} : non reconnu",
+      "partie": "Partie",
+      "suggestion": "I, l et 1 ont peut-être été confondus. Matricule probable : {{matricule}}. Vérifiez-le sur le document.",
+      "verifier": "Vérifier"
+    }
   },
   "en_attente": "Le dossier attend un validateur. La fiche ne se modifie plus, sauf la validation de sa position GPS.",
   "motif_attente": "Ce qui est attendu",

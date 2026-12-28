@@ -8,6 +8,7 @@ use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
+use App\Etablissement\Entity\PositionGps;
 use App\Utilisateur\Entity\Utilisateur;
 
 /** Ce qui existe déjà autour des lignes d'un paquet, lu en quelques requêtes plutôt que ligne par ligne. */
@@ -24,6 +25,9 @@ final class Paquet
      * @param array<int, list<Acte>>                               $actes      par établissement
      * @param array<int, Fondateur>                                $fondateurs
      * @param array<int, list<ChefEtablissement>>                  $chefs
+     * @param array<string, Etablissement>                         $corriges   par ancien matricule, remplacé depuis par une correction
+     * @param array<int, true>                                     $attestes   établissements qui ont une attestation : leur RN est définitif
+     * @param array<int, PositionGps>                              $positions  en attente de validation
      */
     public function __construct(
         public readonly int $lot,
@@ -37,6 +41,9 @@ final class Paquet
         public readonly array $actes,
         public readonly array $fondateurs,
         public readonly array $chefs,
+        public readonly array $corriges,
+        public readonly array $attestes,
+        public readonly array $positions,
     ) {
     }
 

@@ -14,6 +14,8 @@ final readonly class ConfirmationImport
         public ?int $valeur = null,
         #[Assert\IsTrue(message: 'sequence.confirmation_requise')]
         public bool $confirmation = false,
+        /** Exigé quand des numéros sont très au-dessus des autres. */
+        public bool $numerosVerifies = false,
     ) {
     }
 }

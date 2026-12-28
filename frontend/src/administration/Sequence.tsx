@@ -6,6 +6,7 @@ import { ecrire } from '../api/client';
 import { CaseACocher, Champ, ZoneTexte } from '../composants/Champ';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
+import { Tableau } from '../composants/Tableau';
 import { formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { ADRESSE_SEQUENCE, CLE_SEQUENCE, useSequence, type EtatSequence } from './api';
@@ -31,6 +32,7 @@ export function Sequence() {
           <Etat sequence={data} />
           {data.import_en_cours && <p className="banniere">{t('sequence.import_en_cours')}</p>}
           {data.import_interrompu && <p className="banniere">{t('sequence.import_interrompu')}</p>}
+          <NonConformes sequence={data} />
           {data.proposition && !data.import_en_cours && <Proposition key={data.proposition.valeur} proposition={data.proposition} maximum={data.maximum} />}
           <Initialisation sequence={data} />
           <MiseEnService />
@@ -76,14 +78,31 @@ function Etat({ sequence }: { sequence: EtatSequence }) {
   );
 }
 
+/** Laissés hors du calcul (RG-13), même quand ils sont les seuls importés. */
+function NonConformes({ sequence }: { sequence: EtatSequence }) {
+  const { t } = useTranslation('administration');
+  const { nombre, plus_grand } = sequence.non_conformes;
+  const retenue = Math.max(sequence.derniere_valeur, sequence.proposition?.valeur ?? 0);
+
+  return (
+    <>
+      {nombre > 0 && <p>{t('sequence.import.non_conformes', { nombre })}</p>}
+      {plus_grand !== null && plus_grand > retenue && (
+        <p className="banniere">{t('sequence.import.non_conforme_plus_grand', { numero: surQuatreChiffres(plus_grand) })}</p>
+      )}
+    </>
+  );
+}
+
 /** Plus grand numéro importé, à confirmer une fois tous les fichiers importés (US-054). */
 function Proposition({ proposition, maximum }: { proposition: NonNullable<EtatSequence['proposition']>; maximum: number }) {
   const { t } = useTranslation('administration');
   const requetes = useQueryClient();
   const [complet, setComplet] = useState(false);
-  const { valeur, importes, fichiers, non_conformes, plus_grand_non_conforme } = proposition;
+  const [verifies, setVerifies] = useState(false);
+  const { valeur, importes, fichiers, plus_grands, isoles } = proposition;
   const confirmation = useMutation({
-    mutationFn: () => ecrire<EtatSequence>('PUT', `${ADRESSE_SEQUENCE}/import`, { valeur, confirmation: true }),
+    mutationFn: () => ecrire<EtatSequence>('PUT', `${ADRESSE_SEQUENCE}/import`, { valeur, confirmation: true, numeros_verifies: verifies }),
     onSuccess: (etat) => {
       requetes.setQueryData(CLE_SEQUENCE, etat);
     },
@@ -97,10 +116,26 @@ function Proposition({ proposition, maximum }: { proposition: NonNullable<EtatSe
         <strong>{valeur < maximum ? t('sequence.prochain', { numero: surQuatreChiffres(valeur + 1) }) : t('sequence.epuisee')}</strong>
       </p>
       {fichiers.length > 0 && <p>{t('sequence.import.fichiers', { noms: fichiers.join(', ') })}</p>}
-      {non_conformes > 0 && <p>{t('sequence.import.non_conformes', { nombre: non_conformes })}</p>}
-      {(plus_grand_non_conforme ?? 0) > valeur && (
-        <p className="banniere">{t('sequence.import.non_conforme_plus_grand', { numero: surQuatreChiffres(plus_grand_non_conforme ?? 0) })}</p>
-      )}
+      {isoles.length > 0 && <p className="banniere">{t('sequence.import.isoles', { numeros: isoles.map(surQuatreChiffres).join(', ') })}</p>}
+      <Tableau
+        titre={t('sequence.import.plus_grands')}
+        vide=""
+        lignes={plus_grands}
+        cleLigne={({ etablissement }) => etablissement}
+        colonnes={[
+          { cle: 'numero', titre: t('sequence.import.numero'), contenu: ({ numero }) => surQuatreChiffres(numero) },
+          { cle: 'matricule', titre: t('sequence.import.matricule'), contenu: ({ matricule }) => matricule },
+          {
+            cle: 'nom',
+            titre: t('sequence.import.etablissement'),
+            contenu: ({ etablissement, nom }) => (
+              <Link className="lien" to={`/etablissements/${String(etablissement)}`}>
+                {nom}
+              </Link>
+            ),
+          },
+        ]}
+      />
       <p className="banniere">{t('sequence.import.attention')}</p>
       <CaseACocher
         libelle={t('sequence.import.complet')}
@@ -109,12 +144,22 @@ function Proposition({ proposition, maximum }: { proposition: NonNullable<EtatSe
           setComplet(target.checked);
         }}
       />
+      {isoles.length > 0 && (
+        <CaseACocher
+          libelle={t('sequence.import.verifies')}
+          checked={verifies}
+          erreur={erreurDuChamp(confirmation.error, 'numeros_verifies')}
+          onChange={({ target }) => {
+            setVerifies(target.checked);
+          }}
+        />
+      )}
       <MessageErreur erreur={confirmation.error} />
       <div className="actions">
         <button
           type="button"
           className="principal"
-          disabled={!complet || confirmation.isPending}
+          disabled={!complet || (isoles.length > 0 && !verifies) || confirmation.isPending}
           onClick={() => {
             confirmation.mutate();
           }}

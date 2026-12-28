@@ -45,21 +45,27 @@ final readonly class Corrections
         $fiche = $this->generation->blocs($e);
 
         return [
+            'mode' => 'blocs',
             'matricule' => $e->getMatricule(),
             'propose' => $propose->matricule,
             'annee' => $propose->annee,
             'blocs' => array_map(static fn (BlocMatricule $b): array => [
                 'bloc' => $b->value, 'actuel' => self::attribue($e, $b)['code'], 'fiche' => $fiche[$b->value]['code'], 'corrige' => \in_array($b, $faux, true),
             ], BlocMatricule::cases()),
-            'historique' => array_map(static fn (MatriculeHistorique $h): array => [
-                'id' => $h->getId(),
-                'ancien' => $h->getAncienMatricule(),
-                'nouveau' => $h->getNouveauMatricule(),
-                'motif' => $h->getMotif(),
-                'auteur' => $h->getCreePar()->getEmail(),
-                'le' => $h->getCreeLe()->format(\DATE_ATOM),
-            ], $this->em->getRepository(MatriculeHistorique::class)->findBy(['etablissement' => $e], ['id' => 'DESC'])),
         ];
+    }
+
+    /** @return list<array<string, mixed>> de la plus récente à la plus ancienne */
+    public function historique(Etablissement $e): array
+    {
+        return array_map(static fn (MatriculeHistorique $h): array => [
+            'id' => $h->getId(),
+            'ancien' => $h->getAncienMatricule(),
+            'nouveau' => $h->getNouveauMatricule(),
+            'motif' => $h->getMotif(),
+            'auteur' => $h->getCreePar()->getEmail(),
+            'le' => $h->getCreeLe()->format(\DATE_ATOM),
+        ], $this->em->getRepository(MatriculeHistorique::class)->findBy(['etablissement' => $e], ['id' => 'DESC']));
     }
 
     public function corriger(Etablissement $e, CorrectionMatricule $saisie, Utilisateur $auteur): void
@@ -90,6 +96,10 @@ final readonly class Corrections
     /** @param list<BlocMatricule> $faux */
     private function calculer(Etablissement $e, ?int $annee, array $faux): MatriculeCompose
     {
+        // Repris d'un document : il se ressaisit d'après ce document (CorrectionsImport).
+        if ($e->estMatriculeImporte()) {
+            throw new ErreurMetier('matricule.a_ressaisir', statut: 409);
+        }
         $numero = $e->getNumeroOrdre();
         $annee ??= $e->getAnneeOuvertureMatricule();
         if (null === $e->getMatricule() || null === $numero || null === $annee) {

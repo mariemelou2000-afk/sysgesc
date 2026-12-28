@@ -4,6 +4,7 @@ import { aucunDroit, fiche } from '../etablissements/jeu';
 
 /** Données fictives des tests de l'interface et des captures. */
 export const apercuCorrection: Apercu = {
+  mode: 'blocs',
   matricule: '2FA1GSFJP14526126',
   propose: '2FB1GSFJP14526126',
   annee: 2026,
@@ -30,3 +31,13 @@ export const aValider = {
     rubriques: [], manques: [], conseils: [], avertissements: [], actions: ['valider', 'renvoyer', 'rejeter'], validation_par_un_autre: false, annee_ouverture: 2026,
   },
 } satisfies Fiche;
+
+/** Matricule importé où I a été recopié 1. */
+export const apercuImporte = {
+  mode: 'saisie', matricule: '71H2GSFD104526126', saisi: null as string | null, suggestion: '7IH2GSFD104526126' as string | null, conforme: false, avertissements: [] as string[], historique: [],
+  blocs: [
+    { bloc: 'Localisation', valeur: '71H', reconnu: false, fiche: '7IH' }, { bloc: 'Ordre', valeur: '2', reconnu: true, fiche: '2' }, { bloc: "Type d'enseignement", valeur: 'GS', reconnu: true, fiche: 'GS' },
+    { bloc: 'Sous-système', valeur: 'F', reconnu: true, fiche: 'F' }, { bloc: 'Mode de fonctionnement', valeur: 'D', reconnu: true, fiche: 'D' }, { bloc: 'Cycles', valeur: '10', reconnu: true, fiche: '11' },
+    { bloc: "Numéro d'ordre", valeur: '4526', reconnu: true, fiche: null }, { bloc: "Année d'ouverture", valeur: '2026', reconnu: true, fiche: '2026' },
+  ],
+};

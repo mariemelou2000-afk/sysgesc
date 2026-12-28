@@ -250,6 +250,11 @@ dossier:
     etat_incompatible: "This action does not match the current state of the application: reload the page."
     verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."
 matricule:
+    a_ressaisir: "This registration number comes from an import: enter the one shown on the document."
+    non_importe: "This registration number was assigned by the platform: it cannot be re-entered."
+    saisie:
+        non_conforme: "This registration number does not follow the current format. It will be kept as it is, without a serial number. Check it on the document."
+        numero_pris: "Serial number %numero% already belongs to another school. The registration number will be saved without it. Check both documents."
     absent: "This school does not have a registration number yet."
     annee_sans_code: "The opening year %annee% cannot be encoded in a registration number: it must be %minimum% or later."
     deja_genere: "This school already has the registration number %matricule%, which is final."

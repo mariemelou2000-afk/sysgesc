@@ -77,5 +77,7 @@ final class AliasImportTest extends ApiTestCase
         self::assertResponseStatusCodeSame(403);
         $this->envoyer('POST', self::ALIAS, ['liste' => 'ordre', 'alias' => 'x', 'cible' => 1]);
         self::assertResponseStatusCodeSame(403);
+        $this->envoyer('DELETE', self::ALIAS.'/1');
+        self::assertResponseStatusCodeSame(403);
     }
 }

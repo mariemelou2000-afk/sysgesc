@@ -87,10 +87,27 @@ final readonly class EcritureLigne
         }
 
         $existant = $paquet->existants[Paquet::cle($lu->matricule)] ?? null;
+        $corrige = null === $existant ? $paquet->corriges[Paquet::cle($lu->matricule)] ?? null : null;
+        if (null !== $corrige && !$creerQuandMeme) {
+            return $this->signalerCorrige($corrige, $d, $paquet, $lu);
+        }
 
         return null === $existant
             ? $this->creer($d, $paquet, $numeroLigne, $creerQuandMeme, $type, $ordre, $branche, $statut, $lu)
             : $this->mettreAJour($existant, $d, $paquet, $numeroLigne, $type, $ordre, $branche, $statut, $lu);
+    }
+
+    /** L'ancien matricule d'une fiche corrigée : la recréer ferait un doublon définitif. Un autre établissement peut pourtant le porter : l'utilisateur décide. */
+    private function signalerCorrige(Etablissement $e, DonneesLigne $d, Paquet $paquet, MatriculeDecode $lu): Issue
+    {
+        if (!$this->droits->permet($paquet->auteur, Permission::EtablissementVoir, $e)) {
+            $d->refuser('hors_perimetre');
+
+            return new Issue(ResultatLigne::Erreur);
+        }
+        $d->avertir('matricule_corrige', Colonne::Matricule, ['nom' => $e->getNom(), 'matricule' => (string) $e->getMatricule()]);
+
+        return new Issue(ResultatLigne::Ignoree, homonyme: hash('xxh128', 'corrige|'.Paquet::cle($lu->matricule)));
     }
 
     private function creer(DonneesLigne $d, Paquet $paquet, int $ligne, bool $creerQuandMeme, TypeEnseignement $type, Ordre $ordre, ?Branche $branche, ?StatutEtablissement $statut, MatriculeDecode $lu): Issue
@@ -232,18 +249,30 @@ final readonly class EcritureLigne
                 $e->{$champ} = $d->texte($colonne);
             }
         }
-        $numeroRn = $poser($e->getNumeroRn(), $d->texte(Colonne::NumeroRn), Colonne::NumeroRn);
-        $dateRn = $poser($e->getDateRn()?->format('Y-m-d'), $d->dateRn?->format('Y-m-d'), Colonne::DateRn);
+        $rnFige = isset($paquet->attestes[(int) $e->getId()]);
+        if ($rnFige && ((null !== $d->texte(Colonne::NumeroRn) && $d->texte(Colonne::NumeroRn) !== $e->getNumeroRn())
+            || (null !== $d->dateRn && $d->dateRn->format('Y-m-d') !== $e->getDateRn()?->format('Y-m-d')))) {
+            $d->avertir('rn_definitif', Colonne::NumeroRn); // RG-15, comme à l'écran.
+        }
+        $numeroRn = !$rnFige && $poser($e->getNumeroRn(), $d->texte(Colonne::NumeroRn), Colonne::NumeroRn);
+        $dateRn = !$rnFige && $poser($e->getDateRn()?->format('Y-m-d'), $d->dateRn?->format('Y-m-d'), Colonne::DateRn);
         if ($numeroRn || $dateRn) {
             $e->corrigerRn($numeroRn ? $d->texte(Colonne::NumeroRn) : $e->getNumeroRn(), $dateRn ? $d->dateRn : $e->getDateRn());
         }
         if (null !== $d->position && !$e->estPlaceEn(...$d->position)) {
-            $position = new PositionGps($e, $d->position[0], $d->position[1], SourcePosition::Import, $paquet->auteur, $paquet->maintenant);
-            if ($this->positionValidee) {
-                $position->valider($paquet->auteur, $paquet->maintenant);
+            // Une seule position attend à la fois, comme à l'écran (docs/12, 27/12/2026).
+            $attente = $paquet->positions[(int) $e->getId()] ?? null;
+            $identique = true === $attente?->estEn(...$d->position);
+            if (!$identique || $this->positionValidee) {
+                $position = $identique ? $attente : new PositionGps($e, $d->position[0], $d->position[1], SourcePosition::Import, $paquet->auteur, $paquet->maintenant);
+                if ($this->positionValidee) {
+                    $position->valider($paquet->auteur, $paquet->maintenant);
+                } elseif (null !== $attente) {
+                    $this->em->remove($attente);
+                }
+                $this->ajouter($position, $paquet, $ligne);
+                $changements[] = Colonne::Latitude;
             }
-            $this->ajouter($position, $paquet, $ligne);
-            $changements[] = Colonne::Latitude;
         }
 
         return [...$changements, ...$this->actes($e, $d, $paquet, $ligne), ...$this->fondateur($e, $d, $paquet, $ligne), ...$this->chef($e, $d, $paquet, $ligne)];

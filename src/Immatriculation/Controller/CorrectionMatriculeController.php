@@ -8,7 +8,9 @@ use App\Acces\Permission;
 use App\Codification\BlocMatricule;
 use App\Etablissement\LectureEtablissements;
 use App\Immatriculation\Corrections;
+use App\Immatriculation\CorrectionsImport;
 use App\Immatriculation\Dto\CorrectionMatricule;
+use App\Immatriculation\Dto\SaisieMatricule;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -24,17 +26,24 @@ final readonly class CorrectionMatriculeController
     public function __construct(
         private LectureEtablissements $lecture,
         private Corrections $corrections,
+        private CorrectionsImport $import,
     ) {
     }
 
-    /** @param array<mixed> $blocs parties fausses (BlocMatricule) */
+    /**
+     * Matricule généré : « blocs » et « annee » à recalculer. Matricule importé : « saisie », celui du document.
+     *
+     * @param array<mixed> $blocs parties fausses (BlocMatricule)
+     */
     #[Route('', name: '_apercu', methods: ['GET'])]
-    public function apercu(int $id, #[CurrentUser] Utilisateur $compte, #[MapQueryParameter] ?int $annee = null, #[MapQueryParameter] array $blocs = []): JsonResponse
+    public function apercu(int $id, #[CurrentUser] Utilisateur $compte, #[MapQueryParameter] ?int $annee = null, #[MapQueryParameter] array $blocs = [], #[MapQueryParameter] ?string $saisie = null): JsonResponse
     {
         $etablissement = $this->lecture->trouver($id, $compte, Permission::MatriculeCorrectionExceptionnelle);
         $faux = array_map(static fn (mixed $bloc): BlocMatricule => (\is_string($bloc) ? BlocMatricule::tryFrom($bloc) : null) ?? throw new NotFoundHttpException(), array_values($blocs));
 
-        return new JsonResponse($this->corrections->apercu($etablissement, $annee, $faux));
+        $apercu = $etablissement->estMatriculeImporte() ? $this->import->apercu($etablissement, $saisie) : $this->corrections->apercu($etablissement, $annee, $faux);
+
+        return new JsonResponse([...$apercu, 'historique' => $this->corrections->historique($etablissement)]);
     }
 
     #[Route('', name: '_correction', methods: ['POST'])]
@@ -42,6 +51,15 @@ final readonly class CorrectionMatriculeController
     {
         $etablissement = $this->lecture->trouver($id, $compte, Permission::MatriculeCorrectionExceptionnelle);
         $this->corrections->corriger($etablissement, $saisie, $compte);
+
+        return new JsonResponse($this->lecture->presenter($etablissement, $compte));
+    }
+
+    #[Route('/saisie', name: '_saisie', methods: ['POST'])]
+    public function ressaisir(int $id, #[MapRequestPayload] SaisieMatricule $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        $etablissement = $this->lecture->trouver($id, $compte, Permission::MatriculeCorrectionExceptionnelle);
+        $this->import->corriger($etablissement, $saisie, $compte);
 
         return new JsonResponse($this->lecture->presenter($etablissement, $compte));
     }

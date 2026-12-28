@@ -78,7 +78,7 @@ final class ImportTest extends ApiTestCase
         $entrees = $this->em()->getRepository(JournalAudit::class)->findBy(['origine' => 'import:'.basename($adresse).':2']);
         self::assertEqualsCanonicalizing(['etablissement', 'dossier_immatriculation', 'statut_historique', 'acte', 'acte', 'acte', 'fondateur', 'chef_etablissement', 'position_gps'], array_map(static fn (JournalAudit $j): string => $j->getEntite(), $entrees));
         self::assertSame([$directeur->getId()], array_values(array_unique(array_map(static fn (JournalAudit $j): ?int => $j->getUtilisateurId(), $entrees))));
-        self::assertSame(2, $this->em()->getRepository(JournalAudit::class)->count(['action' => ActionAudit::Import]));
+        self::assertSame(['depot', 'simulation', 'execution', 'fin'], $this->etapes());
         self::assertSame(['IMPORT_TERMINE'], array_map(static fn (Notification $n): string => $n->getType(), $this->em()->getRepository(Notification::class)->findAll()));
     }
 
@@ -148,8 +148,18 @@ final class ImportTest extends ApiTestCase
 
         $this->envoyer('PUT', "$adresse/lignes/1", ['creer' => true]);
         self::assertResponseStatusCodeSame(409);
+        // Refusé sans la permission, et sur le fichier d'un autre.
+        foreach ([[Role::Agent, 'DESG', 403], [Role::Directeur, 'DESTP', 404]] as [$role, $perimetre, $statut]) {
+            $this->agir($role, $perimetre);
+            $this->envoyer('PUT', "$adresse/lignes/2", ['creer' => true]);
+            self::assertResponseStatusCodeSame($statut);
+            $this->envoyer('PUT', "$adresse/correspondance", ['colonnes' => []]);
+            self::assertResponseStatusCodeSame($statut);
+        }
+        $this->agir(Role::Directeur, 'DESG');
         $this->envoyer('PUT', "$adresse/lignes/2", ['creer' => true]);
         self::assertResponseStatusCodeSame(204);
+        self::assertSame('decision', $this->etapes()[2], 'RG-90');
         $this->lancer($adresse, 'execution');
         self::assertSame(3, $this->compteurs()['CREEE']);
         self::assertSame(3, $this->em()->getRepository(Etablissement::class)->count());
@@ -254,6 +264,28 @@ final class ImportTest extends ApiTestCase
         self::assertSame(1, $this->em()->getRepository(Notification::class)->count(['type' => 'IMPORT_TERMINE']));
     }
 
+    /** Une cause générale n'est pas la faute des lignes : l'import s'arrête, puis reprend sans rien perdre. */
+    #[TestWith([2])]
+    #[TestWith([7])]
+    public function testPanneGenerale(int $nombre): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $lignes = array_map(static fn (int $i): array => self::ligne(['nom' => "Lycée $i", 'matricule' => \sprintf('2FA1GSFJP1%04d099', $i)]), range(1, $nombre));
+        $adresse = $this->simuler(...$lignes);
+        $base = $this->em()->getConnection();
+        $base->executeStatement("UPDATE type_acte SET code = 'ABSENT' WHERE code = 'CREATION'");
+        $this->envoyer('POST', "$adresse/execution");
+        $this->consommer();
+        $this->client->request('GET', $adresse);
+        self::assertSame(['ECHEC', 0, ['reprendre']], [$this->lu('statut'), $this->lu('position'), $this->lu('actions')]);
+        self::assertSame([], $this->lignes($adresse));
+
+        $base->executeStatement("UPDATE type_acte SET code = 'CREATION' WHERE code = 'ABSENT'");
+        $this->lancer($adresse, 'execution');
+        self::assertSame($nombre, $this->compteurs()['CREEE']);
+        self::assertSame(0, $this->compteurs()['ERREUR'] ?? 0);
+    }
+
     /** Une exécution demande une simulation à jour ; un import exécuté ne se rejoue pas. */
     public function testOrdreDesEtapes(): void
     {
@@ -349,6 +381,12 @@ final class ImportTest extends ApiTestCase
         }
         $this->envoyer('POST', "$adresse/execution");
         self::assertResponseStatusCodeSame(404);
+    }
+
+    /** @return list<mixed> étapes d'import inscrites dans le journal d'audit */
+    private function etapes(): array
+    {
+        return array_map(static fn (JournalAudit $j): mixed => $j->getApres()['etape'] ?? null, $this->em()->getRepository(JournalAudit::class)->findBy(['action' => ActionAudit::Import], ['id' => 'ASC']));
     }
 
     /** @return array<string, int> lignes des tables métier */

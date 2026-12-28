@@ -7,6 +7,8 @@ import:
     illisible: "Ce fichier ne peut pas être lu. Il est peut-être abîmé ou protégé par un mot de passe."
     modele_ancien: "Téléchargez le nouveau modèle : celui-ci est trop ancien."
     vide: "Ce fichier est vide."
+matricule:
+    deja_utilise: "Un autre établissement porte déjà ce matricule."
 email:
     invalide: "Cette adresse électronique n'est pas valide."
     requis: 'Indiquez votre adresse électronique.'
@@ -49,6 +51,7 @@ classement:
     specialites_requises: "Sélectionnez au moins une spécialité."
     trop_de_specialites: "Sélectionnez moins de spécialités à la fois."
 sequence:
+    numeros_a_verifier: "Des numéros sont très au-dessus des autres : vérifiez-les, puis cochez la case."
     confirmation_requise: "Confirmez cette valeur : elle ne pourra plus être abaissée."
     hors_limites: "Indiquez un nombre de {{ min }} à {{ max }}."
     inferieure: "La valeur ne peut pas être inférieure au plus grand numéro déjà attribué : {{ valeur }}."

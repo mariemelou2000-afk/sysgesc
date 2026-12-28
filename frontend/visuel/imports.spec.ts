@@ -45,7 +45,8 @@ test("séquence proposée par l'import", async ({ page }) => {
     '/api/session': { ...session, utilisateur: { ...session.utilisateur, role: 'SUPER_ADMIN', permissions: ['codification.gerer', 'referentiel.gerer'] } },
     '/api/admin/sequence': {
       initialisee: false, derniere_valeur: 0, maximum: 9999, seuil_alerte: 9000, origine: null, motif: null, auteur: null, initialisee_le: null, import_en_cours: false, import_interrompu: false,
-      proposition: { valeur: 4526, importes: 1180, fichiers: ['Etablissements-DESG.xlsx', 'Etablissements-DESTP.xlsx'], non_conformes: 9, plus_grand_non_conforme: 5001 },
+      proposition: { valeur: 4526, importes: 1180, fichiers: ['Etablissements-DESG.xlsx', 'Etablissements-DESTP.xlsx'], isoles: [4526], plus_grands: [{ etablissement: 7, nom: 'Institut Bilingue de Bonabéri', matricule: '7IH2GSFD104526126', numero: 4526 }, { etablissement: 8, nom: 'Lycée de Bonabéri', matricule: '7IH1GSFD103210099', numero: 3210 }] },
+      non_conformes: { nombre: 9, plus_grand: 5001 },
     },
   });
   await page.goto('/administration/sequence');

@@ -160,9 +160,15 @@
       "complet": "Tous les établissements existants sont importés.",
       "confirmer": "Fixer la séquence à {{numero}}",
       "fichiers": "Fichiers importés : {{noms}}.",
-      "non_conforme_plus_grand": "Un matricule non conforme semble porter le numéro {{numero}}, plus grand que la valeur proposée. S'il est réel, fixez plutôt la séquence à la main, ci-dessous.",
+      "non_conforme_plus_grand": "Un matricule non conforme semble porter le numéro {{numero}}, que la séquence ne couvre pas. S'il est réel, fixez la séquence à la main à ce numéro au moins. S'il est mal recopié, corrigez-le depuis sa fiche.",
       "non_conformes": "Matricules non conformes, laissés hors du calcul : {{nombre}}.",
-      "titre": "Valeur proposée par l'import"
+      "titre": "Valeur proposée par l'import",
+      "etablissement": "Établissement",
+      "matricule": "Matricule",
+      "numero": "Numéro",
+      "plus_grands": "Plus grands numéros importés",
+      "isoles": "Très au-dessus des autres numéros : {{numeros}}. Vérifiez-les sur les documents. Une faute se corrige depuis la fiche, « Corriger le matricule ». Une fois confirmée, la séquence ne redescend plus.",
+      "verifies": "J'ai vérifié ces numéros sur les documents."
     },
     "mise_en_service": {
       "titre": "Ordre de mise en service",
