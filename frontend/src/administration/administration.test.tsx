@@ -416,6 +416,7 @@ test('classer sans choisir de nature : le refus est expliqué', async () => {
 const SEQUENCE = '/api/admin/sequence';
 const sequence = {
   initialisee: false, derniere_valeur: 0, maximum: 9999, seuil_alerte: 9000, origine: null, motif: null, auteur: null, initialisee_le: null,
+  import_en_cours: false, import_interrompu: false, proposition: null,
 };
 
 test('séquence : bannière, confirmation puis initialisation', async () => {
@@ -526,4 +527,30 @@ test('ajouter puis retirer une graphie d’import', async () => {
 
   cliquer('Retirer : COMMERCE');
   expect(await screen.findByText('Graphie retirée.')).toBeInTheDocument();
+});
+
+test('confirmer la séquence proposée par l’import, une fois tous les fichiers importés', async () => {
+  const proposition = { valeur: 4526, importes: 1180, fichiers: ['DESG.xlsx', 'DESTP.xlsx'], non_conformes: 9, plus_grand_non_conforme: 5001 };
+  const appels = serveur({
+    [`GET ${SEQUENCE}`]: [200, { ...sequence, proposition }],
+    [`PUT ${SEQUENCE}/import`]: [200, { ...sequence, initialisee: true, derniere_valeur: 4526, origine: 'IMPORT', motif: 'DESG.xlsx, DESTP.xlsx' }],
+  });
+  ouvrir('/administration/sequence');
+  expect(await screen.findByText('Fichiers importés : DESG.xlsx, DESTP.xlsx.')).toBeInTheDocument();
+  expect(screen.getByText(/semble porter le numéro 5001/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ouvrir les imports' })).toHaveAttribute('href', '/imports');
+  const bouton = screen.getByRole('button', { name: 'Fixer la séquence à 4526' });
+  expect(bouton).toBeDisabled();
+  fireEvent.click(screen.getByLabelText('Tous les établissements existants sont importés.'));
+  fireEvent.click(bouton);
+  expect(await screen.findByText(/4527/)).toBeInTheDocument();
+  expect(appels.find(({ cle }) => cle === `PUT ${SEQUENCE}/import`)?.donnees).toEqual({ valeur: 4526, confirmation: true });
+  expect(screen.queryByText('Valeur proposée par l’import')).not.toBeInTheDocument();
+});
+
+test('la séquence attend la fin d’un import', async () => {
+  serveur({ [`GET ${SEQUENCE}`]: [200, { ...sequence, import_en_cours: true, proposition: { valeur: 1, importes: 1, fichiers: [], non_conformes: 0, plus_grand_non_conforme: null } }] });
+  ouvrir('/administration/sequence');
+  expect(await screen.findByText(/Un import est en cours\./)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Fixer la séquence/ })).not.toBeInTheDocument();
 });

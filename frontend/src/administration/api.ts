@@ -119,6 +119,16 @@ export interface EtatSequence {
   motif: string | null;
   auteur: string | null;
   initialisee_le: string | null;
+  import_en_cours: boolean;
+  import_interrompu: boolean;
+  /** Tirée des matricules importés ; `null` : la séquence les couvre déjà. */
+  proposition: {
+    valeur: number;
+    importes: number;
+    fichiers: string[];
+    non_conformes: number;
+    plus_grand_non_conforme: number | null;
+  } | null;
 }
 
 export const ADRESSE_SEQUENCE = '/admin/sequence';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Codification\Controller;
 
+use App\Codification\Dto\ConfirmationImport;
 use App\Codification\Dto\InitialisationSequence;
 use App\Codification\Sequence;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,6 +29,14 @@ final readonly class SequenceController
     public function initialiser(#[MapRequestPayload] InitialisationSequence $saisie): JsonResponse
     {
         $this->sequence->initialiser($saisie);
+
+        return new JsonResponse($this->sequence->decrire());
+    }
+
+    #[Route('/import', name: '_import', methods: ['PUT'])]
+    public function initialiserDepuisImport(#[MapRequestPayload] ConfirmationImport $saisie): JsonResponse
+    {
+        $this->sequence->initialiserDepuisImport((int) $saisie->valeur);
 
         return new JsonResponse($this->sequence->decrire());
     }

@@ -152,7 +152,28 @@
     "relever_aide": "Utile si des numéros ont été attribués en dehors de la plateforme.",
     "titre": "Séquence des matricules",
     "valeur": "Dernier numéro d'ordre déjà attribué",
-    "valeur_aide": "Nombre de {{minimum}} à {{maximum}}."
+    "valeur_aide": "Nombre de {{minimum}} à {{maximum}}.",
+    "import_en_cours": "Un import est en cours. La séquence pourra être fixée une fois cet import terminé.",
+    "import": {
+      "attention": "Confirmez seulement quand les fichiers de toutes les directions sont importés. Sinon, un numéro encore absent de la plateforme pourrait être attribué une seconde fois.",
+      "calcul": "Établissements importés avec un numéro d'ordre : {{nombre}}. Plus grand numéro trouvé : {{numero}}.",
+      "complet": "Tous les établissements existants sont importés.",
+      "confirmer": "Fixer la séquence à {{numero}}",
+      "fichiers": "Fichiers importés : {{noms}}.",
+      "non_conforme_plus_grand": "Un matricule non conforme semble porter le numéro {{numero}}, plus grand que la valeur proposée. S'il est réel, fixez plutôt la séquence à la main, ci-dessous.",
+      "non_conformes": "Matricules non conformes, laissés hors du calcul : {{nombre}}.",
+      "titre": "Valeur proposée par l'import"
+    },
+    "mise_en_service": {
+      "titre": "Ordre de mise en service",
+      "deployer": "Installer la plateforme. Tant que la séquence n'est pas initialisée, aucun matricule ne peut être attribué.",
+      "importer": "Importer les établissements existants de toutes les directions : simulation, puis import.",
+      "lien": "Ouvrir les imports",
+      "confirmer": "Confirmer ici la valeur proposée. Sans établissement existant, initialiser la séquence à la main.",
+      "controler": "Valider un dossier d'essai en recette et vérifier que son matricule ne correspond à aucun matricule importé.",
+      "ouvrir": "Ouvrir ensuite la validation des dossiers aux utilisateurs."
+    },
+    "import_interrompu": "Un import a été interrompu : la suite de son fichier peut contenir des numéros plus grands. Reprenez-le avant de confirmer."
   },
   "gabarits": {
     "titre": "Modèles d'attestation",

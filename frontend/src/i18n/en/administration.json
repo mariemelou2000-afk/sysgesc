@@ -152,7 +152,28 @@
     "relever_aide": "Useful if numbers were assigned outside the platform.",
     "titre": "Registration number sequence",
     "valeur": "Last order number already assigned",
-    "valeur_aide": "A number from {{minimum}} to {{maximum}}."
+    "valeur_aide": "A number from {{minimum}} to {{maximum}}.",
+    "import_en_cours": "An import is in progress. The sequence can be set once this import has ended.",
+    "import": {
+      "attention": "Confirm only when the files of all departments have been imported. Otherwise, a number not yet on the platform could be assigned a second time.",
+      "calcul": "Schools imported with a serial number: {{nombre}}. Highest number found: {{numero}}.",
+      "complet": "All existing schools have been imported.",
+      "confirmer": "Set the sequence to {{numero}}",
+      "fichiers": "Imported files: {{noms}}.",
+      "non_conforme_plus_grand": "A registration number not in the current format seems to carry number {{numero}}, higher than the proposed value. If it is real, set the sequence manually below instead.",
+      "non_conformes": "Registration numbers not in the current format, left out of the calculation: {{nombre}}.",
+      "titre": "Value proposed by the import"
+    },
+    "mise_en_service": {
+      "titre": "Going live: order of steps",
+      "deployer": "Install the platform. Until the sequence is initialised, no registration number can be assigned.",
+      "importer": "Import the existing schools of all departments: simulation, then import.",
+      "lien": "Open the imports",
+      "confirmer": "Confirm the proposed value here. If there are no existing schools, initialise the sequence manually.",
+      "controler": "Approve a test file in the acceptance environment and check that its registration number matches no imported number.",
+      "ouvrir": "Then open file approval to users."
+    },
+    "import_interrompu": "An import was interrupted: the rest of its file may contain higher numbers. Resume it before confirming."
   },
   "gabarits": {
     "titre": "Certificate templates",

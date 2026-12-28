@@ -43,7 +43,7 @@ trait JeuMatricules
 
     protected function valider(Etablissement $fiche, ?int $annee = null): void
     {
-        self::getContainer()->get(Validation::class)->valider($fiche, $annee, $this->validateur);
+        self::getContainer()->get(Validation::class)->valider($fiche, $annee, $this->em()->find(Utilisateur::class, $this->validateur->getId()) ?? self::fail());
     }
 
     /** Lycée Complet, 2FA1GSFJP14526126. */

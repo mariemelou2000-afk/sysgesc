@@ -12,6 +12,7 @@ use App\Audit\ContexteAudit;
 use App\Audit\Journal;
 use App\Codification\BlocMatricule;
 use App\Codification\CodesMatricule;
+use App\Codification\Sequence;
 use App\Codification\Versions;
 use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
@@ -21,6 +22,7 @@ use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Fichier\Stockage;
+use App\Immatriculation\AlertesSequence;
 use App\Import\Entity\ImportLot;
 use App\Import\Lecture\FichierIllisible;
 use App\Import\Lecture\LecteurFichier;
@@ -70,6 +72,8 @@ final readonly class Traitement
         private Listes $listes,
         private CodesMatricule $codes,
         private Versions $versions,
+        private Sequence $sequence,
+        private AlertesSequence $alertes,
         private Droits $droits,
         private FiltrePerimetre $perimetre,
         private Stockage $stockage,
@@ -469,6 +473,10 @@ final readonly class Traitement
                 $this->audit->agirPour(null);
             }
             $this->prevenir($lot, $auteur);
+            $proposition = $this->sequence->proposer();
+            if (null !== $proposition) {
+                $this->alertes->signalerImport($proposition['valeur']);
+            }
         });
     }
 

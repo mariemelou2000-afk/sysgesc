@@ -276,7 +276,7 @@ test.describe('administration des listes', () => {
   test('séquence des matricules', async ({ page }) => {
     await page.route('**/api/admin/sequence', (route) =>
       route.fulfill({
-        json: { initialisee: false, derniere_valeur: 0, maximum: 9999, origine: null, motif: null, auteur: null, initialisee_le: null },
+        json: { initialisee: false, derniere_valeur: 0, maximum: 9999, origine: null, motif: null, auteur: null, initialisee_le: null, import_en_cours: false, import_interrompu: false, proposition: null },
       }),
     );
     await page.goto('/administration');

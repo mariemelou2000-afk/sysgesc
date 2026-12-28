@@ -44,7 +44,7 @@ final class SequenceMatriculeTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         self::assertSame([
             'initialisee' => false, 'derniere_valeur' => 0, 'maximum' => 9999, 'seuil_alerte' => 9000,
-            'origine' => null, 'motif' => null, 'auteur' => null, 'initialisee_le' => null,
+            'origine' => null, 'motif' => null, 'auteur' => null, 'initialisee_le' => null, 'import_en_cours' => false, 'import_interrompu' => false, 'proposition' => null,
         ], $this->corps());
 
         try {

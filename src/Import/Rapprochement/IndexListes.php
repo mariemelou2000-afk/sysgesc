@@ -30,8 +30,9 @@ final class IndexListes
         foreach ($elements as $liste => $choix) {
             foreach ($choix as $element) {
                 foreach ([$element->code, $element->libelleFr, $element->libelleEn] as $texte) {
-                    // « Polyvalent (général et technique) » se reconnaît aussi à « Polyvalent ».
-                    foreach ([$texte, (string) preg_replace('/\([^)]*\)/', '', $texte)] as $forme) {
+                    // « Normal général (ENIEG) » se reconnaît aussi à « Normal général » et à « ENIEG ».
+                    $sigle = 1 === preg_match('/\(([^)]+)\)/', $texte, $trouve) ? $trouve[1] : '';
+                    foreach ([$texte, (string) preg_replace('/\([^)]*\)/', '', $texte), $sigle] as $forme) {
                         $cle = Normalisation::cle($forme);
                         if ('' !== $cle) {
                             $this->cles[$liste][$cle][$element->id] = $element;

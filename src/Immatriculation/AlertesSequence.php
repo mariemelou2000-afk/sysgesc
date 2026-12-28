@@ -50,6 +50,12 @@ final readonly class AlertesSequence
         }
     }
 
+    /** Un import a apporté des numéros que la séquence ne couvre pas encore : elle ne monte qu'avec leur accord (US-054). */
+    public function signalerImport(int $valeur): void
+    {
+        $this->envoyer('SEQUENCE_IMPORT', $valeur);
+    }
+
     private function envoyer(string $type, int $valeur): void
     {
         $this->notifier->notifierComptes(

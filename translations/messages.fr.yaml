@@ -11,6 +11,8 @@ codification:
         combinaison: "%type% : %natures%"
         generale: "%type% : toutes les autres combinaisons de natures"
     sequence:
+        import_en_cours: "Un import est en cours : ses numéros ne sont pas tous connus. Attendez sa fin avant de fixer la séquence."
+        proposition_depassee: "La valeur proposée a changé. Rechargez la page et vérifiez-la avant de confirmer."
         non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
     langue_inconnue: 'Langue inconnue : choisissez fr ou en.'
@@ -234,6 +236,9 @@ notification:
     SEQUENCE_SEUIL:
         libelle: "Séquence des matricules bientôt épuisée"
         message: "Le numéro d'ordre %valeur% vient d'être attribué, sur %maximum% possibles. Une décision est à prendre avant la fin de la séquence."
+    SEQUENCE_IMPORT:
+        libelle: "Séquence à confirmer après un import"
+        message: "Un import contient des numéros d'ordre jusqu'à %valeur%, au-delà de la séquence nationale (capacité : %maximum%). Confirmez la nouvelle valeur quand tous les fichiers sont importés."
     SEQUENCE_EPUISEE:
         libelle: "Séquence des matricules épuisée"
         message: "Une validation a été refusée : les %maximum% numéros d'ordre sont attribués."

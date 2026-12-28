@@ -72,6 +72,7 @@ final class IndexListesTest extends TestCase
     #[TestWith(['type_enseignement', 'Polyvalent', 'POLYVALENT'])]
     #[TestWith(['type_enseignement', 'Comprehensive', 'POLYVALENT'])]
     #[TestWith(['branche', 'Normal technique', 'NORMAL_TECHNIQUE'])]
+    #[TestWith(['branche', 'ENIEG', 'NORMAL_GENERAL'])]
     #[TestWith(['cycle', '1st and 2nd cycles', 'PREMIER_ET_SECOND'])]
     #[TestWith(['arrondissement', 'Douala 3e', '7IH'])]
     #[TestWith(['arrondissement', 'DOUALA 3ème', '7IH'])]

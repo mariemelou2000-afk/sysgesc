@@ -11,6 +11,8 @@ codification:
         combinaison: "%type%: %natures%"
         generale: "%type%: all other combinations of technical fields"
     sequence:
+        import_en_cours: "An import is in progress: not all of its numbers are known. Wait until it ends before setting the sequence."
+        proposition_depassee: "The proposed value has changed. Reload the page and check it before confirming."
         non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
     langue_inconnue: 'Unknown language: choose fr or en.'
@@ -234,6 +236,9 @@ notification:
     SEQUENCE_SEUIL:
         libelle: "Registration number sequence almost exhausted"
         message: "Serial number %valeur% has just been assigned, out of %maximum%. A decision is needed before the sequence ends."
+    SEQUENCE_IMPORT:
+        libelle: "Sequence to confirm after an import"
+        message: "An import contains serial numbers up to %valeur%, beyond the national sequence (capacity: %maximum%). Confirm the new value once all files have been imported."
     SEQUENCE_EPUISEE:
         libelle: "Registration number sequence exhausted"
         message: "An approval was refused: all %maximum% serial numbers are assigned."

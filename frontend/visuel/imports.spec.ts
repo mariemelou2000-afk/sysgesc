@@ -39,3 +39,17 @@ test('import : traitement en cours, en anglais', async ({ page }) => {
   await expect(page.getByText('Rows processed: 400 of 1250')).toBeVisible();
   await controler(page, 'import-en-cours-en');
 });
+
+test("séquence proposée par l'import", async ({ page }) => {
+  await servir(page, {
+    '/api/session': { ...session, utilisateur: { ...session.utilisateur, role: 'SUPER_ADMIN', permissions: ['codification.gerer', 'referentiel.gerer'] } },
+    '/api/admin/sequence': {
+      initialisee: false, derniere_valeur: 0, maximum: 9999, seuil_alerte: 9000, origine: null, motif: null, auteur: null, initialisee_le: null, import_en_cours: false, import_interrompu: false,
+      proposition: { valeur: 4526, importes: 1180, fichiers: ['Etablissements-DESG.xlsx', 'Etablissements-DESTP.xlsx'], non_conformes: 9, plus_grand_non_conforme: 5001 },
+    },
+  });
+  await page.goto('/administration/sequence');
+  await expect(page.getByRole('button', { name: 'Fixer la séquence à 4526' })).toBeVisible();
+  await page.getByLabel('Tous les établissements existants sont importés.').scrollIntoViewIfNeeded();
+  await controler(page, 'sequence-import');
+});
