@@ -50,7 +50,6 @@ final readonly class Balises
     {
         $e = $attestation->getEtablissement();
         $matricule = (string) $e->getMatricule();
-        $fondateur = $this->em->getRepository(Fondateur::class)->findOneBy(['etablissement' => $e]);
         $valeurs = [
             ...$this->entete->balises($e, $attestation->getUnite()),
             'NUMERO_ATTESTATION' => $attestation->getNumeroAttestation(),
@@ -69,7 +68,7 @@ final readonly class Balises
             'ARRONDISSEMENT' => (string) $e->arrondissement?->getLibelleFr(),
             'DEPARTEMENT' => (string) $e->arrondissement?->departement->getLibelleFr(),
             'REGION' => (string) $e->arrondissement?->departement->region->getLibelleFr(),
-            'FONDATEUR' => $fondateur?->getNom() ?? $fondateur?->getRaisonSociale() ?? '',
+            'FONDATEUR' => $this->fondateur($e),
             'RN_NUMERO' => (string) $e->getNumeroRn(),
             'RN_DATE' => self::date($e->getDateRn()),
             'MATRICULE' => $matricule,
@@ -81,6 +80,42 @@ final readonly class Balises
         }
 
         return $valeurs;
+    }
+
+    /**
+     * Ce que le document affirme de l'établissement, hors matricule. Les éléments de liste comptent par leur identifiant :
+     * corriger un libellé ne rend pas les documents déjà imprimés inexacts.
+     *
+     * @return array<string, string>
+     */
+    public function donnees(Etablissement $e): array
+    {
+        $natures = array_map(static fn (NatureTechnique $n): string => (string) $n->getId(), $e->getNatures());
+        sort($natures);
+
+        return [
+            'nom' => $e->getNom(),
+            'creation' => implode(' ', $this->acte($e, Acte::CREATION)),
+            'ouverture' => implode(' ', $this->acte($e, Acte::OUVERTURE)),
+            'cycle' => (string) $e->cycle?->getId(),
+            'type_enseignement' => implode(' ', [(string) $e->getTypeEnseignement()->getId(), ...$natures]),
+            'sous_systeme' => (string) $e->sousSysteme?->getId(),
+            'ordre' => (string) $e->getOrdre()->getId(),
+            'mode_fonctionnement' => (string) $e->modeFonctionnement?->getId(),
+            'regime' => (string) $e->regime?->getId(),
+            'ville' => (string) $e->ville,
+            'chefferie' => (string) $e->chefferie,
+            'arrondissement' => (string) $e->arrondissement?->getId(),
+            'fondateur' => $this->fondateur($e),
+            'rn' => $e->getNumeroRn().' '.self::date($e->getDateRn()),
+        ];
+    }
+
+    private function fondateur(Etablissement $e): string
+    {
+        $fondateur = $this->em->getRepository(Fondateur::class)->findOneBy(['etablissement' => $e]);
+
+        return $fondateur?->getNom() ?? $fondateur?->getRaisonSociale() ?? '';
     }
 
     /** @return array<string, string> */

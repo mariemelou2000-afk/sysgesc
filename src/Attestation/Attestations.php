@@ -84,7 +84,7 @@ final readonly class Attestations
                 $gabarit = $this->gabarits->pour($e);
                 $contenu = DocumentWord::remplir($this->gabarits->chemin($gabarit), $this->balises->valeurs($attestation), $this->adresseVerification($attestation));
                 $depose = $this->stockage->ranger($contenu, 'attestations/'.$e->getId(), 'attestation-'.$e->getMatricule().'-v'.(\count($attestation->getVersions()) + 1), 'docx', Gabarits::MIME);
-                $attestation->ajouterVersion($depose, $gabarit, $auteur, $this->calendrier->maintenant());
+                $attestation->ajouterVersion($depose, $this->balises->donnees($e), $gabarit, $auteur, $this->calendrier->maintenant());
                 $this->em->flush();
             });
         } catch (\Throwable $erreur) {
@@ -176,6 +176,7 @@ final readonly class Attestations
             'date' => $a->getDateAttestation()?->format('Y-m-d'),
             'verification' => $this->adresseVerification($a),
             'matricule_depasse' => $a->matriculeDepasse(),
+            'donnees_modifiees' => $a->donneesModifiees($this->balises->donnees($a->getEtablissement())),
             'scan' => null === $scan ? null : ['nom' => $scan->getNomOriginal(), 'taille' => $scan->getTaille()],
             'remise' => StatutAttestation::Remise === $a->getStatut() || null !== $a->getRemiseLe() || null !== $a->getRemiseA()
                 ? ['date' => $a->getRemiseLe()?->format('Y-m-d'), 'personne' => $a->getRemiseA()] : null,

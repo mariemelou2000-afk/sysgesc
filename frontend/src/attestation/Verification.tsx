@@ -53,9 +53,9 @@ export function Verification() {
   );
 }
 
-function Resultat({ verification: { annulee, matricule_depasse: depasse } }: { verification: VerificationPublique }) {
+function Resultat({ verification: { etat } }: { verification: VerificationPublique }) {
   const { t } = useTranslation('attestation');
-  if (annulee) {
+  if (etat === 'ANNULEE') {
     return (
       <div className="banniere">
         <h2>{t('verifier.annulee')}</h2>
@@ -65,8 +65,8 @@ function Resultat({ verification: { annulee, matricule_depasse: depasse } }: { v
   }
   return (
     <>
-      <h2>{t('verifier.valide')}</h2>
-      {depasse ? <p className="banniere">{t('verifier.depasse')}</p> : <p>{t('verifier.conforme')}</p>}
+      <h2>{t(etat === 'NON_SIGNEE' ? 'verifier.non_signee' : 'verifier.valide')}</h2>
+      <p className={etat === 'CONFORME' ? undefined : 'banniere'}>{t(`verifier.etat.${etat}`)}</p>
       <p>{t('verifier.comparer')}</p>
     </>
   );

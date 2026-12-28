@@ -201,6 +201,12 @@ function Fiche({ adresse, attestation, telechargeable, onRecues }: ProprietesFic
       </p>
       <p>{date ? t('du', { date: formaterJour(date, langue) }) : t('sans_date')}</p>
       {attestation.matricule_depasse && <p className="banniere">{t('matricule_depasse')}</p>}
+      {attestation.donnees_modifiees.length > 0 && statut !== 'ANNULEE' && (
+        <p className="banniere">
+          {t('donnees_modifiees', { liste: attestation.donnees_modifiees.map((donnee) => t(`donnee.${donnee}`)).join(', ') })}
+        </p>
+      )}
+      {!scan && statut !== 'ANNULEE' && <p className="banniere">{t('scan_manquant')}</p>}
       <ul>
         {versions.map((version) => (
           <li key={version.numero}>

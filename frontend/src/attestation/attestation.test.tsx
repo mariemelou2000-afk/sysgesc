@@ -48,12 +48,15 @@ test('avant signature, une nouvelle version ; ensuite, une nouvelle attestation'
   expect(screen.getByLabelText(NUMERO)).toHaveValue(generee.numero);
   expect(screen.queryByLabelText('Numéro du RN')).not.toBeInTheDocument();
   expect(screen.getByText('N°0122/MINESEC/SG/DESG/SDSGEPESG/SFS')).toBeInTheDocument();
+  expect(screen.getByText(/Scan signé manquant/)).toBeInTheDocument();
 
   cleanup();
-  serveur({ [`GET ${API}/attestations`]: [200, { ...avecAttestation, attestations: [{ ...generee, statut: 'SIGNEE', matricule_depasse: true }] }] });
+  serveur({ [`GET ${API}/attestations`]: [200, { ...avecAttestation, attestations: [{ ...generee, statut: 'SIGNEE', scan: remise.scan, matricule_depasse: true, donnees_modifiees: ['nom', 'fondateur'] }] }] });
   ouvrir('/etablissements/7/attestation');
   expect(await screen.findByRole('button', { name: 'Préparer une nouvelle attestation' })).toBeInTheDocument();
   expect(screen.getByText(/porte l'ancien matricule/)).toBeInTheDocument();
+  expect(screen.getByText(/depuis ce document : nom, fondateur\./)).toBeInTheDocument();
+  expect(screen.queryByText(/Scan signé manquant/)).not.toBeInTheDocument();
 });
 
 test('un refus du serveur garde la saisie', async () => {
@@ -140,7 +143,7 @@ test("suivi : l'annulation n'est proposée qu'à ceux qui en ont le droit", asyn
   expect(screen.queryByRole('button', { name: "Annuler l'attestation" })).not.toBeInTheDocument();
 });
 
-test('vérification publique : valide, annulée, matricule corrigé, puis jeton inconnu', async () => {
+test('vérification publique : chaque état, puis jeton inconnu', async () => {
   const anonyme = { utilisateur: null, jeton_csrf: 'jeton' };
   const ouvrirAvec = (reponse: [number, unknown]) => {
     cleanup();
@@ -151,13 +154,20 @@ test('vérification publique : valide, annulée, matricule corrigé, puis jeton 
   expect(await screen.findByText('Ce document est conforme aux données du répertoire.')).toBeInTheDocument();
   expect(screen.getByText(verification.matricule)).toBeInTheDocument();
 
-  ouvrirAvec([200, { ...verification, annulee: true }]);
+  ouvrirAvec([200, { ...verification, etat: 'ANNULEE' }]);
   expect(await screen.findByRole('heading', { name: 'Attestation annulée' })).toBeInTheDocument();
   expect(screen.queryByText(/conforme/)).not.toBeInTheDocument();
 
-  ouvrirAvec([200, { ...verification, matricule_depasse: true }]);
-  expect(await screen.findByText(/a été corrigé depuis/)).toBeInTheDocument();
-  expect(screen.queryByText(/conforme/)).not.toBeInTheDocument();
+  for (const [etat, titre, message] of [
+    ['NON_SIGNEE', 'Attestation non encore signée', /n'est pas encore enregistré/],
+    ['MATRICULE_CORRIGE', 'Attestation valide', /a été corrigé depuis/],
+    ['DONNEES_MODIFIEES', 'Attestation valide', /ont changé depuis/],
+  ] as const) {
+    ouvrirAvec([200, { ...verification, etat }]);
+    expect(await screen.findByRole('heading', { name: titre })).toBeInTheDocument();
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(screen.queryByText(/conforme/)).not.toBeInTheDocument();
+  }
 
   ouvrirAvec([404, { cle: 'erreur.introuvable', message: 'x' }]);
   expect(await screen.findByText('Aucune attestation ne correspond à cette adresse.')).toBeInTheDocument();

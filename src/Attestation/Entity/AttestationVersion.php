@@ -36,6 +36,7 @@ class AttestationVersion
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $dateAttestation;
 
+    /** @param array<string, string> $donnees */
     public function __construct(
         #[ORM\ManyToOne(inversedBy: 'versions')]
         #[ORM\JoinColumn(nullable: false)]
@@ -45,6 +46,9 @@ class AttestationVersion
         /** Matricule imprimé : une correction exceptionnelle peut l'avoir changé depuis. */
         #[ORM\Column(length: 20)]
         private string $matricule,
+        /** Données imprimées de l'établissement (Balises::donnees), à comparer avec le répertoire. */
+        #[ORM\Column(type: Types::JSON)]
+        private array $donnees,
         FichierDepose $depose,
         /** Vide : gabarit provisoire. */
         #[ORM\ManyToOne]
@@ -81,6 +85,12 @@ class AttestationVersion
     public function getMatricule(): string
     {
         return $this->matricule;
+    }
+
+    /** @return array<string, string> */
+    public function getDonnees(): array
+    {
+        return $this->donnees;
     }
 
     public function getFichierDocx(): string

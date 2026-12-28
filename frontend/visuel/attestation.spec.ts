@@ -40,9 +40,9 @@ test("suivi de l'attestation", async ({ page }) => {
   await controler(page, 'attestation-annulation');
 });
 
-for (const [nom, annulee] of [['valide', false], ['annulee', true]] as const) {
+for (const [nom, etat] of [['valide', 'CONFORME'], ['annulee', 'ANNULEE'], ['non-signee', 'NON_SIGNEE'], ['modifiee', 'DONNEES_MODIFIEES']] as const) {
   test(`vérification publique, attestation ${nom}`, async ({ page }) => {
-    await servir(page, { '/api/session': { utilisateur: null, jeton_csrf: 'jeton' }, '/api/verifier/abc': { ...verification, annulee } });
+    await servir(page, { '/api/session': { utilisateur: null, jeton_csrf: 'jeton' }, '/api/verifier/abc': { ...verification, etat } });
     await page.goto('/verifier/abc');
     await expect(page.getByText(verification.matricule)).toBeVisible();
     await controler(page, `verification-${nom}`);

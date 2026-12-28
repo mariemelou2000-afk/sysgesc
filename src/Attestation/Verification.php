@@ -11,7 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 /** Ce que tout le monde peut lire d'une attestation : jamais de donnée personnelle (RG-82, docs/09 §4). */
 final readonly class Verification
 {
-    public function __construct(private EntityManagerInterface $em, private Liens $liens)
+    public function __construct(private EntityManagerInterface $em, private Liens $liens, private Balises $balises)
     {
     }
 
@@ -26,14 +26,24 @@ final readonly class Verification
 
         // Champs choisis un par un : une donnée ajoutée à la fiche ne devient pas publique d'office.
         return [
-            'annulee' => StatutAttestation::Annulee === $attestation->getStatut(),
+            'etat' => $this->etat($attestation)->value,
             'nom' => $e->getNom(),
             'matricule' => $e->getMatricule(),
-            // Le document porte un matricule corrigé depuis : il ne correspond plus au répertoire.
-            'matricule_depasse' => $attestation->matriculeDepasse(),
             'direction' => $this->liens->lien($e->getDirectionCourante())['libelle'],
             'statut_dossier' => $e->getStatutDossier()->value,
             'date_rn' => $e->getDateRn()?->format('Y-m-d'),
         ];
+    }
+
+    /** Un seul état, le plus important d'abord : « conforme » n'est dit que si tout a été vérifié. */
+    private function etat(Attestation $attestation): EtatDocument
+    {
+        return match (true) {
+            StatutAttestation::Annulee === $attestation->getStatut() => EtatDocument::Annulee,
+            null === $attestation->getPieceSignee() => EtatDocument::NonSignee,
+            $attestation->matriculeDepasse() => EtatDocument::MatriculeCorrige,
+            [] !== $attestation->donneesModifiees($this->balises->donnees($attestation->getEtablissement())) => EtatDocument::DonneesModifiees,
+            default => EtatDocument::Conforme,
+        };
     }
 }

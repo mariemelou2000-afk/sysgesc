@@ -43,7 +43,7 @@ Texte fixe du gabarit : visa de la décision n° 90/11/MINESEC/CAB du 21 mars 20
 
 ## 4. QR code et vérification
 - Le QR encode `https://<domaine>/verifier/<jeton>` ; `jeton` = 32 caractères aléatoires générés à la création de l'attestation, **sans lien déductible** avec le matricule.
-- La page publique `/verifier/<jeton>` (aucune authentification, limitée en débit) affiche : nom de l'établissement, matricule, direction, date du RN, état de l'attestation (**valide** / **annulée**), et le message « ce document est conforme aux données du répertoire ». **Aucune donnée personnelle** (fondateur, chef, contacts).
+- La page publique `/verifier/<jeton>` (aucune authentification, limitée en débit) affiche : nom de l'établissement, matricule, direction, date du RN, état de l'attestation (**valide** / **annulée** / **non encore signée** tant que le scan signé manque), et le message « ce document est conforme aux données du répertoire ». Ce message n'est affiché que si le document est signé et si les données imprimées, figées dans chaque version, sont encore celles du répertoire ; sinon la page signale que des informations ont changé, sans dire lesquelles. **Aucune donnée personnelle** (fondateur, chef, contacts).
 - La base fait foi : une altération du Word ne change pas la page de vérification.
 
 ## 5. Cycle de vie de l'attestation

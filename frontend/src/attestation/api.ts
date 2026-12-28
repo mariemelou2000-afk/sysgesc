@@ -3,6 +3,10 @@ import type { StatutDossier } from '../etablissements/api';
 
 export type StatutAttestation = 'GENEREE' | 'SIGNEE' | 'REMISE' | 'ANNULEE';
 
+export type DonneeImprimee =
+  | 'nom' | 'creation' | 'ouverture' | 'cycle' | 'type_enseignement' | 'sous_systeme' | 'ordre' | 'mode_fonctionnement'
+  | 'regime' | 'ville' | 'chefferie' | 'arrondissement' | 'fondateur' | 'rn';
+
 export interface Attestation {
   id: number;
   statut: StatutAttestation;
@@ -12,6 +16,8 @@ export interface Attestation {
   /** Adresse encodée dans le QR code. */
   verification: string;
   matricule_depasse: boolean;
+  /** Changées dans le répertoire depuis le dernier document. */
+  donnees_modifiees: DonneeImprimee[];
   scan: { nom: string; taille: number } | null;
   remise: { date: string | null; personne: string | null } | null;
   annulation: { motif: string; le: string; auteur: string } | null;
@@ -36,10 +42,9 @@ export interface Attestations {
 
 /** Page publique : aucune donnée personnelle. */
 export interface VerificationPublique {
-  annulee: boolean;
+  etat: 'ANNULEE' | 'NON_SIGNEE' | 'MATRICULE_CORRIGE' | 'DONNEES_MODIFIEES' | 'CONFORME';
   nom: string;
   matricule: string;
-  matricule_depasse: boolean;
   direction: string;
   statut_dossier: StatutDossier;
   date_rn: string | null;

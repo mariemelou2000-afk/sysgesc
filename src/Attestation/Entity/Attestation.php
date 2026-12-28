@@ -91,9 +91,10 @@ class Attestation
         $this->unite = $unite;
     }
 
-    public function ajouterVersion(FichierDepose $depose, ?GabaritAttestation $gabarit, Utilisateur $auteur, \DateTimeImmutable $maintenant): AttestationVersion
+    /** @param array<string, string> $donnees */
+    public function ajouterVersion(FichierDepose $depose, array $donnees, ?GabaritAttestation $gabarit, Utilisateur $auteur, \DateTimeImmutable $maintenant): AttestationVersion
     {
-        $version = new AttestationVersion($this, $this->versions->count() + 1, (string) $this->etablissement->getMatricule(), $depose, $gabarit, $auteur, $maintenant);
+        $version = new AttestationVersion($this, $this->versions->count() + 1, (string) $this->etablissement->getMatricule(), $donnees, $depose, $gabarit, $auteur, $maintenant);
         $this->versions->add($version);
 
         return $version;
@@ -130,6 +131,18 @@ class Attestation
         $derniere = $this->versions->last();
 
         return false !== $derniere && $derniere->getMatricule() !== $this->etablissement->getMatricule();
+    }
+
+    /**
+     * @param array<string, string> $actuelles données du répertoire aujourd'hui
+     *
+     * @return list<string> celles qui ne sont plus ce que porte le dernier document
+     */
+    public function donneesModifiees(array $actuelles): array
+    {
+        $derniere = $this->versions->last();
+
+        return false === $derniere ? [] : array_keys(array_diff_assoc($actuelles, $derniere->getDonnees()));
     }
 
     public function getId(): ?int

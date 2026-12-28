@@ -20,7 +20,7 @@ export const sansAttestation: Attestations = {
 
 export const generee: Attestation = {
   id: 9, statut: 'GENEREE', numero: 'N°0123/MINESEC/SG/DESG/SDSGEPESG/SFS', date: '2026-12-28',
-  verification: 'http://localhost:5173/verifier/0123456789abcdef0123456789abcdef', matricule_depasse: false,
+  verification: 'http://localhost:5173/verifier/0123456789abcdef0123456789abcdef', matricule_depasse: false, donnees_modifiees: [],
   scan: null, remise: null, annulation: null, actions: ['scan', 'remise', 'annulation'],
   versions: [
     { numero: 2, numero_attestation: 'N°0123/MINESEC/SG/DESG/SDSGEPESG/SFS', genere_le: '2026-12-28T10:00:00+00:00', auteur: 'Marthe Test', provisoire: false },
@@ -39,7 +39,7 @@ export const avecAttestation: Attestations = {
 export const remise: Attestation = { ...generee, statut: 'REMISE', scan: { nom: 'attestation-signee.pdf', taille: 840_000 }, remise: { date: '2026-12-28', personne: 'Marthe Test' } };
 
 export const verification: VerificationPublique = {
-  annulee: false, nom: 'Collège Bilingue Privé de la Fraternité de Douala', matricule: '2FA1GSFJP14526126', matricule_depasse: false,
+  etat: 'CONFORME', nom: 'Collège Bilingue Privé de la Fraternité de Douala', matricule: '2FA1GSFJP14526126',
   direction: "Direction de l'enseignement secondaire général", statut_dossier: 'VALIDE', date_rn: '2026-12-28',
 };
 

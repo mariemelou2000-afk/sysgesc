@@ -95,7 +95,7 @@ final class SuiviAttestationTest extends ApiTestCase
         self::assertResponseStatusCodeSame(409);
 
         $this->verifier($this->jeton());
-        self::assertTrue($this->lu('annulee'));
+        self::assertSame('ANNULEE', $this->lu('etat'));
         self::assertStringNotContainsString('Nom mal écrit', (string) $this->client->getResponse()->getContent());
     }
 
@@ -141,25 +141,53 @@ final class SuiviAttestationTest extends ApiTestCase
         $this->verifier($jeton);
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('X-Robots-Tag', 'noindex');
-        // Liste exacte : toute donnée ajoutée plus tard doit être décidée.
+        // Remise ou non, un document sans scan signé n'est pas dit conforme. Liste exacte : toute donnée ajoutée plus tard doit être décidée.
         self::assertSame([
-            'annulee' => false, 'nom' => 'Lycée Complet', 'matricule' => '2FA1GSFJP14526126', 'matricule_depasse' => false,
+            'etat' => 'NON_SIGNEE', 'nom' => 'Lycée Complet', 'matricule' => '2FA1GSFJP14526126',
             'direction' => $this->fiche->getDirectionCourante()->getLibelleFr(), 'statut_dossier' => 'VALIDE',
             'date_rn' => (new \DateTimeImmutable('now', new \DateTimeZone('Africa/Douala')))->format('Y-m-d'),
         ], $this->corps());
+    }
+
+    /** docs/09 §4 : « conforme » seulement une fois signé, et si le répertoire dit encore ce qui est imprimé. */
+    #[TestWith(['nom', "UPDATE etablissement SET nom = 'Lycée Renommé'"])]
+    #[TestWith(['creation', "UPDATE acte SET reference = 'Autre' WHERE unicite = 'CREATION'"])]
+    #[TestWith(['fondateur', "UPDATE fondateur SET nom = 'Autre', raison_sociale = 'Autre'"])]
+    public function testDonneesModifieesDepuis(string $donnee, string $changement): void
+    {
+        $jeton = $this->jeton();
+        $this->scanner('signée.pdf');
+        self::assertSame([], $this->lu('attestations.0.donnees_modifiees'));
+        // Corriger le libellé d'une liste ne rend pas le document inexact.
+        $this->em()->getConnection()->executeStatement("UPDATE cycle SET libelle_fr = CONCAT(libelle_fr, ' corrigé')");
+        $this->verifier($jeton);
+        self::assertSame('CONFORME', $this->lu('etat'));
+
+        self::assertGreaterThan(0, $this->em()->getConnection()->executeStatement($changement));
+        $this->verifier($jeton);
+        self::assertSame('DONNEES_MODIFIEES', $this->lu('etat'));
+        self::assertArrayNotHasKey('donnees_modifiees', $this->corps(), 'la page publique ne dit pas lesquelles');
+
+        $this->agir(Role::Agent, 'DESG');
+        $this->client->request('GET', $this->adresse());
+        self::assertSame([$donnee], $this->lu('attestations.0.donnees_modifiees'));
+        // Une nouvelle attestation reprend les données actuelles ; l'ancienne reste signalée.
+        $this->envoyer('POST', $this->adresse(), ['numero' => 'N° 2', 'ville' => 'Yaoundé']);
+        self::assertSame([[], [$donnee]], $this->colonne('attestations', 'donnees_modifiees'));
     }
 
     /** Après une correction exceptionnelle, un document déjà imprimé ne correspond plus au répertoire. */
     public function testMatriculeCorrigeDepuis(): void
     {
         $jeton = $this->jeton();
+        $this->scanner('signée.pdf');
         $this->agir(Role::SuperAdmin);
         $this->envoyer('POST', self::ADRESSE.'/'.$this->fiche->getId().'/matricule', ['matricule' => '2FA1GSFJP14526099', 'annee' => 1999, 'motif' => 'Année fausse']);
         self::assertResponseIsSuccessful();
         $this->client->request('GET', $this->adresse());
         self::assertTrue($this->lu('attestations.0.matricule_depasse'));
         $this->verifier($jeton);
-        self::assertSame([true, '2FA1GSFJP14526099'], [$this->lu('matricule_depasse'), $this->lu('matricule')]);
+        self::assertSame(['MATRICULE_CORRIGE', '2FA1GSFJP14526099'], [$this->lu('etat'), $this->lu('matricule')]);
     }
 
     /** CA : un jeton invalide donne une réponse neutre, la même qu'il soit inconnu ou mal formé. */
