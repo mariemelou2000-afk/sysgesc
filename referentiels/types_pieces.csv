@@ -1,5 +1,5 @@
 code,libelle_fr,libelle_en,obligatoire_validation
-DEMANDE_IMMATRICULATION,Demande d'immatriculation,Registration request,oui
+DEMANDE_IMMATRICULATION,Demande d'immatriculation,Registration request,non
 ARRETE_CREATION,Copie de l'arrêté de création,Copy of the creation order,oui
 ARRETE_OUVERTURE,Copie de l'arrêté d'ouverture,Copy of the opening order,oui
 ARRETE_EXTENSION,Copie de l'arrêté d'extension,Copy of the extension order,non

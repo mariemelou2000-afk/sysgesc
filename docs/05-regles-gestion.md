@@ -5,7 +5,7 @@ Source de vérité métier. Chaque règle a un identifiant `RG-xx` référencé 
 ## A. Immatriculation et actes
 - **RG-01** Un établissement ne peut recevoir un matricule que si le dossier contient : **référence et date de l'arrêté de création**, **référence et date de l'arrêté d'ouverture**, et tous les champs obligatoires de la fiche et du profil d'immatriculation (nom, ordre, type, sous-système, cycles, mode, régime, arrondissement, fondateur), ainsi que, **selon le type**, la **branche** (type normal, RG-44) et **au moins une nature technique** (types technique et polyvalent, RG-41). Le **chef d'établissement** et le **diplôme du fondateur** ne sont **pas** obligatoires à l'immatriculation ; ils comptent dans l'indicateur de complétude.
 - **RG-02** La transformation/extension est **facultative** à l'immatriculation. Si renseignée, référence et date sont obligatoires ensemble.
-- **RG-03** Les pièces **demande d'immatriculation, arrêté de création, arrêté d'ouverture** sont téléversées (PDF/image) ; leur absence bloque la validation (configurable par `type_piece.obligatoire_validation`). Le **diplôme du fondateur** est facultatif par défaut (`obligatoire_validation = non`), modifiable par configuration.
+- **RG-03** Les pièces **arrêté de création** et **arrêté d'ouverture** sont téléversées (PDF/image) ; leur absence bloque la validation (configurable par `type_piece.obligatoire_validation`). La **demande d'immatriculation** est **facultative** : un établissement qui a ses deux arrêtés doit être immatriculé, qu'il l'ait demandé ou non. Le **diplôme du fondateur** est facultatif par défaut (`obligatoire_validation = non`), modifiable par configuration.
 - **RG-04** À tout moment de sa vie, un établissement peut recevoir des **arrêtés d'extension**. Chaque extension est enregistrée avec référence, date, type et pièce ; ses effets automatiques sont définis par `type_extension.effet`.
 - **RG-05** L'enregistrement d'un dossier (brouillon ou incomplet) est possible **sans** générer le matricule. La génération intervient à la **validation** (`07`).
 - **RG-06** La date de création précède ou égale la date d'ouverture ; les dates futures sont refusées. Une date d'ouverture antérieure à la date de création déclenche un blocage.
@@ -64,7 +64,7 @@ Source de vérité métier. Chaque règle a un identifiant `RG-xx` référencé 
 
 ## J. Attestation
 - **RG-80** L'attestation est un **.docx** généré à partir d'un gabarit selon la direction et le secteur ; le **numéro** et la **date** restent **modifiables** par l'agent avant signature.
-- **RG-81** L'attestation est signée **à la main** par le ministre sur le document imprimé ; le scan signé peut être téléversé.
+- **RG-81** L'attestation est signée **à la main** par le ministre sur le document imprimé ; le scan signé peut être téléversé. Tant qu'il manque, la page de vérification indique « **non encore signée** ».
 - **RG-82** Le QR code de l'attestation ouvre une page **publique de vérification** (jeton aléatoire) affichant : nom de l'établissement, matricule, statut du dossier, direction. Aucune donnée personnelle.
 
 ## K. Traçabilité et sécurité
