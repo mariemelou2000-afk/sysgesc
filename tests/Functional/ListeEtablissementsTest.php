@@ -22,7 +22,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-/** US-038 : liste, filtres et export, avec le filtrage en base différé de US-021. */
+/** US-038 : export, avec le filtrage en base différé de US-021. */
 final class ListeEtablissementsTest extends ApiTestCase
 {
     use JeuEtablissements;
@@ -55,8 +55,6 @@ final class ListeEtablissementsTest extends ApiTestCase
 
         $this->agir(Role::Directeur, ...$lignes);
         self::assertSame($attendus, $this->chercher());
-        self::assertSame(\count($attendus), $this->lu('total'));
-        self::assertSame($attendus, array_column($this->csv(), 1));
     }
 
     /** Établissement transféré (docs/03 §4). */
@@ -101,13 +99,7 @@ final class ListeEtablissementsTest extends ApiTestCase
             [['ordre' => 'x'], []], [['inconnu' => '1', 'page' => '99'], [...$collegue, ...$yaounde, 'Lycée Technique']],
         ] as [$filtres, $attendus]) {
             self::assertSame($attendus, $this->chercher($filtres), json_encode($filtres, \JSON_THROW_ON_ERROR));
-            self::assertSame($attendus, array_column($this->csv($filtres), 1));
         }
-
-        $this->client->request('GET', self::ADRESSE.'/filtres');
-        self::assertResponseIsSuccessful();
-        self::assertContains('CLANDESTIN', $this->colonne('statuts'));
-        self::assertSame(['PUBLIC', 'PRIVE_LAIC'], $this->colonne('ordres'));
     }
 
     public function testExportCsvEtJournal(): void
@@ -153,7 +145,7 @@ final class ListeEtablissementsTest extends ApiTestCase
     public function testRefus(): void
     {
         $this->agirPourEtablissement($this->creerFiche());
-        $adresses = ['', '/filtres', '/export.csv', '/export.xlsx'];
+        $adresses = ['/export.csv', '/export.xlsx'];
         foreach ($adresses as $adresse) {
             $this->client->request('GET', self::ADRESSE.$adresse);
             self::assertResponseStatusCodeSame(403, $adresse);
@@ -165,7 +157,7 @@ final class ListeEtablissementsTest extends ApiTestCase
         }
     }
 
-    /** CA : recherche < 1 s sur 10 000 lignes ; l'export Excel refuse au-delà de sa limite. */
+    /** L'export Excel refuse au-delà de sa limite. */
     public function testDixMilleEtablissements(): void
     {
         $modele = $this->creerFiche('GENERAL/PRIVE_LAIC', 'Modèle', 'YAOUNDE_1');
@@ -173,14 +165,6 @@ final class ListeEtablissementsTest extends ApiTestCase
         $colonnes = $base->fetchFirstColumn("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'etablissement' AND COLUMN_NAME NOT IN ('id', 'nom', 'matricule', 'numero_ordre') AND EXTRA NOT LIKE '%GENERATED%'");
         $liste = implode(', ', array_map(strval(...), array_filter($colonnes, is_string(...))));
         $base->executeStatement("INSERT INTO etablissement (nom, matricule, $liste) SELECT CONCAT('Collège numéro ', n.seq), CONCAT('2FA1PJ126', n.seq), $liste FROM etablissement JOIN seq_1_to_10000 n WHERE id = ".$modele->getId());
-
-        $this->agir(Role::Agent, 'DESG/PRIVE', 'DEN//NORMAL_GENERAL');
-        foreach ([[], ['recherche' => 'numéro 9999'], ['recherche' => 'introuvable'], ['region' => $this->idDe(Region::class, 'CENTRE'), 'page' => '400']] as $filtres) {
-            $debut = hrtime(true);
-            $this->chercher($filtres);
-            self::assertLessThan(1.0, (hrtime(true) - $debut) / 1e9, json_encode($filtres, \JSON_THROW_ON_ERROR));
-        }
-        self::assertSame(10001, $this->lu('total'));
 
         $this->agir(Role::Directeur, 'DESG');
         self::assertCount(10001, $this->csv());
@@ -196,10 +180,7 @@ final class ListeEtablissementsTest extends ApiTestCase
      */
     private function chercher(array $filtres = []): array
     {
-        $this->client->request('GET', self::ADRESSE, $filtres);
-        self::assertResponseIsSuccessful();
-
-        return $this->colonne('etablissements', 'nom');
+        return array_column($this->csv($filtres), 1);
     }
 
     /**

@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type Carte from './Carte';
-import { aucunDroit, carte, categoriesMedias, classesProposees, completude, equipementsProposes, fiche, filtres, geographie, liste, options, session } from './jeu';
+import { aucunDroit, carte, catalogue, categoriesMedias, classesProposees, colonnes, completude, equipementsProposes, fiche, geographie, liste, options, session } from './jeu';
 
 // Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
 vi.mock('./Carte', () => ({
@@ -37,8 +37,9 @@ function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
     'GET /api/session': [200, session],
     [`GET ${API}/options`]: [200, options],
     [`GET ${API}/7`]: [200, fiche],
-    [`GET ${API}/filtres`]: [200, filtres],
-    [`GET ${API}`]: [200, liste],
+    'GET /api/filtres/catalogue': [200, catalogue],
+    [`GET ${API}/colonnes`]: [200, colonnes],
+    [`POST ${API}/recherche`]: [200, liste],
     'GET /api/geographie': [200, geographie],
     'GET /api/carte': [200, carte],
     ...autres,
@@ -185,41 +186,10 @@ test('un arrondissement trouvé par son nom remplit région et département', as
   expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ arrondissement: 84, zone: 55, ville: 'Yaoundé', chefferie: 'Quartier A' });
 });
 
-test('liste : les filtres sont dans l’adresse, dans l’export et au retour de la fiche', async () => {
-  const courte: [number, unknown] = [200, { ...liste, total: 2, pages: 1 }];
-  serveur({
-    [`GET ${API}?ordre=22`]: courte,
-    [`GET ${API}?recherche=lyc%C3%A9e&region=91&ordre=22`]: courte,
-  });
-  ouvrir('/etablissements?ordre=22');
-  await screen.findByText('Établissements trouvés : 2');
-  await screen.findByRole('heading', { name: 'Exporter la liste' });
-  cliquer('Filtres (1)');
-  await screen.findByLabelText('Région');
-  expect(screen.getByLabelText('Ordre')).toHaveValue('22');
-  saisir('Nom ou matricule', ' lycée ');
-  saisir('Région', '91');
-  expect(choix('Arrondissement')).toEqual(['Tous les arrondissements', 'Douala 1']);
-  cliquer('Afficher');
-  await vi.waitFor(() => {
-    expect(screen.getByRole('link', { name: 'Exporter en Excel' })).toHaveAttribute(
-      'href', `${API}/export.xlsx?recherche=lyc%C3%A9e&region=91&ordre=22`,
-    );
-  });
-
-  fireEvent.click(screen.getByRole('link', { name: 'Lycée de Test' }));
-  expect(await screen.findByRole('link', { name: 'Retour à la liste' })).toHaveAttribute(
-    'href', '/etablissements?recherche=lyc%C3%A9e&region=91&ordre=22',
-  );
-});
-
-test('liste : au-delà de la limite, Excel laisse la place au CSV ; sans droit, ni création ni export', async () => {
+test('liste : sans droit, pas de création', async () => {
   serveur();
   ouvrir('/etablissements');
-  expect(await screen.findByRole('link', { name: 'Exporter en CSV' })).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Exporter en Excel' })).not.toBeInTheDocument();
-  expect(screen.getByText(/limité à 5.000/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Nouvel établissement' })).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: 'Nouvel établissement' })).toBeInTheDocument();
 
   cleanup();
   serveur({
@@ -227,7 +197,6 @@ test('liste : au-delà de la limite, Excel laisse la place au CSV ; sans droit, 
   });
   ouvrir('/etablissements');
   await screen.findByRole('link', { name: 'Lycée de Test' });
-  expect(screen.queryByRole('link', { name: 'Exporter en CSV' })).not.toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Nouvel établissement' })).not.toBeInTheDocument();
 });
 

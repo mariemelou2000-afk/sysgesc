@@ -112,14 +112,13 @@
     "type_deduit": "Type d'enseignement : {{type}}"
   },
   "liste": {
+    "actions": "Autres actions",
     "importer": "Importer",
     "a_valider": "Dossiers à valider",
     "toutes": "Tous les établissements",
     "ajouter": "Nouvel établissement",
     "non_renseigne": "Non renseigné",
-    "recherche": "Nom ou matricule",
     "resultats": "Établissements trouvés : {{nombre}}",
-    "tous": "Tous",
     "vide": "Aucun établissement ne correspond."
   },
   "localisation": {

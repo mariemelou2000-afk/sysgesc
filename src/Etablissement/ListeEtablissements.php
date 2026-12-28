@@ -21,7 +21,6 @@ use App\Referentiel\Entity\Departement;
 use App\Referentiel\Entity\Direction;
 use App\Referentiel\Entity\ModeFonctionnement;
 use App\Referentiel\Entity\Ordre;
-use App\Referentiel\Entity\Referentiel;
 use App\Referentiel\Entity\Regime;
 use App\Referentiel\Entity\Region;
 use App\Referentiel\Entity\SousSysteme;
@@ -36,7 +35,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** Liste, filtres et export des établissements, toujours limités en base au périmètre du compte (US-038). */
+/** Export des établissements, limité en base au périmètre du compte (US-038). Remplacé par US-098. */
 final readonly class ListeEtablissements
 {
     /** Filtre de l'adresse => champ comparé à l'identifiant reçu. */
@@ -71,61 +70,12 @@ final readonly class ListeEtablissements
         private EntityManagerInterface $em,
         private Droits $droits,
         private FiltrePerimetre $perimetre,
-        private Liens $liens,
         private Libelleur $libelleur,
         private TranslatorInterface $traducteur,
         private Journal $journal,
-        #[Autowire(param: 'app.administration.lignes_par_page')]
-        private int $parPage,
         #[Autowire(param: 'app.export.excel_lignes_maximum')]
         private int $excelMaximum,
     ) {
-    }
-
-    /**
-     * @param array<array-key, mixed> $filtres paramètres de l'adresse ; les inconnus sont ignorés
-     *
-     * @return array<string, mixed>
-     */
-    public function page(array $filtres, Utilisateur $compte): array
-    {
-        $this->droits->exiger($compte, Permission::EtablissementVoir);
-        $requete = $this->requete($this->utiles($filtres), $compte, Permission::EtablissementVoir);
-        $total = $this->compter($requete);
-        $pages = max(1, (int) ceil($total / $this->parPage));
-        $page = min($pages, filter_var($filtres['page'] ?? 1, \FILTER_VALIDATE_INT, ['options' => ['default' => 1, 'min_range' => 1]]));
-        /** @var list<Etablissement> $trouves */
-        $trouves = $requete->addSelect('a', 'd')->setFirstResult(($page - 1) * $this->parPage)->setMaxResults($this->parPage)->getQuery()->getResult();
-
-        return [
-            'etablissements' => array_map(fn (Etablissement $e): array => [
-                'id' => $e->getId(),
-                'nom' => $e->getNom(),
-                'matricule' => $e->getMatricule(),
-                'statut_dossier' => $e->getStatutDossier()->value,
-                'type_enseignement' => $this->liens->lien($e->getTypeEnseignement()),
-                'ordre' => $this->liens->lien($e->getOrdre()),
-                'arrondissement' => $this->liens->lien($e->arrondissement),
-                'region' => $this->liens->lien($e->arrondissement?->departement->region),
-                'statut' => $this->liens->lien($e->getStatut()),
-            ], $trouves),
-            'total' => $total, 'page' => $page, 'pages' => $pages,
-        ];
-    }
-
-    /** @return array<string, mixed> choix des filtres ; un élément désactivé reste cherchable */
-    public function filtres(Utilisateur $compte): array
-    {
-        $this->droits->exiger($compte, Permission::EtablissementVoir);
-
-        return [
-            'types_enseignement' => $this->choix(TypeEnseignement::class),
-            'ordres' => $this->choix(Ordre::class),
-            'sous_systemes' => $this->choix(SousSysteme::class),
-            'statuts' => $this->choix(StatutEtablissement::class),
-            'statuts_dossier' => array_column(StatutDossier::cases(), 'value'),
-            'excel_maximum' => $this->excelMaximum,
-        ];
     }
 
     /** @param array<array-key, mixed> $filtres les mêmes que pour la liste */
@@ -234,15 +184,5 @@ final readonly class ListeEtablissements
     private function compter(QueryBuilder $requete): int
     {
         return (int) (clone $requete)->select('COUNT(e.id)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult();
-    }
-
-    /**
-     * @param class-string<Referentiel> $classe
-     *
-     * @return list<array{id: int|null, code: string, libelle: string}>
-     */
-    private function choix(string $classe): array
-    {
-        return array_map($this->liens->lien(...), $this->em->getRepository($classe)->findBy([], ['rang' => 'ASC', 'id' => 'ASC']));
     }
 }

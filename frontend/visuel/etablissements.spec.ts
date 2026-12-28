@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { carte, categoriesMedias, classesProposees, completude, equipementsProposes, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, equipementsProposes, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => {
     '/api/session': session,
     '/api/etablissements': fiche,
     '/api/etablissements/options': options,
-    '/api/etablissements/filtres': filtres,
+    '/api/filtres/catalogue': catalogue,
+    '/api/etablissements/colonnes': colonnes,
+    '/api/etablissements/recherche': liste,
     '/api/etablissements/7': fiche,
     '/api/etablissements/7/classes': classesProposees,
     '/api/etablissements/7/equipements': equipementsProposes,
@@ -15,11 +17,7 @@ test.beforeEach(async ({ page }) => {
     '/api/geographie': geographie,
     '/api/carte': carte,
   };
-  const repondre = (requete: Request) => {
-    const { pathname } = new URL(requete.url());
-    // La même adresse liste (GET) et crée (POST).
-    return pathname === '/api/etablissements' && requete.method() === 'GET' ? liste : (reponses[pathname] ?? {});
-  };
+  const repondre = (requete: Request) => reponses[new URL(requete.url()).pathname] ?? {};
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
     route.fulfill({ json: repondre(route.request()) }),
   );
@@ -36,11 +34,29 @@ test.beforeEach(async ({ page }) => {
 
 test('liste', async ({ page }) => {
   await page.goto('/etablissements');
-  await expect(page.getByRole('link', { name: 'Exporter en CSV' })).toBeVisible();
+  await expect(page.getByLabel('Trier par')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Lycée de Test' })).toBeVisible();
   await controler(page, 'etablissements-liste');
   await page.getByRole('button', { name: 'Filtres' }).click();
-  await expect(page.getByLabel('Sous-système')).toBeVisible();
+  await expect(page.getByLabel('Ajouter un filtre')).toBeVisible();
   await controler(page, 'etablissements-filtres');
+});
+
+test('filtres remplis, combinaison et sélection', async ({ page }) => {
+  const filtre = { groupe: 'ET', elements: [
+    { champ: 'ORDRE', operateur: 'parmi', valeur: ['PRIVE_LAIC'] }, { champ: 'DATE_OUVERTURE', operateur: 'entre', valeur: { de: '2010-01-01', a: '2020-12-31' } },
+    { groupe: 'OU', elements: [{ champ: 'LOCAL_INFIRMERIE', operateur: 'oui' }, { champ: 'COMMODITE_AIRE_JEU', operateur: 'vide' }] },
+  ] };
+  await page.goto(`/etablissements#${new URLSearchParams({ f: JSON.stringify(filtre) }).toString()}`);
+  await page.getByRole('checkbox', { name: 'Sélectionner Lycée de Test' }).check();
+  await expect(page.getByText('Établissements sélectionnés : 1')).toBeVisible();
+  await controler(page, 'etablissements-selection');
+  await page.getByRole('button', { name: 'Filtres (3)' }).click();
+  await expect(page.getByRole('group', { name: 'Groupe' })).toBeVisible();
+  await controler(page, 'etablissements-combinaison');
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await page.getByRole('button', { name: 'Colonnes' }).click();
+  await controler(page, 'etablissements-colonnes');
 });
 
 test('fiche en lecture', async ({ page }) => {

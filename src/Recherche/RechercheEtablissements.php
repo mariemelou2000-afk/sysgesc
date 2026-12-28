@@ -7,7 +7,6 @@ namespace App\Recherche;
 use App\Acces\Droits;
 use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
-use App\Commun\Erreur\ErreurMetier;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\StatutDossier;
 use App\Recherche\Champ\Champ;
@@ -29,17 +28,18 @@ final readonly class RechercheEtablissements
         private FiltrePerimetre $perimetre,
         private Criteres $criteres,
         private Colonnes $colonnes,
+        private ChoixColonnes $choix,
         #[Autowire(param: 'app.recherche.lignes_par_page')]
         private array $parPage,
     ) {
     }
 
-    /** @return array{lignes: list<array<string, mixed>>, total: int, page: int, pages: int, par_page: int} */
+    /** @return array{colonnes: list<array<string, string>>, lignes: list<array<string, mixed>>, total: int, page: int, pages: int, par_page: int} */
     public function page(DemandeRecherche $demande, Utilisateur $compte): array
     {
         $this->droits->exiger($compte, Permission::EtablissementVoir);
-        $colonnes = $this->choisir($demande->colonnes ?? Colonnes::PAR_DEFAUT, $compte);
-        $tri = $this->choisir([$demande->tri], $compte)[0];
+        $colonnes = null === $demande->colonnes ? $this->choix->choisies($compte) : $this->colonnes->choisir($demande->colonnes, $compte);
+        $tri = $this->colonnes->choisir([$demande->tri], $compte)[0];
         $requete = $this->requete($demande, $compte, Permission::EtablissementVoir);
         $parPage = \in_array($demande->par_page, $this->parPage, true) ? $demande->par_page : $this->parPage[0];
         $triee = clone $requete;
@@ -57,6 +57,7 @@ final readonly class RechercheEtablissements
         $presenter = $this->colonnes->presenter($colonnes);
 
         return [
+            'colonnes' => $this->colonnes->decrire($colonnes),
             'lignes' => array_map(static fn (array $l): array => [
                 'id' => $l['id'], 'nom' => $l['nom'], 'matricule' => $l['matricule'], 'statut_dossier' => $l['statut_dossier']->value, 'valeurs' => $presenter($l),
             ], $lues),
@@ -131,17 +132,5 @@ final readonly class RechercheEtablissements
     public function compter(QueryBuilder $requete): int
     {
         return (int) (clone $requete)->select('COUNT(e.id)')->getQuery()->getSingleScalarResult();
-    }
-
-    /**
-     * @param list<string> $codes
-     *
-     * @return list<Champ> une colonne inconnue ou interdite est refusée, jamais ignorée
-     */
-    public function choisir(array $codes, Utilisateur $compte): array
-    {
-        $permises = $this->colonnes->permises($compte);
-
-        return array_map(static fn (string $code): Champ => $permises[$code] ?? throw new ErreurMetier('recherche.colonne_inconnue'), array_values(array_unique($codes)));
     }
 }

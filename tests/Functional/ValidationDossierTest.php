@@ -135,8 +135,8 @@ final class ValidationDossierTest extends ApiTestCase
         $this->aValider('Général');
         $this->creerFicheComplete(nom: 'Brouillon');
         $this->agir($role, ...('' === $perimetre ? [] : [$perimetre]));
-        $this->client->request('GET', self::ADRESSE.'?a_valider=1');
-        self::assertSame($attendus, $this->colonne('etablissements', 'nom'));
+        $this->envoyer('POST', self::ADRESSE.'/recherche', ['a_valider' => true]);
+        self::assertSame($attendus, $this->colonne('lignes', 'nom'));
     }
 
     public function testFiltreParStatutDuDossier(): void
@@ -144,12 +144,15 @@ final class ValidationDossierTest extends ApiTestCase
         $this->aValider('Général');
         $this->creerFicheComplete(nom: 'Brouillon');
         $this->agir(Role::Agent, 'DESG');
-        foreach (['A_VALIDER' => ['Général'], 'BROUILLON' => ['Brouillon'], 'INCONNU' => []] as $statut => $attendus) {
-            $this->client->request('GET', self::ADRESSE."?statut_dossier=$statut");
-            self::assertSame($attendus, $this->colonne('etablissements', 'nom'), $statut);
+        foreach (StatutDossier::cases() as $statut) {
+            $this->envoyer('POST', self::ADRESSE.'/recherche', ['filtre' => ['champ' => 'STATUT_DOSSIER', 'operateur' => 'parmi', 'valeur' => [$statut->value]]]);
+            $attendus = match ($statut) {
+                StatutDossier::AValider => ['Général'],
+                StatutDossier::Brouillon => ['Brouillon'],
+                default => [],
+            };
+            self::assertSame($attendus, $this->colonne('lignes', 'nom'), $statut->value);
         }
-        $this->client->request('GET', self::ADRESSE.'/filtres');
-        self::assertSame(array_column(StatutDossier::cases(), 'value'), $this->lu('statuts_dossier'));
     }
 
     /** @return array{Etablissement, Utilisateur, Utilisateur} fiche soumise, agent, et un validateur qui n'agira pas */

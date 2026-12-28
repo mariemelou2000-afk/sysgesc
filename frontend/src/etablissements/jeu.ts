@@ -1,4 +1,6 @@
-import type { CategoriesMedias, ClassesProposees, EquipementsProposes, Fiche, Filtres, Geographie, Liste, OptionsSaisie, Question, ReglagesCarte } from './api';
+import type { ChoixColonnes, Colonne, Resultat } from '../recherche/api';
+import type { Catalogue, ValeurListe } from '../recherche/filtres';
+import type { CategoriesMedias, ClassesProposees, EquipementsProposes, Fiche, Geographie, OptionsSaisie, Question, ReglagesCarte } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
@@ -238,21 +240,74 @@ export const carte: ReglagesCarte = {
   emprise: { latitude: [1.6, 13.1], longitude: [8.4, 16.3] },
 };
 
-export const filtres: Filtres = { ...options, statuts_dossier: ['BROUILLON', 'INCOMPLET', 'A_VALIDER', 'VALIDE', 'REJETE'], excel_maximum: 5000 };
+const codees = (elements: { code: string; libelle: string }[], groupe: string | null = null): ValeurListe[] =>
+  elements.map(({ code, libelle }) => ({ code, libelle, groupe }));
 
-export const liste: Liste = {
-  etablissements: [
+export const catalogue: Catalogue = {
+  groupes: [
     {
-      id: 7, nom: fiche.nom, matricule: null, statut_dossier: 'BROUILLON', type_enseignement: fiche.type_enseignement,
-      ordre: fiche.ordre, arrondissement: fiche.localisation.arrondissement, region: fiche.localisation.region, statut: fiche.statut.statut,
+      code: 'identite', libelle: 'Identité', champs: [
+        { code: 'NOM', libelle: "Nom de l'établissement", type: 'TEXTE', operateurs: ['contient', 'commence_par', 'egal'], liste: null },
+        { code: 'ORDRE', libelle: 'Ordre', type: 'LISTE', operateurs: ['parmi', 'hors', 'vide', 'rempli'], liste: 'ordre' },
+        { code: 'TYPE_ENSEIGNEMENT', libelle: "Type d'enseignement", type: 'LISTE', operateurs: ['parmi', 'hors'], liste: 'type_enseignement' },
+        { code: 'SOUS_SYSTEME', libelle: 'Sous-système', type: 'LISTE', operateurs: ['parmi', 'hors', 'vide', 'rempli'], liste: 'sous_systeme' },
+      ],
+    },
+    {
+      code: 'actes', libelle: 'Actes et dates', champs: [
+        { code: 'DATE_OUVERTURE', libelle: "Date d'ouverture", type: 'DATE', operateurs: ['entre', 'apres', 'avant', 'derniers_jours', 'vide'], liste: null },
+        { code: 'ANNEE_OUVERTURE', libelle: "Année d'ouverture", type: 'NOMBRE', operateurs: ['minimum', 'maximum', 'entre', 'egal'], liste: null },
+      ],
+    },
+    { code: 'statut', libelle: 'Statut', champs: [{ code: 'STATUT', libelle: 'Statut', type: 'LISTE', operateurs: ['parmi', 'hors'], liste: 'statut_etablissement' }] },
+    {
+      code: 'localisation', libelle: 'Localisation', champs: [
+        { code: 'REGION', libelle: 'Région', type: 'LISTE', operateurs: ['parmi', 'hors', 'vide', 'rempli'], liste: 'region' },
+        { code: 'ARRONDISSEMENT', libelle: 'Arrondissement', type: 'LISTE', operateurs: ['parmi', 'hors', 'vide', 'rempli'], liste: 'arrondissement' },
+        { code: 'LIEU', libelle: 'Lieu sur la carte', type: 'GEO', operateurs: ['rayon', 'rectangle'], liste: null },
+      ],
+    },
+    {
+      code: 'equipements', libelle: 'Locaux et équipements', champs: [
+        { code: 'LOCAL_INFIRMERIE', libelle: 'Infirmerie', type: 'NOMBRE', operateurs: ['oui', 'non', 'vide', 'minimum'], liste: null },
+        { code: 'COMMODITE_AIRE_JEU', libelle: 'Aire de jeu', type: 'BOOLEEN', operateurs: ['oui', 'non', 'vide'], liste: null },
+      ],
+    },
+  ],
+  listes: {
+    ordre: codees(options.ordres), type_enseignement: codees(options.types_enseignement), sous_systeme: codees(options.sous_systemes),
+    statut_etablissement: codees(options.statuts), region: codees(geographie.regions),
+    arrondissement: geographie.arrondissements.flatMap((a) => codees([a], geographie.departements.find(({ id }) => id === a.departement)?.libelle ?? null)),
+  },
+};
+
+const colonne = (code: string, libelle: string, type: Colonne['type'] = 'LISTE'): Colonne => ({ code, libelle, type });
+const parDefaut = [
+  colonne('MATRICULE', 'Matricule', 'TEXTE'), colonne('NOM', "Nom de l'établissement", 'TEXTE'), colonne('TYPE_ENSEIGNEMENT', "Type d'enseignement"),
+  colonne('ORDRE', 'Ordre'), colonne('REGION', 'Région'), colonne('ARRONDISSEMENT', 'Arrondissement'), colonne('STATUT', 'Statut'),
+];
+
+export const colonnes: ChoixColonnes = {
+  colonnes: [...parDefaut, colonne('DATE_OUVERTURE', "Date d'ouverture", 'DATE'), colonne('COMPLETUDE', 'Complétude du profil (%)', 'NOMBRE'), colonne('CHEF_NOM', "Nom du chef d'établissement", 'TEXTE')],
+  choisies: parDefaut.map(({ code }) => code), par_defaut: parDefaut.map(({ code }) => code), lignes_par_page: [25, 50, 100],
+};
+
+export const liste: Resultat = {
+  colonnes: parDefaut,
+  lignes: [
+    {
+      id: 7, nom: fiche.nom, matricule: null, statut_dossier: 'BROUILLON',
+      valeurs: { MATRICULE: null, NOM: fiche.nom, TYPE_ENSEIGNEMENT: 'Général', ORDRE: 'Privé laïc', REGION: 'Centre', ARRONDISSEMENT: 'Yaoundé 1', STATUT: 'Ouvert et fonctionnel' },
     },
     {
       id: 8, nom: 'Collège Bilingue Privé de la Fraternité de Douala', matricule: '5BA2PJ1260042', statut_dossier: 'VALIDE',
-      type_enseignement: { id: 13, code: 'POLYVALENT', libelle: 'Polyvalent' }, ordre: fiche.ordre, arrondissement: null, region: null,
-      statut: { id: 31, code: 'OUVERT_FONCTIONNEL', libelle: 'Ouvert et fonctionnel' },
+      valeurs: {
+        MATRICULE: '5BA2PJ1260042', NOM: 'Collège Bilingue Privé de la Fraternité de Douala', TYPE_ENSEIGNEMENT: 'Polyvalent', ORDRE: 'Privé laïc',
+        REGION: null, ARRONDISSEMENT: null, STATUT: 'Ouvert et fonctionnel',
+      },
     },
   ],
-  total: 6200, page: 1, pages: 248,
+  total: 6200, page: 1, pages: 248, par_page: 25,
 };
 
 export const session = {

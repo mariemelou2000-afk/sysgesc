@@ -1,175 +1,153 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useSearchParams } from 'react-router';
-import { Champ, ChampChoix } from '../composants/Champ';
+import { Link, useLocation } from 'react-router';
+import { ChampChoix } from '../composants/Champ';
 import { MessageErreur } from '../composants/MessageErreur';
-import { Options } from '../composants/Options';
 import { Page } from '../composants/Page';
 import { Pagination } from '../composants/Pagination';
 import { Tableau } from '../composants/Tableau';
-import { TiroirFiltres } from '../composants/TiroirFiltres';
-import { formaterNombre } from '../i18n/formats';
+import { formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
+import { useColonnes, useRecherche, type Colonne, type Ligne } from '../recherche/api';
+import { BarreFiltres } from '../recherche/BarreFiltres';
+import { ChoixColonnes } from '../recherche/ChoixColonnes';
+import { useEtat } from '../recherche/useEtat';
 import { usePermission } from '../session/useSession';
-import { RACINE, useFiltres, useGeographie, useListe, type Geographie } from './api';
-import { ListesGeographiques } from './ListesGeographiques';
 import '../comptes/textes';
+import '../recherche/textes';
 import './textes';
 
-const LISTES = { type_enseignement: 'types_enseignement', ordre: 'ordres', sous_systeme: 'sous_systemes', statut: 'statuts' } as const;
-const CHOIX = Object.keys(LISTES) as (keyof typeof LISTES)[];
-const FILTRES = ['recherche', 'region', 'departement', 'arrondissement', 'statut_dossier', ...CHOIX];
-
 export function Etablissements() {
-  const { t, i18n } = useTranslation(['etablissements', 'comptes']);
+  const { t, i18n } = useTranslation(['etablissements', 'comptes', 'recherche']);
   const langue = i18n.language as Langue;
-  // Les filtres sont dans l'adresse : ils survivent à l'ouverture d'une fiche et au retour.
-  const [parametres, setParametres] = useSearchParams();
+  const { etat, changer, adresse } = useEtat();
   const { state } = useLocation() as { state: { message?: 'supprime' } | null };
-  const { data, error } = useListe(parametres.toString());
-  const filtres = useFiltres().data;
-  const geographie = useGeographie().data;
-  const peutCreer = usePermission('etablissement.creer');
-  const peutValider = usePermission('immatriculation.valider');
-  const peutGererComptes = usePermission('compte_etablissement.gerer');
-  const peutImporter = usePermission('import.lancer');
-  const aValider = parametres.has('a_valider');
-  const peutExporter = usePermission('etablissement.exporter');
-  const filtre = (nom: string) => parametres.get(nom) ?? '';
-  const etatRetour = { filtres: parametres.toString() };
+  const { data, error } = useRecherche(etat);
+  const colonnes = useColonnes().data;
+  // Gardée d'une page à l'autre, avec le nom : une ligne choisie peut ne plus être affichée.
+  const [selection, setSelection] = useState<ReadonlyMap<number, string>>(new Map());
+  const { aValider, tri, decroissant } = etat;
 
-  function filtrer(saisie?: FormData) {
-    const nouveaux = new URLSearchParams(aValider ? { a_valider: '1' } : undefined);
-    for (const [nom, valeur] of saisie ?? []) {
-      if (typeof valeur === 'string' && valeur.trim() !== '') {
-        nouveaux.set(nom, valeur.trim());
-      }
+  const trier = (code: string) => () => {
+    changer({ tri: code, decroissant: tri === code && !decroissant });
+  };
+  const sens = (code: string) => (tri === code ? (decroissant ? 'descending' : 'ascending') : 'none');
+  const contenu = ({ code, type }: Colonne) => ({ valeurs }: Ligne) => {
+    const valeur = valeurs[code] ?? null;
+    if (valeur === null) {
+      return t(code === 'MATRICULE' ? 'fiche.sans_matricule' : 'liste.non_renseigne');
     }
-    setParametres(nouveaux);
-  }
+    return type === 'DATE' && typeof valeur === 'string' ? formaterJour(valeur, langue) : valeur;
+  };
+  const nom = colonnes?.colonnes.find(({ code }) => code === 'NOM');
 
   return (
     <Page titre={t(aValider ? 'liste.a_valider' : 'titre')} large>
       <MessageErreur erreur={error} />
       {state?.message && <p role="status">{t(`message.${state.message}`)}</p>}
+      <Acces aValider={aValider} />
+      <BarreFiltres etat={etat} onChange={changer} />
       <div className="barre-outils">
         <p role="status">
           {data ? t('liste.resultats', { nombre: formaterNombre(data.total, langue) }) : !error && t('chargement')}
         </p>
-        <TiroirFiltres
-          nombreActifs={FILTRES.filter(filtre).length}
-          onAppliquer={filtrer}
-          onEffacer={() => {
-            filtrer();
-          }}
-        >
-          <Champ
-            libelle={t('liste.recherche')}
-            name="recherche"
-            type="search"
-            maxLength={100}
-            defaultValue={filtre('recherche')}
-          />
-          {geographie && <FiltreLieu geographie={geographie} filtre={filtre} />}
-          {filtres &&
-            CHOIX.map((nom) => (
-              <ChampChoix key={nom} libelle={t(`champ.${nom}`)} name={nom} defaultValue={filtre(nom)}>
-                <Options choix={filtres[LISTES[nom]]} vide={t('liste.tous')} />
-              </ChampChoix>
-            ))}
-          {filtres && !aValider && (
-            <ChampChoix libelle={t('rubrique.dossier')} name="statut_dossier" defaultValue={filtre('statut_dossier')}>
-              <option value="">{t('liste.tous')}</option>
-              {filtres.statuts_dossier.map((statut) => (
-                <option key={statut} value={statut}>
-                  {t(`dossier.${statut}`)}
+        {colonnes && (
+          <div className="reglages-liste">
+            <ChampChoix
+              libelle={t('recherche:tri.champ')}
+              value={tri}
+              onChange={({ target }) => {
+                changer({ tri: target.value, decroissant: false });
+              }}
+            >
+              {colonnes.colonnes.map(({ code, libelle }) => (
+                <option key={code} value={code}>
+                  {libelle}
                 </option>
               ))}
             </ChampChoix>
-          )}
-        </TiroirFiltres>
-        {peutValider && (
-          <Link className="lien bouton" to={aValider ? '/etablissements' : '/etablissements?a_valider=1'}>
-            {t(aValider ? 'liste.toutes' : 'liste.a_valider')}
-          </Link>
-        )}
-        {peutCreer && (
-          <Link className="lien bouton" to="/etablissements/nouveau">
-            {t('liste.ajouter')}
-          </Link>
-        )}
-        {peutImporter && (
-          <Link className="lien bouton" to="/imports">
-            {t('liste.importer')}
-          </Link>
-        )}
-        {peutGererComptes && (
-          <Link className="lien bouton" to="/demandes-compte">
-            {t('comptes:demandes.titre')}
-          </Link>
+            <button type="button" onClick={trier(tri)}>
+              {t(decroissant ? 'recherche:tri.decroissant' : 'recherche:tri.croissant')}
+            </button>
+            <ChoixColonnes choix={colonnes} />
+          </div>
         )}
       </div>
       {data && (
         <>
           <Tableau
             titre={t('titre')}
-            lignes={data.etablissements}
+            lignes={data.lignes}
             cleLigne={({ id }) => id}
             vide={t('liste.vide')}
+            selection={{
+              titre: t('recherche:selection.titre'),
+              libelle: (ligne) => t('recherche:selection.choisir', { nom: ligne.nom }),
+              contient: ({ id }) => selection.has(id),
+              onChange: (ligne, choisie) => {
+                const nouvelle = new Map(selection);
+                if (choisie) {
+                  nouvelle.set(ligne.id, ligne.nom);
+                } else {
+                  nouvelle.delete(ligne.id);
+                }
+                setSelection(nouvelle);
+              },
+            }}
             colonnes={[
               {
-                cle: 'nom',
-                titre: t('champ.nom'),
-                contenu: ({ id, nom }) => (
-                  <Link className="lien" to={`/etablissements/${String(id)}`} state={etatRetour}>
-                    {nom}
+                cle: 'NOM',
+                titre: nom?.libelle ?? t('champ.nom'),
+                tri: { sens: sens('NOM'), onTrier: trier('NOM') },
+                contenu: (ligne) => (
+                  <Link className="lien" to={`/etablissements/${String(ligne.id)}`} state={{ filtres: adresse }}>
+                    {ligne.nom}
                   </Link>
                 ),
               },
-              {
-                cle: 'matricule',
-                titre: t('champ.matricule'),
-                contenu: ({ matricule }) => matricule ?? t('fiche.sans_matricule'),
-              },
-              { cle: 'type', titre: t('champ.type_enseignement'), contenu: (e) => e.type_enseignement.libelle },
-              { cle: 'ordre', titre: t('champ.ordre'), contenu: ({ ordre }) => ordre.libelle },
-              {
-                cle: 'lieu',
-                titre: t('champ.arrondissement'),
-                contenu: ({ arrondissement, region }) =>
-                  arrondissement ? `${arrondissement.libelle}, ${region?.libelle ?? ''}` : t('liste.non_renseigne'),
-              },
-              { cle: 'statut', titre: t('champ.statut'), contenu: ({ statut }) => statut.libelle },
+              ...data.colonnes
+                .filter(({ code }) => code !== 'NOM')
+                .map((colonne) => ({
+                  cle: colonne.code,
+                  titre: colonne.libelle,
+                  tri: { sens: sens(colonne.code), onTrier: trier(colonne.code) } as const,
+                  contenu: contenu(colonne),
+                })),
             ]}
           />
           <Pagination
             page={data.page}
             pages={data.pages}
             onAller={(page) => {
-              const nouveaux = new URLSearchParams(parametres);
-              nouveaux.set('page', String(page));
-              setParametres(nouveaux);
+              changer({ page });
             }}
           />
-          {peutExporter && filtres && data.total > 0 && (
-            <section aria-labelledby="export">
-              <h2 id="export">{t('export.titre')}</h2>
-              <p>{t('export.explication')}</p>
-              <p className="actions">
-                <a className="lien bouton" href={`/api${RACINE}/export.csv?${parametres.toString()}`} download>
-                  {t('export.csv')}
-                </a>
-                {data.total <= filtres.excel_maximum && (
-                  <a className="lien bouton" href={`/api${RACINE}/export.xlsx?${parametres.toString()}`} download>
-                    {t('export.excel')}
-                  </a>
-                )}
-              </p>
-              {data.total > filtres.excel_maximum && (
-                <p className="discret">
-                  {t('export.excel_limite', { maximum: formaterNombre(filtres.excel_maximum, langue) })}
-                </p>
-              )}
+          {colonnes && data.total > Math.min(...colonnes.lignes_par_page) && (
+            <ChampChoix
+              libelle={t('recherche:par_page')}
+              value={data.par_page}
+              onChange={({ target }) => {
+                changer({ parPage: Number(target.value) });
+              }}
+            >
+              {colonnes.lignes_par_page.map((nombre) => (
+                <option key={nombre} value={nombre}>
+                  {nombre}
+                </option>
+              ))}
+            </ChampChoix>
+          )}
+          {selection.size > 0 && (
+            <section className="barre-selection" aria-label={t('recherche:selection.titre')}>
+              <p role="status">{t('recherche:selection.nombre', { nombre: formaterNombre(selection.size, langue) })}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelection(new Map());
+                }}
+              >
+                {t('recherche:selection.vider')}
+              </button>
             </section>
           )}
         </>
@@ -178,19 +156,26 @@ export function Etablissements() {
   );
 }
 
-function FiltreLieu({ geographie, filtre }: { geographie: Geographie; filtre: (nom: string) => string }) {
-  const { t } = useTranslation('etablissements');
-  const [lieu, setLieu] = useState({
-    region: filtre('region'),
-    departement: filtre('departement'),
-    arrondissement: filtre('arrondissement'),
-  });
-  return (
-    <ListesGeographiques
-      geographie={geographie}
-      lieu={lieu}
-      onChange={setLieu}
-      vide={t('localisation.tous_arrondissements')}
-    />
+/** Autres écrans du répertoire, selon les droits. */
+function Acces({ aValider }: { aValider: boolean }) {
+  const { t } = useTranslation(['etablissements', 'comptes']);
+  const liens = [
+    usePermission('immatriculation.valider') && {
+      vers: aValider ? '/etablissements' : '/etablissements?a_valider=1',
+      texte: t(aValider ? 'liste.toutes' : 'liste.a_valider'),
+    },
+    usePermission('etablissement.creer') && { vers: '/etablissements/nouveau', texte: t('liste.ajouter') },
+    usePermission('import.lancer') && { vers: '/imports', texte: t('liste.importer') },
+    usePermission('compte_etablissement.gerer') && { vers: '/demandes-compte', texte: t('comptes:demandes.titre') },
+  ].filter((lien) => lien !== false);
+
+  return liens.length === 0 ? null : (
+    <nav className="acces" aria-label={t('liste.actions')}>
+      {liens.map(({ vers, texte }) => (
+        <Link key={vers} className="lien bouton" to={vers}>
+          {texte}
+        </Link>
+      ))}
+    </nav>
   );
 }

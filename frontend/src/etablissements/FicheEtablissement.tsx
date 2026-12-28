@@ -35,7 +35,7 @@ export function FicheEtablissement() {
     <Page titre={fiche?.nom ?? t('titre')} surtitre={t('titre')}>
       {role && role !== 'ETABLISSEMENT' && (
         <p>
-          <Link className="lien" to={`/etablissements?${state?.filtres ?? ''}`}>
+          <Link className="lien" to={`/etablissements${state?.filtres ?? ''}`}>
             {t('fiche.retour_liste')}
           </Link>
         </p>
@@ -316,7 +316,7 @@ function Suppression({ fiche, filtres }: { fiche: Fiche; filtres: string }) {
   const suppression = useMutation({
     mutationFn: () => ecrire('DELETE', `${RACINE}/${String(fiche.id)}`),
     onSuccess: async () => {
-      await naviguer(`/etablissements?${filtres}`, { replace: true, state: { message: 'supprime' } });
+      await naviguer(`/etablissements${filtres}`, { replace: true, state: { message: 'supprime' } });
       await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS });
     },
   });

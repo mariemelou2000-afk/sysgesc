@@ -52,18 +52,6 @@ final readonly class EtablissementsController
     ) {
     }
 
-    #[Route('', name: '_lister', methods: ['GET'])]
-    public function lister(Request $requete, #[CurrentUser] Utilisateur $compte, ListeEtablissements $liste): JsonResponse
-    {
-        return new JsonResponse($liste->page($requete->query->all(), $compte));
-    }
-
-    #[Route('/filtres', name: '_filtres', methods: ['GET'])]
-    public function filtres(#[CurrentUser] Utilisateur $compte, ListeEtablissements $liste): JsonResponse
-    {
-        return new JsonResponse($liste->filtres($compte));
-    }
-
     #[Route('/export.{format}', name: '_exporter', requirements: ['format' => 'csv|xlsx'], methods: ['GET'])]
     public function exporter(string $format, Request $requete, #[CurrentUser] Utilisateur $compte, ListeEtablissements $liste): Response
     {

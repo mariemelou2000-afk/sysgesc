@@ -1198,3 +1198,174 @@ section + section {
   height: 1px;
   overflow: hidden;
 }
+
+/* Recherche dans le répertoire : mots, filtres actifs, tri. */
+.recherche,
+.recherche > form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.recherche {
+  margin-bottom: 1rem;
+}
+
+.recherche > form,
+.recherche > button {
+  flex: 1 1 100%;
+}
+
+.recherche > form > .champ {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.puces li {
+  max-width: 100%;
+}
+
+.puce {
+  gap: 0.5rem;
+  max-width: 100%;
+  border-color: var(--couleur-principale);
+  background: var(--couleur-principale-claire);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.puce::after {
+  content: '✕' / '';
+}
+
+.acces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.acces .bouton {
+  flex: 1 1 auto;
+}
+
+.reglages-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.reglages-liste .champ {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.reglages-liste > button {
+  flex: 1;
+}
+
+.pagination + .champ {
+  margin-top: 1rem;
+}
+
+.choix-multiple {
+  overflow-y: auto;
+  max-height: 16rem;
+  margin-bottom: 1rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+}
+
+.choix-multiple .case {
+  margin: 0;
+}
+
+.tri {
+  margin: -0.375rem -0.5rem;
+  padding: 0 0.5rem;
+  border-color: transparent;
+  background: none;
+  font-weight: inherit;
+  text-align: left;
+}
+
+[aria-sort='ascending'] > .tri::after {
+  margin-left: 0.25rem;
+  content: '▲' / '';
+}
+
+[aria-sort='descending'] > .tri::after {
+  margin-left: 0.25rem;
+  content: '▼' / '';
+}
+
+/* Sur une carte, la case se place en haut, avant le nom. */
+.tableau td.case-ligne {
+  display: block;
+}
+
+.case-ligne .case {
+  width: var(--cible);
+  margin: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .tableau tr:has(> .case-ligne) {
+    display: grid;
+    grid-template-columns: var(--cible) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .tableau tr:has(> .case-ligne) > td:not(.case-ligne) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 48rem) {
+  .recherche > form {
+    flex: 1 1 24rem;
+  }
+
+  .recherche > button,
+  .reglages-liste > button,
+  .acces .bouton {
+    flex: none;
+  }
+
+  .reglages-liste {
+    flex-wrap: nowrap;
+    width: auto;
+  }
+
+  .reglages-liste .champ {
+    flex: 0 1 16rem;
+  }
+
+  .pagination + .champ {
+    max-width: 12rem;
+  }
+
+  /* Beaucoup de colonnes : le tableau défile, pas la page. */
+  .defilement {
+    overflow-x: auto;
+  }
+
+  .tableau td.case-ligne {
+    display: table-cell;
+    padding: 0 0.25rem;
+  }
+}

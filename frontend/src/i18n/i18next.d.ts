@@ -9,6 +9,7 @@ import type imports from './fr/imports.json';
 import type immatriculation from './fr/immatriculation.json';
 import type inscription from './fr/inscription.json';
 import type notifications from './fr/notifications.json';
+import type recherche from './fr/recherche.json';
 import type utilisateurs from './fr/utilisateurs.json';
 
 // Une clé absente du catalogue français est une erreur de compilation.
@@ -26,6 +27,7 @@ declare module 'i18next' {
       immatriculation: typeof immatriculation;
       inscription: typeof inscription;
       notifications: typeof notifications;
+      recherche: typeof recherche;
       utilisateurs: typeof utilisateurs;
     };
   }

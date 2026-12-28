@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { beforeEach, expect, test } from 'vitest';
-import { fiche, filtres, geographie, liste, session } from '../etablissements/jeu';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { fiche, liste, session } from '../etablissements/jeu';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import { apercuCorrection, apercuImporte, aValider } from './jeu';
 
@@ -60,12 +60,15 @@ test('dossier soumis par soi-même : la validation revient à un autre', async (
 });
 
 test('la liste des dossiers à valider est réservée aux validateurs', async () => {
-  const reponses = { [`GET ${API}`]: [200, liste], [`GET ${API}?a_valider=1`]: [200, { ...liste, total: 1 }], [`GET ${API}/filtres`]: [200, filtres], 'GET /api/geographie': [200, geographie] } as Parameters<typeof serveur>[0];
+  const reponses = { [`POST ${API}/recherche`]: [200, liste] } as Parameters<typeof serveur>[0];
   const validateur = { ...session, utilisateur: { ...session.utilisateur, permissions: ['etablissement.voir', 'immatriculation.valider'] } };
-  serveur({ ...reponses, 'GET /api/session': [200, validateur] });
+  const appels = serveur({ ...reponses, 'GET /api/session': [200, validateur] });
   ouvrir('/etablissements');
   fireEvent.click(await screen.findByRole('link', { name: 'Dossiers à valider' }));
   expect(await screen.findByRole('heading', { name: 'Dossiers à valider' })).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(appels.at(-1)?.donnees).toMatchObject({ a_valider: true });
+  });
 
   cleanup();
   serveur({ ...reponses, 'GET /api/session': [200, { ...session, utilisateur: { ...session.utilisateur, permissions: ['etablissement.voir'] } }] });

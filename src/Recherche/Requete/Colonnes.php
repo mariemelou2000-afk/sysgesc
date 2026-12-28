@@ -6,6 +6,7 @@ namespace App\Recherche\Requete;
 
 use App\Acces\Droits;
 use App\Commun\Calendrier;
+use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Langue\Langue;
 use App\Commun\Langue\Libelleur;
 use App\Recherche\Champ\Champ;
@@ -59,9 +60,26 @@ final readonly class Colonnes
         return $ranges;
     }
 
-    public function libelle(Champ $colonne): string
+    /**
+     * @param list<string> $codes
+     *
+     * @return list<Champ> une colonne inconnue ou interdite est refusée, jamais ignorée
+     */
+    public function choisir(array $codes, Utilisateur $compte): array
     {
-        return $this->synchronisation->libelle($colonne->code);
+        $permises = $this->permises($compte);
+
+        return array_map(static fn (string $code): Champ => $permises[$code] ?? throw new ErreurMetier('recherche.colonne_inconnue'), array_values(array_unique($codes)));
+    }
+
+    /**
+     * @param list<Champ> $colonnes
+     *
+     * @return list<array{code: string, libelle: string, type: string}>
+     */
+    public function decrire(array $colonnes): array
+    {
+        return array_map(fn (Champ $c): array => ['code' => $c->code, 'libelle' => $this->synchronisation->libelle($c->code), 'type' => $c->type->value], $colonnes);
     }
 
     /** @param list<Champ> $colonnes */

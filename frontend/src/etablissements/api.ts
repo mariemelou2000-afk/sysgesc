@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ecrire, lire } from '../api/client';
 import type { Lien } from '../api/types';
@@ -265,35 +265,6 @@ export interface OptionsSaisie {
   types_piece: Lien[];
 }
 
-export interface LigneListe {
-  id: number;
-  nom: string;
-  matricule: string | null;
-  statut_dossier: StatutDossier;
-  type_enseignement: Lien;
-  ordre: Lien;
-  arrondissement: Lien | null;
-  region: Lien | null;
-  statut: Lien;
-}
-
-export interface Liste {
-  etablissements: LigneListe[];
-  total: number;
-  page: number;
-  pages: number;
-}
-
-export interface Filtres {
-  types_enseignement: Lien[];
-  ordres: Lien[];
-  sous_systemes: Lien[];
-  statuts: Lien[];
-  statuts_dossier: StatutDossier[];
-  /** Au-delà de ce nombre de lignes, seul le CSV est proposé. */
-  excel_maximum: number;
-}
-
 export interface Geographie {
   regions: Lien[];
   departements: (Lien & { region: number })[];
@@ -316,21 +287,6 @@ export function enregistrerRubrique(lue: Fiche, cle: string, saisie: unknown) {
 /** Transition du dossier ; refusée si un autre l'a déjà fait changer d'état. */
 export function agirSurDossier(lue: Fiche, adresse: string, saisie?: unknown) {
   return ecrire<Fiche>('POST', `${RACINE}/${String(lue.id)}/dossier/${adresse}`, saisie, { 'X-Empreinte': lue.empreintes['dossier'] ?? '' });
-}
-
-export function useListe(parametres: string) {
-  return useQuery({
-    queryKey: [...CLE_ETABLISSEMENTS, 'liste', parametres],
-    queryFn: () => lire<Liste>(parametres ? `${RACINE}?${parametres}` : RACINE),
-    placeholderData: keepPreviousData,
-  });
-}
-
-export function useFiltres() {
-  return useQuery({
-    queryKey: [...CLE_ETABLISSEMENTS, 'filtres'],
-    queryFn: () => lire<Filtres>(`${RACINE}/filtres`),
-  });
 }
 
 export function useFiche(id: string) {

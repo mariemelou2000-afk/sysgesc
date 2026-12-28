@@ -290,6 +290,54 @@ final class RechercheTest extends ApiTestCase
         }
     }
 
+    /**
+     * @param list<string> $lignes
+     * @param list<string> $attendus
+     */
+    #[TestWith([['DESG'], ['Collège Laïc', 'Lycée Général']])]
+    #[TestWith([['DESG/PRIVE'], ['Collège Laïc']])]
+    #[TestWith([['DEN//NORMAL_TECHNIQUE'], ['ENIET']])]
+    #[TestWith([['DESG/PUBLIC', 'DESTP'], ['Lycée Général', 'Lycée Technique']])]
+    #[TestWith([['*'], ['Collège Laïc', 'ENIET', 'Lycée Général', 'Lycée Technique']])]
+    #[TestWith([[], []])]
+    public function testListeLimiteeAuPerimetre(array $lignes, array $attendus): void
+    {
+        $this->creerFiche('GENERAL/PUBLIC', 'Lycée Général');
+        $this->creerFiche('GENERAL/PRIVE_LAIC', 'Collège Laïc');
+        $this->creerFiche('TECHNIQUE', 'Lycée Technique');
+        $this->creerFiche('NORMAL/PUBLIC/NORMAL_TECHNIQUE', 'ENIET');
+        $this->agir(Role::Directeur, ...$lignes);
+        self::assertSame($attendus, $this->rechercher());
+        self::assertSame(\count($attendus), $this->lu('total'));
+    }
+
+    /** US-092 : colonnes gardées avec le compte ; une colonne qu'il ne peut plus lire disparaît. */
+    public function testColonnesChoisies(): void
+    {
+        $this->creerFiche();
+        $compte = $this->agir(Role::Agent, 'DESG');
+        $this->client->request('GET', self::ADRESSE.'/colonnes');
+        self::assertSame($this->lu('par_defaut'), $this->lu('choisies'));
+        self::assertContains('CHEF_NOM', $this->colonne('colonnes'));
+        $this->envoyer('PUT', self::ADRESSE.'/colonnes', ['colonnes' => ['CHEF_NOM', 'VILLE']]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['VILLE', 'CHEF_NOM'], $this->lu('choisies'));
+        $this->rechercher();
+        self::assertSame(['VILLE', 'CHEF_NOM'], $this->colonne('colonnes'));
+        self::assertSame(['Ville', 'TEXTE'], [$this->lu('colonnes.0.libelle'), $this->lu('colonnes.0.type')]);
+        $this->envoyer('PUT', self::ADRESSE.'/colonnes', ['colonnes' => ['VILLE', 'e.nom']]);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->em()->getConnection()->executeStatement("UPDATE utilisateur SET role = 'CONSULTATION' WHERE id = ".$compte->getId());
+        $this->client->getCookieJar()->clear();
+        $this->connecter($compte->getEmail());
+        $this->client->request('GET', self::ADRESSE.'/colonnes');
+        self::assertSame(['VILLE'], $this->lu('choisies'));
+        self::assertNotContains('CHEF_NOM', $this->colonne('colonnes'));
+        $this->envoyer('PUT', self::ADRESSE.'/colonnes', ['colonnes' => ['CHEF_NOM']]);
+        self::assertResponseStatusCodeSame(422);
+    }
+
     #[TestWith([true, 403])]
     #[TestWith([false, 401])]
     public function testRefus(bool $connecte, int $statut): void
@@ -298,8 +346,10 @@ final class RechercheTest extends ApiTestCase
         if ($connecte) {
             $this->agirPourEtablissement($fiche);
         }
-        $this->envoyer('POST', self::RECHERCHE, []);
-        self::assertResponseStatusCodeSame($statut);
+        foreach ([['POST', self::RECHERCHE], ['GET', self::ADRESSE.'/colonnes'], ['PUT', self::ADRESSE.'/colonnes']] as [$methode, $adresse]) {
+            $this->envoyer($methode, $adresse, []);
+            self::assertResponseStatusCodeSame($statut, $adresse);
+        }
     }
 
     /** @return array{Etablissement, Etablissement, Etablissement} */

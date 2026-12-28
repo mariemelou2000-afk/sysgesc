@@ -44,11 +44,11 @@ final class MotDePasseProvisoireTest extends ApiTestCase
         $this->arriver($motDePasse);
         self::assertResponseIsSuccessful();
         self::assertTrue($this->compteConnecte()['mot_de_passe_a_changer']);
-        foreach ([['GET', '/api/etablissements'], ['GET', '/api/notifications'], ['GET', '/api/admin/utilisateurs']] as [$methode, $adresse]) {
+        foreach ([['GET', '/api/etablissements/colonnes'], ['GET', '/api/notifications'], ['GET', '/api/admin/utilisateurs']] as [$methode, $adresse]) {
             $this->client->request($methode, $adresse);
             self::assertResponseStatusCodeSame(403, $adresse);
         }
-        $this->client->request('GET', '/api/etablissements');
+        $this->client->request('GET', '/api/etablissements/colonnes');
         self::assertSame('mot_de_passe.a_changer', $this->corps()['cle']);
         $this->envoyer('PUT', '/api/session/langue', ['langue' => 'en']);
         self::assertResponseIsSuccessful();
@@ -63,7 +63,7 @@ final class MotDePasseProvisoireTest extends ApiTestCase
         $this->envoyer('PUT', '/api/session/mot-de-passe', ['mot_de_passe' => self::NOUVEAU]);
         self::assertResponseIsSuccessful();
         self::assertFalse($this->compteConnecte()['mot_de_passe_a_changer'], 'La session continue.');
-        $this->client->request('GET', '/api/etablissements');
+        $this->client->request('GET', '/api/etablissements/colonnes');
         self::assertResponseIsSuccessful();
         // Un mot de passe choisi ne se remplace pas par cette adresse.
         $this->envoyer('PUT', '/api/session/mot-de-passe', ['mot_de_passe' => self::MOT_DE_PASSE]);

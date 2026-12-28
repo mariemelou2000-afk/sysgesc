@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Recherche\Controller;
 
+use App\Recherche\ChoixColonnes;
 use App\Recherche\Dto\DemandeRecherche;
+use App\Recherche\Dto\SaisieColonnes;
 use App\Recherche\RechercheEtablissements;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,5 +22,19 @@ final readonly class RechercheController
     public function rechercher(#[MapRequestPayload] DemandeRecherche $demande, #[CurrentUser] Utilisateur $compte, RechercheEtablissements $recherche): JsonResponse
     {
         return new JsonResponse($recherche->page($demande, $compte));
+    }
+
+    #[Route('/colonnes', name: '_colonnes', methods: ['GET'])]
+    public function colonnes(#[CurrentUser] Utilisateur $compte, ChoixColonnes $choix): JsonResponse
+    {
+        return new JsonResponse($choix->decrire($compte));
+    }
+
+    #[Route('/colonnes', name: '_choisir_colonnes', methods: ['PUT'])]
+    public function choisirColonnes(#[MapRequestPayload] SaisieColonnes $saisie, #[CurrentUser] Utilisateur $compte, ChoixColonnes $choix): JsonResponse
+    {
+        $choix->enregistrer($saisie->colonnes, $compte);
+
+        return new JsonResponse($choix->decrire($compte));
     }
 }

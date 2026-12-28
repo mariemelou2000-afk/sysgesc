@@ -156,7 +156,7 @@ test.describe('administration des listes', () => {
   ];
   const liste = {
     nom: 'arrondissement', libelle: 'Arrondissements', groupe: 'geographie', libelle_groupe: 'Géographie',
-    nombre: 353, a_verifier: 4, traductions_manquantes: 1, champs,
+    nombre: 353, a_verifier: 4, traductions_manquantes: 1, ajout: true, champs,
   };
   const departement = { id: 1, code: '1C', libelle: 'BENOUE' };
   const element = (id: number, code: string, libelle: string, autres = {}) => ({

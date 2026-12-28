@@ -42,8 +42,8 @@ final class SuppressionFicheTest extends ApiTestCase
         self::assertResponseStatusCodeSame(404);
         $this->supprimer();
         self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', self::ADRESSE);
-        self::assertSame([$autre->getId()], $this->colonne('etablissements', 'id'));
+        $this->envoyer('POST', self::ADRESSE.'/recherche');
+        self::assertSame([$autre->getId()], $this->colonne('lignes', 'id'));
         self::assertSame(1, $this->lu('total'));
 
         $base = $this->em()->getConnection();
