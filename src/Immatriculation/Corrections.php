@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Immatriculation;
 
+use App\Codification\BlocMatricule;
 use App\Codification\MatriculeCompose;
 use App\Codification\Versions;
 use App\Commun\Calendrier;
@@ -14,10 +15,12 @@ use App\Immatriculation\Dto\CorrectionMatricule;
 use App\Immatriculation\Entity\MatriculeHistorique;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Correction exceptionnelle (US-042, docs/12, 27/12/2026) : le matricule est recalculé d'après la fiche, corrigée
- * au préalable, avec le même numéro d'ordre. Aucune saisie libre.
+ * Correction exceptionnelle (US-042, docs/12, 27/12/2026) : seuls les blocs désignés comme faux sont
+ * recalculés d'après la fiche, corrigée au préalable ; les autres gardent le code de l'attribution (RG-10). Aucune saisie
+ * libre, et même numéro d'ordre. Le reste du dossier peut être incomplet, par exemple après un import.
  */
 final readonly class Corrections
 {
@@ -25,21 +28,29 @@ final readonly class Corrections
         private EntityManagerInterface $em,
         private Versions $versions,
         private Rubriques $rubriques,
-        private Dossiers $dossiers,
         private GenerationMatricule $generation,
         private Calendrier $calendrier,
+        private TranslatorInterface $traducteur,
     ) {
     }
 
-    /** @return array<string, mixed> */
-    public function apercu(Etablissement $e, ?int $annee): array
+    /**
+     * @param list<BlocMatricule> $faux
+     *
+     * @return array<string, mixed>
+     */
+    public function apercu(Etablissement $e, ?int $annee, array $faux): array
     {
-        $propose = $this->calculer($e, $annee);
+        $propose = $this->calculer($e, $annee, $faux);
+        $fiche = $this->generation->blocs($e);
 
         return [
             'matricule' => $e->getMatricule(),
             'propose' => $propose->matricule,
             'annee' => $propose->annee,
+            'blocs' => array_map(static fn (BlocMatricule $b): array => [
+                'bloc' => $b->value, 'actuel' => self::attribue($e, $b)['code'], 'fiche' => $fiche[$b->value]['code'], 'corrige' => \in_array($b, $faux, true),
+            ], BlocMatricule::cases()),
             'historique' => array_map(static fn (MatriculeHistorique $h): array => [
                 'id' => $h->getId(),
                 'ancien' => $h->getAncienMatricule(),
@@ -57,7 +68,7 @@ final readonly class Corrections
             // Même ordre que Validation : les codes ne changent plus jusqu'à la fin.
             $this->versions->verrouiller();
             $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, function () use ($e, $saisie, $auteur): void {
-                $propose = $this->calculer($e, $saisie->annee);
+                $propose = $this->calculer($e, $saisie->annee, $saisie->blocs);
                 $ancien = (string) $e->getMatricule();
                 if ($propose->matricule !== $saisie->matricule) {
                     throw new ErreurMetier('matricule.apercu_depasse', ['matricule' => $propose->matricule], 409);
@@ -76,15 +87,35 @@ final readonly class Corrections
         });
     }
 
-    private function calculer(Etablissement $e, ?int $annee): MatriculeCompose
+    /** @param list<BlocMatricule> $faux */
+    private function calculer(Etablissement $e, ?int $annee, array $faux): MatriculeCompose
     {
         $numero = $e->getNumeroOrdre();
-        if (null === $e->getMatricule() || null === $numero) {
+        $annee ??= $e->getAnneeOuvertureMatricule();
+        if (null === $e->getMatricule() || null === $numero || null === $annee) {
             throw new ErreurMetier('matricule.absent', statut: 409);
         }
         $this->generation->exigerAnnee($annee);
-        $this->dossiers->exigerComplet($e);
+        $fiche = $this->generation->blocs($e);
+        $blocs = [];
+        foreach (BlocMatricule::cases() as $bloc) {
+            $corrige = \in_array($bloc, $faux, true);
+            $blocs[$bloc->value] = $corrige ? $fiche[$bloc->value] : self::attribue($e, $bloc);
+            if (null === $blocs[$bloc->value]['code']) {
+                throw new ErreurMetier($corrige ? 'matricule.bloc_sans_code' : 'matricule.bloc_inconnu', ['bloc' => $this->traducteur->trans('matricule.bloc.'.$bloc->value)], 409);
+            }
+        }
 
-        return $this->generation->composer($e, $annee ?? $e->getAnneeOuvertureMatricule(), $numero);
+        return $this->generation->assembler($blocs, $annee, $numero);
+    }
+
+    /** @return array{code: string|null, elements: array<string, mixed>} bloc tel qu'il a été attribué */
+    private static function attribue(Etablissement $e, BlocMatricule $bloc): array
+    {
+        $elements = array_intersect_key($e->getMatriculeInstantane() ?? [], array_flip($bloc->elements()));
+        $porteur = $elements[$bloc->porteur()] ?? null;
+        $code = \is_array($porteur) ? $porteur['code_matricule'] ?? null : null;
+
+        return ['code' => \is_string($code) ? $code : null, 'elements' => $elements];
     }
 }

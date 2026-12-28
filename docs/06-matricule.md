@@ -87,7 +87,7 @@ La séquence est **non initialisée** à l'installation (`initialisee = faux`) :
 ## 5. Immuabilité
 - Applicative : aucune mise à jour du matricule, du numéro d'ordre, de l'instantané ni de la version après génération (le champ n'est pas exposé en écriture ; un test le vérifie).
 - Base de données : triggers (`04`, §6).
-- Seule exception : procédure **correction exceptionnelle** du super-administrateur (motif obligatoire, historique conservé).
+- Seule exception : procédure **correction exceptionnelle** du super-administrateur (motif obligatoire, historique conservé). Il désigne les blocs **faux dès l'attribution** ; eux seuls sont recalculés d'après la fiche corrigée. Les autres gardent leur code de l'instantané, même si la fiche ou les codes ont changé depuis (RG-10, RG-11).
 - L'extension, le changement de statut, de nom, de direction ou de sous-système **ne modifient pas** le matricule.
 
 ## 6. Décodage (import et vérification)

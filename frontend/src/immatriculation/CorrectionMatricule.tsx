@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { texte } from '../administration/saisie';
 import { ecrire, lire } from '../api/client';
-import { Champ, ZoneTexte } from '../composants/Champ';
+import { CaseACocher, Champ, ZoneTexte } from '../composants/Champ';
 import { Definitions } from '../composants/Definitions';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
@@ -13,30 +13,34 @@ import { formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import './textes';
 
-interface Apercu {
+type Bloc = 'localisation' | 'ordre' | 'type' | 'sous_systeme' | 'mode' | 'cycles';
+
+export interface Apercu {
   matricule: string;
   propose: string;
   annee: number;
+  /** Code attribué, code que donne la fiche aujourd'hui, et partie recalculée ou non dans « propose ». */
+  blocs: { bloc: Bloc; actuel: string | null; fiche: string | null; corrige: boolean }[];
   /** De la plus récente à la plus ancienne. */
   historique: { id: number; ancien: string; nouveau: string; motif: string; auteur: string; le: string }[];
 }
 
-/** Recalcule le matricule d'après la fiche corrigée (US-042). Réservé au super-administrateur. */
+/** Recalcule d'après la fiche corrigée les seules parties fausses du matricule (US-042). Réservé au super-administrateur. */
 export function CorrectionMatricule() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation('immatriculation');
   const adresse = `${RACINE}/${id}/matricule`;
   const naviguer = useNavigate();
   const requetes = useQueryClient();
-  const [annee, setAnnee] = useState('');
+  const [parametres, setParametres] = useState('');
   const { data, error, isFetching } = useQuery({
-    queryKey: [...CLE_ETABLISSEMENTS, id, 'matricule', annee],
-    queryFn: () => lire<Apercu>(annee ? `${adresse}?annee=${annee}` : adresse),
+    queryKey: [...CLE_ETABLISSEMENTS, id, 'matricule', parametres],
+    queryFn: () => lire<Apercu>(parametres ? `${adresse}?${parametres}` : adresse),
     placeholderData: keepPreviousData,
     gcTime: 0,
   });
   const correction = useMutation({
-    mutationFn: (saisie: { matricule: string; annee: number; motif: string }) => ecrire('POST', adresse, saisie),
+    mutationFn: (saisie: { matricule: string; annee: number; motif: string; blocs: Bloc[] }) => ecrire('POST', adresse, saisie),
     onSuccess: async () => {
       await requetes.invalidateQueries({ queryKey: CLE_ETABLISSEMENTS, refetchType: 'none' });
       await naviguer(`/etablissements/${id}`, { replace: true, state: { message: 'enregistre' } });
@@ -48,15 +52,24 @@ export function CorrectionMatricule() {
   function calculer(evenement: SubmitEvent<HTMLFormElement>) {
     evenement.preventDefault();
     correction.reset();
-    setAnnee(texte(new FormData(evenement.currentTarget), 'annee'));
+    const saisie = new FormData(evenement.currentTarget);
+    setParametres(new URLSearchParams([['annee', texte(saisie, 'annee')], ...saisie.getAll('blocs').flatMap((bloc) => (typeof bloc === 'string' ? [['blocs[]', bloc]] : []))]).toString());
   }
 
   function confirmer(evenement: SubmitEvent<HTMLFormElement>) {
     evenement.preventDefault();
     if (data) {
-      correction.mutate({ matricule: data.propose, annee: data.annee, motif: texte(new FormData(evenement.currentTarget), 'motif') });
+      correction.mutate({
+        matricule: data.propose,
+        annee: data.annee,
+        motif: texte(new FormData(evenement.currentTarget), 'motif'),
+        blocs: data.blocs.filter(({ corrige }) => corrige).map(({ bloc }) => bloc),
+      });
     }
   }
+
+  // Un code absent de la fiche ne peut rien remplacer.
+  const differents = data?.blocs.filter(({ actuel, fiche }) => fiche !== null && fiche !== actuel) ?? [];
 
   return (
     <Page titre={t('correction.titre')}>
@@ -71,6 +84,23 @@ export function CorrectionMatricule() {
       {data && (
         <>
           <form onSubmit={calculer}>
+            {differents.length > 0 ? (
+              <fieldset>
+                <legend>{t('correction.blocs')}</legend>
+                <p>{t('correction.blocs_aide')}</p>
+                {differents.map(({ bloc, actuel, fiche, corrige }) => (
+                  <CaseACocher
+                    key={bloc}
+                    name="blocs"
+                    value={bloc}
+                    defaultChecked={corrige}
+                    libelle={t('correction.bloc_change', { bloc: t(`correction.bloc.${bloc}`), actuel: actuel ?? t('correction.inconnu'), fiche })}
+                  />
+                ))}
+              </fieldset>
+            ) : (
+              <p>{t('correction.blocs_identiques')}</p>
+            )}
             <Champ
               libelle={t('correction.annee')}
               name="annee"

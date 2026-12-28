@@ -8,6 +8,7 @@ use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
 use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\Arrondissement;
+use App\Referentiel\Entity\Cycle;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuMatricules;
 use App\Utilisateur\Role;
@@ -94,9 +95,12 @@ final class ImmuabiliteMatriculeTest extends ApiTestCase
         self::assertTrue($this->lu('droits.matricule_corriger'));
 
         $this->client->request('GET', $this->adresse('/matricule'));
+        self::assertSame(self::MATRICULE, $this->lu('propose'), 'rien ne change sans être désigné');
+        self::assertSame(['bloc' => 'localisation', 'actuel' => '2FA', 'fiche' => '2FB', 'corrige' => false], $this->lu('blocs.0'));
+        $this->client->request('GET', $this->adresse('/matricule?blocs[]=localisation'));
         self::assertSame([self::MATRICULE, '2FB1GSFJP14526126', 2026, []], [$this->lu('matricule'), $this->lu('propose'), $this->lu('annee'), $this->lu('historique')]);
 
-        $this->client->request('GET', $this->adresse('/matricule?annee=1999'));
+        $this->client->request('GET', $this->adresse('/matricule?annee=1999&blocs[]=localisation'));
         $propose = $this->lu('propose');
         self::assertSame('2FB1GSFJP14526099', $propose);
 
@@ -104,7 +108,7 @@ final class ImmuabiliteMatriculeTest extends ApiTestCase
         $this->verifierRefus(['motif' => 'referentiel.requis']);
         self::assertSame(self::MATRICULE, $this->composantes()['matricule']);
 
-        $this->envoyer('POST', $this->adresse('/matricule'), ['matricule' => $propose, 'annee' => 1999, 'motif' => ' Mauvais arrondissement ']);
+        $this->envoyer('POST', $this->adresse('/matricule'), ['matricule' => $propose, 'annee' => 1999, 'motif' => ' Mauvais arrondissement ', 'blocs' => ['localisation']]);
         self::assertResponseIsSuccessful();
         self::assertSame($propose, $this->lu('matricule'));
         $apres = $this->composantes();
@@ -118,12 +122,54 @@ final class ImmuabiliteMatriculeTest extends ApiTestCase
         self::assertSame([self::MATRICULE, $propose, $admin->getId()], [$audit?->getAvant()['matricule'] ?? null, $audit?->getApres()['matricule'] ?? null, $audit?->getUtilisateurId()]);
     }
 
+    /** RG-10 : une évolution normale (cycles) n'entre pas dans le matricule parce qu'on corrige autre chose. */
+    public function testSeulLeBlocFauxEstRecalcule(): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $this->deplacer();
+        $base = $this->em()->getConnection();
+        $this->em()->persist(new Cycle('DEUX_CYCLES', 'Deux cycles', 'Both cycles', '11'));
+        $this->em()->flush();
+        $base->executeStatement("UPDATE etablissement SET cycle_id = (SELECT id FROM cycle WHERE code = 'DEUX_CYCLES')");
+        // Le code de l'ordre change aussi : les matricules attribués gardent l'ancien (RG-11).
+        $base->executeStatement("UPDATE ordre SET code_matricule = '9' WHERE code = 'PUBLIC'");
+
+        $this->envoyer('POST', $this->adresse('/matricule'), ['matricule' => '2FB1GSFJP14526126', 'motif' => 'Erreur', 'blocs' => ['localisation']]);
+        self::assertResponseIsSuccessful();
+        $instantane = json_decode((string) $this->composantes()['matricule_instantane'], true);
+        self::assertIsArray($instantane);
+        self::assertSame(['YAOUNDE_2', 'PREMIER_CYCLE', 'PUBLIC'], array_map(static fn (string $cle): mixed => \is_array($instantane[$cle]) ? $instantane[$cle]['code'] : null, ['arrondissement', 'cycles', 'ordre']));
+    }
+
+    /** Établissement importé sans arrêtés ni fondateur : seul le bloc corrigé doit être renseigné. */
+    public function testCorrectionDUnDossierIncomplet(): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $this->deplacer();
+        $base = $this->em()->getConnection();
+        $base->executeStatement('DELETE FROM acte');
+        $base->executeStatement('DELETE FROM fondateur');
+        $base->executeStatement('UPDATE etablissement SET cycle_id = NULL');
+
+        $this->client->request('GET', $this->adresse('/matricule?blocs[]=localisation&blocs[]=cycles'));
+        self::assertSame([409, 'matricule.bloc_sans_code'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+        self::assertStringContainsString('« Cycles »', (string) json_encode($this->lu('message'), \JSON_UNESCAPED_UNICODE));
+        $this->client->request('GET', $this->adresse('/matricule?blocs[]=numero_ordre'));
+        self::assertResponseStatusCodeSame(404, 'le numéro d’ordre ne se corrige pas');
+        $this->envoyer('POST', $this->adresse('/matricule'), ['matricule' => 'X', 'motif' => 'Essai', 'blocs' => ['numero_ordre']]);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->envoyer('POST', $this->adresse('/matricule'), ['matricule' => '2FB1GSFJP14526126', 'motif' => 'Erreur', 'blocs' => ['localisation']]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('2FB1GSFJP14526126', $this->lu('matricule'));
+    }
+
     /** Une correction inscrite ne sert qu'une fois : revenir en arrière en demande une autre. */
     public function testUneCorrectionNOuvrePasLaPorteAuxSuivantes(): void
     {
         $this->agir(Role::SuperAdmin);
         $this->deplacer();
-        $this->envoyer('POST', $this->adresse('/matricule'), ['matricule' => '2FB1GSFJP14526126', 'motif' => 'Erreur']);
+        $this->envoyer('POST', $this->adresse('/matricule'), ['matricule' => '2FB1GSFJP14526126', 'motif' => 'Erreur', 'blocs' => ['localisation']]);
         self::assertResponseIsSuccessful();
         $base = $this->em()->getConnection();
         foreach ([

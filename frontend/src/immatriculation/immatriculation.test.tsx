@@ -78,13 +78,19 @@ test('correction du matricule : aperçu, année, motif puis envoi du matricule a
   const immatriculee = { ...fiche, matricule: apercuCorrection.matricule, droits: { ...fiche.droits, matricule_corriger: true } };
   const appels = serveur({
     [`GET ${API}/7`]: [200, immatriculee],
-    [`GET ${API}/7/matricule`]: [200, apercuCorrection],
-    [`GET ${API}/7/matricule?annee=1999`]: [200, { ...apercuCorrection, propose: '2FB1GSFJP14526099', annee: 1999 }],
+    [`GET ${API}/7/matricule`]: [200, { ...apercuCorrection, propose: apercuCorrection.matricule, blocs: apercuCorrection.blocs.map((bloc) => ({ ...bloc, corrige: false })) }],
+    [`GET ${API}/7/matricule?annee=1999&blocs%5B%5D=localisation`]: [200, { ...apercuCorrection, propose: '2FB1GSFJP14526099', annee: 1999 }],
     [`POST ${API}/7/matricule`]: [200, { ...immatriculee, matricule: '2FB1GSFJP14526099' }],
   });
   ouvrir('/etablissements/7');
   fireEvent.click(await screen.findByRole('link', { name: 'Corriger le matricule' }));
-  expect(await screen.findByText('2FB1GSFJP14526126')).toBeInTheDocument();
+  // Rien n'est coché d'office : les cycles ont pu changer normalement.
+  const localisation = await screen.findByLabelText('Localisation : 2FA devient 2FB');
+  expect(localisation).not.toBeChecked();
+  expect(screen.getByLabelText('Cycles : P1 devient 11')).not.toBeChecked();
+  expect(screen.queryByLabelText(/^(Ordre|Mode)/)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('Motif de la correction')).not.toBeInTheDocument();
+  fireEvent.click(localisation);
   expect(screen.getByText(/2FC1GSFJP14526126 remplacé par 2FA1GSFJP14526126/)).toBeInTheDocument();
 
   fireEvent.change(screen.getByLabelText("Année d'ouverture codée dans le matricule"), { target: { value: '1999' } });
@@ -93,13 +99,13 @@ test('correction du matricule : aperçu, année, motif puis envoi du matricule a
   fireEvent.change(screen.getByLabelText('Motif de la correction'), { target: { value: 'Mauvais arrondissement' } });
   cliquer('Remplacer définitivement le matricule');
   await screen.findByText('Modifications enregistrées.');
-  expect(appels.find(({ cle }) => cle.startsWith('POST'))?.donnees).toEqual({ matricule: '2FB1GSFJP14526099', annee: 1999, motif: 'Mauvais arrondissement' });
+  expect(appels.find(({ cle }) => cle.startsWith('POST'))?.donnees).toEqual({ matricule: '2FB1GSFJP14526099', annee: 1999, motif: 'Mauvais arrondissement', blocs: ['localisation'] });
 });
 
 test('correction : sans changement ou sans droit, rien à confirmer', async () => {
   serveur({ [`GET ${API}/7/matricule`]: [200, { ...apercuCorrection, propose: apercuCorrection.matricule }] });
   ouvrir('/etablissements/7/matricule');
-  await screen.findByText(/il n'y a rien à corriger/);
+  await screen.findByText(/Rien à corriger pour l'instant/);
   expect(screen.queryByLabelText('Motif de la correction')).not.toBeInTheDocument();
 
   cleanup();

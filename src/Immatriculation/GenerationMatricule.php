@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Immatriculation;
 
+use App\Codification\BlocMatricule;
 use App\Codification\ComposantesMatricule;
 use App\Codification\Entity\CodificationVersion;
 use App\Codification\Entity\SequenceMatricule;
@@ -58,42 +59,69 @@ final readonly class GenerationMatricule
     }
 
     /** Calcule sans rien écrire. Le dossier doit être complet, sauf pour ce que relève obstacles(). */
-    public function composer(Etablissement $e, ?int $annee, int $numero): MatriculeCompose
+    private function composer(Etablissement $e, ?int $annee, int $numero): MatriculeCompose
     {
-        // Les codes ont pu changer depuis le début de la requête.
-        foreach ([$e->arrondissement, $e->arrondissement?->departement, $e->arrondissement?->departement->region, $e->getOrdre(), $e->sousSysteme, $e->modeFonctionnement, $e->cycle] as $element) {
-            if (null !== $element) {
-                $this->em->refresh($element);
-            }
-        }
+        $blocs = $this->blocs($e);
         $refus = $this->obstacles($e, $annee)[0] ?? null;
         if (null !== $refus) {
             throw $refus;
         }
-        $regle = $this->regles->trouver($e->getTypeEnseignement(), $e->getNatures());
-        if (null === $regle || null === $annee || null === $e->arrondissement?->codeMatricule || null === $e->sousSysteme || null === $e->modeFonctionnement || null === $e->cycle) {
+        if (null === $annee) {
             throw new \LogicException('Dossier incomplet : le contrôler avant de calculer le matricule.');
         }
+
+        return $this->assembler($blocs, $annee, $numero);
+    }
+
+    /**
+     * Code et explication de chaque bloc, d'après la fiche et les codes en vigueur. Un bloc sans code n'est pas calculable.
+     *
+     * @return array<string, array{code: string|null, elements: array<string, mixed>}> par BlocMatricule
+     */
+    public function blocs(Etablissement $e): array
+    {
+        $arrondissement = $e->arrondissement;
+        // Les codes ont pu changer depuis le début de la requête.
+        foreach ([$arrondissement, $arrondissement?->departement, $arrondissement?->departement->region, $e->getOrdre(), $e->sousSysteme, $e->modeFonctionnement, $e->cycle] as $element) {
+            if (null !== $element) {
+                $this->em->refresh($element);
+            }
+        }
+        $regle = $this->regles->trouver($e->getTypeEnseignement(), $e->getNatures());
+        $simple = static fn (BlocMatricule $bloc, ?Referentiel $element, ?string $code): array => [
+            'code' => $code, 'elements' => null === $element ? [] : [$bloc->value => self::figer($element, $code)],
+        ];
+
+        return [
+            BlocMatricule::Localisation->value => ['code' => $arrondissement?->codeMatricule, 'elements' => null === $arrondissement ? [] : [
+                'region' => self::figer($arrondissement->departement->region, $arrondissement->departement->region->codeMatricule),
+                'departement' => self::figer($arrondissement->departement, $arrondissement->departement->codeMatricule),
+                'arrondissement' => self::figer($arrondissement, $arrondissement->codeMatricule),
+            ]],
+            BlocMatricule::Ordre->value => $simple(BlocMatricule::Ordre, $e->getOrdre(), $e->getOrdre()->codeMatricule),
+            BlocMatricule::Type->value => ['code' => $regle?->codeMatricule, 'elements' => [BlocMatricule::Type->value => [
+                ...self::figer($e->getTypeEnseignement(), $regle?->codeMatricule),
+                'regle' => $regle?->getSignatureNatures(),
+                'natures' => array_map(static fn (NatureTechnique $n): string => $n->getCode(), $e->getNatures()),
+            ]]],
+            BlocMatricule::SousSysteme->value => $simple(BlocMatricule::SousSysteme, $e->sousSysteme, $e->sousSysteme?->codeMatricule),
+            BlocMatricule::Mode->value => $simple(BlocMatricule::Mode, $e->modeFonctionnement, $e->modeFonctionnement?->codeMatricule),
+            BlocMatricule::Cycles->value => $simple(BlocMatricule::Cycles, $e->cycle, $e->cycle?->codeMatricule),
+        ];
+    }
+
+    /** @param array<string, array{code: string|null, elements: array<string, mixed>}> $blocs */
+    public function assembler(array $blocs, int $annee, int $numero): MatriculeCompose
+    {
+        $code = static fn (BlocMatricule $bloc): string => $blocs[$bloc->value]['code'] ?? throw new \LogicException("Bloc sans code : $bloc->value.");
         $composantes = new ComposantesMatricule(
-            $e->arrondissement->codeMatricule, $e->getOrdre()->codeMatricule, $regle->codeMatricule, $e->sousSysteme->codeMatricule,
-            $e->modeFonctionnement->codeMatricule, $e->cycle->codeMatricule, $numero, $annee,
+            $code(BlocMatricule::Localisation), $code(BlocMatricule::Ordre), $code(BlocMatricule::Type), $code(BlocMatricule::SousSysteme),
+            $code(BlocMatricule::Mode), $code(BlocMatricule::Cycles), $numero, $annee,
         );
         $version = $this->em->getRepository(CodificationVersion::class)->findOneBy([], ['numero' => 'DESC']);
-        $departement = $e->arrondissement->departement;
 
         return new MatriculeCompose($composantes->matricule(), $numero, $annee, [
-            'region' => self::figer($departement->region, $departement->region->codeMatricule),
-            'departement' => self::figer($departement, $departement->codeMatricule),
-            'arrondissement' => self::figer($e->arrondissement, $composantes->localisation),
-            'ordre' => self::figer($e->getOrdre(), $composantes->ordre),
-            'type' => [
-                ...self::figer($e->getTypeEnseignement(), $composantes->type),
-                'regle' => $regle->getSignatureNatures(),
-                'natures' => array_map(static fn (NatureTechnique $n): string => $n->getCode(), $e->getNatures()),
-            ],
-            'sous_systeme' => self::figer($e->sousSysteme, $composantes->sousSysteme),
-            'mode' => self::figer($e->modeFonctionnement, $composantes->mode),
-            'cycles' => self::figer($e->cycle, $composantes->cycles),
+            ...array_merge(...array_column($blocs, 'elements')),
             'numero_ordre' => $numero,
             'annee' => ['annee' => $annee, 'code' => ComposantesMatricule::codeAnnee($annee)],
             'genere_le' => $this->calendrier->maintenant()->format(\DATE_ATOM),
