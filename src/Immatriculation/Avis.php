@@ -28,8 +28,8 @@ final readonly class Avis
         if (null !== $agent && $agent !== $auteur) {
             $this->notifier->notifierComptes($this->evenement($type, $e), $agent);
         }
-        // Les autres validateurs savent qu'il n'y a plus rien à faire.
-        $this->notifier->notifierPerimetre($this->evenement('DOSSIER_TRAITE', $e), $e, $auteur);
+        // Les autres validateurs savent qu'il n'y a plus rien à faire ; celui qui a soumis vient de recevoir le sien.
+        $this->notifier->notifierPerimetre($this->evenement('DOSSIER_TRAITE', $e), $e, $auteur, $agent);
     }
 
     /** Le motif n'est pas recopié : le courriel sort de l'application (RG-132). */

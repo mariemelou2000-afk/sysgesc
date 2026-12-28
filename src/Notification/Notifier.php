@@ -28,13 +28,13 @@ final readonly class Notifier
     ) {
     }
 
-    /** Prévient tous les comptes qui ont, sur cette cible, la permission liée au type, sauf l'auteur de l'action s'il est donné. */
-    public function notifierPerimetre(Evenement $evenement, CibleProtegee $cible, ?Utilisateur $auteur = null): void
+    /** Prévient tous les comptes qui ont, sur cette cible, la permission liée au type, sauf ceux qui sont exclus : l'auteur de l'action, ou qui reçoit déjà un autre avis. */
+    public function notifierPerimetre(Evenement $evenement, CibleProtegee $cible, ?Utilisateur ...$sauf): void
     {
         $type = $this->catalogue->type($evenement->type);
         $permission = $type->permission ?? throw new \LogicException("Le type $type->code s'envoie à des comptes désignés.");
         $comptes = $this->destinataires->pour($permission, $cible, $type->superAdmin);
-        $this->notifierComptes($evenement, ...array_filter($comptes, static fn (Utilisateur $compte): bool => $compte !== $auteur));
+        $this->notifierComptes($evenement, ...array_filter($comptes, static fn (Utilisateur $compte): bool => !\in_array($compte, $sauf, true)));
     }
 
     /** Prévient des comptes désignés, par exemple l'auteur d'un dossier ; un compte sans accès est ignoré. */

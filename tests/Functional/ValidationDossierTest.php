@@ -75,6 +75,20 @@ final class ValidationDossierTest extends ApiTestCase
         self::assertSame([409, 'dossier.etat_incompatible'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
     }
 
+    /** Un validateur qui a soumis reçoit l'avis de rejet, pas en plus celui des autres validateurs. */
+    public function testUnSeulAvisParPersonne(): void
+    {
+        $fiche = $this->aValider();
+        $responsable = $this->agir(Role::Responsable, 'DESG');
+        $autre = $this->agir(Role::Responsable, 'DESG/PUBLIC');
+        $this->em()->getConnection()->executeStatement('UPDATE dossier_immatriculation SET soumis_par_id = ?', [$responsable->getId()]);
+        $this->em()->clear();
+        $this->agir(Role::Directeur, 'DESG');
+        $this->envoyer('POST', $this->adresse($fiche, 'rejet'), ['motif' => 'Arrêté non conforme']);
+        self::assertResponseIsSuccessful();
+        self::assertSame([[$responsable->getId()], [$autre->getId()]], [$this->prevenus('DOSSIER_REJETE'), $this->prevenus('DOSSIER_TRAITE')]);
+    }
+
     /** US-043 par l'API : le bouton n'est pas proposé, l'adresse refuse ; renvoyer reste possible. */
     public function testLeSoumissionnaireNeValidePas(): void
     {
