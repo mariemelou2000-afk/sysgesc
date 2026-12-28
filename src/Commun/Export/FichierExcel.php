@@ -4,48 +4,45 @@ declare(strict_types=1);
 
 namespace App\Commun\Export;
 
-use App\Commun\Memoire;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Entity\SheetView;
+use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Writer\XLSX\Writer;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 
-/** Classeur d'une feuille. Tout est écrit comme du texte : aucune saisie ne devient une formule. */
 final readonly class FichierExcel
 {
-    /** Le classeur est construit en mémoire : environ 90 Mo pour 5 000 lignes de 18 colonnes. */
-    private const string MEMOIRE = '256M';
-
-    /**
-     * @param list<string>           $entetes
-     * @param iterable<list<string>> $lignes
-     */
-    public static function reponse(string $nom, array $entetes, iterable $lignes): BinaryFileResponse
+    /** Écrit les lignes une à une : la mémoire ne dépend pas de leur nombre. Un texte ne devient jamais une formule. */
+    public static function ecrire(string $chemin, Feuille ...$feuilles): void
     {
-        Memoire::garantir(self::MEMOIRE);
-
-        $classeur = new Spreadsheet();
-        $feuille = $classeur->getActiveSheet();
-        $rang = 0;
-        foreach ((static function () use ($entetes, $lignes) {
-            yield $entetes;
-            yield from $lignes;
-        })() as $ligne) {
-            ++$rang;
-            foreach ($ligne as $colonne => $valeur) {
-                if ('' !== $valeur) {
-                    $feuille->setCellValueExplicit([$colonne + 1, $rang], $valeur, DataType::TYPE_STRING);
-                }
+        $options = new Options();
+        $options->DEFAULT_COLUMN_WIDTH = 22;
+        $classeur = new Writer($options);
+        $classeur->openToFile($chemin);
+        $gras = (new Style())->setFontBold();
+        $jour = (new Style())->setFormat('dd/mm/yyyy');
+        foreach (array_values($feuilles) as $rang => $feuille) {
+            $page = 0 === $rang ? $classeur->getCurrentSheet() : $classeur->addNewSheetAndMakeItCurrent();
+            $page->setName($feuille->nom)->setSheetView((new SheetView())->setFreezeRow(2));
+            $classeur->addRow(new Row(array_map(static fn (string $e): Cell => new Cell\StringCell($e, null), $feuille->entetes), $gras));
+            foreach ($feuille->lignes as $ligne) {
+                $classeur->addRow(new Row(array_map(static fn (string|int|float|\DateTimeInterface|null $v): Cell => match (true) {
+                    null === $v => new Cell\EmptyCell(null, null),
+                    \is_string($v) => new Cell\StringCell($v, null),
+                    $v instanceof \DateTimeInterface => new Cell\DateTimeCell($v, $jour),
+                    default => new Cell\NumericCell($v, null),
+                }, $ligne)));
             }
         }
-        $feuille->getStyle('1:1')->getFont()->setBold(true);
-        $feuille->freezePane('A2');
-        $feuille->getDefaultColumnDimension()->setWidth(22);
-
-        return self::envoyer($classeur, $nom);
+        $classeur->close();
     }
 
+    /** Classeur construit en mémoire, avec ses listes déroulantes. */
     public static function envoyer(Spreadsheet $classeur, string $nom): BinaryFileResponse
     {
         $chemin = tempnam(sys_get_temp_dir(), 'export') ?: throw new \RuntimeException('Fichier temporaire indisponible.');

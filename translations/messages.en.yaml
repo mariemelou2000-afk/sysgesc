@@ -15,7 +15,7 @@ codification:
         proposition_depassee: "The proposed value has changed. Reload the page and check it before confirming."
         non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
-    donnees_purgees: "Deleted. Rejected photos: %photos%; sign-up log entries: %inscriptions%; codes: %codes%."
+    donnees_purgees: "Deleted. Rejected photos: %photos%; exported files: %exports%; sign-up log entries: %inscriptions%; codes: %codes%."
     profils_rappeles: "Reminders sent for incomplete profiles: %nombre%."
     demandes_expirees: "Expired account requests: %nombre%."
     provisoire:
@@ -125,26 +125,6 @@ erreur:
 etablissement:
     modifie_ailleurs: "Someone else changed this section while you were editing. Your changes are not saved: reload the page to see the new values."
     immatricule: "This school has a registration number: its record can no longer be deleted."
-    colonne:
-        arrondissement: "Subdivision"
-        branche: "Branch"
-        cycle: "Cycles"
-        departement: "Division"
-        direction: "Directorate"
-        matricule: "Registration number"
-        mode_fonctionnement: "Mode of operation"
-        nom: "Name of the school"
-        ordre: "Ownership"
-        regime: "Boarding arrangements"
-        region: "Region"
-        sous_systeme: "Sub-system"
-        statut: "Status"
-        statut_depuis: "Status since"
-        type_enseignement: "Type of education"
-        ville: "Town"
-        zone: "Area type"
-    export_excel_trop_grand: "The Excel export is limited to %maximum% schools and your selection has %nombre%. Choose the CSV format or add filters."
-    fichier_export: schools
 mot_de_passe:
     a_changer: "Choose your own password first."
     lien_invalide: 'This link is invalid, expired or already used. Request a new one.'
@@ -301,6 +281,12 @@ notification:
     IMPORT_TERMINE:
         libelle: "Import complete"
         message: "Import of %nom% complete. Schools created: %creees%; updated: %mises_a_jour%; rows with errors: %erreurs%."
+    EXPORT_PRET:
+        libelle: "Export ready"
+        message: "Your export of %nombre% schools is ready. It can be downloaded for %heures% hours."
+    EXPORT_ECHEC:
+        libelle: "Export failed"
+        message: "Your export could not be prepared. Please request it again."
     DOSSIER_VALIDE:
         libelle: "Registration application approved"
         message: "%nom% is registered under number %matricule%."
@@ -387,6 +373,64 @@ recherche:
     trop_de_filtres: "Too many filters: %maximum% at most."
     trop_profond: "Too many nested groups: %maximum% levels at most."
     colonne_inconnue: "One of the requested columns does not exist or is not available to you."
+
+export:
+    fichier: "schools"
+    vide: "No school to export with these criteria."
+    indisponible: "This file is not available: it is still being prepared, or was deleted once it expired."
+    droits_changes: "Your rights have changed since this export. Please request a new one."
+    information: "Information"
+    valeur: "Value"
+    date: "Export date"
+    auteur: "Requested by"
+    nombre: "Schools"
+    feuille:
+        etablissements: "Schools"
+        criteres: "Criteria"
+    critere:
+        titre: "Criterion"
+        aucun: "None: all schools within your scope"
+        mots: "Search words: %mots%"
+        a_valider: "Files awaiting validation"
+        selection: "Schools selected in the list: %nombre%"
+        filtre: "%champ%: %comparaison% %valeur%"
+        groupe:
+            ET: "All of these conditions: %conditions%"
+            OU: "At least one of these conditions: %conditions%"
+            NON: "None of these conditions: %conditions%"
+        partie:
+            de: "from %valeur%"
+            a: "to %valeur%"
+            latitude: "latitude %valeur%"
+            longitude: "longitude %valeur%"
+            rayon_m: "radius %valeur% m"
+            sud: "south %valeur%"
+            nord: "north %valeur%"
+            ouest: "west %valeur%"
+            est: "east %valeur%"
+        operateur:
+            contient: "contains"
+            commence_par: "starts with"
+            egal: "equals"
+            different: "differs from"
+            parmi: "is one of"
+            hors: "is none of"
+            un: "at least one of"
+            tous: "all of"
+            aucun: "none of"
+            oui: "yes"
+            non: "no"
+            minimum: "at least"
+            maximum: "at most"
+            entre: "between"
+            avant: "before"
+            apres: "after"
+            derniers_jours: "in the last days, number"
+            derniers_mois: "in the last months, number"
+            rayon: "within a radius"
+            rectangle: "within an area"
+            vide: "not provided"
+            rempli: "provided"
 
 filtre_enregistre:
     nom_pris: "You already have a filter with this name."

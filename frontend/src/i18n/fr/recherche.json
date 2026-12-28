@@ -112,5 +112,32 @@
     "PRIVE": "Moi seulement",
     "PERIMETRE": "Comptes de mon périmètre",
     "DIRECTION": "Toute ma direction"
+  },
+  "export": {
+    "titre": "Exporter",
+    "lancer": "Exporter",
+    "quoi": "Établissements",
+    "resultat": "Tout le résultat ({{nombre}})",
+    "selection": "La sélection ({{nombre}})",
+    "format": "Format",
+    "xlsx": "Excel",
+    "csv": "CSV",
+    "nom_toujours": "Le nom est toujours exporté.",
+    "preparation": "Préparation du fichier…",
+    "pret": "Le fichier est prêt.",
+    "telecharger": "Télécharger",
+    "differe": "Ce fichier est long à préparer : une notification vous dira quand il sera prêt."
+  },
+  "exports": {
+    "titre": "Mes exports",
+    "retour": "Retour aux établissements",
+    "explication": "Un fichier peut être téléchargé par vous seulement, jusqu'à la date indiquée.",
+    "aucun": "Aucun export disponible.",
+    "date": "Demandé le",
+    "nombre": "Établissements",
+    "fichier": "Fichier",
+    "jusque": "Disponible jusqu'au",
+    "en_cours": "En préparation",
+    "erreur": "Échec : demandez-le de nouveau."
   }
 }

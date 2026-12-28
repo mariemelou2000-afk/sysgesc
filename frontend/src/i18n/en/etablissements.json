@@ -73,13 +73,6 @@
     "REJETE": "Rejected",
     "VALIDE": "Approved"
   },
-  "export": {
-    "csv": "Export as CSV",
-    "excel": "Export as Excel",
-    "excel_limite": "The Excel export is limited to {{maximum}} schools. Add filters to use it.",
-    "explication": "The file contains the schools found with your filters.",
-    "titre": "Export the list"
-  },
   "fiche": {
     "donnees_reservees": "Your account does not have access to this information.",
     "lecture_seule": "You can view this record but not change this section.",

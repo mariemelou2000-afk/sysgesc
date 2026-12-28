@@ -327,4 +327,7 @@ export const enregistres = [
   { id: 1, nom: 'Ancien critère', recherche: '', filtre: { champ: 'DISPARU', operateur: 'oui' }, portee: 'PRIVE', sien: true, auteur: null, utilisable: false },
   { id: 2, nom: 'Lycées ouverts récemment', recherche: 'lycée', filtre: null, portee: 'DIRECTION', sien: true, auteur: null, utilisable: true },
   { id: 3, nom: 'Privés', recherche: 'lycée', filtre: { groupe: 'ET', elements: [{ champ: 'ORDRE', operateur: 'parmi', valeur: ['PRIVE_LAIC'] }] }, portee: 'PERIMETRE', sien: false, auteur: 'Awa Bello', utilisable: true },
+];export const exportsDemandes = [
+  { id: 6, format: 'csv', statut: 'EN_COURS', nombre_lignes: null, cree_le: '2026-12-28T10:05:00+00:00', expire_le: '2026-12-30T10:05:00+00:00' },
+  { id: 5, format: 'xlsx', statut: 'PRET', nombre_lignes: 6200, cree_le: '2026-12-28T10:00:00+00:00', expire_le: '2026-12-30T10:00:00+00:00' },
 ];

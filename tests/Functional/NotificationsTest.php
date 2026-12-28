@@ -168,13 +168,13 @@ final class NotificationsTest extends ApiTestCase
         self::assertSame(Canal::Courriel, $this->em()->getRepository(PreferenceNotification::class)->findOneBy([], ['id' => 'ASC'])?->getCanal());
     }
 
-    /** Un type que le compte ne peut pas recevoir ne lui est pas proposé ; le mot de passe provisoire concerne tout compte. */
+    /** Un type que le compte ne peut pas recevoir ne lui est pas proposé ; la consultation peut exporter, et le mot de passe provisoire concerne tout compte. */
     public function testPreferencesSelonLeRole(): void
     {
         $this->compte('agent', Role::Consultation, 'DESG');
         $this->connecter();
         $this->client->request('GET', '/api/notifications/preferences');
-        self::assertSame(['MOT_DE_PASSE_PROVISOIRE'], array_column($this->corps(), 'type'));
+        self::assertSame(['EXPORT_PRET', 'EXPORT_ECHEC', 'MOT_DE_PASSE_PROVISOIRE'], array_column($this->corps(), 'type'));
         $this->envoyer('PUT', '/api/notifications/preferences/'.self::TYPE.'/COURRIEL', ['actif' => false]);
         self::assertResponseStatusCodeSame(404);
     }

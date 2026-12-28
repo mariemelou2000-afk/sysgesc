@@ -15,7 +15,7 @@ codification:
         proposition_depassee: "La valeur proposée a changé. Rechargez la page et vérifiez-la avant de confirmer."
         non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
-    donnees_purgees: "Effacé. Photos rejetées : %photos% ; lignes du journal des inscriptions : %inscriptions% ; codes : %codes%."
+    donnees_purgees: "Effacé. Photos rejetées : %photos% ; fichiers exportés : %exports% ; lignes du journal des inscriptions : %inscriptions% ; codes : %codes%."
     profils_rappeles: "Rappels envoyés pour un profil incomplet : %nombre%."
     demandes_expirees: "Demandes de compte expirées : %nombre%."
     provisoire:
@@ -125,26 +125,6 @@ erreur:
 etablissement:
     modifie_ailleurs: "Cette rubrique a été modifiée par quelqu'un d'autre pendant votre saisie. Votre saisie n'est pas enregistrée : rechargez la page pour voir les nouvelles valeurs."
     immatricule: "Cet établissement a un matricule : sa fiche ne peut plus être supprimée."
-    colonne:
-        arrondissement: "Arrondissement"
-        branche: "Branche"
-        cycle: "Cycles"
-        departement: "Département"
-        direction: "Direction"
-        matricule: "Matricule"
-        mode_fonctionnement: "Mode de fonctionnement"
-        nom: "Nom de l'établissement"
-        ordre: "Ordre"
-        regime: "Régime"
-        region: "Région"
-        sous_systeme: "Sous-système"
-        statut: "Statut"
-        statut_depuis: "Statut depuis le"
-        type_enseignement: "Type d'enseignement"
-        ville: "Ville"
-        zone: "Zone"
-    export_excel_trop_grand: "L'export Excel est limité à %maximum% établissements et votre sélection en compte %nombre%. Choisissez le format CSV ou ajoutez des filtres."
-    fichier_export: etablissements
 mot_de_passe:
     a_changer: "Choisissez d'abord votre propre mot de passe."
     lien_invalide: 'Ce lien est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.'
@@ -301,6 +281,12 @@ notification:
     IMPORT_TERMINE:
         libelle: "Import terminé"
         message: "Import de %nom% terminé. Établissements créés : %creees% ; mis à jour : %mises_a_jour% ; lignes en erreur : %erreurs%."
+    EXPORT_PRET:
+        libelle: "Export prêt"
+        message: "Votre export de %nombre% établissements est prêt. Il peut être téléchargé pendant %heures% heures."
+    EXPORT_ECHEC:
+        libelle: "Export en échec"
+        message: "Votre export n'a pas pu être préparé. Demandez-le de nouveau."
     DOSSIER_VALIDE:
         libelle: "Dossier d'immatriculation validé"
         message: "%nom% est immatriculé sous le numéro %matricule%."
@@ -387,6 +373,64 @@ recherche:
     trop_de_filtres: "Trop de filtres : %maximum% au plus."
     trop_profond: "Trop de groupes les uns dans les autres : %maximum% niveaux au plus."
     colonne_inconnue: "Une des colonnes demandées n'existe pas, ou ne vous est pas ouverte."
+
+export:
+    fichier: "etablissements"
+    vide: "Aucun établissement à exporter avec ces critères."
+    indisponible: "Ce fichier n'est pas disponible : il est encore en préparation, ou il a été effacé après sa durée de validité."
+    droits_changes: "Vos droits ont changé depuis cet export. Demandez-en un nouveau."
+    information: "Information"
+    valeur: "Valeur"
+    date: "Date de l'export"
+    auteur: "Demandé par"
+    nombre: "Établissements"
+    feuille:
+        etablissements: "Établissements"
+        criteres: "Critères"
+    critere:
+        titre: "Critère"
+        aucun: "Aucun : tous les établissements de votre périmètre"
+        mots: "Mots cherchés : %mots%"
+        a_valider: "Dossiers à valider"
+        selection: "Établissements choisis dans la liste : %nombre%"
+        filtre: "%champ% : %comparaison% %valeur%"
+        groupe:
+            ET: "Toutes ces conditions : %conditions%"
+            OU: "Au moins une de ces conditions : %conditions%"
+            NON: "Aucune de ces conditions : %conditions%"
+        partie:
+            de: "de %valeur%"
+            a: "à %valeur%"
+            latitude: "latitude %valeur%"
+            longitude: "longitude %valeur%"
+            rayon_m: "rayon %valeur% m"
+            sud: "sud %valeur%"
+            nord: "nord %valeur%"
+            ouest: "ouest %valeur%"
+            est: "est %valeur%"
+        operateur:
+            contient: "contient"
+            commence_par: "commence par"
+            egal: "est égal à"
+            different: "est différent de"
+            parmi: "est l'un de"
+            hors: "n'est aucun de"
+            un: "au moins un de"
+            tous: "tous"
+            aucun: "aucun de"
+            oui: "oui"
+            non: "non"
+            minimum: "au moins"
+            maximum: "au plus"
+            entre: "entre"
+            avant: "avant le"
+            apres: "après le"
+            derniers_jours: "dans les derniers jours, nombre"
+            derniers_mois: "dans les derniers mois, nombre"
+            rayon: "dans un rayon"
+            rectangle: "dans une zone"
+            vide: "non renseigné"
+            rempli: "renseigné"
 
 filtre_enregistre:
     nom_pris: "Vous avez déjà un filtre de ce nom."

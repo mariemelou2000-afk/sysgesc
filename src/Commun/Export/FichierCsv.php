@@ -7,7 +7,7 @@ namespace App\Commun\Export;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Fichier CSV lisible directement dans Excel : UTF-8 avec BOM, point-virgule, formules neutralisées. */
+/** Fichier CSV lisible directement dans Excel : UTF-8 avec BOM, formules neutralisées. */
 final readonly class FichierCsv
 {
     /**
@@ -17,11 +17,7 @@ final readonly class FichierCsv
     public static function reponse(string $nom, array $entetes, iterable $lignes): Response
     {
         $flux = fopen('php://temp', 'r+') ?: throw new \RuntimeException('Fichier temporaire indisponible.');
-        fwrite($flux, "\u{FEFF}");
-        self::ecrire($flux, $entetes);
-        foreach ($lignes as $ligne) {
-            self::ecrire($flux, $ligne);
-        }
+        self::remplir($flux, $entetes, $lignes, ';');
         rewind($flux);
         $contenu = (string) stream_get_contents($flux);
         fclose($flux);
@@ -34,12 +30,33 @@ final readonly class FichierCsv
     }
 
     /**
-     * @param resource     $flux
-     * @param list<string> $cellules
+     * @param list<string>                                             $entetes
+     * @param iterable<list<string|int|float|\DateTimeInterface|null>> $lignes     dates en AAAA-MM-JJ
+     * @param string                                                   $separateur celui qu'Excel attend dans la langue du fichier
      */
-    private static function ecrire($flux, array $cellules): void
+    public static function ecrire(string $chemin, array $entetes, iterable $lignes, string $separateur): void
     {
-        fputcsv($flux, array_map(self::neutraliser(...), $cellules), ';', escape: '', eol: "\r\n");
+        $flux = fopen($chemin, 'w') ?: throw new \RuntimeException("Écriture impossible : $chemin");
+        self::remplir($flux, $entetes, $lignes, $separateur);
+        fclose($flux);
+    }
+
+    /**
+     * @param resource                                                 $flux
+     * @param list<string>                                             $entetes
+     * @param iterable<list<string|int|float|\DateTimeInterface|null>> $lignes
+     */
+    private static function remplir($flux, array $entetes, iterable $lignes, string $separateur): void
+    {
+        fwrite($flux, "\u{FEFF}");
+        fputcsv($flux, $entetes, $separateur, escape: '', eol: "\r\n");
+        foreach ($lignes as $ligne) {
+            fputcsv($flux, array_map(static fn (string|int|float|\DateTimeInterface|null $v): string => match (true) {
+                $v instanceof \DateTimeInterface => $v->format('Y-m-d'),
+                \is_string($v) => self::neutraliser($v),
+                default => (string) $v,
+            }, $ligne), $separateur, escape: '', eol: "\r\n");
+        }
     }
 
     /** Un tableur exécuterait une cellule commençant par l'un de ces caractères : l'apostrophe en fait du texte. */

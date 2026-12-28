@@ -73,13 +73,6 @@
     "REJETE": "Rejeté",
     "VALIDE": "Validé"
   },
-  "export": {
-    "csv": "Exporter en CSV",
-    "excel": "Exporter en Excel",
-    "excel_limite": "L'export Excel est limité à {{maximum}} établissements. Ajoutez des filtres pour l'utiliser.",
-    "explication": "Le fichier contient les établissements trouvés avec vos filtres.",
-    "titre": "Exporter la liste"
-  },
   "fiche": {
     "donnees_reservees": "Votre compte n'a pas accès à ces informations.",
     "lecture_seule": "Vous pouvez consulter cette fiche, sans modifier cette rubrique.",

@@ -23,10 +23,10 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Ouvrir l'application | `http://sysgesc.local` (hôte virtuel WAMP dont la racine est le dossier du projet) |
 | Lancer sans hôte virtuel | `composer serveur` (`http://localhost:8000`) |
 | Développer le front | `npm run dev` (relaie `/api` vers `sysgesc.local`, ou vers `API_URL`) |
-| Envoyer les courriels et traiter les imports (tâche planifiée, chaque minute) | `php bin/console messenger:consume courriels imports --time-limit=50 --memory-limit=256M` |
+| Envoyer les courriels, préparer les grands exports et traiter les imports (tâche planifiée, chaque minute) | `php bin/console messenger:consume courriels exports imports --time-limit=50 --memory-limit=256M` |
 | Clore les demandes de compte de plus de 30 jours (tâche planifiée, chaque jour) | `php bin/console app:compte-etablissement:expirer-demandes` |
 | Rappeler aux établissements ce qui manque à leur profil (tâche planifiée, chaque jour ; au plus un rappel par semaine et par établissement) | `php bin/console app:compte-etablissement:rappeler-profils` |
-| Effacer ce qui a dépassé sa durée de conservation : photos rejetées, journal des inscriptions, codes expirés (tâche planifiée, chaque jour) | `php bin/console app:donnees:purger` |
+| Effacer ce qui a dépassé sa durée de conservation : photos rejetées, fichiers exportés, journal des inscriptions, codes expirés (tâche planifiée, chaque jour) | `php bin/console app:donnees:purger` |
 | Tests PHP (bases `sysgesc_test`, `sysgesc_test_2`…, une par processus) | `composer test` ; un seul fichier : `php vendor/bin/phpunit tests/Functional/…` |
 | Mesurer sur 10 000 établissements, hors de `composer test` : l'import (environ 4 min) puis la recherche (30 s) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` ; une seule mesure : ajouter `/RechercheVolumeTest.php` |
 | Tests front | `npm test` |

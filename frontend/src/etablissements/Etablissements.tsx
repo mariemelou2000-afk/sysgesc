@@ -11,6 +11,7 @@ import type { Langue } from '../i18n/langue';
 import { useColonnes, useRecherche, type Colonne, type Ligne } from '../recherche/api';
 import { BarreFiltres } from '../recherche/BarreFiltres';
 import { ChoixColonnes } from '../recherche/ChoixColonnes';
+import { ExporterRecherche } from '../recherche/ExporterRecherche';
 import { useEtat } from '../recherche/useEtat';
 import { usePermission } from '../session/useSession';
 import '../comptes/textes';
@@ -27,6 +28,7 @@ export function Etablissements() {
   // Gardée d'une page à l'autre, avec le nom : une ligne choisie peut ne plus être affichée.
   const [selection, setSelection] = useState<ReadonlyMap<number, string>>(new Map());
   const { aValider, tri, decroissant } = etat;
+  const peutExporter = usePermission('etablissement.exporter');
 
   const trier = (code: string) => () => {
     changer({ tri: code, decroissant: tri === code && !decroissant });
@@ -70,6 +72,9 @@ export function Etablissements() {
               {t(decroissant ? 'recherche:tri.decroissant' : 'recherche:tri.croissant')}
             </button>
             <ChoixColonnes choix={colonnes} />
+            {peutExporter && data && data.total + selection.size > 0 && (
+              <ExporterRecherche etat={etat} total={data.total} selection={[...selection.keys()]} choix={colonnes} />
+            )}
           </div>
         )}
       </div>
@@ -158,7 +163,7 @@ export function Etablissements() {
 
 /** Autres écrans du répertoire, selon les droits. */
 function Acces({ aValider }: { aValider: boolean }) {
-  const { t } = useTranslation(['etablissements', 'comptes']);
+  const { t } = useTranslation(['etablissements', 'comptes', 'recherche']);
   const liens = [
     usePermission('immatriculation.valider') && {
       vers: aValider ? '/etablissements' : '/etablissements?a_valider=1',
@@ -166,6 +171,7 @@ function Acces({ aValider }: { aValider: boolean }) {
     },
     usePermission('etablissement.creer') && { vers: '/etablissements/nouveau', texte: t('liste.ajouter') },
     usePermission('import.lancer') && { vers: '/imports', texte: t('liste.importer') },
+    usePermission('etablissement.exporter') && { vers: '/exports', texte: t('recherche:exports.titre') },
     usePermission('compte_etablissement.gerer') && { vers: '/demandes-compte', texte: t('comptes:demandes.titre') },
   ].filter((lien) => lien !== false);
 

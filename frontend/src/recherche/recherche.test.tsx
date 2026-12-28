@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { avecFiltres, catalogue, colonnes, enregistres, fiche, liste, session } from '../etablissements/jeu';
+import { avecFiltres, catalogue, colonnes, enregistres, exportsDemandes, fiche, liste, session } from '../etablissements/jeu';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import { ecrireEtat, lireEtat, type Etat } from './etat';
 import { arbre, saisir, type Noeud } from './filtres';
@@ -205,4 +205,45 @@ test('filtres enregistrés : ouvrir, enregistrer, supprimer', async () => {
   expect(screen.getByText('Nom déjà pris.')).toBeInTheDocument();
   cliquer('Supprimer le filtre : Ancien critère');
   expect(await screen.findByText('Aucun filtre enregistré.')).toBeInTheDocument();
+});
+
+test('exporter : le résultat, puis la sélection en différé', async () => {
+  const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+  const pret = { id: 5, format: 'xlsx', statut: 'PRET', nombre_lignes: 2, cree_le: '2026-12-28T10:00:00+00:00', expire_le: '2026-12-30T10:00:00+00:00' };
+  let recu: unknown = pret;
+  const { appels } = serveur({ 'POST /api/exports': () => [201, recu] });
+  const demandes = () => appels.filter(({ cle }) => cle === 'POST /api/exports').map(({ donnees }) => donnees);
+  ouvrir(adresse({ filtre: prive, tri: 'ORDRE' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Exporter' }));
+  const tiroir = within(screen.getByRole('dialog'));
+  fireEvent.click(tiroir.getByRole('checkbox', { name: 'Statut' }));
+  fireEvent.click(tiroir.getByRole('button', { name: 'Exporter' }));
+  expect(await screen.findByRole('link', { name: 'Télécharger' })).toHaveAttribute('href', '/api/exports/5/fichier');
+  expect(clic).toHaveBeenCalledOnce();
+  expect(demandes()).toEqual([{
+    format: 'xlsx',
+    recherche: { recherche: '', filtre: prive, a_valider: false, colonnes: ['NOM', 'MATRICULE', 'TYPE_ENSEIGNEMENT', 'ORDRE', 'REGION', 'ARRONDISSEMENT'], tri: 'ORDRE', decroissant: false },
+  }]);
+
+  recu = { ...pret, statut: 'EN_COURS' };
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Sélectionner Lycée de Test' }));
+  cliquer('Exporter');
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Exporter' }));
+  expect(await screen.findByText(/une notification vous dira/)).toBeInTheDocument();
+  expect(demandes()[1]).toMatchObject({ recherche: { selection: [7] } });
+  expect(demandes()[1]).not.toHaveProperty('recherche.filtre');
+  expect(clic).toHaveBeenCalledOnce();
+  clic.mockRestore();
+});
+
+test('mes exports ; sans le droit, rien à exporter', async () => {
+  serveur({ 'GET /api/exports': [200, exportsDemandes] });
+  ouvrir('/exports');
+  expect(await screen.findByRole('link', { name: 'Télécharger' })).toHaveAttribute('href', '/api/exports/5/fichier');
+  expect(screen.getByText('En préparation')).toBeInTheDocument();
+  cleanup();
+  serveur({ 'GET /api/session': [200, { ...session, utilisateur: { ...session.utilisateur, permissions: ['etablissement.voir'] } }] });
+  ouvrir('/etablissements');
+  await screen.findByRole('button', { name: 'Colonnes' });
+  expect(screen.queryByRole('button', { name: 'Exporter' })).not.toBeInTheDocument();
 });

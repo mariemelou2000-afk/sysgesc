@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, fiche, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -204,4 +204,14 @@ test('filtres enregistrés', async ({ page }) => {
   await page.getByRole('button', { name: 'Filtres enregistrés' }).click();
   await expect(page.getByLabel('Nom du filtre')).toBeVisible();
   await controler(page, 'etablissements-filtres-enregistres');
+});
+test('exporter et mes exports', async ({ page }) => {
+  await page.route('**/api/exports', (route) => route.fulfill({ json: exportsDemandes }));
+  await page.goto('/etablissements');
+  await page.getByRole('button', { name: 'Exporter' }).click();
+  await expect(page.getByLabel('Format')).toBeVisible();
+  await controler(page, 'etablissements-exporter');
+  await page.goto('/exports');
+  await expect(page.getByRole('link', { name: 'Télécharger' })).toBeVisible();
+  await controler(page, 'etablissements-exports');
 });

@@ -45,7 +45,7 @@ final readonly class CatalogueFiltres
         return $champs;
     }
 
-    /** @return array{groupes: list<array<string, mixed>>, listes: array<string, mixed>} dans la langue de l'utilisateur */
+    /** @return array{groupes: list<array{code: string, libelle: string, champs: list<array{code: string, libelle: string, type: string, operateurs: list<string>, liste: string|null}>}>, listes: array<string, list<array{code: string, libelle: string, groupe: string|null}>>} dans la langue de l'utilisateur */
     public function decrire(Utilisateur $compte): array
     {
         $permis = $this->champs($compte);

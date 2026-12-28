@@ -112,5 +112,32 @@
     "PRIVE": "Only me",
     "PERIMETRE": "Accounts within my scope",
     "DIRECTION": "My whole directorate"
+  },
+  "export": {
+    "titre": "Export",
+    "lancer": "Export",
+    "quoi": "Schools",
+    "resultat": "All results ({{nombre}})",
+    "selection": "The selection ({{nombre}})",
+    "format": "Format",
+    "xlsx": "Excel",
+    "csv": "CSV",
+    "nom_toujours": "The name is always exported.",
+    "preparation": "Preparing the file…",
+    "pret": "The file is ready.",
+    "telecharger": "Download",
+    "differe": "This file takes time to prepare: a notification will tell you when it is ready."
+  },
+  "exports": {
+    "titre": "My exports",
+    "retour": "Back to schools",
+    "explication": "A file can be downloaded by you only, until the date shown.",
+    "aucun": "No export available.",
+    "date": "Requested on",
+    "nombre": "Schools",
+    "fichier": "File",
+    "jusque": "Available until",
+    "en_cours": "Being prepared",
+    "erreur": "Failed: please request it again."
   }
 }

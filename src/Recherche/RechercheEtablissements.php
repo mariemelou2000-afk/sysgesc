@@ -14,6 +14,7 @@ use App\Recherche\Dto\DemandeRecherche;
 use App\Recherche\Requete\Colonnes;
 use App\Recherche\Requete\Criteres;
 use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -63,6 +64,25 @@ final readonly class RechercheEtablissements
             ], $lues),
             'total' => $total, 'page' => $page, 'pages' => $pages, 'par_page' => $parPage,
         ];
+    }
+
+    /**
+     * Toutes les lignes, lues une à une : la mémoire ne dépend pas de leur nombre.
+     *
+     * @param list<Champ> $colonnes
+     *
+     * @return iterable<array<string, string|int|null>> par code de colonne
+     */
+    public function lignes(DemandeRecherche $demande, array $colonnes, Utilisateur $compte, Permission $permission): iterable
+    {
+        $requete = $this->requete($demande, $compte, $permission);
+        $this->colonnes->trier($requete, $this->colonnes->choisir([$demande->tri], $compte)[0], $demande->decroissant);
+        $this->colonnes->lire($requete, $colonnes);
+        $presenter = $this->colonnes->presenter($colonnes);
+        /** @var array<string, mixed> $ligne */
+        foreach ($requete->getQuery()->toIterable(hydrationMode: AbstractQuery::HYDRATE_SCALAR) as $ligne) {
+            yield $presenter($ligne);
+        }
     }
 
     /** @return list<int> */
@@ -116,6 +136,9 @@ final readonly class RechercheEtablissements
             // Là où le compte valide, et non partout où il lit (US-044).
             $this->perimetre->appliquer($requete, 'e', $compte, Permission::ImmatriculationValider, 'valideur');
             $requete->andWhere('e.statutDossier = :a_valider')->setParameter('a_valider', StatutDossier::AValider->value);
+        }
+        if (null !== $demande->selection) {
+            $requete->andWhere('e.id IN (:selection)')->setParameter('selection', $demande->selection);
         }
         // Chaque mot doit figurer dans le nom, le matricule ou la ville, dans n'importe quel ordre.
         foreach (preg_split('/\s+/u', $demande->recherche, flags: \PREG_SPLIT_NO_EMPTY) ?: [] as $rang => $mot) {

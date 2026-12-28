@@ -36,6 +36,9 @@ framework:
             # Un message dure au plus une minute : s'il est perdu (coupure), il est repris au bout de cinq.
             imports:
                 dsn: 'doctrine://default?queue_name=imports&auto_setup=0&redeliver_timeout=300'
+            # Un export repris trop tôt serait préparé deux fois.
+            exports:
+                dsn: 'doctrine://default?queue_name=exports&auto_setup=0&redeliver_timeout=900'
         routing:
             App\Notification\Message\EnvoyerCourriel: courriels
             App\Utilisateur\Message\EnvoyerInvitation: courriels
@@ -43,6 +46,7 @@ framework:
             App\CompteEtablissement\Message\SignalerChef: courriels
             App\CompteEtablissement\Message\AviserDemandeur: courriels
             App\Import\Traitement\TraiterImport: imports
+            App\Recherche\Export\PreparerExport: exports
     rate_limiter:
         connexion_ip: { policy: sliding_window, limit: 50, interval: '15 minutes' }
         reinitialisation_ip: { policy: sliding_window, limit: 20, interval: '15 minutes' }

@@ -26,13 +26,11 @@ use App\Etablissement\Fondateurs;
 use App\Etablissement\GestionFiche;
 use App\Etablissement\GestionIdentite;
 use App\Etablissement\LectureEtablissements;
-use App\Etablissement\ListeEtablissements;
 use App\Etablissement\OptionsSaisie;
 use App\Etablissement\Rubriques;
 use App\Etablissement\Statuts;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -50,12 +48,6 @@ final readonly class EtablissementsController
         private ChampsEtablissement $champs,
         private Rubriques $rubriques,
     ) {
-    }
-
-    #[Route('/export.{format}', name: '_exporter', requirements: ['format' => 'csv|xlsx'], methods: ['GET'])]
-    public function exporter(string $format, Request $requete, #[CurrentUser] Utilisateur $compte, ListeEtablissements $liste): Response
-    {
-        return $liste->exporter($requete->query->all(), 'xlsx' === $format, $compte);
     }
 
     #[Route('/options', name: '_options', methods: ['GET'])]

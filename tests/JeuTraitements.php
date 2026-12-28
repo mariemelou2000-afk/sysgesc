@@ -80,11 +80,11 @@ trait JeuTraitements
         self::assertSame('TERMINE', $this->lu('statut'), (string) $this->client->getResponse()->getContent());
     }
 
-    protected function consommer(int $messages = 1): void
+    protected function consommer(int $messages = 1, string $file = 'imports'): void
     {
         \assert(null !== self::$kernel);
         $commande = new CommandTester((new Application(self::$kernel))->find('messenger:consume'));
-        $commande->execute(['receivers' => ['imports'], '--limit' => $messages, '--time-limit' => 60, '--no-reset' => true]);
+        $commande->execute(['receivers' => [$file], '--limit' => $messages, '--time-limit' => 60, '--no-reset' => true]);
         $commande->assertCommandIsSuccessful();
     }
 

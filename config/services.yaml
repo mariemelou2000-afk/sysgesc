@@ -52,8 +52,9 @@ parameters:
     app.recherche.lignes_par_page: [25, 50, 100]
     app.recherche.profondeur_maximum: 5
     app.recherche.filtres_maximum: 50
-    # Au-delà, l'export Excel est refusé (mémoire) et le CSV proposé ; l'export différé viendra avec US-098.
-    app.export.excel_lignes_maximum: 5000
+    # Exports (RG-103) : au-delà de cette limite, préparés par la tâche planifiée ; fichiers gardés ce nombre d'heures.
+    app.export.limite_synchrone: 5000
+    app.export.validite_heures: 48
     # Coordonnées du fondateur exigées à la saisie (US-033) [À CONFIRMER].
     app.fondateur.telephone_requis: false
     app.fondateur.email_requis: false
@@ -126,6 +127,9 @@ parameters:
         DOSSIER_REJETE: { permission: immatriculation.soumettre }
         # À l'auteur de l'import.
         IMPORT_TERMINE: { permission: immatriculation.valider, super_admin: true }
+        # À l'auteur de l'export.
+        EXPORT_PRET: { permission: etablissement.exporter, super_admin: true }
+        EXPORT_ECHEC: { permission: etablissement.exporter, super_admin: true }
         # Aux super-administrateurs, seuls à détenir cette permission.
         SEQUENCE_SEUIL: &sequence { permission: matricule.correction_exceptionnelle, super_admin: true }
         SEQUENCE_EPUISEE: *sequence
@@ -155,6 +159,7 @@ when@test:
         app.fichiers.dossier: '%kernel.cache_dir%/fichiers'
         app.inscription.defi_bits: 4
         app.inscription.defi_secondes: 0
+        app.import.secondes_par_message: 600 # Un poste chargé ne doit pas couper un import en deux messages
         app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'
         app.notifications.types:
             <<: *types
