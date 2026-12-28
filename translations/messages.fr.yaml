@@ -375,6 +375,8 @@ recherche:
     colonne_inconnue: "Une des colonnes demandées n'existe pas, ou ne vous est pas ouverte."
 
 proximite:
+    sans_position: "Placez d'abord l'établissement sur la carte."
+    non_effectuee: "Vérification de proximité non effectuée."
     centre_incomplet: "Indiquez le centre de la recherche."
     rayon: "Le rayon va de %minimum% à %maximum% mètres."
     export:

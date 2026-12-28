@@ -10,8 +10,10 @@ use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Etablissement\Entity\PieceJointe;
+use App\Immatriculation\Entity\VerificationProximite;
 use App\Referentiel\Entity\TypePiece;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /** Ce qu'il faut pour soumettre puis valider un dossier (RG-01 à RG-03, RG-41, RG-44). */
 final readonly class ControlesDossier
@@ -21,8 +23,12 @@ final readonly class ControlesDossier
     /** Sa pièce n'a de sens que si une extension est saisie. */
     private const string PIECE_EXTENSION = 'ARRETE_EXTENSION';
 
-    public function __construct(private EntityManagerInterface $em, private Libelleur $libelleur)
-    {
+    public function __construct(
+        private EntityManagerInterface $em,
+        private Libelleur $libelleur,
+        #[Autowire(param: 'app.proximite.obligatoire_avant_soumission')]
+        private bool $proximiteObligatoire,
+    ) {
     }
 
     /** @return list<Manque> vide : le dossier peut être soumis */
@@ -60,6 +66,10 @@ final readonly class ControlesDossier
             if ($utile && !\in_array($piece->getId(), $presentes, true)) {
                 $manques[] = new Manque('pieces', 'pieces.'.strtolower($piece->getCode()), 'dossier.piece', ['{{ type }}' => $this->libelleur->libelle($piece)]);
             }
+        }
+
+        if ($this->proximiteObligatoire && 0 === $this->em->getRepository(VerificationProximite::class)->count(['dossier' => $e->getDossier()])) {
+            $manques[] = new Manque('position', 'proximite', 'dossier.proximite');
         }
 
         return $manques;

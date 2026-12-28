@@ -117,6 +117,7 @@ dossier:
     ouverture: "Fill in the opening order: reference and date."
     piece: "Add the document: {{ type }}."
     position: "The GPS position is not validated yet."
+    proximite: "The nearby schools check has to be done: give the location of the school."
     regime: "Choose the boarding arrangement."
     sous_systeme: "Choose the subsystem."
 gabarit:

@@ -1,6 +1,6 @@
 import { expect, test, type Request } from '@playwright/test';
 import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, matrice, options, session, trajet } from '../src/etablissements/jeu';
-import { avecProximite, optionsProximite, proximite } from '../src/proximite/jeu';
+import { avecProximite, optionsProximite, proximite, verificationDossier } from '../src/proximite/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -259,4 +259,15 @@ test('recherche de proximité', async ({ page }) => {
   await controler(page, 'proximite-carte');
   await page.getByRole('table').scrollIntoViewIfNeeded();
   await controler(page, 'proximite-voisins');
+});
+
+test('vérification de proximité dans le dossier', async ({ page }) => {
+  await page.route('**/api/session', (route) => route.fulfill({ json: avecProximite }));
+  await page.route('**/api/proximite', (route) => route.fulfill({ json: optionsProximite }));
+  await page.route('**/api/etablissements/7/proximite', (route) => route.fulfill({ json: verificationDossier }));
+  await page.goto('/etablissements/7');
+  await page.getByRole('heading', { name: 'Vérification de proximité' }).scrollIntoViewIfNeeded();
+  await controler(page, 'etablissement-proximite');
+  await page.getByRole('button', { name: 'Commenter' }).scrollIntoViewIfNeeded();
+  await controler(page, 'etablissement-proximite-actions');
 });

@@ -125,6 +125,12 @@ final readonly class Proximite
         return $rayonM;
     }
 
+    /** Par compte, et non par adresse : c'est lui qui pourrait reconstituer le répertoire par balayage. */
+    public function compter(Utilisateur $compte): void
+    {
+        Debit::compter($this->limiteur, (string) $compte->getId());
+    }
+
     /** @param array<string, mixed> $autres */
     public function noter(ActionAudit $action, Centre $centre, Voisinage $voisinage, array $autres = []): void
     {
@@ -138,8 +144,7 @@ final readonly class Proximite
     /** @return array{Centre, Voisinage} */
     private function executer(DemandeProximite $demande, Utilisateur $compte): array
     {
-        // Par compte, et non par adresse : c'est lui qui pourrait reconstituer le répertoire par balayage.
-        Debit::compter($this->limiteur, (string) $compte->getId());
+        $this->compter($compte);
         $rayon = $this->rayon($demande->rayon_m);
         $centre = $this->centre($demande, $compte);
 

@@ -28,3 +28,13 @@ export const voisinage = {
 };
 export const proximite = { centre: { id: 7, nom: 'Lycée de Test', latitude: 3.871234, longitude: 11.52 }, ...voisinage };
 export const avecProximite = { ...session, utilisateur: { ...session.utilisateur, permissions: [...session.utilisateur.permissions, 'proximite.verifier'] } };
+export const verificationDossier = {
+  verification: {
+    ...voisinage,
+    resultats: voisinage.resultats.map((voisin, rang) => (rang === 1 ? { ...voisin, concurrent: true } : voisin)),
+    date: '2026-12-27T09:00:00+00:00', auteur: 'Ada Agent', commentaire: null, centre: { latitude: 3.871234, longitude: 11.52 },
+  },
+  a_refaire: true,
+  position: true,
+  droits: { relancer: true, commenter: true },
+};

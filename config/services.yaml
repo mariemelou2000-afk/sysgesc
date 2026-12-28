@@ -111,6 +111,8 @@ parameters:
     app.proximite.limite_debit_par_minute: 60
     # Les plus proches ; le nombre total est toujours indiqué.
     app.proximite.resultats_maximum: 200
+    # Vrai : un dossier sans vérification de proximité ne peut pas être soumis (RG-108).
+    app.proximite.obligatoire_avant_soumission: false
     # Codes des statuts écartés, sauf demande contraire.
     app.proximite.statuts_inactifs: [FERME, CLANDESTIN]
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».

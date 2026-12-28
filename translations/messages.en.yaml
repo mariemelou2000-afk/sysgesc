@@ -375,6 +375,8 @@ recherche:
     colonne_inconnue: "One of the requested columns does not exist or is not available to you."
 
 proximite:
+    sans_position: "First place the school on the map."
+    non_effectuee: "Nearby schools check not done."
     centre_incomplet: "Give the centre of the search."
     rayon: "The radius goes from %minimum% to %maximum% metres."
     export:

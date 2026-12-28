@@ -9,6 +9,7 @@ use App\Etablissement\Dto\MotifRejet;
 use App\Etablissement\Dto\SaisiePosition;
 use App\Etablissement\LectureEtablissements;
 use App\Etablissement\Positions;
+use App\Immatriculation\VerificationsProximite;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 final readonly class PositionsController
 {
-    public function __construct(private LectureEtablissements $lecture, private Positions $positions)
+    public function __construct(private LectureEtablissements $lecture, private Positions $positions, private VerificationsProximite $verifications)
     {
     }
 
@@ -27,6 +28,7 @@ final readonly class PositionsController
     {
         $etablissement = $this->lecture->trouver($id, $compte, Permission::GpsProposer);
         $this->positions->proposer($etablissement, $saisie, $compte);
+        $this->verifications->lancerPourDossier($etablissement, $compte);
 
         return new JsonResponse($this->lecture->presenter($etablissement, $compte));
     }

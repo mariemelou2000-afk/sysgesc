@@ -10,7 +10,8 @@ import { Page } from '../composants/Page';
 import { EtatDossier } from '../immatriculation/EtatDossier';
 import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
-import { useSession } from '../session/useSession';
+import { VerificationDossier } from '../proximite/VerificationDossier';
+import { usePermission, useSession } from '../session/useSession';
 import { CLE_ETABLISSEMENTS, precedeCreation, RACINE, useFiche, type Acte, type Fiche } from './api';
 import { LienPiece } from './ChampPiece';
 import { CompletudeFiche } from './CompletudeFiche';
@@ -54,6 +55,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
   const { t, i18n } = useTranslation(['etablissements', 'immatriculation', 'attestation', 'comptes']);
   const langue = i18n.language as Langue;
   const requetes = useQueryClient();
+  const peutVerifier = usePermission('proximite.verifier');
   const { statuts, localisation, homonymes, contacts, profil, classes, equipements, pieces, actes, fondateur, chefs, droits } = fiche;
 
   return (
@@ -101,6 +103,8 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           />
         </section>
       )}
+
+      {fiche.dossier && peutVerifier && <VerificationDossier fiche={fiche} />}
 
       {fiche.completude && (
         <section>

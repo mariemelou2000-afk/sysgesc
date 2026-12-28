@@ -50,5 +50,18 @@
   "export": {
     "xlsx": "Exporter en Excel",
     "csv": "Exporter en CSV"
+  },
+  "dossier": {
+    "titre": "Vérification de proximité",
+    "faite": "Faite le {{date}} par {{auteur}}.",
+    "non_effectuee": "Vérification de proximité non effectuée.",
+    "sans_position": "Elle se lance dès qu'une position est saisie.",
+    "a_refaire": "La position a changé depuis cette vérification : refaites-la.",
+    "concurrents": "Les établissements privés de même type et de même sous-système sont signalés.",
+    "relancer": "Refaire la vérification",
+    "commenter": "Commenter",
+    "commentaire": "Commentaire du validateur",
+    "commentaire_aide": "Gardé avec le dossier. Il n'engage pas la décision.",
+    "enregistrer": "Enregistrer"
   }
 }

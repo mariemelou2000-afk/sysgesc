@@ -50,5 +50,18 @@
   "export": {
     "xlsx": "Export to Excel",
     "csv": "Export to CSV"
+  },
+  "dossier": {
+    "titre": "Nearby schools check",
+    "faite": "Done on {{date}} by {{auteur}}.",
+    "non_effectuee": "Nearby schools check not done.",
+    "sans_position": "It starts as soon as a location is entered.",
+    "a_refaire": "The location has changed since this check: do it again.",
+    "concurrents": "Private schools of the same type and subsystem are flagged.",
+    "relancer": "Check again",
+    "commenter": "Comment",
+    "commentaire": "Validator's comment",
+    "commentaire_aide": "Kept with the file. It does not decide the outcome.",
+    "enregistrer": "Save"
   }
 }

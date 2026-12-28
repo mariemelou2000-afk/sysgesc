@@ -23,8 +23,12 @@ final readonly class PresentationVoisins
     {
     }
 
-    /** @return array{rayon_m: int, total: int, resultats: list<array<string, mixed>>, sans_position: array<string, mixed>|null} */
-    public function presenter(Voisinage $voisinage, Utilisateur $lecteur): array
+    /**
+     * @param list<int> $concurrents à mettre en avant dans un dossier (US-099)
+     *
+     * @return array{rayon_m: int, total: int, resultats: list<array<string, mixed>>, sans_position: array<string, mixed>|null}
+     */
+    public function presenter(Voisinage $voisinage, Utilisateur $lecteur, array $concurrents = []): array
     {
         $dedans = $this->dansLePerimetre(array_column($voisinage->voisins, 'id'), $lecteur);
         $libelles = [];
@@ -46,6 +50,9 @@ final readonly class PresentationVoisins
                 'latitude' => $voisin['latitude'], 'longitude' => $voisin['longitude'], 'distance' => $voisin['distance'],
                 'hors_perimetre' => !$ici,
             ];
+            if (\in_array($voisin['id'], $concurrents, true)) {
+                $resultat['concurrent'] = true;
+            }
             $resultats[] = $ici ? ['id' => $voisin['id'], ...$resultat] : $resultat;
         }
 
