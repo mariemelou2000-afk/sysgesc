@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Attestation\Entete;
 use App\Attestation\Entity\Attestation;
 use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
+use App\Commun\Langue\Libelleur;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Referentiel\Entity\UniteOrganisationnelle;
@@ -16,6 +18,7 @@ use App\Tests\JeuMatricules;
 use App\Utilisateur\Role;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** US-045 : génération de l'attestation Word (docs/09, RG-80). */
 final class AttestationTest extends ApiTestCase
@@ -87,13 +90,27 @@ final class AttestationTest extends ApiTestCase
         self::assertSame(1, $journal->count(['entite' => 'attestation', 'action' => ActionAudit::Modification]));
     }
 
+    /** Le début du numéro se règle, sans barre en trop. */
+    #[TestWith(['MINESEC/CAB', 'N°____/MINESEC/CAB/DESG'])]
+    #[TestWith(['/MINESEC/', 'N°____/MINESEC/DESG'])]
+    #[TestWith(['', 'N°____/DESG'])]
+    public function testPrefixeDuNumero(string $prefixe, string $attendu): void
+    {
+        $c = self::getContainer();
+        $entete = new Entete($this->em(), $c->get(Libelleur::class), $c->get(TranslatorInterface::class), $prefixe);
+        self::assertSame($attendu, $entete->numero($this->fiche, null));
+    }
+
     /** RG-15 : le RN se corrige avant la première attestation, plus après. */
     public function testRnModifiableAvantLaPremiereAttestation(): void
     {
         $this->agir(Role::Agent, 'DESG');
         $this->generer(['numero_rn' => '77', 'date_rn' => '2026-12-09']);
         self::assertStringContainsString('RN 77 du 09/12/2026', $this->document(1));
-        $this->generer(['numero_rn' => '88', 'date_rn' => '2026-12-10']);
+        $this->envoyer('POST', $this->adresse(), ['numero' => 'N° 1', 'ville' => 'Yaoundé', 'numero_rn' => '88', 'date_rn' => '2026-12-10']);
+        $this->verifierRefus(['numero_rn' => 'attestation.rn_definitif', 'date_rn' => 'attestation.rn_definitif']);
+        self::assertSame('1', $this->em()->getConnection()->fetchOne('SELECT CAST(COUNT(*) AS CHAR) FROM attestation_version'), 'aucun document généré');
+        $this->generer(['numero_rn' => '77', 'date_rn' => '2026-12-09']);
         self::assertSame(['77', '2026-12-09'], [$this->lu('proposition.numero_rn'), $this->lu('proposition.date_rn')]);
     }
 

@@ -107,3 +107,5 @@ gabarit:
     balises_absentes: "Balises indispensables absentes : {{ balises }}."
     balises_inconnues: "Balises inconnues : {{ balises }}. Corrigez-les dans Word."
     document: "Envoyez un document Word (.docx) sans macro, sans objet incorporé et sans lien vers l'extérieur."
+attestation:
+    rn_definitif: "Le RN ne se modifie plus : une attestation existe déjà."

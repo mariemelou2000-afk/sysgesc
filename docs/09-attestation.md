@@ -24,7 +24,7 @@ Les en-têtes sont **alimentés par `unite_organisationnelle`** (direction, sous
 | Balise | Contenu |
 |---|---|
 | `${ENTETE_*}` | blocs d'en-tête (voir ci-dessus) |
-| `${NUMERO_ATTESTATION}` | numéro proposé : `N°____/MINESEC/SG/{DIRECTION}/{SOUS_DIRECTION}/{SERVICE}` ; **laissé modifiable** |
+| `${NUMERO_ATTESTATION}` | numéro proposé : `N°____/MINESEC/SG/{DIRECTION}/{SOUS_DIRECTION}/{SERVICE}` (`MINESEC/SG` est réglable : `app.attestation.prefixe_numero`) ; **laissé modifiable** |
 | `${ETAB_NOM}` | nom de l'établissement |
 | `${CREATION_REF}`, `${CREATION_DATE}` | arrêté de création |
 | `${OUVERTURE_REF}`, `${OUVERTURE_DATE}` | arrêté d'ouverture |

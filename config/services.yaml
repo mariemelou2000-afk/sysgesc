@@ -34,6 +34,8 @@ parameters:
     app.attestation.gabarit_provisoire: '%kernel.project_dir%/ressources/attestation/gabarit-provisoire.docx'
     app.attestation.gabarit_mo_maximum: 5
     app.attestation.ville: 'Yaoundé'
+    # Début du numéro proposé, avant la direction : N°____/MINESEC/SG/DESG/…
+    app.attestation.prefixe_numero: 'MINESEC/SG'
     # Numéro d'ordre à partir duquel les super-administrateurs sont prévenus, sur 9 999 (RG-13 bis).
     app.sequence.seuil_alerte: 9000
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.

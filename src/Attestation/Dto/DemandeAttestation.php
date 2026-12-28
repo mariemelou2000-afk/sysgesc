@@ -19,7 +19,7 @@ final readonly class DemandeAttestation
         #[Assert\Length(max: 100, maxMessage: 'referentiel.trop_long')]
         public string $ville = '',
         public ?int $unite = null,
-        /** RN : pris en compte à la première attestation seulement (RG-15). */
+        /** RN : modifiable à la première attestation seulement (RG-15) ; ensuite, une autre valeur est refusée. */
         #[Assert\Length(max: 20, maxMessage: 'referentiel.trop_long')]
         public ?string $numero_rn = null,
         public ?string $date_rn = null,

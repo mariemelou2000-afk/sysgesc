@@ -9,6 +9,7 @@ use App\Commun\Langue\Libelleur;
 use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\UniteOrganisationnelle;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** En-tête et numéro proposé, d'après les unités de la direction (docs/09 §2 et §3). */
@@ -21,6 +22,8 @@ final readonly class Entete
         private EntityManagerInterface $em,
         private Libelleur $libelleur,
         private TranslatorInterface $traducteur,
+        #[Autowire(param: 'app.attestation.prefixe_numero')]
+        private string $prefixe,
     ) {
     }
 
@@ -52,10 +55,10 @@ final readonly class Entete
         return $balises;
     }
 
-    /** N°____/MINESEC/SG/{DIRECTION}/{SOUS_DIRECTION}/{SERVICE} */
+    /** N°____/{préfixe}/{DIRECTION}/{SOUS_DIRECTION}/{SERVICE} */
     public function numero(Etablissement $e, ?UniteOrganisationnelle $unite): string
     {
-        $blocs = ['N°'.self::BLANC, 'MINESEC', 'SG', $e->getDirectionCourante()->getCode(), self::sousDirection($unite)?->sigle, self::service($unite)?->sigle];
+        $blocs = ['N°'.self::BLANC, trim($this->prefixe, '/ '), $e->getDirectionCourante()->getCode(), self::sousDirection($unite)?->sigle, self::service($unite)?->sigle];
 
         return implode('/', array_filter($blocs, static fn (?string $bloc): bool => null !== $bloc && '' !== $bloc));
     }

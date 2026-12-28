@@ -107,3 +107,5 @@ gabarit:
     balises_absentes: "Required tags missing: {{ balises }}."
     balises_inconnues: "Unknown tags: {{ balises }}. Correct them in Word."
     document: "Send a Word document (.docx) without macros, embedded objects or external links."
+attestation:
+    rn_definitif: "The RN can no longer be changed: a certificate already exists."

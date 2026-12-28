@@ -70,6 +70,13 @@ final readonly class Attestations
                 }
                 $numeroRn = Controle::texte($saisie->numero_rn);
                 $dateRn = $controle->datePassee($saisie->date_rn, 'date_rn', requis: false);
+                // Refusé plutôt qu'ignoré : l'agent croirait le RN corrigé. Renvoyer les valeurs actuelles reste permis.
+                if ([] !== $existantes && null !== $numeroRn && $numeroRn !== $e->getNumeroRn()) {
+                    $controle->refuser('numero_rn', 'attestation.rn_definitif');
+                }
+                if ([] !== $existantes && null !== $dateRn && $dateRn->format('Y-m-d') !== $e->getDateRn()?->format('Y-m-d')) {
+                    $controle->refuser('date_rn', 'attestation.rn_definitif');
+                }
                 $controle->terminer($saisie);
 
                 if ([] === $existantes) {
