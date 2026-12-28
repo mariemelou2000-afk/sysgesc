@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Page publique ouverte par le QR code (US-046, RG-82). */
 final readonly class VerificationController
 {
-    public function __construct(private RateLimiterFactoryInterface $verificationIpLimiter, private Verification $verification)
+    public function __construct(private RateLimiterFactoryInterface $verificationIpLimiter, private RateLimiterFactoryInterface $verificationInconnueIpLimiter, private Verification $verification)
     {
     }
 
@@ -25,7 +25,13 @@ final readonly class VerificationController
     {
         Debit::limiter($this->verificationIpLimiter, $requete);
 
-        return new JsonResponse($this->verification->pour($jeton) ?? throw new NotFoundHttpException(), headers: [
+        $verification = $this->verification->pour($jeton);
+        if (null === $verification) {
+            Debit::limiter($this->verificationInconnueIpLimiter, $requete);
+            throw new NotFoundHttpException();
+        }
+
+        return new JsonResponse($verification, headers: [
             'Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex',
         ]);
     }

@@ -202,16 +202,19 @@ final class SuiviAttestationTest extends ApiTestCase
         self::assertCount(1, array_unique($reponses, \SORT_REGULAR));
     }
 
-    /** CA : limitation de débit active, jetons valides et invalides confondus. */
+    /** CA : limitation de débit active. Des jetons inventés n'empêchent pas de vérifier une vraie attestation depuis la même adresse IP. */
     public function testLimiteParAdresseIp(): void
     {
         $jeton = $this->jeton();
-        for ($i = 1; $i <= 5; ++$i) {
+        for ($i = 1; $i <= 6; ++$i) {
             $this->verifier("inconnu$i");
-            self::assertResponseStatusCodeSame(404);
+            self::assertResponseStatusCodeSame($i <= 5 ? 404 : 429);
         }
-        $this->verifier($jeton);
-        self::assertResponseStatusCodeSame(429);
+        self::assertResponseHasHeader('Retry-After');
+        for ($i = 7; $i <= 13; ++$i) {
+            $this->verifier($jeton);
+            self::assertResponseStatusCodeSame($i <= 12 ? 200 : 429);
+        }
         self::assertResponseHasHeader('Retry-After');
     }
 
