@@ -31,6 +31,8 @@ final class AccesApiVoter extends Voter
         'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_chefs',
         'api_etablissements_classes_proposees', 'api_etablissements_classes',
         'api_etablissements_equipements_proposes', 'api_etablissements_equipements',
+        'api_etablissements_medias_proposes', 'api_etablissements_medias_ajouter', 'api_etablissements_medias_legender',
+        'api_etablissements_medias_supprimer', 'api_etablissements_medias_fichier', 'api_etablissements_medias_miniature',
         'api_etablissements_position', 'api_carte',
     ];
 

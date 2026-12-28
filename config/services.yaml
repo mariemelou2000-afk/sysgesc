@@ -56,6 +56,9 @@ parameters:
     # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
     app.fichiers.image_cote_maximum: 2500
     app.fichiers.image_megapixels_maximum: 30
+    # Photos d'un établissement (US-063) : taille de la galerie [À CONFIRMER], et côté le plus long des miniatures, en pixels.
+    app.medias.galerie_maximum: 30
+    app.medias.miniature_cote: 480
     # Vrai : la personne qui a soumis un dossier ne peut pas le valider elle-même (US-043, docs/12 H8).
     app.immatriculation.separation_des_taches: true
     # Attestation (docs/09). Le gabarit provisoire sert tant qu'une direction n'a pas déposé le sien [À CONFIRMER].
@@ -94,6 +97,10 @@ parameters:
         # À l'auteur de la proposition.
         GPS_VALIDEE: { permission: gps.proposer }
         GPS_REJETEE: { permission: gps.proposer }
+        MEDIA_A_VALIDER: { permission: media.valider }
+        # À la personne qui a envoyé les photos.
+        MEDIA_VALIDE: { permission: media.televerser }
+        MEDIA_REJETE: { permission: media.televerser }
         DOSSIER_A_VALIDER: { permission: immatriculation.valider }
         # Aux autres validateurs, quand l'un d'eux a traité le dossier.
         DOSSIER_TRAITE: { permission: immatriculation.valider }

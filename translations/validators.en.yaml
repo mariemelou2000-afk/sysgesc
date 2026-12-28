@@ -90,6 +90,7 @@ etablissement:
     statut_anterieur: "This date is before the date of the current status."
     statut_inchange: "This is already the current status."
 fichier:
+    image: "Choose a JPEG or PNG image."
     dimensions: "This image has more than {{ maximum }} million pixels. Make it smaller before sending it."
     illisible: "This file is damaged or incomplete. Choose another one."
     requis: "Choose a file."

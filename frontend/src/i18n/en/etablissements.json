@@ -199,7 +199,8 @@
     "recapitulatif": "Summary",
     "statut": "Status",
     "classes": "Open classes",
-    "equipements": "Facilities and premises"
+    "equipements": "Facilities and premises",
+    "medias": "Logo and photos"
   },
   "statut": {
     "depuis": "Since {{date}}"
@@ -235,5 +236,24 @@
     "sans_specialite": "None in particular",
     "ajouter": "Add: {{local}}",
     "retirer": "Remove: {{local}}"
+  },
+  "medias": {
+    "explication": "JPEG or PNG images. Each photo is reduced, then sent as soon as you choose it.",
+    "validation": "An officer reviews each photo before others can see it.",
+    "sans_legende": "Photo no. {{numero}}",
+    "nombre": "Photos: {{nombre}} of {{maximum}}",
+    "ajouter": "Add",
+    "changer": "Change",
+    "legende": "Caption",
+    "enregistrer_legende": "Save caption",
+    "supprimer": "Delete",
+    "supprimer_nom": "Delete: {{nom}}",
+    "confirmer": "Delete the photo",
+    "valider": "Approve",
+    "rejeter": "Reject",
+    "statut": {
+      "EN_ATTENTE": "Waiting for approval",
+      "REJETE": "Rejected"
+    }
   }
 }

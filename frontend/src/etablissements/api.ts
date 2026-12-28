@@ -153,6 +153,22 @@ export interface EquipementsProposes {
   specialites: (Lien & { acronyme: string })[];
 }
 
+export interface Media {
+  id: number;
+  categorie: Lien;
+  legende: string | null;
+  statut: 'EN_ATTENTE' | 'VALIDE' | 'REJETE';
+  motif_rejet: string | null;
+  ajoute_le: string;
+}
+
+export interface CategoriesMedias {
+  /** `unique` : une seule image, comme le logo. */
+  categories: (Lien & { unique: boolean })[];
+  /** Photos par catégorie, hors celles qui sont uniques. */
+  maximum: number;
+}
+
 export interface Fiche {
   id: number;
   nom: string;
@@ -198,6 +214,8 @@ export interface Fiche {
     superficie_m2: number | null;
   };
   classes: Classe[];
+  /** Photos validées ; toutes, pour ceux qui les envoient ou les valident. */
+  medias: Media[];
   /** Seulement ce qui est renseigné. */
   equipements: { commodites: ReponseFiche[]; locaux: LocalFiche[] };
   /** Du plus récent au plus ancien ; `null` : même accès que les contacts. */
@@ -210,7 +228,7 @@ export interface Fiche {
   /** Par rubrique : à renvoyer avec la modification, pour ne pas écraser celle d'un autre. */
   empreintes: Partial<Record<string, string>>;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; classes: boolean; equipements: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
+  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; classes: boolean; equipements: boolean; medias: boolean; medias_valider: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
 }
 
 export type TypeEnseignement = Lien & {

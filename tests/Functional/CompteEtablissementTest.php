@@ -22,6 +22,8 @@ final class CompteEtablissementTest extends ApiTestCase
         'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_chefs',
         'api_etablissements_classes_proposees', 'api_etablissements_classes',
         'api_etablissements_equipements_proposes', 'api_etablissements_equipements',
+        'api_etablissements_medias_proposes', 'api_etablissements_medias_ajouter', 'api_etablissements_medias_legender',
+        'api_etablissements_medias_supprimer', 'api_etablissements_medias_fichier', 'api_etablissements_medias_miniature',
         'api_etablissements_position', 'api_carte',
     ];
 
@@ -69,7 +71,7 @@ final class CompteEtablissementTest extends ApiTestCase
         foreach (self::getContainer()->get(RouterInterface::class)->getRouteCollection() as $nom => $route) {
             /** @var Route $route */
             $adresse = (string) preg_replace('/\.?\{_format\}/', '', $route->getPath());
-            $adresse = (string) preg_replace(['/\{id\}/', '/\{status\}/', '/\{liste\}/', '/\{index\}/', '/\{type\}/', '/\{canal\}/', '/\{format\}/', '/\{piece\}/', '/\{position\}/', '/\{attestation\}/', '/\{version\}/', '/\{rang\}/'], ['1', '404', 'ordre', 'index', 'INCONNU', 'COURRIEL', 'csv', '1', '1', '1', '1', '1'], $adresse);
+            $adresse = (string) preg_replace(['/\{id\}/', '/\{status\}/', '/\{liste\}/', '/\{index\}/', '/\{type\}/', '/\{canal\}/', '/\{format\}/', '/\{piece\}/', '/\{position\}/', '/\{attestation\}/', '/\{version\}/', '/\{rang\}/', '/\{media\}/'], ['1', '404', 'ordre', 'index', 'INCONNU', 'COURRIEL', 'csv', '1', '1', '1', '1', '1', '1'], $adresse);
             if (str_starts_with($adresse, '/api') && 1 !== preg_match(self::PUBLIQUES, $adresse)) {
                 yield $nom => [$route->getMethods()[0] ?? 'GET', $adresse];
             }

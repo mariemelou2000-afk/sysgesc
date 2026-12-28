@@ -254,6 +254,15 @@ utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
 notification:
+    MEDIA_REJETE:
+        message: "Une photo envoyée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."
+        libelle: "Photo rejetée"
+    MEDIA_VALIDE:
+        message: "Les photos envoyées pour l'établissement %nom% ont été examinées et validées."
+        libelle: "Photos validées"
+    MEDIA_A_VALIDER:
+        message: "Des photos sont à valider pour l'établissement %nom%."
+        libelle: "Photos à valider"
     DEMANDE_COMPTE:
         message: "Une demande de compte est à examiner pour l'établissement %nom% (%matricule%)."
         libelle: "Demande de compte à examiner"
@@ -357,3 +366,6 @@ demande_compte:
     deja_un_compte: "L'établissement a déjà un compte. Réinitialisez-le d'abord si son titulaire a changé."
     ineligible: "L'établissement n'est pas immatriculé, ou n'est pas « ouvert et fonctionnel » : la demande ne peut pas être approuvée."
     deja_traitee: "Cette demande est déjà traitée ou expirée : rechargez la page."
+media:
+    legende_validee: "Cette photo est déjà examinée : seul un agent peut changer sa légende."
+    galerie_pleine: "La galerie est limitée à %maximum% photos : supprimez-en une d'abord."

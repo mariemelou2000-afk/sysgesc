@@ -199,7 +199,8 @@
     "recapitulatif": "Récapitulatif",
     "statut": "Statut",
     "classes": "Classes ouvertes",
-    "equipements": "Équipements et locaux"
+    "equipements": "Équipements et locaux",
+    "medias": "Logo et photos"
   },
   "statut": {
     "depuis": "Depuis le {{date}}"
@@ -235,5 +236,24 @@
     "sans_specialite": "Aucune en particulier",
     "ajouter": "Ajouter : {{local}}",
     "retirer": "Retirer : {{local}}"
+  },
+  "medias": {
+    "explication": "Images JPEG ou PNG. Chaque photo est réduite puis envoyée dès que vous la choisissez.",
+    "validation": "Un agent examine chaque photo avant qu'elle soit visible des autres.",
+    "sans_legende": "Photo n° {{numero}}",
+    "nombre": "Photos : {{nombre}} sur {{maximum}}",
+    "ajouter": "Ajouter",
+    "changer": "Changer",
+    "legende": "Légende",
+    "enregistrer_legende": "Enregistrer la légende",
+    "supprimer": "Supprimer",
+    "supprimer_nom": "Supprimer : {{nom}}",
+    "confirmer": "Supprimer la photo",
+    "valider": "Valider",
+    "rejeter": "Rejeter",
+    "statut": {
+      "EN_ATTENTE": "En attente de validation",
+      "REJETE": "Rejetée"
+    }
   }
 }

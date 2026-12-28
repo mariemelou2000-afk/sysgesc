@@ -37,6 +37,7 @@ final readonly class LectureEtablissements
         private DonneesValidees $donneesValidees,
         private ClassesOuvertes $classes,
         private Equipements $equipements,
+        private Medias $medias,
     ) {
     }
 
@@ -112,6 +113,8 @@ final readonly class LectureEtablissements
             ],
             'classes' => $this->classes->lister($e),
             'equipements' => $this->equipements->lister($e),
+            // Photos validées seulement, sauf pour ceux qui les envoient ou les valident (RG-34).
+            'medias' => $this->medias->lister($e, $compte),
             // Même accès que les contacts.
             'chefs' => $this->voitContacts($compte, $e) ? $this->chefs->lister($e) : null,
             // Vides aussi quand « droits.personnelles » est faux.
@@ -128,6 +131,8 @@ final readonly class LectureEtablissements
                 'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
                 'classes' => $modifiable && $this->champs->permet($compte, 'classes_ouvertes'),
                 'equipements' => $modifiable && $this->champs->permet($compte, 'commodites') && $this->champs->permet($compte, 'locaux'),
+                'medias' => $libre && $this->droits->permet($compte, Permission::MediaTeleverser, $e),
+                'medias_valider' => $this->droits->permet($compte, Permission::MediaValider, $e),
                 'position' => $libre && $proposeur,
                 'position_valider' => $this->droits->permet($compte, Permission::GpsValider, $e),
                 'matricule_corriger' => null !== $e->getMatricule() && $this->droits->permet($compte, Permission::MatriculeCorrectionExceptionnelle, $e),

@@ -1127,6 +1127,39 @@ section + section {
   font-weight: 400;
 }
 
+/* Photos d'un établissement : deux par ligne sur un téléphone. */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photos li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.photos a {
+  display: block;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--couleur-trait);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  object-fit: contain;
+}
+
+.photos p {
+  margin: 0.25rem 0;
+}
+
 /* Champ piège des formulaires publics : seul un robot le voit. */
 .piege {
   position: absolute;

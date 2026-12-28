@@ -254,6 +254,15 @@ utilisateur:
     etat_incompatible: "This action does not match the current state of the account: reload the page."
     soi_meme: "You cannot do this to your own account."
 notification:
+    MEDIA_REJETE:
+        message: "A photo sent for the school %nom% has been rejected. The reason is shown on its record."
+        libelle: "Photo rejected"
+    MEDIA_VALIDE:
+        message: "The photos sent for the school %nom% have been reviewed and approved."
+        libelle: "Photos approved"
+    MEDIA_A_VALIDER:
+        message: "Photos are waiting for approval for the school %nom%."
+        libelle: "Photos to approve"
     DEMANDE_COMPTE:
         message: "An account request is to be reviewed for the school %nom% (%matricule%)."
         libelle: "Account request to review"
@@ -357,3 +366,6 @@ demande_compte:
     deja_un_compte: "The school already has an account. Reset it first if the account holder has changed."
     ineligible: "The school is not registered, or is not “open and operational”: the request cannot be approved."
     deja_traitee: "This request has already been processed or has expired: reload the page."
+media:
+    legende_validee: "This photo has already been reviewed: only an officer can change its caption."
+    galerie_pleine: "The gallery is limited to %maximum% photos: delete one first."

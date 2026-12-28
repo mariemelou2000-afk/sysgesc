@@ -32,12 +32,31 @@ final readonly class Stockage
         private int $coteMaximum,
         #[Autowire(param: 'app.fichiers.image_megapixels_maximum')]
         private int $megapixelsMaximum,
+        #[Autowire(param: 'app.medias.miniature_cote')]
+        private int $miniatureCote,
     ) {
         $this->systeme = new Filesystem();
     }
 
+    /**
+     * Image seule, avec une miniature pour les listes.
+     *
+     * @return array{FichierDepose, FichierDepose}
+     */
+    public function deposerPhoto(?UploadedFile $recu, string $sousDossier): array
+    {
+        $photo = $this->deposer($recu, $sousDossier, imageSeulement: true);
+        $octets = Image::reecrire($this->chemin($photo->chemin), $photo->mime, $this->miniatureCote);
+        if (null === $octets) {
+            $this->abandonner($photo);
+            throw new \LogicException('Miniature impossible pour une image acceptée.');
+        }
+
+        return [$photo, $this->ranger($octets, $sousDossier, $photo->nom, self::TYPES[$photo->mime], $photo->mime)];
+    }
+
     /** @param string $sousDossier par exemple « pieces/12 » */
-    public function deposer(?UploadedFile $recu, string $sousDossier, string $champ = 'fichier'): FichierDepose
+    public function deposer(?UploadedFile $recu, string $sousDossier, string $champ = 'fichier', bool $imageSeulement = false): FichierDepose
     {
         $controle = $this->controles->ouvrir();
         if (null === $recu || \UPLOAD_ERR_NO_FILE === $recu->getError()) {
@@ -52,7 +71,9 @@ final readonly class Stockage
             $mime = (string) $recu->getMimeType();
             $maximum = 'application/pdf' === $mime ? $this->pdfMaximum : $this->imageMaximum;
             if (!isset(self::TYPES[$mime])) {
-                $controle->refuser($champ, 'fichier.type');
+                $controle->refuser($champ, $imageSeulement ? 'fichier.image' : 'fichier.type');
+            } elseif ($imageSeulement && 'application/pdf' === $mime) {
+                $controle->refuser($champ, 'fichier.image');
             } elseif ($recu->getSize() > $maximum * 1024 * 1024) {
                 $controle->refuser($champ, 'fichier.trop_lourd', ['{{ maximum }}' => (string) $maximum]);
             } elseif ('application/pdf' !== $mime) {
@@ -97,6 +118,22 @@ final readonly class Stockage
     public function abandonner(FichierDepose $depose): void
     {
         $this->systeme->remove("$this->dossier/$depose->chemin");
+    }
+
+    /** Fichiers que plus rien ne cite : à appeler une fois le changement enregistré. */
+    public function effacer(string ...$chemins): void
+    {
+        $this->systeme->remove(array_map($this->chemin(...), $chemins));
+    }
+
+    /** Affichée dans la page : réécrite à l'arrivée, elle ne contient qu'une image. Gardée une heure par le navigateur, pour les connexions lentes. */
+    public function servirPhoto(string $chemin, string $mime): BinaryFileResponse
+    {
+        $reponse = $this->servir($chemin, 'photo.'.self::TYPES[$mime], $mime);
+        $reponse->headers->set('Content-Disposition', 'inline');
+        $reponse->headers->set('Cache-Control', 'private, max-age=3600');
+
+        return $reponse;
     }
 
     /** Toujours en téléchargement : le navigateur n'interprète jamais un fichier reçu. */

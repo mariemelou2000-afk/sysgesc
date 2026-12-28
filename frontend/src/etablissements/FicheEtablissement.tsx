@@ -13,6 +13,7 @@ import type { Langue } from '../i18n/langue';
 import { useSession } from '../session/useSession';
 import { CLE_ETABLISSEMENTS, precedeCreation, RACINE, useFiche, type Acte, type Fiche } from './api';
 import { LienPiece } from './ChampPiece';
+import { MediasFiche } from './MediasFiche';
 import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
 import '../attestation/textes';
@@ -226,6 +227,10 @@ function Contenu({ fiche }: { fiche: Fiche }) {
               : [[t('rubrique.equipements'), null]]
           }
         />
+      </Section>
+
+      <Section fiche={fiche} cle="medias" modifiable={droits.medias}>
+        <MediasFiche fiche={fiche} />
       </Section>
 
       <Section fiche={fiche} cle="fondateur" modifiable={droits.immatriculation}>

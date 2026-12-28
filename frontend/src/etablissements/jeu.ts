@@ -1,4 +1,4 @@
-import type { ClassesProposees, EquipementsProposes, Fiche, Filtres, Geographie, Liste, OptionsSaisie, Question, ReglagesCarte } from './api';
+import type { CategoriesMedias, ClassesProposees, EquipementsProposes, Fiche, Filtres, Geographie, Liste, OptionsSaisie, Question, ReglagesCarte } from './api';
 
 /** Données fictives des tests de l'interface et des captures. */
 const desg = { id: 1, code: 'DESG', libelle: 'Enseignement général' };
@@ -103,6 +103,14 @@ export const equipementsProposes: EquipementsProposes = {
   specialites,
 };
 
+const logo = { id: 281, code: 'LOGO', libelle: 'Logo' };
+const galerie = { id: 283, code: 'GALERIE', libelle: 'Galerie (cantine, ateliers, cour, salles de classe...)' };
+
+export const categoriesMedias: CategoriesMedias = {
+  categories: [{ ...logo, unique: true }, { id: 282, code: 'COUVERTURE', libelle: "Photo de couverture (vue d'ensemble)", unique: true }, { ...galerie, unique: false }],
+  maximum: 30,
+};
+
 export const fiche: Fiche = {
   id: 7,
   nom: 'Lycée de Test',
@@ -175,6 +183,12 @@ export const fiche: Fiche = {
     { famille: general, sous_systeme: francophone, niveau: niveau(212, '4ème'), option: espagnol, specialite: null },
     { famille: technique, sous_systeme: francophone, niveau: niveau(213, '1ère année'), option: null, specialite: { id: 231, code: 'CG', libelle: 'Comptabilité et gestion' } },
   ],
+  medias: [
+    { id: 291, categorie: logo, legende: null, statut: 'VALIDE', motif_rejet: null, ajoute_le: '2026-12-20T10:00:00+00:00' },
+    { id: 292, categorie: galerie, legende: 'Bibliothèque', statut: 'VALIDE', motif_rejet: null, ajoute_le: '2026-12-21T10:00:00+00:00' },
+    { id: 293, categorie: galerie, legende: 'Atelier de couture', statut: 'EN_ATTENTE', motif_rejet: null, ajoute_le: '2026-12-22T10:00:00+00:00' },
+    { id: 294, categorie: galerie, legende: 'Cour', statut: 'REJETE', motif_rejet: 'Photo floue.', ajoute_le: '2026-12-22T10:00:00+00:00' },
+  ],
   equipements: {
     commodites: [
       { commodite: electricite, bool: true, nombre: null, choix: null, precision: null },
@@ -202,10 +216,10 @@ export const fiche: Fiche = {
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
   empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
-  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, classes: true, equipements: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
+  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, classes: true, equipements: true, medias: true, medias_valider: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
 };
 
-export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, classes: false, equipements: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
+export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, classes: false, equipements: false, medias: false, medias_valider: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
 
 export const carte: ReglagesCarte = {
   tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',

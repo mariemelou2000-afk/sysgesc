@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type Carte from './Carte';
-import { aucunDroit, carte, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from './jeu';
+import { aucunDroit, carte, categoriesMedias, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from './jeu';
 
 // Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
 vi.mock('./Carte', () => ({
@@ -613,4 +613,71 @@ test('dossier complet : soumis, il se verrouille', async () => {
   expect(screen.getByText(/par Marthe Test/)).toBeInTheDocument();
   expect(screen.getByText("L'arrondissement Yaoundé 1 n'a pas de code.")).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Soumettre à validation' })).not.toBeInTheDocument();
+});
+
+test('photos : plusieurs à la fois dans la galerie, légende et suppression confirmée', async () => {
+  const appels = serveur({
+    [`GET ${API}/7/medias`]: [200, categoriesMedias],
+    [`POST ${API}/7/medias`]: [201, fiche],
+    [`PUT ${API}/7/medias/293`]: [200, fiche],
+    [`DELETE ${API}/7/medias/294`]: [200, { ...fiche, medias: fiche.medias.slice(0, 3) }],
+  });
+  ouvrir('/etablissements/7/modifier/medias');
+  // La photo rejetée ne prend pas de place.
+  expect(await screen.findByText('Photos : 2 sur 30')).toBeInTheDocument();
+  const galerie = screen.getByLabelText(/^Ajouter : Galerie/);
+  expect(galerie).toHaveAttribute('multiple');
+  expect(screen.getByLabelText('Changer : Logo')).not.toHaveAttribute('multiple');
+  const photo = (nom: string) => new File(['x'], nom, { type: 'image/jpeg' });
+  fireEvent.change(galerie, { target: { files: [photo('a.jpg'), photo('b.jpg')] } });
+  await vi.waitFor(() => {
+    expect(appels.filter(({ cle }) => cle.startsWith('POST '))).toHaveLength(2);
+  });
+
+  fireEvent.change(screen.getByDisplayValue('Atelier de couture'), { target: { value: 'Atelier' } });
+  cliquer('Enregistrer la légende');
+  await vi.waitFor(() => {
+    expect(appels.find(({ cle }) => cle.startsWith('PUT '))?.donnees).toEqual({ legende: 'Atelier' });
+  });
+
+  cliquer('Supprimer : Cour');
+  expect(appels.some(({ cle }) => cle.startsWith('DELETE '))).toBe(false);
+  cliquer('Supprimer la photo');
+  await vi.waitFor(() => {
+    expect(screen.queryByText('Photo floue.', { exact: false })).not.toBeInTheDocument();
+  });
+});
+
+test('photos : un établissement ne change plus une légende validée, et une galerie pleine se ferme', async () => {
+  const sienne = { ...fiche, droits: { ...aucunDroit, medias: true } };
+  serveur({ [`GET ${API}/7`]: [200, sienne], [`GET ${API}/7/medias`]: [200, { ...categoriesMedias, maximum: 2 }] });
+  ouvrir('/etablissements/7/modifier/medias');
+  expect(await screen.findByText('Photos : 2 sur 2')).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^Ajouter : Galerie/)).not.toBeInTheDocument();
+  expect(screen.getAllByLabelText('Légende')).toHaveLength(1);
+  expect(screen.getByText(/Un agent examine chaque photo/)).toBeInTheDocument();
+});
+
+test('photos : le validateur accepte ou rejette avec un motif', async () => {
+  const appels = serveur({
+    [`POST ${API}/7/medias/293/rejet`]: [200, fiche],
+    [`POST ${API}/7/medias/293/validation`]: [200, { ...fiche, medias: fiche.medias.slice(0, 2) }],
+  });
+  ouvrir('/etablissements/7');
+  const attente = (await screen.findByText('Atelier de couture')).closest('li') ?? document.body;
+  expect(within(attente).getByRole('img')).toHaveAttribute('src', `${API}/7/medias/293/miniature`);
+  fireEvent.click(within(attente).getByRole('button', { name: 'Rejeter' }));
+  const tiroir = screen.getByRole('dialog');
+  fireEvent.change(within(tiroir).getByRole('textbox'), { target: { value: 'Trop sombre' } });
+  fireEvent.click(within(tiroir).getByRole('button', { name: 'Rejeter' }));
+  await vi.waitFor(() => {
+    expect(appels.find(({ cle }) => cle.endsWith('/rejet'))?.donnees).toEqual({ motif: 'Trop sombre' });
+  });
+  await vi.waitFor(() => {
+    expect(within(attente).getByRole('button', { name: 'Valider' })).toBeEnabled();
+  });
+  fireEvent.click(within(attente).getByRole('button', { name: 'Valider' }));
+  await vi.waitFor(() => {
+    expect(screen.queryByText('Atelier de couture')).not.toBeInTheDocument();
+  });
 });

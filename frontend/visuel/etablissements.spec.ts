@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { carte, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
+import { carte, categoriesMedias, classesProposees, equipementsProposes, fiche, filtres, geographie, liste, options, session } from '../src/etablissements/jeu';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
     '/api/etablissements/7': fiche,
     '/api/etablissements/7/classes': classesProposees,
     '/api/etablissements/7/equipements': equipementsProposes,
+    '/api/etablissements/7/medias': categoriesMedias,
     '/api/geographie': geographie,
     '/api/carte': carte,
   };
@@ -21,6 +22,9 @@ test.beforeEach(async ({ page }) => {
   };
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
     route.fulfill({ json: repondre(route.request()) }),
+  );
+  await page.route(/\/medias\/\d+\/miniature$/, (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><path fill="#c9d8e6" d="M0 0h480v320H0z"/><path fill="#7c98b3" d="M60 260l120-140 90 100 60-60 90 100z"/></svg>' }),
   );
   // Fond de carte simulé : aucun essai ne sort de la machine.
   await page.route('https://tuiles.test/**', (route) =>
@@ -60,6 +64,17 @@ test('localisation, recherche', async ({ page }) => {
   await page.getByLabel('Trouver un arrondissement').fill('yaounde');
   await expect(page.getByText('Arrondissements trouvés : 2')).toBeVisible();
   await controler(page, 'etablissement-localisation');
+});
+
+test('photos', async ({ page }) => {
+  await page.goto('/etablissements/7');
+  await page.getByRole('heading', { name: 'Logo et photos' }).scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Rejeter' }).last().scrollIntoViewIfNeeded();
+  await controler(page, 'etablissement-fiche-photos');
+  await page.goto('/etablissements/7/modifier/medias');
+  await expect(page.getByLabel('Légende')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Supprimer : Cour' }).click();
+  await controler(page, 'etablissement-medias');
 });
 
 test('modification du profil', async ({ page }) => {

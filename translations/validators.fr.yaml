@@ -90,6 +90,7 @@ etablissement:
     statut_anterieur: "Cette date précède celle du statut actuel."
     statut_inchange: "C'est déjà le statut actuel."
 fichier:
+    image: "Choisissez une image JPEG ou PNG."
     dimensions: "Cette image dépasse {{ maximum }} millions de pixels. Réduisez-la avant de l'envoyer."
     illisible: "Ce fichier est abîmé ou incomplet. Choisissez-en un autre."
     requis: "Choisissez un fichier."
