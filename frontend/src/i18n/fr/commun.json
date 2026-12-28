@@ -91,7 +91,9 @@
   },
   "fichier": {
     "envoi": "Envoi du fichier…",
-    "recu": "Fichier enregistré : {{nom}}"
+    "recu": "Fichier enregistré : {{nom}}",
+    "choisir": "Choisir un fichier",
+    "choisi": "Fichier choisi : {{nom}}"
   },
   "champ_invalide": {
     "email": "Indiquez une adresse électronique complète, par exemple nom@domaine.cm.",

@@ -125,6 +125,17 @@ const etablissements: RouteObject[] = [
   },
 ];
 
+const demandes: RouteObject[] = [
+  {
+    path: '/demandes-compte',
+    lazy: async () => ({ Component: (await import('../comptes/Demandes')).Demandes }),
+  },
+  {
+    path: '/demandes-compte/:id',
+    lazy: async () => ({ Component: (await import('../comptes/Demande')).Demande }),
+  },
+];
+
 const imports: RouteObject[] = [
   {
     path: '/imports',
@@ -182,11 +193,20 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('../inscription/Confirmer')).Confirmer }),
       },
       {
+        path: '/inscription/demande',
+        lazy: async () => ({ Component: (await import('../inscription/DemandeManuelle')).DemandeManuelle }),
+      },
+      {
+        path: '/inscription/activer',
+        lazy: async () => ({ Component: (await import('../inscription/Activer')).Activer }),
+      },
+      {
         path: '/inscription/conditions',
         lazy: async () => ({ Component: (await import('../inscription/Conditions')).Conditions }),
       },
       administration,
       ...etablissements,
+      ...demandes,
       ...imports,
       ...comptes,
       ...demonstration,

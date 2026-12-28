@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { controler } from './controle';
 
-const debut = { etape: 'identification', contact: null as string | null, reference_requise: true, code_requis: true, defi: { sel: 'abc', bits: 4, secondes: 0 } };
+const debut = { etape: 'identification', contact: null as string | null, reference_requise: true, code_requis: true, demande_manuelle: true, defi: { sel: 'abc', bits: 4, secondes: 0 } };
 
 async function preparer(page: Page, avancement: typeof debut) {
   const reponses: Record<string, unknown> = {
@@ -62,4 +62,28 @@ test('inscription : activation et conditions', async ({ page }) => {
   await controler(page, 'inscription-activation');
   await page.goto('/inscription/conditions');
   await controler(page, 'inscription-conditions');
+});
+
+test('demande manuelle et activation', async ({ page }) => {
+  await preparer(page, debut);
+  await page.goto('/inscription/demande');
+  await expect(page.getByLabel('Justificatif')).toBeAttached();
+  await controler(page, 'demande-manuelle');
+  await page.getByLabel('Justificatif').setInputFiles({ name: 'nomination.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
+  await page.getByText('Fichier choisi : nomination.pdf').scrollIntoViewIfNeeded();
+  await controler(page, 'demande-manuelle-justificatif');
+  await page.getByLabel("Matricule de l'établissement").fill('2FA1GSFJP00012026');
+  await page.getByLabel("Nom de l'établissement").fill('Lycée de Mbalmayo');
+  await page.getByLabel("Nom du chef d'établissement en poste").fill('Essai Jeanne');
+  await page.getByLabel('Votre nom').fill('Essai');
+  await page.getByLabel('Adresse électronique').fill('principal@exemple.cm');
+  await page.getByLabel('Votre téléphone').fill('699 00 11 22');
+  await page.getByLabel("J'accepte les conditions d'utilisation").check();
+  const envoi = page.waitForRequest('**/api/inscription/demande');
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+  expect((await envoi).postDataBuffer()?.toString()).toContain('filename="nomination.pdf"');
+  await expect(page.getByText('principal@exemple.cm')).toBeVisible();
+  await controler(page, 'demande-manuelle-envoyee');
+  await page.goto('/inscription/activer#jeton');
+  await controler(page, 'demande-activation');
 });

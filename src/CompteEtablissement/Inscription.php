@@ -153,23 +153,30 @@ final readonly class Inscription
         return $compte;
     }
 
-    /** Étape 4 : lien reçu à l'adresse saisie. L'éligibilité est revérifiée. */
-    public function confirmer(#[\SensitiveParameter] string $jeton, ResetPasswordHelperInterface $liens, DemandeReinitialisationRepository $demandes): void
+    /**
+     * Étape 4 : lien reçu à l'adresse saisie. L'éligibilité est revérifiée.
+     *
+     * @param string|null $motDePasse choisi maintenant, après une demande manuelle ; déjà choisi à l'étape 3 sinon
+     */
+    public function confirmer(#[\SensitiveParameter] string $jeton, #[\SensitiveParameter] ?string $motDePasse, ResetPasswordHelperInterface $liens, DemandeReinitialisationRepository $demandes): void
     {
         try {
             $compte = $liens->validateTokenAndFetchUser($jeton);
         } catch (ResetPasswordExceptionInterface) {
             throw new ErreurMetier('mot_de_passe.lien_invalide');
         }
-        if (!$compte instanceof Utilisateur || !$compte->attendActivation() || ModeVerification::Auto !== $compte->getIdentiteVerifieeMode()) {
+        if (!$compte instanceof Utilisateur || !$compte->attendActivation() || (null === $motDePasse ? ModeVerification::Auto : ModeVerification::Manuel) !== $compte->getIdentiteVerifieeMode()) {
             throw new ErreurMetier('mot_de_passe.lien_invalide');
         }
         $etablissement = $this->em->find(Etablissement::class, (int) $compte->getEtablissementId());
         if (null === $etablissement || !AccesCompte::estEligible($etablissement)) {
             throw new ErreurMetier('connexion.statut_etablissement');
         }
-        $this->em->wrapInTransaction(function () use ($compte, $demandes): void {
+        $this->em->wrapInTransaction(function () use ($compte, $demandes, $motDePasse): void {
             $demandes->removeRequests($compte);
+            if (null !== $motDePasse) {
+                $compte->definirMotDePasse($this->hacheur->hashPassword($compte, $motDePasse));
+            }
             $compte->activer($this->calendrier->maintenant());
         });
         $this->parcours->fermer();
@@ -189,6 +196,7 @@ final readonly class Inscription
             'contact' => $code?->getDestinataireMasque(),
             'reference_requise' => $this->parametres->exigerReference,
             'code_requis' => $this->parametres->exigerCode,
+            'demande_manuelle' => $this->parametres->demandeManuelle,
             'defi' => $this->antiRobot->emettre(),
         ];
     }

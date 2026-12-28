@@ -21,6 +21,11 @@ parameters:
     app.inscription.lien_activation_heures: 72
     # Au-delà, un même matricule est bloqué une heure et les agents sont prévenus.
     app.inscription.echecs_max_par_matricule_heure: 5
+    # Demande examinée par un agent, quand l'inscription en ligne n'aboutit pas.
+    app.inscription.demande_manuelle_active: true
+    app.inscription.demande_expiration_jours: 30
+    # Chaque demande apporte un fichier.
+    app.inscription.demandes_max_par_ip_heure: 20
     # Protection anti-robot : calcul demandé au navigateur (chaque bit le double) et délai minimal de saisie.
     app.inscription.defi_bits: 14
     app.inscription.defi_secondes: 3
@@ -106,6 +111,7 @@ parameters:
         # Trop d'échecs d'inscription sur un même matricule ; nouveau chef alors qu'un compte existe (US-069).
         INSCRIPTION_SUSPECTE: { permission: compte_etablissement.gerer }
         REVERIFICATION_CONSEILLEE: { permission: compte_etablissement.gerer }
+        DEMANDE_COMPTE: { permission: compte_etablissement.gerer }
         # Au titulaire du compte (US-026).
         MOT_DE_PASSE_PROVISOIRE: { super_admin: true }
     # Minutes d'attente avant chaque nouvel essai d'un courriel.

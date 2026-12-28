@@ -44,6 +44,7 @@ final readonly class GestionCompte
                     $compte->estActif() => 'ACTIF',
                     default => 'EN_ATTENTE',
                 },
+                'provisoire_possible' => self::provisoirePossible($compte),
                 'motif_suspension' => $compte->getMotifSuspension(),
                 'nom' => $compte->getNom(),
                 'prenom' => $compte->getPrenom(),
@@ -87,7 +88,19 @@ final readonly class GestionCompte
     /** US-026 : le mot de passe rendu ne se relit nulle part. */
     public function donnerProvisoire(Etablissement $etablissement): string
     {
-        return $this->provisoire->donner($this->exiger($etablissement, static fn (Utilisateur $c): bool => $c->peutSeConnecter()));
+        $compte = $this->exiger($etablissement, self::provisoirePossible(...));
+
+        return $this->em->wrapInTransaction(function () use ($compte): string {
+            $compte->activerSansCourriel();
+
+            return $this->provisoire->donner($compte);
+        });
+    }
+
+    /** Ou après une demande approuvée, si le lien d'activation n'arrive pas ; jamais pour une inscription en ligne, que seul le lien confirme. */
+    private static function provisoirePossible(Utilisateur $compte): bool
+    {
+        return $compte->peutSeConnecter() || ($compte->attendActivation() && ModeVerification::Manuel === $compte->getIdentiteVerifieeMode());
     }
 
     /** @param \Closure(Utilisateur): bool $condition état attendu ; sinon, l'écran de l'agent n'est plus à jour */

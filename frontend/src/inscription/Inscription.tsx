@@ -1,22 +1,24 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { ErreurApi, ecrire, lire } from '../api/client';
-import { CaseACocher, Champ, ChampChoix } from '../composants/Champ';
+import { ErreurApi, ecrire } from '../api/client';
+import { Champ } from '../composants/Champ';
 import { Etapes } from '../composants/Etapes';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
-import { LANGUES } from '../i18n/langue';
-import { CLE_INSCRIPTION, type Avancement, type Defi } from './api';
 import { ChampPiege, resoudre } from './antirobot';
+import { CLE_INSCRIPTION, useAvancement, type Avancement } from './api';
+import { ChampsFinaux } from './ChampsFinaux';
+import { Formulaire } from './Formulaire';
+import { Issues } from './Issues';
 import './textes';
 
 /** Page publique : un établissement crée lui-même son compte (US-066, docs/14 §3). */
 export function Inscription() {
   const { t } = useTranslation('inscription');
   const requetes = useQueryClient();
-  const avancement = useQuery({ queryKey: CLE_INSCRIPTION, queryFn: () => lire<Avancement>('/inscription'), retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
+  const avancement = useAvancement();
   const [envoyeA, setEnvoyeA] = useState<string>();
   const [interruption, setInterruption] = useState<Error | null>(null);
   const titre = useRef<HTMLHeadingElement>(null);
@@ -61,8 +63,16 @@ export function Inscription() {
         {t(`etape.${etape}`)}
       </h2>
       {etape === 'identification' && <MessageErreur erreur={interruption} />}
-      {etape === 'identification' && <Identification referenceRequise={etat.reference_requise} defi={etat.defi} recuLe={avancement.dataUpdatedAt} onSuivante={suivre} />}
+      {etape === 'identification' && <Identification etat={etat} recuLe={avancement.dataUpdatedAt} onSuivante={suivre} />}
       {etape === 'code' && <Code contact={etat.contact ?? ''} onSuivante={suivre} onErreur={surveiller} />}
+      {/* L'adresse du dossier est peut-être celle d'une personne partie. */}
+      {etape === 'code' && etat.demande_manuelle && (
+        <p>
+          <Link className="lien" to="/inscription/demande">
+            {t('demande.lien')}
+          </Link>
+        </p>
+      )}
       {/* Masqué après l'envoi : pour corriger une adresse, la saisie est encore là. */}
       {(etape === 'compte' || etape === 'confirmation') && (
         <div hidden={etape === 'confirmation'}>
@@ -93,18 +103,17 @@ export function Inscription() {
 }
 
 interface ProprietesIdentification {
-  referenceRequise: boolean;
-  defi: Defi;
+  etat: Avancement;
   recuLe: number;
   onSuivante: (recu: Avancement) => void;
 }
 
-function Identification({ referenceRequise, defi, recuLe, onSuivante }: ProprietesIdentification) {
+function Identification({ etat, recuLe, onSuivante }: ProprietesIdentification) {
   const { t } = useTranslation('inscription');
   const requetes = useQueryClient();
   const envoi = useMutation({
     mutationFn: async (donnees: FormData) =>
-      ecrire<Avancement>('POST', '/inscription/identification', { ...Object.fromEntries(donnees), preuve: await resoudre(defi, recuLe) }),
+      ecrire<Avancement>('POST', '/inscription/identification', { ...Object.fromEntries(donnees), preuve: await resoudre(etat.defi, recuLe) }),
     onSuccess: onSuivante,
     // Le défi a servi : il en faut un autre pour réessayer.
     onError: () => requetes.invalidateQueries({ queryKey: CLE_INSCRIPTION }),
@@ -114,19 +123,12 @@ function Identification({ referenceRequise, defi, recuLe, onSuivante }: Propriet
   return (
     <Formulaire erreur={envoi.error} enCours={envoi.isPending} bouton={t('continuer')} onEnvoyer={envoi.mutate}>
       <p>{t('identification.explication')}</p>
-      {/* Toujours les mêmes issues, quelle que soit la cause : le message ne dit pas ce qui est faux (RG-124). */}
-      {envoi.isError && (
-        <p>
-          <Link className="lien" to="/mot-de-passe/oublie">
-            {t('mot_de_passe_oublie')}
-          </Link>
-        </p>
-      )}
+      {envoi.isError && <Issues demandeManuelle={etat.demande_manuelle} />}
       <Champ libelle={t('champ.matricule')} aide={t('aide.matricule')} name="matricule" autoCapitalize="characters" autoComplete="off" spellCheck={false} required maxLength={60} erreur={erreur('matricule')} />
       <Champ libelle={t('champ.nom')} name="nom" autoComplete="organization" required maxLength={200} erreur={erreur('nom')} />
       <Champ libelle={t('champ.chef')} aide={t('aide.chef')} name="chef" autoComplete="off" required maxLength={200} erreur={erreur('chef')} />
       <ChampPiege />
-      {referenceRequise && (
+      {etat.reference_requise && (
         <Champ libelle={t('champ.reference')} aide={t('aide.reference')} name="reference" autoComplete="off" required maxLength={150} erreur={erreur('reference')} />
       )}
     </Formulaire>
@@ -180,7 +182,7 @@ function Code({ contact, onSuivante, onErreur }: Suivante & { contact: string; o
 }
 
 function Compte({ onEnvoye, onErreur }: Suivante & { onEnvoye: (email: string) => void }) {
-  const { t, i18n } = useTranslation('inscription');
+  const { t } = useTranslation('inscription');
   const { t: commun } = useTranslation();
   const [differents, setDifferents] = useState(false);
   const envoi = useMutation({
@@ -225,48 +227,7 @@ function Compte({ onEnvoye, onErreur }: Suivante & { onEnvoye: (email: string) =
         required
         erreur={differents ? commun('reinitialiser.differents') : undefined}
       />
-      <ChampChoix libelle={t('champ.langue')} name="langue" defaultValue={i18n.language}>
-        {LANGUES.map((langue) => (
-          <option key={langue} value={langue}>
-            {commun(`langue.${langue}`)}
-          </option>
-        ))}
-      </ChampChoix>
-      <CaseACocher libelle={t('champ.conditions')} name="conditions" value="oui" required erreur={erreur('conditions')} />
-      <p>
-        <Link className="lien" to="/inscription/conditions" target="_blank">
-          {t('conditions.lire')}
-        </Link>
-      </p>
+      <ChampsFinaux erreur={envoi.error} />
     </Formulaire>
-  );
-}
-
-interface ProprietesFormulaire {
-  erreur: Error | null;
-  enCours: boolean;
-  bouton: string;
-  autre?: ReactNode;
-  onEnvoyer: (donnees: FormData) => void;
-  children: ReactNode;
-}
-
-function Formulaire({ erreur, enCours, bouton, autre, onEnvoyer, children }: ProprietesFormulaire) {
-  return (
-    <form
-      onSubmit={(evenement: SubmitEvent<HTMLFormElement>) => {
-        evenement.preventDefault();
-        onEnvoyer(new FormData(evenement.currentTarget));
-      }}
-    >
-      <MessageErreur erreur={erreur} />
-      {children}
-      <div className="actions">
-        {autre}
-        <button type="submit" disabled={enCours}>
-          {bouton}
-        </button>
-      </div>
-    </form>
   );
 }

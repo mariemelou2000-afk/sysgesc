@@ -3,12 +3,11 @@ import { ecrire } from '../api/client';
 import { alleger } from '../api/image';
 import type { Lien } from '../api/types';
 import { ChoixFichier } from '../composants/ChoixFichier';
+import { SCANS_ACCEPTES } from '../composants/scans';
 import { formaterTaille } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { RACINE, type Piece } from './api';
 import './textes';
-
-export const SCANS_ACCEPTES = 'application/pdf,image/jpeg,image/png';
 
 export function LienPiece({ idFiche, piece }: { idFiche: number; piece: Piece }) {
   const { i18n } = useTranslation();

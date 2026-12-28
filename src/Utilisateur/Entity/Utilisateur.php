@@ -296,6 +296,12 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
         $this->emailVerifieLe = $date;
     }
 
+    /** Un agent donne lui-même l'accès : l'adresse reste non vérifiée (US-026). */
+    public function activerSansCourriel(): void
+    {
+        $this->actif = true;
+    }
+
     /** Compte établissement réinitialisé : tout est à refaire, identité comprise. */
     public function oublierIdentite(): void
     {

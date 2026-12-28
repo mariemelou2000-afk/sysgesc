@@ -100,6 +100,35 @@ export function ZoneTexte({
   return habiller(<textarea rows={3} {...saisie} {...attributs} />);
 }
 
+/** Fichier envoyé avec le reste du formulaire. Pour un envoi immédiat : ChoixFichier. */
+export function ChampFichier({
+  libelle,
+  aide,
+  erreur,
+  ...saisie
+}: Habillage & Omit<ComponentProps<'input'>, 'type' | 'onInvalid' | 'onInput' | 'onChange'>) {
+  const { t } = useTranslation();
+  const { attributs, habiller } = useHabillage({ libelle, erreur, ...(aide && { aide }) });
+  const [nom, setNom] = useState<string>();
+  return habiller(
+    <>
+      {/* Le bouton du navigateur ne suit pas la langue de l'application : il est couvert par le nôtre. */}
+      <span className="choix-fichier">
+        {t('fichier.choisir')}
+        <input
+          type="file"
+          {...saisie}
+          {...attributs}
+          onChange={({ target }) => {
+            setNom(target.files?.[0]?.name);
+          }}
+        />
+      </span>
+      <p role="status">{nom && t('fichier.choisi', { nom })}</p>
+    </>,
+  );
+}
+
 /** Toute la ligne est tactile, libellé compris. */
 export function CaseACocher({
   libelle,

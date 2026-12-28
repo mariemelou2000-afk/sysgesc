@@ -33,5 +33,56 @@
     "reinitialise": "The account has been reset.",
     "suspendu": "The account is suspended.",
     "leve": "The suspension is lifted."
+  },
+  "demandes": {
+    "titre": "Account requests",
+    "nombre": "Requests: {{nombre}}",
+    "en_attente": "Show pending requests",
+    "traitees": "Show processed requests",
+    "vide": "No requests.",
+    "retour": "Back to requests",
+    "etablissement": "School",
+    "matricule": "Registration number",
+    "date": "Received on",
+    "statut": "Status"
+  },
+  "demande": {
+    "surtitre": "Account request",
+    "statut": {
+      "EN_ATTENTE": "Pending",
+      "APPROUVEE": "Approved",
+      "REJETEE": "Rejected",
+      "EXPIREE": "Expired"
+    },
+    "recue": "Received on {{date}}. If not processed, it expires on {{expiration}}.",
+    "traitee": "Processed on {{date}} by {{agent}}.",
+    "close": "Closed on {{date}}.",
+    "motif": "Reason for rejection: {{motif}}",
+    "concorde": "Matches the record",
+    "differe": "Does not match the record",
+    "comparaison": "Information given",
+    "fiche": "Open the record to compare",
+    "demandeur": "Applicant",
+    "saisie": {
+      "matricule": "Registration number",
+      "nom": "School name",
+      "chef": "Head of school",
+      "reference": "Reference of the opening order"
+    },
+    "justificatif": "Supporting document",
+    "deja_un_compte": "The school already has an account. Reset it first if the account holder has changed.",
+    "voir_compte": "View the account",
+    "decision": "Decision",
+    "consigne": "Check the applicant's identity with the school (call, file) before approving.",
+    "approuver": "Approve",
+    "approuver_aide": "An activation link is sent to {{email}}. The identity is recorded as checked by you.",
+    "rejeter": "Reject",
+    "rejeter_aide": "The reason is sent to the applicant.",
+    "champ_motif": "Reason",
+    "fait": {
+      "lien": "Request approved: the activation link has been sent. If it does not arrive, issue a temporary password from the account page.",
+      "echec": "Request approved, but the email could not be sent. It will be retried; you can also issue a temporary password from the account page.",
+      "rejet": "Request rejected: the applicant is told by email."
+    }
   }
 }

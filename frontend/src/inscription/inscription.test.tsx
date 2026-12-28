@@ -3,13 +3,15 @@ import { expect, test } from 'vitest';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import { empreinte } from './sha256';
 
-const debut = { etape: 'identification', contact: null, reference_requise: true, code_requis: true, defi: { sel: 'abc', bits: 4, secondes: 0 } };
+const debut = { etape: 'identification', contact: null, reference_requise: true, code_requis: true, demande_manuelle: true, defi: { sel: 'abc', bits: 4, secondes: 0 } };
 
 function saisir(champs: Record<string, string>) {
   for (const [libelle, valeur] of Object.entries(champs)) {
     fireEvent.change(screen.getByLabelText(libelle), { target: { value: valeur } });
   }
 }
+/** Par son adresse : l'état de la connexion est vérifié à tout moment, le dernier appel peut être celui-là. */
+const recu = (appels: ReturnType<typeof simulerServeur>, cle: string) => appels.findLast((appel) => appel.cle === cle)?.donnees;
 const cliquer = (nom: string) => fireEvent.click(screen.getByRole('button', { name: nom }));
 
 const IDENTITE = {
@@ -89,6 +91,7 @@ test('refus : message du serveur, toujours suivi des mêmes issues', async () =>
   cliquer('Continuer');
   expect(await screen.findByRole('alert')).toHaveTextContent('Les informations ne correspondent pas.');
   expect(screen.getByRole('link', { name: /Mot de passe oublié/ })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Demander le compte à votre direction/ })).toHaveAttribute('href', '/inscription/demande');
   expect(screen.getByLabelText("Matricule de l'établissement")).toHaveValue('2FA1GSFJP00012026');
 });
 
@@ -120,12 +123,47 @@ test('empreinte SHA-256 : exemples de la norme', () => {
   expect(empreinte('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq').toString(16)).toBe('248d6a61');
 });
 
+test('demande manuelle avec un justificatif', async () => {
+  const appels = simulerServeur({ 'GET /api/inscription': [200, debut], 'POST /api/inscription/demande': [202, { etape: 'demande' }] });
+  ouvrir('/inscription/demande');
+  await screen.findByLabelText("Matricule de l'établissement");
+  saisir({
+    "Matricule de l'établissement": '2FA1GSFJP00012026', "Nom de l'établissement": 'Lycée', "Nom du chef d'établissement en poste": 'Essai',
+    'Votre nom': 'Essai', 'Adresse électronique': 'moi@exemple.cm', 'Votre téléphone': '699001122',
+  });
+  fireEvent.change(screen.getByLabelText('Justificatif'), { target: { files: [new File(['%PDF'], 'nomination.pdf', { type: 'application/pdf' })] } });
+  expect(screen.getByText('Fichier choisi : nomination.pdf')).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText("J'accepte les conditions d'utilisation"));
+  // jsdom ignore le fichier choisi : le test visuel vérifie son envoi.
+  fireEvent.submit(screen.getByLabelText('Justificatif'));
+  expect(await screen.findByText(/vous répondra à moi@exemple.cm/)).toBeInTheDocument();
+  const envoye = recu(appels, 'POST /api/inscription/demande') as Record<string, unknown>;
+  expect(envoye).toMatchObject({ matricule: '2FA1GSFJP00012026', demandeur_nom: 'Essai', site_web: '', conditions: '1', langue: 'fr' });
+  expect(Math.clz32(empreinte(`abc:${String(envoye.preuve)}`))).toBeGreaterThanOrEqual(4);
+});
+
+test('demande manuelle fermée', async () => {
+  simulerServeur({ 'GET /api/inscription': [200, { ...debut, demande_manuelle: false }] });
+  ouvrir('/inscription/demande');
+  expect(await screen.findByText(/ne sont pas ouvertes/)).toBeInTheDocument();
+});
+
+test('activation après une demande approuvée : choix du mot de passe', async () => {
+  const appels = simulerServeur({ 'POST /api/inscription/activation': [204] });
+  ouvrir('/inscription/activer#jeton-recu');
+  await screen.findByLabelText('Nouveau mot de passe');
+  saisir({ 'Nouveau mot de passe': 'Okola-Lycee-2026!', 'Confirmer le mot de passe': 'Okola-Lycee-2026!' });
+  fireEvent.submit(screen.getByLabelText('Nouveau mot de passe'));
+  expect(await screen.findByText('Le compte de votre établissement est actif.')).toBeInTheDocument();
+  expect(recu(appels, 'POST /api/inscription/activation')).toEqual({ jeton: 'jeton-recu', mot_de_passe: 'Okola-Lycee-2026!' });
+});
+
 test('activation par le lien reçu', async () => {
   const appels = simulerServeur({ 'POST /api/inscription/confirmation': [204] });
   ouvrir('/inscription/confirmer#jeton-recu');
   fireEvent.click(await screen.findByRole('button', { name: 'Activer le compte' }));
   expect(await screen.findByText("Le compte de votre établissement est actif.")).toBeInTheDocument();
-  expect(appels.at(-1)?.donnees).toEqual({ jeton: 'jeton-recu' });
+  expect(recu(appels, 'POST /api/inscription/confirmation')).toEqual({ jeton: 'jeton-recu' });
 });
 
 test("un compte d'établissement n'a que sa fiche dans le menu", async () => {

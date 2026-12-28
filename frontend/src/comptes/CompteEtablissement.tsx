@@ -85,32 +85,32 @@ function Contenu({ compte, enCours, onAgir }: { compte: Compte; enCours: boolean
       />
       <section className="suppression">
         <h2>{t('utilisateurs:acces.titre')}</h2>
+        {compte.provisoire_possible && (
+          <Tiroir
+            titre={t('utilisateurs:provisoire.donner')}
+            bouton={t('utilisateurs:provisoire.donner')}
+            valider={t('utilisateurs:acces.confirmer')}
+            desactive={enCours}
+            onValider={() => {
+              onAgir({ methode: 'POST', chemin: '/mot-de-passe-provisoire' });
+            }}
+          >
+            <p>{t('utilisateurs:provisoire.aide')}</p>
+          </Tiroir>
+        )}
         {compte.etat === 'ACTIF' && (
-          <>
-            <Tiroir
-              titre={t('utilisateurs:provisoire.donner')}
-              bouton={t('utilisateurs:provisoire.donner')}
-              valider={t('utilisateurs:acces.confirmer')}
-              desactive={enCours}
-              onValider={() => {
-                onAgir({ methode: 'POST', chemin: '/mot-de-passe-provisoire' });
-              }}
-            >
-              <p>{t('utilisateurs:provisoire.aide')}</p>
-            </Tiroir>
-            <Tiroir
-              titre={t('utilisateurs:acces.suspendre')}
-              bouton={t('utilisateurs:acces.suspendre')}
-              valider={t('utilisateurs:acces.suspendre')}
-              desactive={enCours}
-              onValider={(saisie) => {
-                onAgir({ methode: 'POST', chemin: '/suspension', donnees: Object.fromEntries(saisie), fait: 'suspendu' });
-              }}
-            >
-              <p>{t('utilisateurs:acces.suspendre_aide')}</p>
-              <ZoneTexte libelle={t('utilisateurs:acces.motif')} name="motif" maxLength={500} required />
-            </Tiroir>
-          </>
+          <Tiroir
+            titre={t('utilisateurs:acces.suspendre')}
+            bouton={t('utilisateurs:acces.suspendre')}
+            valider={t('utilisateurs:acces.suspendre')}
+            desactive={enCours}
+            onValider={(saisie) => {
+              onAgir({ methode: 'POST', chemin: '/suspension', donnees: Object.fromEntries(saisie), fait: 'suspendu' });
+            }}
+          >
+            <p>{t('utilisateurs:acces.suspendre_aide')}</p>
+            <ZoneTexte libelle={t('utilisateurs:acces.motif')} name="motif" maxLength={500} required />
+          </Tiroir>
         )}
         {compte.etat === 'SUSPENDU' && (
           <Tiroir

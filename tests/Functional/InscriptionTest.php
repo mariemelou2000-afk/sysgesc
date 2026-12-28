@@ -45,7 +45,7 @@ final class InscriptionTest extends ApiTestCase
     {
         $fiche = 'GENERAL/PUBLIC' === $genre ? $this->fiche : $this->creerEligible($genre, '2FA2GSFJP00022026', 'Collège La Réussite');
         $this->client->request('GET', self::INSCRIPTION);
-        self::assertSame(['etape' => 'identification', 'contact' => null, 'reference_requise' => true, 'code_requis' => true], array_diff_key($this->corps(), ['defi' => null]));
+        self::assertSame(['etape' => 'identification', 'contact' => null, 'reference_requise' => true, 'code_requis' => true, 'demande_manuelle' => true], array_diff_key($this->corps(), ['defi' => null]));
 
         $this->identifier('GENERAL/PUBLIC' === $genre ? [] : ['matricule' => ' 2fa2 gsfjp00022026', 'nom' => 'COLLEGE LA REUSITE']);
         self::assertResponseIsSuccessful();

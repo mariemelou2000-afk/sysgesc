@@ -18,7 +18,8 @@ final readonly class ParametresInscription
         public int $codeValidite,
         #[Autowire(param: 'app.inscription.code_essais_max')]
         public int $codeEssais,
-
+        #[Autowire(param: 'app.inscription.demande_manuelle_active')]
+        public bool $demandeManuelle,
         #[Autowire(param: 'app.inscription.lien_activation_heures')]
         public int $lienHeures,
         #[Autowire(param: 'app.inscription.conditions_version')]

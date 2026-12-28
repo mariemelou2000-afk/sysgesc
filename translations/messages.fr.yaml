@@ -15,6 +15,7 @@ codification:
         proposition_depassee: "La valeur proposée a changé. Rechargez la page et vérifiez-la avant de confirmer."
         non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
+    demandes_expirees: "Demandes de compte expirées : %nombre%."
     provisoire:
         donne: "Mot de passe provisoire : %mot%   À changer à la première connexion, avant le %date% (UTC). Il ne sera plus affiché."
         absent: "Aucun compte actif ne correspond à cette adresse."
@@ -41,6 +42,22 @@ connexion:
     provisoire_expire: "Ce mot de passe provisoire a expiré. Demandez-en un nouveau à la personne qui vous l'a donné."
     refusee: "Connexion impossible. Vérifiez votre adresse et votre mot de passe. Après plusieurs échecs, le compte est bloqué quelques minutes."
 courriel:
+    demande_expiree:
+        ignorer: "Si vous n'avez pas fait cette demande, vous pouvez ignorer ce message."
+        bouton: "Faire une nouvelle demande"
+        explication: "Votre demande de compte pour « %nom% » n'a pas été traitée à temps et a expiré. Vous pouvez en faire une nouvelle ou contacter votre direction."
+        objet: "Votre demande de compte a expiré"
+    demande_rejetee:
+        ignorer: "Si vous n'avez pas fait cette demande, vous pouvez ignorer ce message."
+        bouton: "Faire une nouvelle demande"
+        explication: "Votre demande de compte pour « %nom% » n'est pas acceptée. Motif : %motif%"
+        objet: "Votre demande de compte n'est pas acceptée"
+    demande_approuvee:
+        ignorer: "Si vous n'avez pas fait cette demande, ignorez ce message : le compte ne sera pas activé."
+        duree: "Ce lien est valable %nombre% heures et ne sert qu'une fois."
+        bouton: "Choisir mon mot de passe"
+        explication: "Le compte de votre établissement est prêt. Choisissez votre mot de passe pour l'activer ; votre identifiant est cette adresse électronique."
+        objet: "Votre demande de compte est acceptée"
     creer_compte:
         ignorer: "Si ce message ne vous concerne pas, vous pouvez l'ignorer."
         bouton: "Créer le compte"
@@ -233,6 +250,9 @@ utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
 notification:
+    DEMANDE_COMPTE:
+        message: "Une demande de compte est à examiner pour l'établissement %nom% (%matricule%)."
+        libelle: "Demande de compte à examiner"
     REVERIFICATION_CONSEILLEE:
         message: "Le chef de l'établissement %nom% (%matricule%) a changé alors qu'un compte existe. Une ré-vérification est conseillée ; le compte reste ouvert."
         libelle: "Nouveau chef : ré-vérification du compte conseillée"
@@ -328,3 +348,8 @@ inscription:
     trop_d_envois: "Trop de courriels ont été demandés pour cet établissement. Réessayez dans une heure."
     expiree: "L'inscription a pris trop de temps. Recommencez depuis la première étape."
     refusee: "Les informations ne correspondent pas à un établissement éligible. Vérifiez-les ou contactez votre direction."
+demande_compte:
+    adresse_prise: "L'adresse du demandeur sert déjà à un autre compte. Rejetez la demande en indiquant d'utiliser une autre adresse."
+    deja_un_compte: "L'établissement a déjà un compte. Réinitialisez-le d'abord si son titulaire a changé."
+    ineligible: "L'établissement n'est pas immatriculé, ou n'est pas « ouvert et fonctionnel » : la demande ne peut pas être approuvée."
+    deja_traitee: "Cette demande est déjà traitée ou expirée : rechargez la page."

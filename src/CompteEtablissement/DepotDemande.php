@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\CompteEtablissement;
+
+use App\Commun\Calendrier;
+use App\Commun\TachesApresReponse;
+use App\CompteEtablissement\Dto\SaisieDemande;
+use App\CompteEtablissement\Entity\DemandeCompte;
+use App\Fichier\Stockage;
+use App\Notification\Evenement;
+use App\Notification\Notifier;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RequestStack;
+
+/**
+ * Demande manuelle, déposée sans compte (US-067). La réponse est toujours la même : une demande qui ne vise
+ * aucun établissement éligible n'est pas transmise, sans que le demandeur l'apprenne (RG-124, docs/12).
+ */
+final readonly class DepotDemande
+{
+    private const string NON_TRANSMISE = 'non_transmise';
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private AntiRobot $antiRobot,
+        private Stockage $stockage,
+        private Identification $identification,
+        private Blocage $journal,
+        private Calendrier $calendrier,
+        private RequestStack $requetes,
+        private TachesApresReponse $taches,
+        private Notifier $notifier,
+    ) {
+    }
+
+    public function deposer(SaisieDemande $saisie, ?UploadedFile $justificatif): void
+    {
+        $this->antiRobot->exiger($saisie->siteWeb, $saisie->preuve);
+        // Avant toute comparaison : un fichier refusé l'est aussi pour un matricule inconnu.
+        $depose = $this->stockage->deposer($justificatif, 'demandes');
+        $concordance = $this->identification->comparer($saisie->identification());
+        $etablissement = $concordance->etablissement;
+        $transmise = null !== $etablissement && $concordance->eligible;
+        $this->journal->noter($concordance->matricule, ResultatTentative::DemandeManuelle, $transmise ? $concordance->cause() : self::NON_TRANSMISE);
+        if (null === $etablissement || !$transmise) {
+            $this->stockage->abandonner($depose);
+
+            return;
+        }
+        try {
+            $demande = new DemandeCompte($etablissement, $saisie, $depose, $this->requetes->getMainRequest()?->getClientIp(), $this->calendrier->maintenant());
+            $this->em->persist($demande);
+            $this->em->flush();
+        } catch (\Throwable $erreur) {
+            $this->stockage->abandonner($depose);
+            throw $erreur;
+        }
+        $this->taches->ajouter(fn () => $this->notifier->notifierPerimetre(
+            new Evenement('DEMANDE_COMPTE', ['nom' => $etablissement->getNom(), 'matricule' => (string) $etablissement->getMatricule()], '/demandes-compte/'.$demande->getId(), 'demande_compte_etablissement', $demande->getId()),
+            $etablissement,
+        ));
+    }
+}

@@ -36,7 +36,7 @@ Cas : aucun chef enregistré, aucun contact enregistré, changement de chef non 
 2. Un **agent du périmètre de l'établissement** (`compte_etablissement.gerer`) voit la demande dans une file, vérifie auprès de l'établissement (appel, dossier), puis **approuve** ou **rejette** (motif obligatoire).
 3. L'approbation envoie à l'email du demandeur un **lien d'activation à usage unique** (valable 72 h) ; l'identité est marquée `MANUEL`. Le rejet est notifié. Une demande expire après 30 jours.
 4. Les conditions d'éligibilité (§2) sont **revérifiées** à l'approbation et à l'activation.
-5. Si le courriel n'arrive pas, l'agent peut donner un **mot de passe provisoire** à la place du lien (US-026, `03` §6) : 72 h, à changer dès la première connexion. L'adresse reste alors « non vérifiée » : aucune réinitialisation par courriel n'est possible tant qu'elle l'est.
+5. Si le courriel n'arrive pas, l'agent peut donner un **mot de passe provisoire** à la place du lien (US-026, `03` §6), depuis la page du compte, une fois la demande approuvée : 72 h, à changer dès la première connexion. L'adresse reste alors « non vérifiée » : aucune réinitialisation par courriel n'est possible tant qu'elle l'est.
 
 ## 5. Accès conditionné au statut (règle centrale)
 | Action | Ouvert et fonctionnel | Non fonctionnel | Fermé | Clandestin |
@@ -67,7 +67,7 @@ Avec `compte_etablissement.gerer` (périmètre de l'établissement) : consulter 
 - Toutes les tentatives (matricule saisi, IP, résultat interne) sont journalisées.
 
 ## 9. Paramètres de configuration (tous modifiables)
-`inscription.exiger_reference_ouverture` (oui), `inscription.exiger_code_verification` (oui), `inscription.code_validite_minutes` (15), `inscription.code_essais_max` (5), `inscription.echecs_max_par_matricule_heure` (5), `inscription.defi_bits` (14) et `inscription.defi_secondes` (3) (calcul demandé au navigateur et délai minimal, contre les robots), `inscription.demande_manuelle_active` (oui), `inscription.lien_activation_heures` (72), `inscription.demande_expiration_jours` (30), `compte_etablissement.reactivation_auto` (oui), `inscription.envois_max_par_heure` (6 : codes et liens d'un même établissement), `inscription.conditions_version`, `inscription.mots_usuels` et `inscription.civilites` (mots ignorés dans les comparaisons). Dans `config/services.yaml`, ils commencent par `app.`.
+`inscription.exiger_reference_ouverture` (oui), `inscription.exiger_code_verification` (oui), `inscription.code_validite_minutes` (15), `inscription.code_essais_max` (5), `inscription.echecs_max_par_matricule_heure` (5), `inscription.defi_bits` (14) et `inscription.defi_secondes` (3) (calcul demandé au navigateur et délai minimal, contre les robots), `inscription.demande_manuelle_active` (oui), `inscription.lien_activation_heures` (72), `inscription.demande_expiration_jours` (30), `inscription.demandes_max_par_ip_heure` (20), `compte_etablissement.reactivation_auto` (oui), `inscription.envois_max_par_heure` (6 : codes et liens d'un même établissement), `inscription.conditions_version`, `inscription.mots_usuels` et `inscription.civilites` (mots ignorés dans les comparaisons). Dans `config/services.yaml`, ils commencent par `app.`.
 
 ## 10. Données
 Tables `demande_compte_etablissement`, `code_verification_inscription`, `tentative_inscription` et champs de `utilisateur` : voir `04` §3.

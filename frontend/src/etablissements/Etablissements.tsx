@@ -13,6 +13,7 @@ import type { Langue } from '../i18n/langue';
 import { usePermission } from '../session/useSession';
 import { RACINE, useFiltres, useGeographie, useListe, type Geographie } from './api';
 import { ListesGeographiques } from './ListesGeographiques';
+import '../comptes/textes';
 import './textes';
 
 const LISTES = { type_enseignement: 'types_enseignement', ordre: 'ordres', sous_systeme: 'sous_systemes', statut: 'statuts' } as const;
@@ -20,7 +21,7 @@ const CHOIX = Object.keys(LISTES) as (keyof typeof LISTES)[];
 const FILTRES = ['recherche', 'region', 'departement', 'arrondissement', 'statut_dossier', ...CHOIX];
 
 export function Etablissements() {
-  const { t, i18n } = useTranslation('etablissements');
+  const { t, i18n } = useTranslation(['etablissements', 'comptes']);
   const langue = i18n.language as Langue;
   // Les filtres sont dans l'adresse : ils survivent à l'ouverture d'une fiche et au retour.
   const [parametres, setParametres] = useSearchParams();
@@ -30,6 +31,7 @@ export function Etablissements() {
   const geographie = useGeographie().data;
   const peutCreer = usePermission('etablissement.creer');
   const peutValider = usePermission('immatriculation.valider');
+  const peutGererComptes = usePermission('compte_etablissement.gerer');
   const peutImporter = usePermission('import.lancer');
   const aValider = parametres.has('a_valider');
   const peutExporter = usePermission('etablissement.exporter');
@@ -99,6 +101,11 @@ export function Etablissements() {
         {peutImporter && (
           <Link className="lien bouton" to="/imports">
             {t('liste.importer')}
+          </Link>
+        )}
+        {peutGererComptes && (
+          <Link className="lien bouton" to="/demandes-compte">
+            {t('comptes:demandes.titre')}
           </Link>
         )}
       </div>

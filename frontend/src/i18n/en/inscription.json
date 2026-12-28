@@ -23,14 +23,18 @@
     "votre_prenom": "Your first name (optional)",
     "telephone": "Your phone number",
     "langue": "Language of emails and screens",
-    "conditions": "I accept the terms of use"
+    "conditions": "I accept the terms of use",
+    "reference_facultative": "Reference of the opening order (if you have it)",
+    "justificatif": "Supporting document"
   },
   "aide": {
     "matricule": "It appears on the registration certificate.",
     "chef": "Principal or headteacher: surname and first names.",
     "reference": "For example: No. 123/A/MINESEC.",
     "code": "6 digits. Check your spam folder too.",
-    "email": "You will sign in with it. A link to activate the account will be sent to it."
+    "email": "You will sign in with it. A link to activate the account will be sent to it.",
+    "justificatif": "Appointment decision or letter, identity document or letter from the school. Photo or PDF.",
+    "email_demande": "You will receive the reply there, then use it to sign in."
   },
   "code": {
     "envoye": "A code was sent to {{contact}}, the address on record for your school.",
@@ -51,7 +55,8 @@
     "action": "Activate the account",
     "faite": "Your school's account is active.",
     "lien_incomplet": "The link is incomplete. Open it from the email you received.",
-    "recommencer": "Start the registration again"
+    "recommencer": "Start the registration again",
+    "mot_de_passe": "Your request is approved. Choose your password to activate the account."
   },
   "conditions": {
     "titre": "Terms of use",
@@ -63,5 +68,17 @@
     "acces": "Access depends on the school's status: it is cut off if the school is no longer open and functional. The relevant directorate may suspend it or ask for a new check.",
     "donnees": "Your name, email address and phone number are used to manage the account and to contact you. They are not published.",
     "journal": "Sign-ins and changes are recorded with their date and author."
+  },
+  "demande": {
+    "lien": "Ask your directorate for the account, with a supporting document",
+    "titre": "Manual account request",
+    "explication": "Use this form if online sign-up does not work: new head not yet recorded, no address on file, code out of reach. An officer from your directorate will check your request.",
+    "etablissement": "Your school",
+    "vous": "Your contact details",
+    "envoyer": "Send the request",
+    "envoyee": "Your request is recorded. If it concerns an eligible school, an officer will review it and reply to {{email}}.",
+    "suite": "Keep your phone at hand: the directorate may call you to check. If you get no reply, contact your directorate.",
+    "en_ligne": "Back to online sign-up",
+    "indisponible": "Manual requests are not open. Contact your directorate."
   }
 }

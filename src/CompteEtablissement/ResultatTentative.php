@@ -12,4 +12,5 @@ enum ResultatTentative: string
     case EchecCode = 'ECHEC_CODE';
     case Ineligible = 'INELIGIBLE';
     case Limite = 'LIMITE';
+    case DemandeManuelle = 'DEMANDE_MANUELLE';
 }

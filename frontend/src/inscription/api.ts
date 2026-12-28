@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
+import { lire } from '../api/client';
+
 /** Petit calcul demandé au navigateur, contre les robots ; ne sert qu'une fois. */
 export interface Defi {
   sel: string;
@@ -14,7 +17,12 @@ export interface Avancement {
   contact: string | null;
   reference_requise: boolean;
   code_requis: boolean;
+  demande_manuelle: boolean;
   defi: Defi;
 }
 
 export const CLE_INSCRIPTION = ['inscription'];
+
+/** Le défi ne sert qu'une fois : il n'est renouvelé qu'à l'ouverture de la page ou après un essai refusé. */
+export const useAvancement = () =>
+  useQuery({ queryKey: CLE_INSCRIPTION, queryFn: () => lire<Avancement>('/inscription'), retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });

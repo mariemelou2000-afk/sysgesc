@@ -23,14 +23,18 @@
     "votre_prenom": "Votre prénom (facultatif)",
     "telephone": "Votre téléphone",
     "langue": "Langue des courriels et des écrans",
-    "conditions": "J'accepte les conditions d'utilisation"
+    "conditions": "J'accepte les conditions d'utilisation",
+    "reference_facultative": "Référence de l'arrêté d'ouverture (si vous l'avez)",
+    "justificatif": "Justificatif"
   },
   "aide": {
     "matricule": "Il figure sur l'attestation d'immatriculation.",
     "chef": "Principal, proviseur ou directeur : nom et prénoms.",
     "reference": "Par exemple : N° 123/A/MINESEC.",
     "code": "6 chiffres. Vérifiez aussi les courriers indésirables.",
-    "email": "Elle servira à vous connecter. Vous y recevrez un lien pour activer le compte."
+    "email": "Elle servira à vous connecter. Vous y recevrez un lien pour activer le compte.",
+    "justificatif": "Décision ou lettre de nomination, pièce d'identité ou courrier de l'établissement. Photo ou PDF.",
+    "email_demande": "Vous y recevrez la réponse, puis elle servira à vous connecter."
   },
   "code": {
     "envoye": "Un code a été envoyé à {{contact}}, l'adresse enregistrée au dossier de votre établissement.",
@@ -51,7 +55,8 @@
     "action": "Activer le compte",
     "faite": "Le compte de votre établissement est actif.",
     "lien_incomplet": "Le lien est incomplet. Ouvrez-le depuis le courriel reçu.",
-    "recommencer": "Recommencer l'inscription"
+    "recommencer": "Recommencer l'inscription",
+    "mot_de_passe": "Votre demande est acceptée. Choisissez votre mot de passe pour activer le compte."
   },
   "conditions": {
     "titre": "Conditions d'utilisation",
@@ -63,5 +68,17 @@
     "acces": "L'accès dépend du statut de l'établissement : il est coupé si l'établissement n'est plus ouvert et fonctionnel. La direction concernée peut le suspendre ou demander une nouvelle vérification.",
     "donnees": "Votre nom, votre adresse électronique et votre téléphone servent à gérer le compte et à vous contacter. Ils ne sont pas publiés.",
     "journal": "Les connexions et les modifications sont enregistrées avec leur date et leur auteur."
+  },
+  "demande": {
+    "lien": "Demander le compte à votre direction, avec un justificatif",
+    "titre": "Demande manuelle de compte",
+    "explication": "Utilisez ce formulaire si l'inscription en ligne n'aboutit pas : nouveau chef pas encore enregistré, aucune adresse au dossier, code inaccessible. Un agent de votre direction vérifiera votre demande.",
+    "etablissement": "Votre établissement",
+    "vous": "Vos coordonnées",
+    "envoyer": "Envoyer la demande",
+    "envoyee": "Votre demande est enregistrée. Si elle concerne un établissement éligible, un agent l'examinera et vous répondra à {{email}}.",
+    "suite": "Gardez votre téléphone à portée : la direction peut vous appeler pour vérifier. Sans réponse, contactez votre direction.",
+    "en_ligne": "Revenir à l'inscription en ligne",
+    "indisponible": "Les demandes manuelles ne sont pas ouvertes. Contactez votre direction."
   }
 }

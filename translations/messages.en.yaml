@@ -15,6 +15,7 @@ codification:
         proposition_depassee: "The proposed value has changed. Reload the page and check it before confirming."
         non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
+    demandes_expirees: "Expired account requests: %nombre%."
     provisoire:
         donne: "Temporary password: %mot%   To be changed at first sign-in, before %date% (UTC). It will not be shown again."
         absent: "No active account matches this address."
@@ -41,6 +42,22 @@ connexion:
     provisoire_expire: "This temporary password has expired. Ask the person who gave it to you for a new one."
     refusee: 'Unable to sign in. Check your email address and password. After several failed attempts, the account is blocked for a few minutes.'
 courriel:
+    demande_expiree:
+        ignorer: "If you did not make this request, you can ignore this message."
+        bouton: "Make a new request"
+        explication: "Your account request for “%nom%” was not processed in time and has expired. You can make a new one or contact your directorate."
+        objet: "Your account request has expired"
+    demande_rejetee:
+        ignorer: "If you did not make this request, you can ignore this message."
+        bouton: "Make a new request"
+        explication: "Your account request for “%nom%” is not approved. Reason: %motif%"
+        objet: "Your account request is not approved"
+    demande_approuvee:
+        ignorer: "If you did not make this request, ignore this message: the account will not be activated."
+        duree: "This link is valid for %nombre% hours and can be used only once."
+        bouton: "Choose my password"
+        explication: "Your school's account is ready. Choose your password to activate it; your user name is this email address."
+        objet: "Your account request is approved"
     creer_compte:
         ignorer: "If this message does not concern you, you can ignore it."
         bouton: "Create the account"
@@ -233,6 +250,9 @@ utilisateur:
     etat_incompatible: "This action does not match the current state of the account: reload the page."
     soi_meme: "You cannot do this to your own account."
 notification:
+    DEMANDE_COMPTE:
+        message: "An account request is to be reviewed for the school %nom% (%matricule%)."
+        libelle: "Account request to review"
     REVERIFICATION_CONSEILLEE:
         message: "The head of the school %nom% (%matricule%) has changed while an account exists. Re-verification is advised; the account stays open."
         libelle: "New head: account re-verification advised"
@@ -328,3 +348,8 @@ inscription:
     trop_d_envois: "Too many emails have been requested for this school. Try again in one hour."
     expiree: "The registration took too long. Start again from the first step."
     refusee: "The information does not match an eligible school. Check it or contact your directorate."
+demande_compte:
+    adresse_prise: "The applicant's address is already used by another account. Reject the request and ask for another address."
+    deja_un_compte: "The school already has an account. Reset it first if the account holder has changed."
+    ineligible: "The school is not registered, or is not “open and operational”: the request cannot be approved."
+    deja_traitee: "This request has already been processed or has expired: reload the page."

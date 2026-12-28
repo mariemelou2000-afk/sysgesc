@@ -6,16 +6,22 @@ namespace App\CompteEtablissement\Controller;
 
 use App\Commun\Http\Debit;
 use App\Commun\Langue\Langue;
+use App\CompteEtablissement\DepotDemande;
 use App\CompteEtablissement\Dto\Jeton;
+use App\CompteEtablissement\Dto\SaisieActivation;
 use App\CompteEtablissement\Dto\SaisieCode;
 use App\CompteEtablissement\Dto\SaisieCompte;
+use App\CompteEtablissement\Dto\SaisieDemande;
 use App\CompteEtablissement\Dto\SaisieIdentification;
 use App\CompteEtablissement\Inscription;
+use App\CompteEtablissement\ParametresInscription;
+use App\Fichier\Reception;
 use App\Utilisateur\Repository\DemandeReinitialisationRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -74,9 +80,32 @@ final readonly class InscriptionController
     public function confirmation(Request $requete, #[MapRequestPayload] Jeton $jeton, ResetPasswordHelperInterface $liens, DemandeReinitialisationRepository $demandes): JsonResponse
     {
         Debit::limiter($this->inscriptionIpLimiter, $requete);
-        $this->inscription->confirmer($jeton->jeton, $liens, $demandes);
+        $this->inscription->confirmer($jeton->jeton, null, $liens, $demandes);
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /** Demande approuvée par un agent (US-067). */
+    #[Route('/activation', name: '_activation', methods: ['POST'])]
+    public function activation(Request $requete, #[MapRequestPayload] SaisieActivation $saisie, ResetPasswordHelperInterface $liens, DemandeReinitialisationRepository $demandes): JsonResponse
+    {
+        Debit::limiter($this->inscriptionIpLimiter, $requete);
+        $this->inscription->confirmer($saisie->jeton, $saisie->motDePasse, $liens, $demandes);
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /** Formulaire « multipart/form-data » : les champs de SaisieDemande, et fichier (le justificatif). */
+    #[Route('/demande', name: '_demande', methods: ['POST'])]
+    public function demande(Request $requete, #[MapRequestPayload] SaisieDemande $saisie, DepotDemande $depot, ParametresInscription $parametres, RateLimiterFactoryInterface $inscriptionDemandeLimiter): JsonResponse
+    {
+        if (!$parametres->demandeManuelle) {
+            throw new NotFoundHttpException();
+        }
+        Debit::limiter($inscriptionDemandeLimiter, $requete);
+        $depot->deposer($saisie, Reception::fichier($requete));
+
+        return new JsonResponse(['etape' => 'demande'], Response::HTTP_ACCEPTED);
     }
 
     private static function langue(Request $requete): Langue

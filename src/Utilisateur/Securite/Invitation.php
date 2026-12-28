@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Utilisateur\Securite;
 
+use App\CompteEtablissement\ModeVerification;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Message\EnvoyerInvitation;
 use App\Utilisateur\Repository\DemandeReinitialisationRepository;
@@ -75,6 +76,7 @@ final readonly class Invitation
         // Durées affichées : en heures pour un établissement, en jours pour les autres comptes.
         [$modele, $page, $validite, $unite] = match (true) {
             !$compte->attendActivation() => [null === $compte->getDerniereConnexionLe() ? 'invitation' : 'reinitialisation_admin', '/mot-de-passe/reinitialiser', $this->validite, 86400],
+            ModeVerification::Manuel === $compte->getIdentiteVerifieeMode() => ['demande_approuvee', '/inscription/activer', 3600 * $this->validiteEtablissement, 3600],
             default => ['inscription', '/inscription/confirmer', 3600 * $this->validiteEtablissement, 3600],
         };
         $jeton = $this->liens->generateResetToken($compte, $validite)->getToken();

@@ -12,7 +12,7 @@ import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { Tiroir } from '../composants/Tiroir';
 import { CLE_ETABLISSEMENTS, RACINE } from '../etablissements/api';
-import { SCANS_ACCEPTES } from '../etablissements/ChampPiece';
+import { SCANS_ACCEPTES } from '../composants/scans';
 import { aujourdhui, formaterDate, formaterJour, formaterTaille } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import type { Attestation, Attestations } from './api';

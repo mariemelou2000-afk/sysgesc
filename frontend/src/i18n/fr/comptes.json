@@ -33,5 +33,56 @@
     "reinitialise": "Le compte est réinitialisé.",
     "suspendu": "Le compte est suspendu.",
     "leve": "La suspension est levée."
+  },
+  "demandes": {
+    "titre": "Demandes de compte",
+    "nombre": "Demandes : {{nombre}}",
+    "en_attente": "Voir les demandes en attente",
+    "traitees": "Voir les demandes traitées",
+    "vide": "Aucune demande.",
+    "retour": "Retour aux demandes",
+    "etablissement": "Établissement",
+    "matricule": "Matricule",
+    "date": "Reçue le",
+    "statut": "État"
+  },
+  "demande": {
+    "surtitre": "Demande de compte",
+    "statut": {
+      "EN_ATTENTE": "En attente",
+      "APPROUVEE": "Approuvée",
+      "REJETEE": "Rejetée",
+      "EXPIREE": "Expirée"
+    },
+    "recue": "Reçue le {{date}}. Sans réponse, elle expire le {{expiration}}.",
+    "traitee": "Traitée le {{date}} par {{agent}}.",
+    "close": "Close le {{date}}.",
+    "motif": "Motif du rejet : {{motif}}",
+    "concorde": "Correspond au dossier",
+    "differe": "Ne correspond pas au dossier",
+    "comparaison": "Informations données",
+    "fiche": "Ouvrir la fiche pour comparer",
+    "demandeur": "Demandeur",
+    "saisie": {
+      "matricule": "Matricule",
+      "nom": "Nom de l'établissement",
+      "chef": "Chef d'établissement",
+      "reference": "Référence de l'arrêté d'ouverture"
+    },
+    "justificatif": "Justificatif",
+    "deja_un_compte": "L'établissement a déjà un compte. Réinitialisez-le d'abord si son titulaire a changé.",
+    "voir_compte": "Voir le compte",
+    "decision": "Décision",
+    "consigne": "Vérifiez l'identité du demandeur auprès de l'établissement (appel, dossier) avant d'approuver.",
+    "approuver": "Approuver",
+    "approuver_aide": "Un lien d'activation est envoyé à {{email}}. L'identité est enregistrée comme vérifiée par vous.",
+    "rejeter": "Rejeter",
+    "rejeter_aide": "Le motif est envoyé au demandeur.",
+    "champ_motif": "Motif",
+    "fait": {
+      "lien": "Demande approuvée : le lien d'activation est envoyé. S'il n'arrive pas, donnez un mot de passe provisoire depuis le compte.",
+      "echec": "Demande approuvée, mais le courriel n'est pas parti. De nouveaux essais auront lieu ; vous pouvez aussi donner un mot de passe provisoire depuis le compte.",
+      "rejet": "Demande rejetée : le demandeur est prévenu par courriel."
+    }
   }
 }
