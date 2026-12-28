@@ -374,6 +374,34 @@ recherche:
     trop_profond: "Too many nested groups: %maximum% levels at most."
     colonne_inconnue: "One of the requested columns does not exist or is not available to you."
 
+proximite:
+    centre_incomplet: "Give the centre of the search."
+    rayon: "The radius goes from %minimum% to %maximum% metres."
+    export:
+        fichier: nearby-schools
+        feuille: "Nearby schools"
+        nom: "Name"
+        matricule: "Registration number"
+        type: "Type of education"
+        ordre: "Ownership"
+        secteur: "Sector"
+        sous_systeme: "Subsystem"
+        statut: "Status"
+        latitude: "Latitude"
+        longitude: "Longitude"
+        distance: "Distance (m)"
+        perimetre: "Within your scope"
+        oui: "Yes"
+        non: "No"
+        critere: "Criterion"
+        valeur: "Value"
+        centre: "Centre"
+        ma_position: "My location"
+        rayon: "Radius (m)"
+        date: "Date"
+        sans_position_arrondissement: "Without location in the subdivision"
+        sans_position_departement: "Without location in the division"
+
 distance:
     deux_points: "Choose at least two points."
     trop_de_points: "A route has 50 points at most."

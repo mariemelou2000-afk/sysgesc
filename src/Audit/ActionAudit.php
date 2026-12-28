@@ -16,4 +16,6 @@ enum ActionAudit: string
     case Telechargement = 'TELECHARGEMENT';
     /** Lancement et fin d'un import ; chaque fiche écrite a aussi sa propre entrée. */
     case Import = 'IMPORT';
+    /** Vérification de proximité, seule lecture hors du périmètre (RG-106). */
+    case Proximite = 'PROXIMITE';
 }

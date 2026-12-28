@@ -374,6 +374,34 @@ recherche:
     trop_profond: "Trop de groupes les uns dans les autres : %maximum% niveaux au plus."
     colonne_inconnue: "Une des colonnes demandées n'existe pas, ou ne vous est pas ouverte."
 
+proximite:
+    centre_incomplet: "Indiquez le centre de la recherche."
+    rayon: "Le rayon va de %minimum% à %maximum% mètres."
+    export:
+        fichier: proximite
+        feuille: "Voisins"
+        nom: "Nom"
+        matricule: "Matricule"
+        type: "Type d'enseignement"
+        ordre: "Ordre"
+        secteur: "Secteur"
+        sous_systeme: "Sous-système"
+        statut: "Statut"
+        latitude: "Latitude"
+        longitude: "Longitude"
+        distance: "Distance (m)"
+        perimetre: "Dans votre périmètre"
+        oui: "Oui"
+        non: "Non"
+        critere: "Critère"
+        valeur: "Valeur"
+        centre: "Centre"
+        ma_position: "Ma position"
+        rayon: "Rayon (m)"
+        date: "Date"
+        sans_position_arrondissement: "Sans position dans l'arrondissement"
+        sans_position_departement: "Sans position dans le département"
+
 distance:
     deux_points: "Choisissez au moins deux points."
     trop_de_points: "Un trajet compte 50 points au plus."

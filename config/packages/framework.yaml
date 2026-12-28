@@ -60,6 +60,8 @@ framework:
         # Compté pour tout matricule saisi, même inconnu : le refus n'apprend rien (RG-124).
         inscription_demande_matricule: { policy: sliding_window, limit: '%app.inscription.demandes_max_par_matricule_jour%', interval: '1 day' }
         inscription_envoi: { policy: sliding_window, limit: '%app.inscription.envois_max_par_heure%', interval: '1 hour' }
+        # Par compte : personne ne doit reconstituer le répertoire par balayage (RG-106).
+        proximite_compte: { policy: sliding_window, limit: '%app.proximite.limite_debit_par_minute%', interval: '1 minute' }
     validation:
         email_validation_mode: html5
 

@@ -105,6 +105,14 @@ parameters:
     app.carte.source_adresse: 'https://www.openstreetmap.org/copyright'
     # Second fond, au choix sur les grandes cartes ; sans « tuiles », le bouton n'apparaît pas. Vérifier les conditions du fournisseur.
     app.carte.satellite: { tuiles: '', source: '', source_adresse: '' }
+    # Recherche de proximité (RG-105 à RG-109).
+    app.proximite.rayon_defaut_km: 1
+    app.proximite.rayon_max_km: 50
+    app.proximite.limite_debit_par_minute: 60
+    # Les plus proches ; le nombre total est toujours indiqué.
+    app.proximite.resultats_maximum: 200
+    # Codes des statuts écartés, sauf demande contraire.
+    app.proximite.statuts_inactifs: [FERME, CLANDESTIN]
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».
     #   permission : exigée sur l'établissement concerné quand l'envoi vise un périmètre ; quand il vise des
     #     comptes désignés, elle limite seulement les comptes à qui le réglage est proposé.
