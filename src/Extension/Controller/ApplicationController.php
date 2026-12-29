@@ -24,7 +24,7 @@ final readonly class ApplicationController
     public function __invoke(int $id, int $acte, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         $etablissement = $this->lecture->trouver($id, $compte, Permission::ActeAppliquer);
-        $this->rubriques->enregistrer('actes', $etablissement, $compte, fn () => $this->applications->appliquer($etablissement, $acte, $compte));
+        $this->rubriques->enregistrer('actes', $etablissement, $compte, Permission::ActeAppliquer, fn () => $this->applications->appliquer($etablissement, $acte, $compte));
 
         return new JsonResponse($this->lecture->presenter($etablissement, $compte));
     }

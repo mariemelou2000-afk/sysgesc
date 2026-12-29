@@ -342,6 +342,8 @@ extension:
     sans_sous_systeme: "First enter the sub-system after the extension."
     sans_nature: "First enter the technical fields added."
     non_immatricule: "This school has no registration number yet: correct its record directly."
+    sans_effet: "This extension adds nothing: the school already has it. Correct what it brings."
+    reduction: "An extension never removes a cycle or a sub-system. Correct what it brings."
     type_sans_natures: "This type of education has no technical field."
     classes: "Some open classes would no longer match. Remove them first."
     meme_personne: "You entered this extension: someone else must apply it."

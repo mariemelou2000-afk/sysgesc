@@ -22,6 +22,8 @@ final class ValidationDossierTest extends ApiTestCase
     {
         parent::setUp();
         $this->creerCodes();
+        // Sans périmètre : il ne valide rien ici, et ne doit recevoir aucun avis.
+        $this->delimiter($this->validateur);
     }
 
     /** CA : transitions journalisées ; l'agent et les autres validateurs sont prévenus, pas l'auteur. */

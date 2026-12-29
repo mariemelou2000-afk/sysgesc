@@ -55,7 +55,7 @@ final readonly class Positions
         }
 
         $this->seul($etablissement, function () use ($etablissement, $saisie, $latitude, $longitude, $auteur): void {
-            $this->em->refresh($etablissement);
+            $this->droits->exigerSur($auteur, $saisie->valider ? Permission::GpsValider : Permission::GpsProposer, $etablissement);
             Rubriques::exigerModifiable($etablissement);
             $attente = $this->enAttente($etablissement);
             // Renvoyée sans changement, par exemple au retour sur l'étape : rien de nouveau.
@@ -94,6 +94,7 @@ final readonly class Positions
     public function traiter(Etablissement $etablissement, int $id, ?string $motif, Utilisateur $auteur): void
     {
         $this->seul($etablissement, function () use ($etablissement, $id, $motif, $auteur): void {
+            $this->droits->exigerSur($auteur, Permission::GpsValider, $etablissement);
             $position = $this->em->getRepository(PositionGps::class)->findOneBy(['id' => $id, 'etablissement' => $etablissement]) ?? throw new NotFoundHttpException();
             $this->em->refresh($position);
             if (StatutPosition::EnAttente !== $position->getStatut()) {
@@ -155,11 +156,11 @@ final readonly class Positions
         }
     }
 
-    /** Une seule écriture à la fois sur les positions d'un établissement. */
+    /** Une seule écriture à la fois sur les positions d'un établissement, relu sous verrou. */
     private function seul(Etablissement $etablissement, \Closure $action): void
     {
         $this->em->wrapInTransaction(function () use ($etablissement, $action): void {
-            $this->em->lock($etablissement, LockMode::PESSIMISTIC_WRITE);
+            $this->em->refresh($etablissement, LockMode::PESSIMISTIC_WRITE);
             $action();
         });
     }

@@ -52,7 +52,7 @@ final class ValidationsSimultaneesTest extends ApiTestCase
     {
         $this->em()->persist(new RegleCodeType($this->element(TypeEnseignement::class, 'GENERAL'), '', 'GS'));
         $this->em()->getConnection()->executeStatement('UPDATE sequence_matricule SET initialisee = 1, derniere_valeur = 100');
-        $compte = (int) $this->creerUtilisateur('validateur@minesec.test', role: Role::Directeur)->getId();
+        $compte = (int) $this->delimiter($this->creerUtilisateur('validateur@minesec.test', role: Role::Directeur), 'DESG')->getId();
 
         $this->validerEnMemeTemps($compte, 101, validateurs: 2, fichesChacun: 1);
         // Dix processus, et non cinquante, pour ne pas saturer le poste : dix validations sont toujours en attente du verrou.

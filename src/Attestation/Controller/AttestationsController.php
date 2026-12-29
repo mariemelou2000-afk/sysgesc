@@ -72,7 +72,7 @@ final readonly class AttestationsController
     #[Route('/{attestation}/remise', name: '_remise', methods: ['POST'])]
     public function remettre(int $id, int $attestation, #[MapRequestPayload] Remise $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
-        return $this->suivre($id, $attestation, $compte, Permission::AttestationSuivre, fn (Attestation $a) => $this->suivi->remettre($a, $saisie));
+        return $this->suivre($id, $attestation, $compte, Permission::AttestationSuivre, fn (Attestation $a) => $this->suivi->remettre($a, $saisie, $compte));
     }
 
     #[Route('/{attestation}/annulation', name: '_annulation', methods: ['POST'])]

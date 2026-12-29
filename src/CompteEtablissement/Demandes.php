@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\CompteEtablissement;
 
+use App\Acces\Droits;
 use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
 use App\Audit\ActionAudit;
@@ -30,6 +31,7 @@ final readonly class Demandes
     public function __construct(
         private EntityManagerInterface $em,
         private FiltrePerimetre $perimetre,
+        private Droits $droits,
         private Identification $identification,
         private Inscription $inscription,
         private Invitation $invitation,
@@ -103,6 +105,7 @@ final readonly class Demandes
             // Même verrou que l'inscription en ligne : un seul compte par établissement.
             $etablissement = $demande->getEtablissement();
             $this->em->refresh($etablissement, LockMode::PESSIMISTIC_WRITE);
+            $this->droits->exigerSur($agent, Permission::CompteEtablissementGerer, $etablissement);
             $this->exigerEnAttente($demande);
             if (!AccesCompte::estEligible($etablissement)) {
                 throw new ErreurMetier('demande_compte.ineligible');

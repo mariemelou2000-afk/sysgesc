@@ -89,6 +89,7 @@ final readonly class Medias
         [$photo, $miniature] = $this->stockage->deposerPhoto($recu, 'medias/'.$etablissement->getId());
         try {
             $this->seul($etablissement, function () use ($etablissement, $categorieMedia, $photo, $miniature, $legende, $auteur): array {
+                $this->droits->exigerSur($auteur, Permission::MediaTeleverser, $etablissement);
                 Rubriques::exigerModifiable($etablissement);
                 $this->exigerPlace($etablissement, $categorieMedia);
                 $maintenant = $this->calendrier->maintenant();
@@ -122,6 +123,7 @@ final readonly class Medias
     public function legender(Etablissement $etablissement, int $id, ?string $legende, Utilisateur $auteur): void
     {
         $this->seul($etablissement, function () use ($etablissement, $id, $legende, $auteur): array {
+            $this->droits->exigerSur($auteur, Permission::MediaTeleverser, $etablissement);
             Rubriques::exigerModifiable($etablissement);
             $media = $this->relire($etablissement, $id);
             if (StatutMedia::EnAttente !== $media->getStatut() && !$this->droits->permet($auteur, Permission::MediaValider, $etablissement)) {
@@ -141,6 +143,7 @@ final readonly class Medias
     public function traiter(Etablissement $etablissement, int $id, ?string $motif, Utilisateur $auteur): void
     {
         $this->seul($etablissement, function () use ($etablissement, $id, $motif, $auteur): array {
+            $this->droits->exigerSur($auteur, Permission::MediaValider, $etablissement);
             $media = $this->relire($etablissement, $id);
             if (StatutMedia::EnAttente !== $media->getStatut()) {
                 throw new ErreurMetier('erreur.conflit', statut: 409);
@@ -165,6 +168,7 @@ final readonly class Medias
     public function supprimer(Etablissement $etablissement, int $id, Utilisateur $auteur): void
     {
         $this->seul($etablissement, function () use ($etablissement, $id, $auteur): array {
+            $this->droits->exigerSur($auteur, Permission::MediaTeleverser, $etablissement);
             Rubriques::exigerModifiable($etablissement);
             $media = $this->relire($etablissement, $id);
             $this->em->remove($media);

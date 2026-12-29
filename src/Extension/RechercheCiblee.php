@@ -67,6 +67,7 @@ final readonly class RechercheCiblee
         }
         $controle->terminer($demande);
 
+        $this->compter($compte);
         if (null !== $matricule) {
             $trouve = $this->parMatricule($matricule, $compte);
             $trouves = null === $trouve ? [] : [$trouve];
@@ -78,10 +79,9 @@ final readonly class RechercheCiblee
         return ['resultats' => array_map($this->presentation->presenter(...), $trouves), 'restantes' => $this->parJour->create($this->jour($compte))->consume(0)->getRemainingTokens()];
     }
 
-    /** Sert aussi à la saisie : l'essai d'un matricule y compte comme une recherche, sinon la limite se contournerait. */
+    /** Sert aussi à la saisie. L'appelant compte la recherche. */
     public function parMatricule(string $matricule, Utilisateur $compte): ?Etablissement
     {
-        $this->compter($compte);
         $e = $this->em->getRepository(Etablissement::class)->findOneBy(['matricule' => $matricule]);
         $trouve = null !== $e && $this->estEligible($e, $compte) ? $e : null;
         $this->noter(['matricule' => $matricule], null === $trouve ? [] : [$trouve]);
@@ -98,7 +98,6 @@ final readonly class RechercheCiblee
     /** @return list<Etablissement> nom entier, une faute de frappe tolérée */
     private function parNom(string $nom, Arrondissement $arrondissement, Utilisateur $compte): array
     {
-        $this->compter($compte);
         /** @var list<Etablissement> $candidats */
         $candidats = $this->em->createQuery('SELECT e FROM '.Etablissement::class.' e JOIN e.typeEnseignement t WHERE e.arrondissement = :lieu AND t.code = :general AND e.matricule IS NOT NULL ORDER BY e.nom, e.id')
             ->setParameters(['lieu' => $arrondissement, 'general' => TypeEnseignement::GENERAL])->getResult();
@@ -117,7 +116,7 @@ final readonly class RechercheCiblee
         $this->journal->noter(ActionAudit::RechercheCiblee, 'etablissement', '*', [...$criteres, 'trouves' => array_map(static fn (Etablissement $e): ?int => $e->getId(), $trouves)]);
     }
 
-    private function compter(Utilisateur $compte): void
+    public function compter(Utilisateur $compte): void
     {
         Debit::compter($this->parMinute, (string) $compte->getId());
         if (!$this->parJour->create($this->jour($compte))->consume()->isAccepted()) {

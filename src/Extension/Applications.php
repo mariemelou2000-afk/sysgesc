@@ -14,6 +14,10 @@ use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\RegleClasses;
 use App\Referentiel\EffetExtension;
+use App\Referentiel\Entity\Cycle;
+use App\Referentiel\Entity\NatureTechnique;
+use App\Referentiel\Entity\Referentiel;
+use App\Referentiel\Entity\SousSysteme;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -96,6 +100,34 @@ final readonly class Applications
         return array_values(array_filter([null === $acte->getPieceJointe() ? 'extension.sans_piece' : null, $cible]));
     }
 
+    /** Une extension ajoute : elle ne retire rien, et n'est pas sans effet (docs/12, 29/12/2026). */
+    private static function ajout(Acte $acte, Etablissement $e): ?string
+    {
+        return match ($acte->getTypeExtension()?->effet) {
+            EffetExtension::Cycles => self::comparer($acte->getCycle(), $e->cycle, static fn (Cycle $nouveau, Cycle $actuel): bool => $nouveau->couvre($actuel)),
+            EffetExtension::SousSysteme => self::comparer($acte->getSousSysteme(), $e->sousSysteme, static fn (SousSysteme $nouveau): bool => SousSysteme::BILINGUE === $nouveau->getCode()),
+            EffetExtension::Natures => [] !== $acte->getNatures() && [] === array_udiff($acte->getNatures(), $e->getNatures(), static fn (NatureTechnique $a, NatureTechnique $b): int => $a->getId() <=> $b->getId()) ? 'extension.sans_effet' : null,
+            default => null,
+        };
+    }
+
+    /**
+     * @template T of Referentiel
+     *
+     * @param T|null               $nouveau
+     * @param T|null               $actuel
+     * @param \Closure(T, T): bool $couvre
+     */
+    private static function comparer(?Referentiel $nouveau, ?Referentiel $actuel, \Closure $couvre): ?string
+    {
+        return match (true) {
+            null === $nouveau || null === $actuel => null,
+            $nouveau === $actuel => 'extension.sans_effet',
+            !$couvre($nouveau, $actuel) => 'extension.reduction',
+            default => null,
+        };
+    }
+
     /** Qui a rempli l'acte en dernier ne l'applique pas. Option, comme pour les dossiers (docs/12, H8). */
     public function memePersonne(Acte $acte, Utilisateur $compte): bool
     {
@@ -113,6 +145,10 @@ final readonly class Applications
         }
         if ([] !== $acte->getNatures() && !$e->getTypeEnseignement()->necessiteNatures) {
             $manques[] = 'extension.type_sans_natures';
+        }
+        $ajout = self::ajout($acte, $e);
+        if (null !== $ajout) {
+            $manques[] = $ajout;
         }
         $regle = new RegleClasses($e->getTypeEnseignement(), $acte->getSousSysteme() ?? $e->sousSysteme, [...$e->getNatures(), ...$acte->getNatures()]);
         if (!$this->classes->resterontAdmises($e, $regle)) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Immatriculation;
 
+use App\Acces\Permission;
 use App\Attestation\MatriculeSigne;
 use App\Codification\BlocMatricule;
 use App\Codification\MatriculeCompose;
@@ -79,7 +80,7 @@ final readonly class Corrections
         $this->em->getConnection()->transactional(function () use ($e, $saisie, $auteur): void {
             // Même ordre que Validation : les codes ne changent plus jusqu'à la fin.
             $this->versions->verrouiller();
-            $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, function () use ($e, $saisie, $auteur): void {
+            $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, Permission::MatriculeCorrectionExceptionnelle, function () use ($e, $saisie, $auteur): void {
                 $this->signe->interdire($e);
                 $propose = $this->calculer($e, $saisie->annee, $saisie->blocs);
                 $ancien = (string) $e->getMatricule();

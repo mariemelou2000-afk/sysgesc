@@ -25,7 +25,7 @@ trait JeuMatricules
         $this->creerListes();
         $this->em()->persist(new RegleCodeType($this->element(TypeEnseignement::class, 'GENERAL'), '', 'GS'));
         $this->em()->persist(new CodificationVersion(1, 'Codes livrés', null, new \DateTimeImmutable()));
-        $this->validateur = $this->creerUtilisateur('validateur@minesec.test', role: Role::Directeur);
+        $this->validateur = $this->delimiter($this->creerUtilisateur('validateur@minesec.test', role: Role::Directeur), 'DESG', 'DESTP');
     }
 
     protected function aValider(string $nom = 'Lycée Complet', string $genre = 'GENERAL/PUBLIC', string $ouverture = '2026-09-01', ?int $sequence = 4525): Etablissement

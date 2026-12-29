@@ -11,6 +11,7 @@ use App\Etablissement\Entity\ClasseOuverte;
 use App\Etablissement\Entity\PieceJointe;
 use App\Extension\Entity\TransfertDirection;
 use App\Notification\Entity\Notification;
+use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\FamilleNiveau;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\Niveau;
@@ -20,6 +21,7 @@ use App\Tests\ApiTestCase;
 use App\Tests\JeuExtensions;
 use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
+use Doctrine\DBAL\Exception\DriverException;
 use PHPUnit\Framework\Attributes\TestWith;
 
 /** US-071 : passage au polyvalent, saisi puis appliqué par la DESTP (RG-45, docs/03 exception B). */
@@ -171,6 +173,57 @@ final class PassagePolyvalentTest extends ApiTestCase
         $this->client->request('GET', self::EXTENSIONS."/$acte/fichier");
         self::assertResponseIsSuccessful();
         self::assertSame(1, $this->em()->getRepository(JournalAudit::class)->count(['action' => ActionAudit::Telechargement, 'entite' => 'piece_jointe']));
+    }
+
+    /** La DESG a cité l'arrêté dans sa propre extension, déjà appliquée : le remplacer ici ne change pas le sien. */
+    public function testPieceCiteeParUnAutreActe(): void
+    {
+        $fiche = $this->immatriculer();
+        $this->agir(Role::Agent, 'DESTP');
+        $passage = $this->saisir();
+        $base = $this->em()->getConnection();
+        $piece = $base->fetchOne('SELECT piece_jointe_id FROM acte WHERE id = ?', [$passage]);
+        $avant = $base->fetchAssociative('SELECT * FROM piece_jointe WHERE id = ?', [$piece]);
+        $this->agir(Role::Agent, 'DESG');
+        $extension = $this->saisirExtension($fiche, 'NOUVEAU_CYCLE', ['cycle' => $this->idDe(Cycle::class, 'DEUX_CYCLES'), 'piece' => $piece]);
+        $this->agir(Role::Responsable, 'DESG');
+        $this->appliquerExtension($fiche, $extension);
+        self::assertResponseIsSuccessful();
+
+        $this->agir(Role::Agent, 'DESTP');
+        $this->envoyerSaisie([], "/$passage");
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+        self::assertSame($avant, $base->fetchAssociative('SELECT * FROM piece_jointe WHERE id = ?', [$piece]));
+        self::assertSame($piece, $base->fetchOne('SELECT piece_jointe_id FROM acte WHERE id = ?', [$extension]));
+        $nouvelle = $base->fetchOne('SELECT piece_jointe_id FROM acte WHERE id = ?', [$passage]);
+        self::assertNotSame($piece, $nouvelle);
+
+        // Seule à la citer, l'extension remplace ensuite sa pièce sur place.
+        $this->envoyerSaisie([], "/$passage");
+        self::assertSame($nouvelle, $base->fetchOne('SELECT piece_jointe_id FROM acte WHERE id = ?', [$passage]));
+    }
+
+    /** L'historique est protégé en base, même d'une requête directe. */
+    #[TestWith(["UPDATE acte SET reference = 'FAUX' WHERE applique = 1", 'extension appliquee'])]
+    #[TestWith(["UPDATE acte SET etat_avant = '{}' WHERE applique = 1", 'extension appliquee'])]
+    #[TestWith(['UPDATE acte SET applique = 0 WHERE applique = 1', 'extension appliquee'])]
+    #[TestWith(['DELETE FROM acte WHERE applique = 1', 'extension appliquee'])]
+    #[TestWith(['DELETE FROM acte_nature', 'extension appliquee'])]
+    #[TestWith(["INSERT INTO acte_nature SELECT a.id, n.id FROM acte a JOIN nature_technique n WHERE a.applique = 1 AND n.code = 'AGRICOLE'", 'extension appliquee'])]
+    #[TestWith(["UPDATE acte_nature SET nature_technique_id = (SELECT id FROM nature_technique WHERE code = 'AGRICOLE')", 'extension appliquee'])]
+    #[TestWith(["UPDATE transfert_direction SET date_transfert = '2000-01-01'", 'transfert de direction'])]
+    #[TestWith(['DELETE FROM transfert_direction', 'transfert de direction'])]
+    public function testHistoriqueProtegeEnBase(string $sql, string $message): void
+    {
+        $this->immatriculer();
+        $this->agir(Role::Agent, 'DESTP');
+        $acte = $this->saisir();
+        $this->agir(Role::Responsable, 'DESTP');
+        $this->envoyer('POST', self::EXTENSIONS."/$acte/application");
+        self::assertResponseIsSuccessful();
+        $this->expectException(DriverException::class);
+        $this->expectExceptionMessage($message);
+        $this->em()->getConnection()->executeStatement($sql);
     }
 
     public function testRetrait(): void

@@ -116,7 +116,7 @@ final readonly class EtablissementsController
     {
         $etablissement = $this->lecture->trouver($id, $compte, Permission::ActeSaisir);
 
-        return $this->enregistrer('actes', $etablissement, $compte, static fn () => $actes->enregistrer($etablissement, $saisie, $compte));
+        return $this->enregistrer('actes', $etablissement, $compte, static fn () => $actes->enregistrer($etablissement, $saisie, $compte), Permission::ActeSaisir);
     }
 
     #[Route('/{id}/fondateur', name: '_fondateur', methods: ['PUT'])]
@@ -183,9 +183,9 @@ final readonly class EtablissementsController
     }
 
     /** @param \Closure(): void $ecrire */
-    private function enregistrer(string $rubrique, Etablissement $etablissement, Utilisateur $compte, \Closure $ecrire): JsonResponse
+    private function enregistrer(string $rubrique, Etablissement $etablissement, Utilisateur $compte, \Closure $ecrire, Permission $permission = Permission::EtablissementModifier): JsonResponse
     {
-        $this->rubriques->enregistrer($rubrique, $etablissement, $compte, $ecrire);
+        $this->rubriques->enregistrer($rubrique, $etablissement, $compte, $permission, $ecrire);
 
         return $this->reponse($etablissement, $compte);
     }

@@ -58,6 +58,7 @@ final readonly class Attestations
         try {
             $this->em->getConnection()->transactional(function () use ($e, $saisie, $auteur, &$depose): void {
                 $this->em->refresh($e, LockMode::PESSIMISTIC_WRITE);
+                $this->droits->exigerSur($auteur, Permission::AttestationGenerer, $e);
                 if (!self::estImmatricule($e)) {
                     throw new ErreurMetier('attestation.non_immatricule', statut: 409);
                 }

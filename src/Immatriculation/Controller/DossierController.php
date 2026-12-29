@@ -81,7 +81,7 @@ final readonly class DossierController
     private function agir(int $id, Utilisateur $compte, Permission $permission, \Closure $action): JsonResponse
     {
         $etablissement = $this->lecture->trouver($id, $compte, $permission);
-        $this->rubriques->enregistrer(Rubriques::DOSSIER, $etablissement, $compte, static fn () => $action($etablissement));
+        $this->rubriques->enregistrer(Rubriques::DOSSIER, $etablissement, $compte, $permission, static fn () => $action($etablissement));
 
         return new JsonResponse($this->lecture->presenter($etablissement, $compte));
     }

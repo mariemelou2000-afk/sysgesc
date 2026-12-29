@@ -7,6 +7,7 @@ namespace App\Tests\Functional;
 use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
 use App\Referentiel\Entity\Arrondissement;
+use App\Referentiel\Entity\NatureTechnique;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuExtensions;
 use App\Utilisateur\Role;
@@ -120,7 +121,7 @@ final class RechercheCibleeTest extends ApiTestCase
         self::assertResponseStatusCodeSame($statut);
     }
 
-    /** Une recherche mal remplie ne compte pas ; essayer un matricule dans la saisie compte. */
+    /** Une demande incomplète ne compte pas ; un matricule refusé dans la saisie compte comme une recherche. */
     public function testLimiteParMinute(): void
     {
         $this->agir(Role::Agent, 'DESTP');
@@ -130,8 +131,10 @@ final class RechercheCibleeTest extends ApiTestCase
             self::assertResponseIsSuccessful();
         }
         $this->televerserPiece('/api/extensions-techniques', ['matricule' => 'X']);
-        self::assertResponseStatusCodeSame(422);
-        $this->televerserPiece('/api/extensions-techniques', ['matricule' => 'X']);
+        $this->verifierRefus(['reference' => 'referentiel.requis', 'date' => 'referentiel.requis', 'natures' => 'etablissement.natures_requises']);
+        $this->saisir('X');
+        $this->verifierRefus(['matricule' => 'extension.etablissement_inconnu']);
+        $this->saisir('X');
         self::assertResponseStatusCodeSame(429);
         $this->envoyer('POST', self::RECHERCHE, ['matricule' => 'X']);
         self::assertSame([429, 'erreur.trop_de_requetes'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
@@ -150,5 +153,28 @@ final class RechercheCibleeTest extends ApiTestCase
         $this->envoyer('POST', self::RECHERCHE, ['matricule' => 'X']);
         self::assertSame([429, 'extension.plafond_quotidien'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
         self::assertStringContainsString('100', (string) json_encode($this->lu('message')));
+    }
+
+    /** L'établissement trouvé s'enregistre encore une fois le plafond atteint ; un matricule refusé, lui, n'apprend plus rien. */
+    public function testSaisieApresLePlafond(): void
+    {
+        $this->immatriculer();
+        $compte = $this->agir(Role::Agent, 'DESTP');
+        $jour = $compte->getId().'-'.(new \DateTimeImmutable('now', new \DateTimeZone('Africa/Douala')))->format('Y-m-d');
+        self::getContainer()->get('limiter.extension_jour')->create($jour)->consume(100);
+        $this->saisir('X');
+        self::assertSame([429, 'extension.plafond_quotidien'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+        $this->saisir(self::MATRICULE);
+        self::assertResponseStatusCodeSame(201, (string) $this->client->getResponse()->getContent());
+        // Déjà en attente : ce refus-là renseignerait aussi.
+        $this->saisir(self::MATRICULE);
+        self::assertResponseStatusCodeSame(429);
+    }
+
+    private function saisir(string $matricule): void
+    {
+        $this->televerserPiece('/api/extensions-techniques', [
+            'matricule' => $matricule, 'reference' => 'P-1', 'date' => '2026-12-01', 'natures' => [(string) $this->idDe(NatureTechnique::class, 'INDUSTRIEL')],
+        ]);
     }
 }

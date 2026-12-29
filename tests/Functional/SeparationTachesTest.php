@@ -38,7 +38,7 @@ final class SeparationTachesTest extends ApiTestCase
         $this->em()->refresh($fiche);
         self::assertSame([null, StatutDossier::AValider], [$fiche->getMatricule(), $fiche->getStatutDossier()]);
 
-        $this->validateur = $this->creerUtilisateur('autre@minesec.test', role: Role::Directeur);
+        $this->validateur = $this->delimiter($this->creerUtilisateur('autre@minesec.test', role: Role::Directeur), 'DESG');
         $this->valider($fiche);
         self::assertSame('2FA1GSFJP14526126', $fiche->getMatricule());
     }
@@ -53,7 +53,7 @@ final class SeparationTachesTest extends ApiTestCase
 
     private function soumisParLeValidateur(Role $role): Etablissement
     {
-        $this->validateur = $this->creerUtilisateur('soumis@minesec.test', role: $role);
+        $this->validateur = $this->delimiter($this->creerUtilisateur('soumis@minesec.test', role: $role), ...(Role::SuperAdmin === $role ? [] : ['DESG']));
         $fiche = $this->aValider();
         $fiche->getDossier()->noterSoumission($this->validateur, new \DateTimeImmutable());
         $this->em()->flush();

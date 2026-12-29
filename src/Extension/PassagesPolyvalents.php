@@ -126,11 +126,33 @@ final readonly class PassagesPolyvalents
         $this->droits->exiger($auteur, Permission::ExtensionTechniqueInitier);
         $this->valider($saisie);
         $matricule = Rapprochement::matricule($saisie->matricule);
-        $e = '' === $matricule ? null : $this->recherche->parMatricule($matricule, $auteur);
+        // Avant de chercher l'établissement : un champ oublié n'apprend rien, et ne coûte pas une recherche.
+        $controle = $this->controles->ouvrir();
+        if ('' === $matricule) {
+            $controle->refuser('matricule', 'referentiel.requis');
+        }
+        if (null === $saisie->fichier) {
+            $controle->refuser('fichier', 'fichier.requis');
+        }
+        $this->lire($controle, $saisie, null);
+        $controle->terminer($saisie);
+
+        try {
+            return $this->creer($matricule, $saisie, $auteur);
+        } catch (\Throwable $refus) {
+            // Un essai refusé renseigne sur ce matricule : il compte comme une recherche, sinon la limite se contournerait.
+            $this->recherche->compter($auteur);
+            throw $refus;
+        }
+    }
+
+    private function creer(string $matricule, SaisiePassage $saisie, Utilisateur $auteur): Acte
+    {
+        $e = $this->recherche->parMatricule($matricule, $auteur);
         if (null === $e) {
             // Le même refus dans tous les cas : il n'apprend rien d'un établissement hors de l'exception B.
             $controle = $this->controles->ouvrir();
-            $controle->refuser('matricule', '' === $matricule ? 'referentiel.requis' : 'extension.etablissement_inconnu');
+            $controle->refuser('matricule', 'extension.etablissement_inconnu');
             $controle->terminer($saisie);
         }
         \assert(null !== $e);
@@ -164,9 +186,10 @@ final readonly class PassagesPolyvalents
             $acte = $this->relire($acte, $auteur);
             $this->journal->noter(ActionAudit::Suppression, 'acte', (string) $acte->getId(), ['etablissement' => $e->getId(), 'motif' => $motif]);
             $piece = $acte->getPieceJointe();
+            $partagee = null !== $piece && $this->estPartagee($piece);
             $this->em->remove($acte);
             // Le fichier reste dans le stockage, comme pour une pièce remplacée.
-            if (null !== $piece && 1 === $this->em->getRepository(Acte::class)->count(['pieceJointe' => $piece])) {
+            if (null !== $piece && !$partagee) {
                 $this->em->remove($piece);
             }
             $this->em->flush();
@@ -217,23 +240,16 @@ final readonly class PassagesPolyvalents
                 Rubriques::exigerModifiable($e);
 
                 $controle = $this->controles->ouvrir();
-                $reference = Controle::texte($saisie->reference);
-                if (null === $reference) {
-                    $controle->refuser('reference', 'referentiel.requis');
-                }
-                $date = $controle->datePassee($saisie->date, 'date');
-                $natures = array_values(array_filter(array_map(
-                    static fn (int $id): ?NatureTechnique => $controle->choisir(NatureTechnique::class, $id, 'natures', $acte?->getNatures()), $saisie->natures,
-                )));
-                if ([] === $saisie->natures) {
-                    $controle->refuser('natures', 'etablissement.natures_requises');
-                }
+                [$reference, $date, $natures] = $this->lire($controle, $saisie, $acte);
                 $controle->terminer($saisie);
                 \assert(null !== $reference && null !== $date);
 
                 $objet = Controle::texte($saisie->objet);
                 $piece = $acte?->getPieceJointe();
                 $avant = [$acte?->contenu(), $piece?->getEmpreinte()];
+                if (null !== $piece && null !== $saisie->fichier && $this->estPartagee($piece)) {
+                    $piece = null; // Un autre acte la cite, peut-être déjà appliqué : elle lui reste, le nouveau fichier fait une autre pièce.
+                }
                 if (null === $piece || null !== $saisie->fichier) {
                     $depose = $this->stockage->deposer($saisie->fichier, 'pieces/'.$e->getId());
                     $maintenant = $this->calendrier->maintenant();
@@ -265,6 +281,29 @@ final readonly class PassagesPolyvalents
             }
             throw $erreur;
         }
+    }
+
+    /** @return array{string|null, \DateTimeImmutable|null, list<NatureTechnique>} */
+    private function lire(Controle $controle, SaisiePassage $saisie, ?Acte $acte): array
+    {
+        $reference = Controle::texte($saisie->reference);
+        if (null === $reference) {
+            $controle->refuser('reference', 'referentiel.requis');
+        }
+        $date = $controle->datePassee($saisie->date, 'date');
+        $natures = array_values(array_filter(array_map(
+            static fn (int $id): ?NatureTechnique => $controle->choisir(NatureTechnique::class, $id, 'natures', $acte?->getNatures()), $saisie->natures,
+        )));
+        if ([] === $saisie->natures) {
+            $controle->refuser('natures', 'etablissement.natures_requises');
+        }
+
+        return [$reference, $date, $natures];
+    }
+
+    private function estPartagee(PieceJointe $piece): bool
+    {
+        return $this->em->getRepository(Acte::class)->count(['pieceJointe' => $piece]) > 1;
     }
 
     /** Fiche verrouillée : une autre personne a pu appliquer ou retirer l'extension entre-temps. */

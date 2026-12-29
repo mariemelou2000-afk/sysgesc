@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Attestation;
 
+use App\Acces\Droits;
+use App\Acces\Permission;
 use App\Attestation\Dto\Remise;
 use App\Attestation\Entity\Attestation;
 use App\Commun\Calendrier;
@@ -26,6 +28,7 @@ final readonly class Suivi
         private Controles $controles,
         private Calendrier $calendrier,
         private Stockage $stockage,
+        private Droits $droits,
     ) {
     }
 
@@ -34,7 +37,7 @@ final readonly class Suivi
     {
         $depose = $this->stockage->deposer($recu, 'pieces/'.$attestation->getEtablissement()->getId());
         try {
-            $this->modifier($attestation, function () use ($attestation, $depose, $auteur): void {
+            $this->modifier($attestation, $auteur, Permission::AttestationSuivre, function () use ($attestation, $depose, $auteur): void {
                 $piece = $attestation->getPieceSignee();
                 // Ce scan rend le matricule définitif : il doit porter le bon.
                 if (null === $piece && $attestation->matriculeDepasse()) {
@@ -56,26 +59,27 @@ final readonly class Suivi
         }
     }
 
-    public function remettre(Attestation $attestation, Remise $saisie): void
+    public function remettre(Attestation $attestation, Remise $saisie, Utilisateur $auteur): void
     {
         $controle = $this->controles->ouvrir();
         $date = $controle->datePassee($saisie->date, 'date', requis: false);
         $controle->terminer($saisie);
-        $this->modifier($attestation, static fn () => $attestation->remettre($date, Controle::texte($saisie->personne)));
+        $this->modifier($attestation, $auteur, Permission::AttestationSuivre, static fn () => $attestation->remettre($date, Controle::texte($saisie->personne)));
     }
 
     /** Définitif (RG-83). Le document imprimé circule encore : sa page de vérification le dit annulé. */
     public function annuler(Attestation $attestation, string $motif, Utilisateur $auteur): void
     {
-        $this->modifier($attestation, fn () => $attestation->annuler((string) Controle::texte($motif), $auteur, $this->calendrier->maintenant()));
+        $this->modifier($attestation, $auteur, Permission::AttestationAnnuler, fn () => $attestation->annuler((string) Controle::texte($motif), $auteur, $this->calendrier->maintenant()));
     }
 
     /** @param \Closure(): void $action */
-    private function modifier(Attestation $attestation, \Closure $action): void
+    private function modifier(Attestation $attestation, Utilisateur $auteur, Permission $permission, \Closure $action): void
     {
-        $this->em->getConnection()->transactional(function () use ($attestation, $action): void {
+        $this->em->getConnection()->transactional(function () use ($attestation, $auteur, $permission, $action): void {
             // Même verrou que la génération : une version ne s'ajoute pas pendant une signature.
             $this->em->refresh($attestation->getEtablissement(), LockMode::PESSIMISTIC_WRITE);
+            $this->droits->exigerSur($auteur, $permission, $attestation->getEtablissement());
             $this->em->refresh($attestation);
             if (StatutAttestation::Annulee === $attestation->getStatut()) {
                 throw new ErreurMetier('attestation.deja_annulee', statut: 409);

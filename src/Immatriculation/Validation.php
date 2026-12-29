@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Immatriculation;
 
+use App\Acces\Permission;
 use App\Codification\Versions;
 use App\Commun\Erreur\ErreurMetier;
 use App\Etablissement\Entity\Etablissement;
@@ -34,7 +35,7 @@ final readonly class Validation
         try {
             $this->em->getConnection()->transactional(function () use ($e, $annee, $auteur): void {
                 $this->versions->verrouiller();
-                $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, fn () => $this->dossiers->valider($e, $annee, $auteur));
+                $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, Permission::ImmatriculationValider, fn () => $this->dossiers->valider($e, $annee, $auteur));
             });
         } catch (ErreurMetier $refus) {
             $this->alertes->signaler($refus->cle);

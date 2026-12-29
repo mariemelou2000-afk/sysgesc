@@ -47,6 +47,14 @@ final readonly class Droits
         }
     }
 
+    /** À appeler de nouveau une fois la fiche verrouillée et relue : un passage au polyvalent a pu changer sa direction (RG-45). */
+    public function exigerSur(Utilisateur $compte, Permission $permission, CibleProtegee $cible): void
+    {
+        if (!$this->permet($compte, $permission, $cible)) {
+            throw new AccessDeniedException();
+        }
+    }
+
     public function permet(Utilisateur $compte, Permission $permission, CibleProtegee $cible): bool
     {
         if (!$this->possede($compte, $permission)) {

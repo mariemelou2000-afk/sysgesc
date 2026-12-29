@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Etablissement;
 
+use App\Acces\Droits;
+use App\Acces\Permission;
 use App\Audit\ActionAudit;
 use App\Audit\Journal;
 use App\Commun\Calendrier;
@@ -34,6 +36,7 @@ final readonly class PiecesJointes
         private Journal $journal,
         private Liens $liens,
         private DonneesValidees $donneesValidees,
+        private Droits $droits,
     ) {
     }
 
@@ -122,6 +125,7 @@ final readonly class PiecesJointes
         try {
             $piece = $this->em->getConnection()->transactional(function () use ($etablissement, $type, $auteur, $ecrire, $depose): PieceJointe {
                 $this->em->refresh($etablissement, LockMode::PESSIMISTIC_WRITE);
+                $this->droits->exigerSur($auteur, Permission::ActeSaisir, $etablissement);
                 Rubriques::exigerModifiable($etablissement);
                 if (\in_array($type->getCode(), TypePiece::ARRETES_VALIDES, true)) {
                     $this->donneesValidees->exiger($etablissement, $auteur);

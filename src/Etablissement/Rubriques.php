@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Etablissement;
 
+use App\Acces\Droits;
+use App\Acces\Permission;
 use App\Commun\Erreur\ErreurMetier;
 use App\Etablissement\Entity\Etablissement;
 use App\Utilisateur\Entity\Utilisateur;
@@ -27,16 +29,21 @@ final readonly class Rubriques
         private LectureEtablissements $lecture,
         private RequestStack $requetes,
         private DonneesValidees $donneesValidees,
+        private Droits $droits,
     ) {
     }
 
-    /** @param \Closure(): void $ecrire */
-    public function enregistrer(string $rubrique, Etablissement $etablissement, Utilisateur $compte, \Closure $ecrire): void
+    /**
+     * @param Permission       $permission droit déjà vérifié par l'appelant, vérifié de nouveau sous verrou
+     * @param \Closure(): void $ecrire
+     */
+    public function enregistrer(string $rubrique, Etablissement $etablissement, Utilisateur $compte, Permission $permission, \Closure $ecrire): void
     {
         $lue = $this->requetes->getCurrentRequest()?->headers->get(self::ENTETE);
         // Par la connexion : une saisie refusée annule la transaction sans fermer Doctrine.
-        $this->em->getConnection()->transactional(function () use ($rubrique, $etablissement, $compte, $ecrire, $lue): void {
+        $this->em->getConnection()->transactional(function () use ($rubrique, $etablissement, $compte, $permission, $ecrire, $lue): void {
             $this->em->refresh($etablissement, LockMode::PESSIMISTIC_WRITE);
+            $this->droits->exigerSur($compte, $permission, $etablissement);
             if (null !== $lue && $lue !== self::empreintes($this->lecture->presenter($etablissement, $compte))[$rubrique]) {
                 throw new ErreurMetier('etablissement.modifie_ailleurs', statut: 409);
             }

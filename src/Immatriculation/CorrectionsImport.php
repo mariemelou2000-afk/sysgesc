@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Immatriculation;
 
+use App\Acces\Permission;
 use App\Attestation\MatriculeSigne;
 use App\Codification\BlocMatricule;
 use App\Codification\CodesMatricule;
@@ -77,7 +78,7 @@ final readonly class CorrectionsImport
             $this->em->getConnection()->transactional(function () use ($e, $saisie, $matricule, $auteur): void {
                 // Même ordre qu'une validation : ni les codes ni les numéros ne changent jusqu'à la fin.
                 $this->versions->verrouiller();
-                $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, function () use ($e, $saisie, $matricule, $auteur): void {
+                $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, Permission::MatriculeCorrectionExceptionnelle, function () use ($e, $saisie, $matricule, $auteur): void {
                     $this->signe->interdire($e);
                     if (!$e->estMatriculeImporte()) {
                         throw new ErreurMetier('matricule.non_importe', statut: 409);

@@ -106,7 +106,7 @@ final class ApplicationExtensionTest extends ApiTestCase
         $this->verifierRefus(['extensions[0].natures' => 'etablissement.natures_inutiles']);
     }
 
-    /** Les classes déclarées doivent rester vraies (RG-43, RG-50) ; un bilingue les garde toutes. */
+    /** Remplacer un sous-système par un autre n'est pas l'ajouter ; un bilingue garde toutes les classes (RG-50). */
     public function testSousSysteme(): void
     {
         $fiche = $this->immatriculer();
@@ -121,7 +121,7 @@ final class ApplicationExtensionTest extends ApiTestCase
         $acte = $this->saisirExtension($fiche, 'AJOUT_SOUS_SYSTEME', ['sous_systeme' => $this->idDe(SousSysteme::class, 'ANGLOPHONE')]);
         $this->agir(Role::Directeur, 'DESG');
         $this->appliquerExtension($fiche, $acte);
-        self::assertSame([409, 'extension.classes'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+        self::assertSame([409, 'extension.reduction'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
 
         $this->em()->getConnection()->executeStatement("UPDATE acte SET sous_systeme_id = (SELECT id FROM sous_systeme WHERE code = 'BILINGUE') WHERE id = $acte");
         $this->appliquerExtension($fiche, $acte);
@@ -204,6 +204,39 @@ final class ApplicationExtensionTest extends ApiTestCase
             $this->appliquerExtension($cible, $id);
             self::assertResponseStatusCodeSame(404);
         }
+    }
+
+    /** Une extension ajoute : l'appliquer est définitif, elle ne doit ni être sans effet, ni retirer un cycle. */
+    #[TestWith(['PREMIER', 'PREMIER', 'extension.sans_effet'])]
+    #[TestWith(['PREMIER', 'SECOND', 'extension.reduction'])]
+    #[TestWith(['DEUX_CYCLES', 'PREMIER', 'extension.reduction'])]
+    #[TestWith(['PREMIER', 'DEUX_CYCLES', null])]
+    public function testUneExtensionAjoute(string $actuel, string $nouveau, ?string $refus): void
+    {
+        $fiche = $this->immatriculer();
+        array_map($this->em()->persist(...), [new Cycle('PREMIER', 'Premier', 'First', '10'), new Cycle('SECOND', 'Second', 'Second', '01')]);
+        $this->em()->flush();
+        $this->forcer($fiche, 'cycle_id = '.$this->idDe(Cycle::class, $actuel));
+        $this->agir(Role::Agent, 'DESG');
+        $acte = $this->saisirExtension($fiche, 'NOUVEAU_CYCLE', ['cycle' => $this->idDe(Cycle::class, $nouveau)]);
+        $this->agir(Role::Directeur, 'DESG');
+        $this->appliquerExtension($fiche, $acte);
+        self::assertSame(null === $refus ? 200 : 409, $this->client->getResponse()->getStatusCode());
+        if (null !== $refus) {
+            self::assertSame($refus, $this->lu('cle'));
+            self::assertSame(0, $this->acteEnBase('applique'));
+        }
+    }
+
+    public function testNatureDejaPresente(): void
+    {
+        $fiche = $this->creerFicheComplete('TECHNIQUE/PRIVE_LAIC');
+        $this->heriter($fiche);
+        $this->agir(Role::Agent, 'DESTP');
+        $acte = $this->saisirExtension($fiche, 'AJOUT_NATURE_TECHNIQUE', ['natures' => [$this->idDe(NatureTechnique::class, 'COMMERCIAL')]]);
+        $this->agir(Role::Directeur, 'DESTP');
+        $this->appliquerExtension($fiche, $acte);
+        self::assertSame([409, 'extension.sans_effet'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
     }
 
     /** La pièce d'une extension appliquée la justifie. */
