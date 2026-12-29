@@ -1,6 +1,11 @@
 # Procès-verbal de recette du module 1
 
-Scénarios de référence de `docs/11`, exécutés le 29/12/2026 sur le poste de développement (Windows, PHP 8.3, MariaDB 11.4), avec les **listes livrées** dans `referentiels/`. Tout passe par l'API, avec un compte de chaque rôle concerné.
+Scénarios de référence de `docs/11`, exécutés le 29/12/2026 sur le poste de développement (Windows, PHP 8.3, MariaDB 11.4), avec les **listes livrées** dans `referentiels/`. Les actions jugées passent par l'API, avec un compte de chaque rôle concerné. Ces essais sont **automatiques** : aucune personne du ministère ne les a encore refaits à l'écran.
+
+**Données préparées directement dans la base**, et non saisies dans la plateforme :
+- scénarios 5, 7 et 10 : les établissements de départ ;
+- scénario 9 : les établissements à filtrer, leurs équipements et les positions des établissements déjà enregistrés ;
+- scénario 11 : le retrait du chef, pour le cas « sans chef enregistré ».
 
 **Résultat : 10 scénarios sur 11 réussis. Le scénario 8 est réussi en simulation ; il reste à faire sur de vrais téléphones.**
 
