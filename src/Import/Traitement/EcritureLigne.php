@@ -185,7 +185,7 @@ final readonly class EcritureLigne
             return new Issue(ResultatLigne::Erreur);
         }
         $id = (int) $e->getId();
-        $this->garderExtensions($e, $d, $paquet->actes[$id] ?? []);
+        $type = $this->garderExtensions($e, $d, $type, $paquet->actes[$id] ?? []);
         $natures = [] === $d->natures && $type === $e->getTypeEnseignement() ? $e->getNatures() : $this->natures($d, $type);
         $avant = [$e->getNom(), $e->getTypeEnseignement(), $e->getOrdre(), $e->getBranche(), $e->getNatures()];
         $apres = [(string) $d->nom, $type, $ordre, $branche, $natures];
@@ -243,8 +243,10 @@ final readonly class EcritureLigne
      * Un fichier antérieur à une extension appliquée ne l'annule pas : la valeur de la fiche reste, avec un avertissement.
      *
      * @param list<Acte> $actes
+     *
+     * @return TypeEnseignement type à garder ; il ne diffère ici qu'au sein de la même direction
      */
-    private function garderExtensions(Etablissement $e, DonneesLigne $d, array $actes): void
+    private function garderExtensions(Etablissement $e, DonneesLigne $d, TypeEnseignement $type, array $actes): TypeEnseignement
     {
         $changes = array_unique(array_merge(...array_map(static fn (Acte $a): array => $a->champsChanges(), $actes)));
         foreach (['cycle' => [Colonne::Cycles, $e->cycle], 'sous_systeme' => [Colonne::SousSysteme, $e->sousSysteme]] as $champ => [$colonne, $actuel]) {
@@ -262,6 +264,12 @@ final readonly class EcritureLigne
             $d->natures = [];
             $d->avertir('extension_appliquee', Colonne::NaturesTechniques);
         }
+        if ($type !== $e->getTypeEnseignement() && \in_array('type_enseignement', $changes, true)) {
+            $type = $e->getTypeEnseignement();
+            $d->avertir('extension_appliquee', Colonne::TypeEnseignement);
+        }
+
+        return $type;
     }
 
     /**

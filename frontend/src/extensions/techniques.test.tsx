@@ -33,7 +33,7 @@ test('la DESTP enregistre une extension, puis voit ce qui a été reçu', async 
   fireEvent.change(screen.getByLabelText(/^Copie de l'arrêté/), { target: { files: [fichier] } });
   // jsdom ne tient pas compte d'un fichier choisi ainsi dans la validation du formulaire.
   fireEvent.submit(screen.getByRole('button', { name: 'Enregistrer' }).closest('form') as HTMLFormElement);
-  expect(await screen.findByText('Extension enregistrée. La DESG en est informée.')).toBeInTheDocument();
+  expect(await screen.findByText("Extension enregistrée. La direction actuelle de l'établissement en est informée.")).toBeInTheDocument();
   expect(appels.findLast(({ cle }) => cle === `POST ${API}`)?.donnees).toMatchObject({ matricule: '2FA1GSFJP14526126', reference: 'N° 77/MINESEC', date: '2026-12-01', 'natures[]': '901' });
 });
 
@@ -54,6 +54,7 @@ test('un responsable applique après avoir lu les effets, puis arrive sur la fic
   expect(screen.queryByRole('link', { name: /fiche/ })).not.toBeInTheDocument();
   cliquer("Appliquer l'extension");
   expect(screen.getByText(/devient polyvalent, avec les natures : Industriel/)).toBeInTheDocument();
+  expect(screen.getByText(/nouvelle direction pourra modifier sa fiche \(Direction de l'enseignement secondaire technique et professionnel\)/)).toBeInTheDocument();
   expect(appels.some(({ cle }) => cle.startsWith('POST'))).toBe(false);
   cliquer('Appliquer définitivement');
   await waitFor(() => {
@@ -64,7 +65,7 @@ test('un responsable applique après avoir lu les effets, puis arrive sur la fic
 test('sans le droit ou avec un obstacle, rien à appliquer', async () => {
   serveur({ [`GET ${API}/501`]: [200, { ...extension, obstacles: null }], [`GET ${API}/502`]: [200, { ...extension, id: 502, obstacles: ['Une autre personne doit appliquer.'] }] });
   const routeur = ouvrir('/extensions-techniques/501');
-  expect(await screen.findByText(/^Un responsable de la DESTP doit maintenant/)).toBeInTheDocument();
+  expect(await screen.findByText(/^Un responsable de votre direction doit maintenant/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: "Appliquer l'extension" })).not.toBeInTheDocument();
   void routeur.navigate('/extensions-techniques/502');
   expect(await screen.findByText('Une autre personne doit appliquer.')).toBeInTheDocument();
@@ -86,7 +87,7 @@ test('corriger garde la copie actuelle ; retirer demande un motif', async () => 
   const tiroir = within(screen.getByRole('dialog'));
   fireEvent.change(tiroir.getByLabelText('Motif du retrait'), { target: { value: 'Erreur' } });
   fireEvent.click(tiroir.getByRole('button', { name: 'Retirer' }));
-  expect(await screen.findByText('Extension retirée. La DESG en est informée.')).toBeInTheDocument();
+  expect(await screen.findByText("Extension retirée. La direction actuelle de l'établissement en est informée.")).toBeInTheDocument();
   expect(appels.findLast(({ cle }) => cle.endsWith('/retrait'))?.donnees).toEqual({ motif: 'Erreur' });
 });
 
@@ -97,6 +98,11 @@ test('la DESG voit l’extension en attente, sans pouvoir la modifier', async ()
   void routeur.navigate('/etablissements/7/modifier/actes');
   await screen.findByRole('group', { name: 'Arrêté de création' });
   expect(screen.queryByRole('group', { name: "Arrêté d'extension" })).not.toBeInTheDocument();
+  // Le serveur refuserait de remplacer l'arrêté : le bouton n'est pas proposé, celui des autres pièces reste.
+  void routeur.navigate('/etablissements/7/modifier/pieces');
+  expect(await screen.findByText(/^Cette pièce ne se remplace pas ici/)).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^Remplacer : arrete-extension/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText(/^Remplacer : arrete-creation/)).toBeInTheDocument();
 });
 
 test('recherche par matricule : résultat minimal, puis saisie pour cet établissement', async () => {

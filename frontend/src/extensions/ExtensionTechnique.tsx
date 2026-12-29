@@ -143,7 +143,7 @@ function Contenu({ extension }: { extension: Extension }) {
                   application.mutate();
                 }}
               >
-                <p>{t('appliquer.effet', { nom: extension.etablissement.nom, natures })}</p>
+                <p>{t('appliquer.effet', { nom: extension.etablissement.nom, natures, ...extension.directions })}</p>
                 <p>{t('appliquer.definitif')}</p>
               </Tiroir>
             )}

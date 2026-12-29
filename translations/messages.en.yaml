@@ -244,14 +244,14 @@ notification:
         libelle: "Technical extension to apply"
         message: "The addition of technical education is to be applied for the school %nom% (%matricule%)."
     EXTENSION_TECHNIQUE_SAISIE:
-        libelle: "Technical extension entered by DESTP"
-        message: "DESTP has entered the addition of technical education for the school %nom% (%matricule%). Nothing changes until DESTP applies it."
+        libelle: "Technical extension entered"
+        message: "The addition of technical education has been entered for the school %nom% (%matricule%). Nothing changes until it is applied."
     EXTENSION_TECHNIQUE_RETIREE:
         libelle: "Technical extension withdrawn"
-        message: "DESTP has withdrawn the addition of technical education entered for the school %nom% (%matricule%)."
+        message: "The addition of technical education entered for the school %nom% (%matricule%) has been withdrawn."
     EXTENSION_TECHNIQUE_APPLIQUEE:
-        libelle: "School transferred to DESTP"
-        message: "The school %nom% (%matricule%) has become comprehensive. It now comes under DESTP; you can still read its record."
+        libelle: "School transferred to another department"
+        message: "The school %nom% (%matricule%) has become comprehensive. It now comes under another department; you can still read its record."
     EXTENSION_A_APPLIQUER:
         libelle: "Extension to apply"
         message: "An extension is to be applied for the school %nom% (%matricule%)."
@@ -336,7 +336,7 @@ extension:
     passage_en_attente: "A technical extension is already waiting to be applied for this school."
     passage_desactive: "The addition of technical education is disabled in the list of extension types."
     retiree: "This extension has been withdrawn."
-    piece_destp: "This document belongs to an extension entered by DESTP: only DESTP can replace it."
+    piece_destp: "This document belongs to a pending technical extension: only the department that entered it can replace it."
     sans_piece: "First add the copy of the extension order."
     sans_cycle: "First enter the school's cycles after the extension."
     sans_sous_systeme: "First enter the sub-system after the extension."

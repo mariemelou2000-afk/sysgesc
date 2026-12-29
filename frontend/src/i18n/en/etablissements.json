@@ -140,6 +140,7 @@
     "ajouter": "Add a file: {{type}}",
     "bouton_ajouter": "Add a file",
     "bouton_remplacer": "Replace",
+    "figee": "This document cannot be replaced here: it supports an applied extension, or an extension entered by another department.",
     "formats": "Accepted files: PDF (20 MB at most), JPEG or PNG photo.",
     "remplacer": "Replace: {{nom}}"
   },

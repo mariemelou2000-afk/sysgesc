@@ -11,6 +11,7 @@ use App\Audit\ActionAudit;
 use App\Audit\Journal;
 use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
+use App\Commun\Langue\Libelleur;
 use App\Commun\Saisie\Controle;
 use App\Commun\Saisie\Controles;
 use App\CompteEtablissement\Rapprochement;
@@ -26,6 +27,7 @@ use App\Extension\Dto\SaisiePassage;
 use App\Extension\Entity\TransfertDirection;
 use App\Fichier\Stockage;
 use App\Referentiel\EffetExtension;
+use App\Referentiel\Entity\Direction;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\TypeActe;
 use App\Referentiel\Entity\TypeEnseignement;
@@ -61,6 +63,7 @@ final readonly class PassagesPolyvalents
         private Avis $avis,
         private Journal $journal,
         private Liens $liens,
+        private Libelleur $libelleur,
         private PresentationMinimale $presentation,
         private RechercheCiblee $recherche,
         private TranslatorInterface $traducteur,
@@ -76,6 +79,7 @@ final readonly class PassagesPolyvalents
             ->setParameter('effet', EffetExtension::PassagePolyvalent)->getResult();
 
         return [
+            'directions' => $this->directions(),
             'natures' => array_map(fn (NatureTechnique $n): array => $this->liens->lien($n), $this->em->getRepository(NatureTechnique::class)->findBy(['actif' => true], ['rang' => 'ASC', 'id' => 'ASC'])),
             'extensions' => array_values(array_map(
                 fn (Acte $a): array => $this->presenter($a, $compte),
@@ -92,6 +96,7 @@ final readonly class PassagesPolyvalents
         return [
             'id' => $acte->getId(),
             'etablissement' => $this->presentation->presenter($acte->getEtablissement()),
+            'directions' => $this->directions(),
             'reference' => $acte->getReference(),
             'date' => $acte->getDateActe()->format('Y-m-d'),
             'objet' => $acte->getObjet(),
@@ -355,6 +360,14 @@ final readonly class PassagesPolyvalents
         if (\count($refus) > 0) {
             throw new ValidationFailedException($saisie, $refus);
         }
+    }
+
+    /** @return array{origine: string, destination: string} libellés de la liste des directions, pour les textes de l'écran */
+    private function directions(): array
+    {
+        $origine = $this->em->getRepository(Direction::class)->findOneBy(['code' => Direction::DESG]) ?? throw new \LogicException('Direction absente : '.Direction::DESG);
+
+        return ['origine' => $this->libelleur->libelle($origine), 'destination' => $this->libelleur->libelle($this->polyvalent()->direction)];
     }
 
     private function polyvalent(): TypeEnseignement

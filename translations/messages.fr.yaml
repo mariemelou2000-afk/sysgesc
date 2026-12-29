@@ -244,14 +244,14 @@ notification:
         libelle: "Extension technique à appliquer"
         message: "L'ajout de l'enseignement technique est à appliquer pour l'établissement %nom% (%matricule%)."
     EXTENSION_TECHNIQUE_SAISIE:
-        libelle: "Extension technique enregistrée par la DESTP"
-        message: "La DESTP a enregistré l'ajout de l'enseignement technique pour l'établissement %nom% (%matricule%). Rien ne change tant qu'elle ne l'a pas appliqué."
+        libelle: "Extension technique enregistrée"
+        message: "L'ajout de l'enseignement technique est enregistré pour l'établissement %nom% (%matricule%). Rien ne change tant qu'il n'est pas appliqué."
     EXTENSION_TECHNIQUE_RETIREE:
         libelle: "Extension technique retirée"
-        message: "La DESTP a retiré l'ajout de l'enseignement technique enregistré pour l'établissement %nom% (%matricule%)."
+        message: "L'ajout de l'enseignement technique enregistré pour l'établissement %nom% (%matricule%) a été retiré."
     EXTENSION_TECHNIQUE_APPLIQUEE:
-        libelle: "Établissement passé à la DESTP"
-        message: "L'établissement %nom% (%matricule%) est devenu polyvalent. Il relève maintenant de la DESTP ; vous gardez la lecture de sa fiche."
+        libelle: "Établissement passé à une autre direction"
+        message: "L'établissement %nom% (%matricule%) est devenu polyvalent. Il relève maintenant d'une autre direction ; vous gardez la lecture de sa fiche."
     EXTENSION_A_APPLIQUER:
         libelle: "Extension à appliquer"
         message: "Une extension est à appliquer pour l'établissement %nom% (%matricule%)."
@@ -336,7 +336,7 @@ extension:
     passage_en_attente: "Une extension technique attend déjà d'être appliquée pour cet établissement."
     passage_desactive: "L'ajout de l'enseignement technique est désactivé dans la liste des types d'extension."
     retiree: "Cette extension a été retirée."
-    piece_destp: "Cette pièce appartient à une extension saisie par la DESTP : elle seule peut la remplacer."
+    piece_destp: "Cette pièce appartient à une extension technique en attente : seule la direction qui l'a saisie peut la remplacer."
     sans_piece: "Ajoutez d'abord la copie de l'arrêté d'extension."
     sans_cycle: "Indiquez d'abord les cycles de l'établissement après l'extension."
     sans_sous_systeme: "Indiquez d'abord le sous-système après l'extension."

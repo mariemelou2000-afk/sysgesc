@@ -143,4 +143,4 @@ local:
 nombre:
     limites: "Enter a number between {{ min }} and {{ max }}."
 extension:
-    etablissement_inconnu: "No registered general school in your sector has this registration number under DESG."
+    etablissement_inconnu: "No registered general school in your sector has this registration number."

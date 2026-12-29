@@ -11,8 +11,11 @@ use App\Etablissement\Entity\PositionGps;
 use App\Extension\EtatEtablissement;
 use App\Immatriculation\Entity\MatriculeHistorique;
 use App\Notification\Entity\Notification;
+use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Cycle;
+use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\TypeActe;
+use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\TypeExtension;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuTraitements;
@@ -233,5 +236,26 @@ final class CorrectionImportTest extends ApiTestCase
         $adresse = $this->importer(self::ligne(['nom' => 'Lycée Renommé']));
         self::assertStringContainsString('Une extension appliquée', self::textes($this->lignes($adresse)[0]['avertissements']));
         self::assertSame(['Lycée Renommé', 'DEUX_CYCLES'], [$this->fiche()->getNom(), $this->fiche()->cycle?->getCode()]);
+    }
+
+    /** US-071 : ni le type, ni les natures d'un passage au polyvalent. */
+    public function testUnReimportNAnnulePasUnPassageAuPolyvalent(): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $this->importer(self::ligne());
+        $fiche = $this->fiche();
+        $passage = new TypeExtension('PASSAGE', 'Passage', 'Transfer', EffetExtension::PassagePolyvalent);
+        $this->em()->persist($passage);
+        $acte = new Acte($fiche, $this->element(TypeActe::class, 'EXTENSION'), $passage, $fiche->getDirectionCourante(), 'E1', new \DateTimeImmutable('2010-01-01'), null, null);
+        $avant = EtatEtablissement::figer($fiche);
+        $fiche->passerAuPolyvalent($this->element(TypeEnseignement::class, 'POLYVALENT'), $this->element(NatureTechnique::class, 'INDUSTRIEL'));
+        $acte->appliquer($this->creerUtilisateur(), new \DateTimeImmutable(), $avant, EtatEtablissement::figer($fiche));
+        $this->em()->persist($acte);
+        $this->em()->flush();
+
+        $adresse = $this->importer(self::ligne(['nom' => 'Lycée Renommé', 'type_enseignement' => 'Technique', 'natures_techniques' => 'Commercial']));
+        self::assertSame(2, substr_count(self::textes($this->lignes($adresse)[0]['avertissements']), 'Une extension appliquée'));
+        $fiche = $this->fiche();
+        self::assertSame(['Lycée Renommé', 'POLYVALENT', ['INDUSTRIEL']], [$fiche->getNom(), $fiche->getTypeEnseignement()->getCode(), array_map(static fn (NatureTechnique $n): string => $n->getCode(), $fiche->getNatures())]);
     }
 }

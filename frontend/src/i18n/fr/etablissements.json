@@ -140,6 +140,7 @@
     "ajouter": "Ajouter un fichier : {{type}}",
     "bouton_ajouter": "Ajouter un fichier",
     "bouton_remplacer": "Remplacer",
+    "figee": "Cette pièce ne se remplace pas ici : elle justifie une extension appliquée, ou une extension saisie par une autre direction.",
     "formats": "Fichiers acceptés : PDF (20 Mo au plus), photo JPEG ou PNG.",
     "remplacer": "Remplacer : {{nom}}"
   },

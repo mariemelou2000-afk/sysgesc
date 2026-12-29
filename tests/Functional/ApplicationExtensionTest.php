@@ -6,9 +6,11 @@ namespace App\Tests\Functional;
 
 use App\Audit\ActionAudit;
 use App\Audit\Entity\JournalAudit;
+use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ClasseOuverte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\StatutDossier;
+use App\Extension\Applications;
 use App\Notification\Entity\Notification;
 use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\FamilleNiveau;
@@ -20,6 +22,7 @@ use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\TypeExtension;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuExtensions;
+use App\Utilisateur\Entity\Utilisateur;
 use App\Utilisateur\Role;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -204,6 +207,27 @@ final class ApplicationExtensionTest extends ApiTestCase
             $this->appliquerExtension($cible, $id);
             self::assertResponseStatusCodeSame(404);
         }
+    }
+
+    /** Option désactivée : la même personne saisit et applique. */
+    public function testSeparationDesactivee(): void
+    {
+        $fiche = $this->immatriculer();
+        $responsable = $this->agir(Role::Responsable, 'DESG');
+        $id = $this->saisirExtension($fiche, 'NOUVEAU_CYCLE', ['cycle' => $this->idDe(Cycle::class, 'DEUX_CYCLES')], autres: $this->arretesDeLaFiche());
+        $auteur = $this->em()->find(Utilisateur::class, $responsable->getId()) ?? self::fail('Compte absent.');
+        $acte = $this->em()->find(Acte::class, $id) ?? self::fail('Acte absent.');
+        $livrees = self::getContainer()->get(Applications::class);
+        self::assertTrue($livrees->memePersonne($acte, $auteur));
+
+        // Le même service, avec l'autre valeur du réglage.
+        $classe = new \ReflectionClass(Applications::class);
+        $libres = $classe->newInstanceWithoutConstructor();
+        foreach ($classe->getProperties() as $propriete) {
+            $propriete->setValue($libres, 'separation' === $propriete->getName() ? false : $propriete->getValue($livrees));
+        }
+        $libres->appliquer($acte->getEtablissement(), $id, $auteur);
+        self::assertSame(1, $this->acteEnBase('applique'));
     }
 
     /** Une extension ajoute : l'appliquer est définitif, elle ne doit ni être sans effet, ni retirer un cycle. */

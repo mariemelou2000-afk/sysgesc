@@ -23,7 +23,7 @@ export function ExtensionsTechniques() {
           {t('retour_etablissements')}
         </Link>
       </p>
-      <p>{t('explication')}</p>
+      {data && <p>{t('explication', { ...data.directions })}</p>}
       <MessageErreur erreur={error} />
       <p role="status">{state?.message ? t(`message.${state.message}`) : !data && !error && t('chargement')}</p>
       <nav className="acces" aria-label={t('actions')}>

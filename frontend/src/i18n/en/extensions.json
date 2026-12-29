@@ -2,7 +2,7 @@
   "titre": "Technical extensions",
   "retour_etablissements": "Back to schools",
   "retour": "Back to technical extensions",
-  "explication": "Addition of technical education to a general school: once the extension is applied, the school becomes comprehensive and moves from DESG to DESTP.",
+  "explication": "Addition of technical education to a general school: once the extension is applied, the school becomes comprehensive and changes department. Current department: {{origine}}. New department: {{destination}}.",
   "actions": "Other actions",
   "nouvelle": "Record a technical extension",
   "chargement": "Loading…",
@@ -12,11 +12,11 @@
   "corriger": "Correct",
   "annuler": "Cancel",
   "enregistrer": "Save",
-  "responsable": "A DESTP manager must now apply it. Until then, nothing changes for the school.",
+  "responsable": "A manager in your department must now apply it. Until then, nothing changes for the school.",
   "obstacles": "Before applying it:",
   "message": {
-    "enregistree": "Extension saved. DESG has been informed.",
-    "retiree": "Extension withdrawn. DESG has been informed."
+    "enregistree": "Extension saved. The school's current department has been informed.",
+    "retiree": "Extension withdrawn. The school's current department has been informed."
   },
   "champ": {
     "nom": "School name",
@@ -36,7 +36,7 @@
   },
   "recherche": {
     "titre": "Search for a school",
-    "explication": "You can search for a general school under DESG, in your sector and already registered, to add technical education to it. Each search is logged.",
+    "explication": "You can search for a general school in your sector, already registered, to add technical education to it. Each search is logged.",
     "par_matricule": "By registration number",
     "bouton_matricule": "Search for this number",
     "par_nom": "By name and subdivision",
@@ -64,7 +64,7 @@
   "appliquer": {
     "titre": "Apply the extension",
     "confirmer": "Apply permanently",
-    "effet": "{{nom}} becomes comprehensive, with these fields: {{natures}}. It moves to DESTP, which alone can edit its record; DESG can still read it.",
+    "effet": "{{nom}} becomes comprehensive, with these fields: {{natures}}. Only its new department can edit its record ({{destination}}); the former one can still read it ({{origine}}).",
     "definitif": "The registration number does not change. An applied extension can no longer be edited."
   }
 }

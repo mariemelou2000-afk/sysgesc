@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { avecAttestation, remise, sansAttestation, verification } from '../src/attestation/jeu';
-import { carte, session } from '../src/etablissements/jeu';
+import { carte, geographie, session } from '../src/etablissements/jeu';
+import { extension, extensions, session as sessionDestp } from '../src/extensions/jeu';
 import { apercuCorrection, aValider } from '../src/immatriculation/jeu';
 import { controler } from './controle';
 
@@ -53,3 +54,23 @@ for (const [nom, etat] of [['valide', 'CONFORME'], ['non-signee', 'NON_SIGNEE']]
     await controler(page, `verification-${nom}-en`);
   });
 }
+
+test('extensions techniques en anglais', async ({ page }) => {
+  await servir(page, {
+    '/api/session': { ...sessionDestp, utilisateur: { ...sessionDestp.utilisateur, langue: 'en' } },
+    '/api/extensions-techniques': extensions, '/api/extensions-techniques/501': extension, '/api/geographie': geographie,
+  });
+  await page.goto('/extensions-techniques');
+  await expect(page.getByRole('link', { name: extension.etablissement.nom })).toBeVisible();
+  await controler(page, 'extensions-techniques-en');
+  await page.goto('/extensions-techniques/recherche');
+  await expect(page.getByLabel('Subdivision', { exact: true })).toBeVisible();
+  await controler(page, 'extensions-recherche-en');
+  await page.goto('/extensions-techniques/nouvelle');
+  await expect(page.getByLabel('Order reference')).toBeVisible();
+  await controler(page, 'extension-technique-nouvelle-en');
+  await page.goto('/extensions-techniques/501');
+  await page.getByRole('button', { name: 'Apply the extension' }).click();
+  await expect(page.getByRole('button', { name: 'Apply permanently' })).toBeVisible();
+  await controler(page, 'extension-technique-appliquer-en');
+});

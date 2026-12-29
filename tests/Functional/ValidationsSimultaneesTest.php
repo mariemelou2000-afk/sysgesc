@@ -8,43 +8,30 @@ use App\Codification\Entity\RegleCodeType;
 use App\Etablissement\StatutDossier;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Tests\ApiTestCase;
+use App\Tests\BaseSimultanee;
 use App\Tests\JeuEtablissements;
 use App\Utilisateur\Role;
-use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
-use Symfony\Component\Process\InputStream;
-use Symfony\Component\Process\Process;
 
 /**
- * US-041 (E05) : de vrais processus se disputent la séquence. Leurs écritures sont définitives : ce test a sa propre
- * base, refaite à chaque fois, et n'utilise pas l'annulation automatique des autres tests.
+ * US-041 (E05) : de vrais processus se disputent la séquence. Voir BaseSimultanee.
  */
 final class ValidationsSimultaneesTest extends ApiTestCase
 {
+    use BaseSimultanee;
     use JeuEtablissements;
-
-    private string $file;
 
     protected function setUp(): void
     {
-        $this->file = (string) getenv('TEST_TOKEN');
-        putenv("TEST_TOKEN={$this->file}_simultane");
-        $_SERVER['TEST_TOKEN'] = $_ENV['TEST_TOKEN'] = "{$this->file}_simultane";
-        StaticDriver::setKeepStaticConnections(false);
-        $this->console('doctrine:database:drop', '--force', '--if-exists');
-        $this->console('doctrine:database:create');
-        $this->console('doctrine:migrations:migrate', '--no-interaction');
+        $this->ouvrirBase();
         parent::setUp();
         $this->creerListes();
     }
 
     protected function tearDown(): void
     {
-        $this->em()->getConnection()->close();
-        $this->console('doctrine:database:drop', '--force', '--if-exists');
+        $this->supprimerBase();
         parent::tearDown();
-        StaticDriver::setKeepStaticConnections(true);
-        putenv("TEST_TOKEN={$this->file}");
-        $_SERVER['TEST_TOKEN'] = $_ENV['TEST_TOKEN'] = $this->file;
+        $this->reprendreBase();
     }
 
     /** CA : deux validations simultanées réussissent ; 50 validations concurrentes donnent 50 matricules distincts et consécutifs. */
@@ -70,25 +57,11 @@ final class ValidationsSimultaneesTest extends ApiTestCase
         }
         $this->em()->flush();
 
-        $depart = new InputStream();
-        $processus = [];
-        foreach (array_chunk($ids, max(1, $fichesChacun)) as $lot) {
-            $p = $this->php('bin/console', '--env=test', 'essai:valider', (string) $compte, ...$lot);
-            $p->setInput($depart);
-            $p->start();
-            $processus[] = $p;
-        }
-        foreach ($processus as $p) {
-            $p->waitUntil(static fn (string $type, string $sortie): bool => str_contains($sortie, 'prêt'));
-        }
-        // Tous sont prêts : le départ est donné à tous en même temps.
-        $depart->write(str_repeat("partez\n", 2));
-        $depart->close();
+        $processus = $this->ensemble(array_map(static fn (array $lot): array => ['essai:valider', (string) $compte, ...$lot], array_chunk($ids, max(1, $fichesChacun))));
 
         $matricules = [];
-        foreach ($processus as $p) {
-            self::assertSame(0, $p->wait(), $p->getErrorOutput().$p->getOutput());
-            array_push($matricules, ...\array_slice(preg_split('/\R/', trim($p->getOutput())) ?: [], 1));
+        foreach ($processus as $lignes) {
+            array_push($matricules, ...$lignes);
         }
         $attendus = array_map(static fn (int $numero): string => \sprintf('2FA1GSFJP1%04d126', $numero), range($premier, $dernier));
         sort($matricules);
@@ -96,15 +69,5 @@ final class ValidationsSimultaneesTest extends ApiTestCase
         $base = $this->em()->getConnection();
         self::assertSame($attendus, $base->fetchFirstColumn('SELECT matricule FROM etablissement WHERE numero_ordre >= ? ORDER BY numero_ordre', [$premier]));
         self::assertEquals($dernier, $base->fetchOne('SELECT derniere_valeur FROM sequence_matricule'));
-    }
-
-    private function console(string ...$commande): void
-    {
-        $this->php('bin/console', '--env=test', '--quiet', ...$commande)->mustRun();
-    }
-
-    private function php(string ...$commande): Process
-    {
-        return new Process([\PHP_BINARY, '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=0', ...$commande], \dirname(__DIR__, 2), ['TEST_TOKEN' => "{$this->file}_simultane", 'APP_ENV' => 'test', 'XDEBUG_MODE' => 'off'], timeout: 120);
     }
 }

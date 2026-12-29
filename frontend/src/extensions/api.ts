@@ -15,8 +15,15 @@ export interface EtablissementMinimal {
   statut: string;
 }
 
+/** Libellés de la liste des directions. */
+export interface Directions {
+  origine: string;
+  destination: string;
+}
+
 export interface ExtensionTechnique {
   id: number;
+  directions: Directions;
   etablissement: EtablissementMinimal;
   reference: string;
   date: string;
@@ -34,6 +41,7 @@ export interface ReponseRecherche {
 }
 
 export interface ListeExtensions {
+  directions: Directions;
   natures: Lien[];
   extensions: ExtensionTechnique[];
 }

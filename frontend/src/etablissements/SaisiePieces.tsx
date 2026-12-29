@@ -12,6 +12,8 @@ export function SaisiePieces({ fiche, options, onFiche }: ProprietesSaisie) {
   const pieces = fiche.pieces ?? [];
   // Après la validation, ces arrêtés sont réservés aux validateurs.
   const reserve = (code: string) => !fiche.droits.immatriculation && ['ARRETE_CREATION', 'ARRETE_OUVERTURE'].includes(code);
+  // Le serveur refuse aussi de remplacer ces pièces.
+  const figee = (id: number) => fiche.actes.some(({ piece, applique, passage }) => piece === id && (applique || passage));
 
   return (
     <>
@@ -25,7 +27,8 @@ export function SaisiePieces({ fiche, options, onFiche }: ProprietesSaisie) {
             .map((piece) => (
               <div key={piece.id} className="piece">
                 <LienPiece idFiche={fiche.id} piece={piece} />
-                {!reserve(type.code) && (
+                {figee(piece.id) && <p>{t('pieces.figee')}</p>}
+                {!reserve(type.code) && !figee(piece.id) && (
                   <ChampPiece
                     idFiche={fiche.id}
                     type={type}
