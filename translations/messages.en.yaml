@@ -332,6 +332,7 @@ dossier:
     etat_incompatible: "This action does not match the current state of the application: reload the page."
     verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."
 extension:
+    plafond_quotidien: "You have already made your %maximum% searches for today. Try again tomorrow."
     passage_en_attente: "A technical extension is already waiting to be applied for this school."
     passage_desactive: "The addition of technical education is disabled in the list of extension types."
     retiree: "This extension has been withdrawn."

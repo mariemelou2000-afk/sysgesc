@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test } from 'vitest';
-import { fiche, options, session as agentDesg } from '../etablissements/jeu';
+import { fiche, geographie, options, session as agentDesg } from '../etablissements/jeu';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import { extension, extensions, ficheAvecPassage, session } from './jeu';
 
@@ -24,8 +24,7 @@ const cliquer = (nom: string) => {
 
 test('la DESTP enregistre une extension, puis voit ce qui a été reçu', async () => {
   const appels = serveur({ [`POST ${API}`]: [201, extension] });
-  ouvrir('/extensions-techniques');
-  fireEvent.click(await screen.findByRole('link', { name: 'Enregistrer une extension technique' }));
+  ouvrir('/extensions-techniques/nouvelle');
   fireEvent.change(await screen.findByLabelText('Matricule'), { target: { value: '2FA1GSFJP14526126' } });
   fireEvent.change(screen.getByLabelText("Référence de l'arrêté"), { target: { value: 'N° 77/MINESEC' } });
   fireEvent.change(screen.getByLabelText("Date de l'arrêté"), { target: { value: '2026-12-01' } });
@@ -98,4 +97,43 @@ test('la DESG voit l’extension en attente, sans pouvoir la modifier', async ()
   void routeur.navigate('/etablissements/7/modifier/actes');
   await screen.findByRole('group', { name: 'Arrêté de création' });
   expect(screen.queryByRole('group', { name: "Arrêté d'extension" })).not.toBeInTheDocument();
+});
+
+test('recherche par matricule : résultat minimal, puis saisie pour cet établissement', async () => {
+  const { etablissement } = extension;
+  const appels = serveur({
+    [`POST ${API}/recherche`]: [200, { resultats: [etablissement], restantes: 99 }], [`POST ${API}`]: [201, extension], 'GET /api/geographie': [200, geographie],
+  });
+  ouvrir('/extensions-techniques');
+  fireEvent.click(await screen.findByRole('link', { name: 'Rechercher un établissement' }));
+  fireEvent.change(await screen.findByLabelText('Matricule'), { target: { value: '2FA1GSFJP14526126' } });
+  cliquer('Rechercher ce matricule');
+  const resultat = within(await screen.findByRole('region', { name: etablissement.nom }));
+  expect(resultat.getByText('Yaoundé 1')).toBeInTheDocument();
+  expect(screen.getByText(/Recherches restantes aujourd'hui : 99/)).toBeInTheDocument();
+  expect(appels.at(-1)?.donnees).toEqual({ matricule: '2FA1GSFJP14526126' });
+
+  fireEvent.click(resultat.getByRole('link', { name: 'Enregistrer une extension technique' }));
+  expect(await screen.findByRole('heading', { level: 1, name: etablissement.nom })).toBeInTheDocument();
+  await screen.findByLabelText("Référence de l'arrêté");
+  expect(screen.queryByLabelText('Matricule')).not.toBeInTheDocument();
+  fireEvent.submit(screen.getByRole('button', { name: 'Enregistrer' }).closest('form') as HTMLFormElement);
+  await screen.findByText(/^Extension enregistrée/);
+  expect(appels.findLast(({ cle }) => cle === `POST ${API}`)?.donnees).toMatchObject({ matricule: '2FA1GSFJP14526126' });
+});
+
+test('recherche par nom : l’arrondissement est exigé, et rien trouvé se dit', async () => {
+  let reponse: [number, unknown] = [422, { cle: 'x', message: 'Invalide', violations: [{ champ: 'arrondissement', cle: 'x', message: 'Choisissez un arrondissement' }] }];
+  const appels = serveur({ [`POST ${API}/recherche`]: () => reponse, 'GET /api/geographie': [200, geographie] });
+  ouvrir('/extensions-techniques/recherche');
+  fireEvent.change(await screen.findByLabelText("Nom de l'établissement"), { target: { value: 'Lycée A' } });
+  const arrondissement = await screen.findByLabelText('Arrondissement');
+  cliquer('Rechercher ce nom');
+  expect(await screen.findByText('Choisissez un arrondissement')).toBeInTheDocument();
+  reponse = [200, { resultats: [], restantes: 98 }];
+  const lieu = geographie.arrondissements[0]?.id ?? 0;
+  fireEvent.change(arrondissement, { target: { value: String(lieu) } });
+  cliquer('Rechercher ce nom');
+  expect(await screen.findByText(/^Aucun établissement ne correspond\./)).toBeInTheDocument();
+  expect(appels.at(-1)?.donnees).toEqual({ nom: 'Lycée A', arrondissement: lieu });
 });

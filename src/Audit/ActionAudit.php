@@ -16,6 +16,8 @@ enum ActionAudit: string
     case Telechargement = 'TELECHARGEMENT';
     /** Lancement et fin d'un import ; chaque fiche écrite a aussi sa propre entrée. */
     case Import = 'IMPORT';
-    /** Vérification de proximité, seule lecture hors du périmètre (RG-106). */
+    /** Vérification de proximité, première lecture hors du périmètre (RG-106). */
     case Proximite = 'PROXIMITE';
+    /** Recherche d'un établissement de la DESG par la DESTP, seconde lecture hors du périmètre (docs/03, exception B). */
+    case RechercheCiblee = 'RECHERCHE_CIBLEE';
 }

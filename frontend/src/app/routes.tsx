@@ -146,6 +146,10 @@ const extensions: RouteObject[] = [
     lazy: async () => ({ Component: (await import('../extensions/ExtensionsTechniques')).ExtensionsTechniques }),
   },
   {
+    path: '/extensions-techniques/recherche',
+    lazy: async () => ({ Component: (await import('../extensions/RechercheEtablissement')).RechercheEtablissement }),
+  },
+  {
     path: '/extensions-techniques/nouvelle',
     lazy: async () => ({ Component: (await import('../extensions/NouvelleExtension')).NouvelleExtension }),
   },

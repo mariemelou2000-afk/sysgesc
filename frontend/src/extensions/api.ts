@@ -27,6 +27,12 @@ export interface ExtensionTechnique {
   obstacles: string[] | null;
 }
 
+export interface ReponseRecherche {
+  resultats: EtablissementMinimal[];
+  /** Recherches encore possibles aujourd'hui pour ce compte. */
+  restantes: number;
+}
+
 export interface ListeExtensions {
   natures: Lien[];
   extensions: ExtensionTechnique[];

@@ -27,8 +27,8 @@ export function ExtensionsTechniques() {
       <MessageErreur erreur={error} />
       <p role="status">{state?.message ? t(`message.${state.message}`) : !data && !error && t('chargement')}</p>
       <nav className="acces" aria-label={t('actions')}>
-        <Link className="lien bouton" to={`${EXTENSIONS}/nouvelle`}>
-          {t('nouvelle')}
+        <Link className="lien bouton" to={`${EXTENSIONS}/recherche`}>
+          {t('recherche.titre')}
         </Link>
       </nav>
       {data && (

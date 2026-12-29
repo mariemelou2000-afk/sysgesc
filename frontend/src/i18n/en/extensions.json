@@ -19,6 +19,7 @@
     "retiree": "Extension withdrawn. DESG has been informed."
   },
   "champ": {
+    "nom": "School name",
     "etablissement": "School",
     "matricule": "Registration number",
     "type": "Type of education",
@@ -32,6 +33,19 @@
     "natures": "Technical fields",
     "objet": "Subject",
     "piece": "Copy of the order"
+  },
+  "recherche": {
+    "titre": "Search for a school",
+    "explication": "You can search for a general school under DESG, in your sector and already registered, to add technical education to it. Each search is logged.",
+    "par_matricule": "By registration number",
+    "bouton_matricule": "Search for this number",
+    "par_nom": "By name and subdivision",
+    "nom_aide": "The full name, as shown on the order.",
+    "choisir": "Choose…",
+    "bouton_nom": "Search for this name",
+    "vide": "No school matches.",
+    "trouves": "Schools found: {{nombre}}.",
+    "restantes": "Searches left today: {{nombre}}."
   },
   "saisie": {
     "objet": "Subject (optional)",

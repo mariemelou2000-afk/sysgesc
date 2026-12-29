@@ -15,6 +15,7 @@ use App\Referentiel\Entity\FamilleNiveau;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Referentiel\Entity\Niveau;
 use App\Referentiel\Entity\SousSysteme;
+use App\Referentiel\Entity\Specialite;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\TypeExtension;
 use App\Tests\ApiTestCase;
@@ -75,7 +76,15 @@ final class ApplicationExtensionTest extends ApiTestCase
     {
         $fiche = $this->creerFicheComplete('TECHNIQUE/PRIVE_LAIC');
         $this->heriter($fiche);
+        $famille = new FamilleNiveau(FamilleNiveau::TECHNIQUE, 'Technique', 'Technical');
+        $elevage = new Specialite('ELEVAGE', 'Élevage', 'Animal production', 'ELV');
+        $elevage->natures->add($this->element(NatureTechnique::class, 'AGRICOLE'));
+        $this->element(TypeEnseignement::class, 'TECHNIQUE')->familles->add($famille);
+        array_map($this->em()->persist(...), [$famille, new Niveau('ANNEE_1', '1ère année', 'Year 1', $famille), $elevage]);
+        $this->em()->flush();
         $this->agir(Role::Agent, 'DESTP');
+        $this->client->request('GET', self::ADRESSE.'/'.$fiche->getId().'/classes');
+        self::assertSame([], $this->colonne('specialites'));
         $acte = $this->saisirExtension($fiche, 'AJOUT_NATURE_TECHNIQUE', ['natures' => [$this->idDe(NatureTechnique::class, 'AGRICOLE')]]);
         $this->agir(Role::Responsable, 'DESTP/PRIVE');
         $this->appliquerExtension($fiche, $acte);
@@ -83,6 +92,8 @@ final class ApplicationExtensionTest extends ApiTestCase
         self::assertEqualsCanonicalizing(['COMMERCIAL', 'AGRICOLE'], $this->colonne('natures'));
         self::assertSame('HERITE', $this->lu('matricule'));
         self::assertSame(['natures'], array_column((array) $this->acte('changements'), 'champ'));
+        $this->client->request('GET', self::ADRESSE.'/'.$fiche->getId().'/classes');
+        self::assertSame(['ELEVAGE'], $this->colonne('specialites'));
     }
 
     public function testNatureInutilePourUnEtablissementGeneral(): void

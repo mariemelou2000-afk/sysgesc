@@ -64,6 +64,9 @@ framework:
         proximite_compte: { policy: sliding_window, limit: '%app.proximite.limite_debit_par_minute%', interval: '1 minute' }
         # La clé porte la date : le compte repart de zéro chaque jour.
         proximite_jour: { policy: fixed_window, limit: '%app.proximite.recherches_par_jour%', interval: '1 day' }
+        # Mêmes principes pour la recherche ciblée de la DESTP (docs/03, exception B).
+        extension_compte: { policy: sliding_window, limit: '%app.extension.recherches_par_minute%', interval: '1 minute' }
+        extension_jour: { policy: fixed_window, limit: '%app.extension.recherches_par_jour%', interval: '1 day' }
     validation:
         email_validation_mode: html5
 

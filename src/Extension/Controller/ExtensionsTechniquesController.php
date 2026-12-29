@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Extension\Controller;
 
+use App\Extension\Dto\DemandeRecherche;
 use App\Extension\Dto\SaisiePassage;
 use App\Extension\PassagesPolyvalents;
+use App\Extension\RechercheCiblee;
 use App\Immatriculation\Dto\Motif;
 use App\Utilisateur\Entity\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -33,6 +35,13 @@ final readonly class ExtensionsTechniquesController
     public function saisir(Request $requete, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         return new JsonResponse($this->passages->presenter($this->passages->saisir(SaisiePassage::lire($requete), $compte), $compte), 201);
+    }
+
+    /** En POST : le nom cherché n'a rien à faire dans les journaux du serveur web. */
+    #[Route('/recherche', name: '_chercher', methods: ['POST'])]
+    public function chercher(#[MapRequestPayload] DemandeRecherche $demande, #[CurrentUser] Utilisateur $compte, RechercheCiblee $recherche): JsonResponse
+    {
+        return new JsonResponse($recherche->chercher($demande, $compte));
     }
 
     #[Route('/{acte}', name: '_voir', methods: ['GET'])]

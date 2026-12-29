@@ -62,6 +62,7 @@ final readonly class PassagesPolyvalents
         private Journal $journal,
         private Liens $liens,
         private PresentationMinimale $presentation,
+        private RechercheCiblee $recherche,
         private TranslatorInterface $traducteur,
     ) {
     }
@@ -125,8 +126,8 @@ final readonly class PassagesPolyvalents
         $this->droits->exiger($auteur, Permission::ExtensionTechniqueInitier);
         $this->valider($saisie);
         $matricule = Rapprochement::matricule($saisie->matricule);
-        $e = '' === $matricule ? null : $this->em->getRepository(Etablissement::class)->findOneBy(['matricule' => $matricule]);
-        if (null === $e || !$this->estEligible($e, $auteur)) {
+        $e = '' === $matricule ? null : $this->recherche->parMatricule($matricule, $auteur);
+        if (null === $e) {
             // Le même refus dans tous les cas : il n'apprend rien d'un établissement hors de l'exception B.
             $controle = $this->controles->ouvrir();
             $controle->refuser('matricule', '' === $matricule ? 'referentiel.requis' : 'extension.etablissement_inconnu');
@@ -136,7 +137,7 @@ final readonly class PassagesPolyvalents
 
         return $this->ecrire($e, $saisie, $auteur, function () use ($e, $auteur): null {
             // L'état a pu changer avant le verrou.
-            if (!$this->estEligible($e, $auteur)) {
+            if (!$this->recherche->estEligible($e, $auteur)) {
                 throw new ErreurMetier('erreur.conflit', statut: 409);
             }
             if ($this->enAttente($e)) {
@@ -203,12 +204,6 @@ final readonly class PassagesPolyvalents
 
             return $e;
         });
-    }
-
-    /** Exception B, et déjà immatriculé (docs/12, 29/12/2026). */
-    private function estEligible(Etablissement $e, Utilisateur $compte): bool
-    {
-        return Attestations::estImmatricule($e) && $this->droits->permet($compte, Permission::ExtensionTechniqueInitier, $e);
     }
 
     /** @param \Closure(): ?Acte $verifier fiche verrouillée ; rend l'acte à modifier, ou rien pour un nouveau */

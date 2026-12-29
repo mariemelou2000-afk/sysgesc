@@ -19,6 +19,7 @@
     "retiree": "Extension retirée. La DESG en est informée."
   },
   "champ": {
+    "nom": "Nom de l'établissement",
     "etablissement": "Établissement",
     "matricule": "Matricule",
     "type": "Type d'enseignement",
@@ -32,6 +33,19 @@
     "natures": "Natures techniques",
     "objet": "Objet",
     "piece": "Copie de l'arrêté"
+  },
+  "recherche": {
+    "titre": "Rechercher un établissement",
+    "explication": "Vous pouvez chercher un établissement général de la DESG, de votre secteur et déjà immatriculé, pour lui ajouter l'enseignement technique. Chaque recherche est enregistrée au journal.",
+    "par_matricule": "Par matricule",
+    "bouton_matricule": "Rechercher ce matricule",
+    "par_nom": "Par nom et arrondissement",
+    "nom_aide": "Le nom entier, tel qu'il figure sur l'arrêté.",
+    "choisir": "Choisir…",
+    "bouton_nom": "Rechercher ce nom",
+    "vide": "Aucun établissement ne correspond.",
+    "trouves": "Établissements trouvés : {{nombre}}.",
+    "restantes": "Recherches restantes aujourd'hui : {{nombre}}."
   },
   "saisie": {
     "objet": "Objet (facultatif)",

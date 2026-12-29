@@ -23,6 +23,20 @@ test('extensions techniques en attente', async ({ page }) => {
   await controler(page, 'extensions-techniques');
 });
 
+test('recherche ciblée', async ({ page }) => {
+  await ouvrir(page, '/extensions-techniques/recherche');
+  await page.route('**/api/extensions-techniques/recherche', (route) => route.fulfill({ json: { resultats: [extension.etablissement], restantes: 99 } }));
+  await expect(page.getByLabel('Arrondissement', { exact: true })).toBeVisible();
+  await controler(page, 'extensions-recherche');
+  await page.getByLabel('Matricule', { exact: true }).fill('2FA1GSFJP14526126');
+  await page.getByRole('button', { name: 'Rechercher ce matricule' }).click();
+  await page.getByRole('link', { name: 'Enregistrer une extension technique' }).scrollIntoViewIfNeeded();
+  await controler(page, 'extensions-recherche-resultat');
+  await page.getByRole('link', { name: 'Enregistrer une extension technique' }).click();
+  await expect(page.getByLabel("Référence de l'arrêté")).toBeVisible();
+  await controler(page, 'extension-technique-pour');
+});
+
 test('enregistrer une extension technique', async ({ page }) => {
   await ouvrir(page, '/extensions-techniques/nouvelle');
   await expect(page.getByLabel("Référence de l'arrêté")).toBeVisible();

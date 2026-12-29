@@ -332,6 +332,7 @@ dossier:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du dossier : rechargez la page."
     verrouille: "Ce dossier est en attente de validation ou rejeté : la fiche ne peut pas être modifiée."
 extension:
+    plafond_quotidien: "Vous avez déjà fait vos %maximum% recherches du jour. Réessayez demain."
     passage_en_attente: "Une extension technique attend déjà d'être appliquée pour cet établissement."
     passage_desactive: "L'ajout de l'enseignement technique est désactivé dans la liste des types d'extension."
     retiree: "Cette extension a été retirée."
