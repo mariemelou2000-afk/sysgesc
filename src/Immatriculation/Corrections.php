@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Immatriculation;
 
+use App\Attestation\MatriculeSigne;
 use App\Codification\BlocMatricule;
 use App\Codification\MatriculeCompose;
 use App\Codification\Versions;
@@ -31,6 +32,7 @@ final readonly class Corrections
         private GenerationMatricule $generation,
         private Calendrier $calendrier,
         private TranslatorInterface $traducteur,
+        private MatriculeSigne $signe,
     ) {
     }
 
@@ -74,6 +76,7 @@ final readonly class Corrections
             // Même ordre que Validation : les codes ne changent plus jusqu'à la fin.
             $this->versions->verrouiller();
             $this->rubriques->enregistrer(Rubriques::DOSSIER, $e, $auteur, function () use ($e, $saisie, $auteur): void {
+                $this->signe->interdire($e);
                 $propose = $this->calculer($e, $saisie->annee, $saisie->blocs);
                 $ancien = (string) $e->getMatricule();
                 if ($propose->matricule !== $saisie->matricule) {

@@ -314,6 +314,7 @@ dossier:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du dossier : rechargez la page."
     verrouille: "Ce dossier est en attente de validation ou rejeté : la fiche ne peut pas être modifiée."
 matricule:
+    signe: "Une attestation signée a été déposée : le matricule est définitif et ne se corrige plus."
     a_ressaisir: "Ce matricule vient d'un import : saisissez celui qui figure sur le document."
     non_importe: "Ce matricule a été attribué par la plateforme : il ne se ressaisit pas."
     saisie:
@@ -339,6 +340,7 @@ matricule:
     sequence_incoherente: "Le numéro d'ordre %numero% est déjà utilisé : la séquence nationale est à corriger. Les super-administrateurs sont prévenus."
     trop_long: "Le matricule %matricule% dépasse %maximum% caractères : la configuration des codes est à corriger."
 attestation:
+    scan_depasse: "Ce document porte un ancien matricule : générez une nouvelle attestation, puis faites-la signer."
     deja_annulee: "Cette attestation est annulée : elle ne se modifie plus."
     non_immatricule: "L'attestation demande un dossier validé et un matricule."
     type_et_natures: "%type% %natures%"

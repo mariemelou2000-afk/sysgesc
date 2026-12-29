@@ -118,6 +118,14 @@ test('correction : sans changement ou sans droit, rien à confirmer', async () =
   expect(screen.queryByRole('link', { name: 'Corriger le matricule' })).not.toBeInTheDocument();
 });
 
+test('attestation signée : le matricule ne se corrige plus, son historique reste visible', async () => {
+  serveur({ [`GET ${API}/7/matricule`]: [200, { mode: 'signe', matricule: apercuCorrection.matricule, historique: apercuCorrection.historique }] });
+  ouvrir('/etablissements/7/matricule');
+  await screen.findByText(/est définitif : une attestation signée a été déposée/);
+  expect(screen.getByText(/2FC1GSFJP14526126 remplacé par/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Recalculer' })).not.toBeInTheDocument();
+});
+
 test('matricule importé mal recopié : proposition, vérification, motif, puis envoi', async () => {
   const verifie = { ...apercuImporte, saisi: '7IH2GSFD104526126', conforme: true, avertissements: ["Le numéro d'ordre 4526 appartient déjà à un autre établissement."], blocs: apercuImporte.blocs.map((b) => (b.reconnu ? b : { ...b, valeur: '7IH', reconnu: true })) };
   const appels = serveur({

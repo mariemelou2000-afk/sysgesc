@@ -53,6 +53,7 @@
     "fondateur": "fondateur",
     "rn": "RN"
   },
+  "scan_definitif": "Après le dépôt du scan signé, le matricule ne pourra plus jamais être corrigé. Vérifiez-le d'abord.",
   "scan_manquant": "Scan signé manquant : la page de vérification indique « non encore signée ».",
   "version": "Version {{numero}}, générée le {{date}} par {{auteur}}",
   "version_provisoire": "Gabarit provisoire",

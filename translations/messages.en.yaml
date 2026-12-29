@@ -314,6 +314,7 @@ dossier:
     etat_incompatible: "This action does not match the current state of the application: reload the page."
     verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."
 matricule:
+    signe: "A signed certificate has been filed: the registration number is final and can no longer be corrected."
     a_ressaisir: "This registration number comes from an import: enter the one shown on the document."
     non_importe: "This registration number was assigned by the platform: it cannot be re-entered."
     saisie:
@@ -339,6 +340,7 @@ matricule:
     sequence_incoherente: "Serial number %numero% is already in use: the national sequence needs correcting. The super administrators have been notified."
     trop_long: "The registration number %matricule% is longer than %maximum% characters: the code settings need correcting."
 attestation:
+    scan_depasse: "This document shows a former registration number: generate a new certificate, then have it signed."
     deja_annulee: "This certificate has been cancelled: it can no longer be changed."
     non_immatricule: "The certificate requires an approved application and a registration number."
     type_et_natures: "%type% (%natures%)"

@@ -30,6 +30,12 @@ export interface Apercu extends Historique {
   blocs: { bloc: Bloc; actuel: string | null; fiche: string | null; corrige: boolean }[];
 }
 
+/** Attestation signée : plus rien ne se corrige, reste l'historique (RG-10). */
+interface ApercuSigne {
+  mode: 'signe';
+  matricule: string;
+}
+
 /** Matricule généré : recalcule d'après la fiche corrigée les seules parties fausses du matricule (US-042). Matricule importé : voir SaisieMatricule. Réservé au super-administrateur. */
 export function CorrectionMatricule() {
   const { id = '' } = useParams();
@@ -40,7 +46,7 @@ export function CorrectionMatricule() {
   const [parametres, setParametres] = useState('');
   const { data: recu, error, isFetching } = useQuery({
     queryKey: [...CLE_ETABLISSEMENTS, id, 'matricule', parametres],
-    queryFn: () => lire<Apercu | (ApercuSaisie & Historique)>(parametres ? `${adresse}?${parametres}` : adresse),
+    queryFn: () => lire<Apercu | ((ApercuSaisie | ApercuSigne) & Historique)>(parametres ? `${adresse}?${parametres}` : adresse),
     placeholderData: keepPreviousData,
     gcTime: 0,
   });
@@ -84,7 +90,14 @@ export function CorrectionMatricule() {
           {t('correction.retour')}
         </Link>
       </p>
-      <p>{t(recu?.mode === 'saisie' ? 'correction.saisie.aide' : 'correction.aide')}</p>
+      {recu?.mode === 'signe' ? (
+        <>
+          <p className="banniere">{t('correction.signe')}</p>
+          <Definitions lignes={[[t('correction.actuel'), recu.matricule]]} />
+        </>
+      ) : (
+        <p>{t(recu?.mode === 'saisie' ? 'correction.saisie.aide' : 'correction.aide')}</p>
+      )}
       <MessageErreur erreur={error} />
       {!recu && !error && <p role="status">{t('correction.chargement')}</p>}
       {recu?.mode === 'saisie' && (

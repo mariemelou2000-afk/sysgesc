@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Immatriculation\Controller;
 
 use App\Acces\Permission;
+use App\Attestation\MatriculeSigne;
 use App\Codification\BlocMatricule;
 use App\Etablissement\LectureEtablissements;
 use App\Immatriculation\Corrections;
@@ -27,6 +28,7 @@ final readonly class CorrectionMatriculeController
         private LectureEtablissements $lecture,
         private Corrections $corrections,
         private CorrectionsImport $import,
+        private MatriculeSigne $signe,
     ) {
     }
 
@@ -41,7 +43,12 @@ final readonly class CorrectionMatriculeController
         $etablissement = $this->lecture->trouver($id, $compte, Permission::MatriculeCorrectionExceptionnelle);
         $faux = array_map(static fn (mixed $bloc): BlocMatricule => (\is_string($bloc) ? BlocMatricule::tryFrom($bloc) : null) ?? throw new NotFoundHttpException(), array_values($blocs));
 
-        $apercu = $etablissement->estMatriculeImporte() ? $this->import->apercu($etablissement, $saisie) : $this->corrections->apercu($etablissement, $annee, $faux);
+        $apercu = match (true) {
+            // Plus rien à corriger : reste l'historique.
+            $this->signe->est($etablissement) => ['mode' => 'signe', 'matricule' => $etablissement->getMatricule()],
+            $etablissement->estMatriculeImporte() => $this->import->apercu($etablissement, $saisie),
+            default => $this->corrections->apercu($etablissement, $annee, $faux),
+        };
 
         return new JsonResponse([...$apercu, 'historique' => $this->corrections->historique($etablissement)]);
     }

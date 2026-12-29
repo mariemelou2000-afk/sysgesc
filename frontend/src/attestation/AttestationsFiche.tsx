@@ -255,6 +255,7 @@ function Fiche({ adresse, attestation, telechargeable, onRecues }: ProprietesFic
         const erreur = erreurDuChamp(suivi.error, champ);
         return erreur && <p key={champ} className="erreur">{erreur}</p>;
       })}
+      {actions.includes('scan') && !scan && <p>{t('scan_definitif')}</p>}
       {actions.includes('scan') && (
         <ChoixFichier
           bouton={actionScan}

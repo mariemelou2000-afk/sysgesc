@@ -36,6 +36,10 @@ final readonly class Suivi
         try {
             $this->modifier($attestation, function () use ($attestation, $depose, $auteur): void {
                 $piece = $attestation->getPieceSignee();
+                // Ce scan rend le matricule définitif : il doit porter le bon.
+                if (null === $piece && $attestation->matriculeDepasse()) {
+                    throw new ErreurMetier('attestation.scan_depasse', statut: 409);
+                }
                 if (null !== $piece) {
                     $piece->remplacer($depose, $auteur, $this->calendrier->maintenant());
                 } else {

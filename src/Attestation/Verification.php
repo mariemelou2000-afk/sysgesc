@@ -40,8 +40,9 @@ final readonly class Verification
     {
         return match (true) {
             StatutAttestation::Annulee === $attestation->getStatut() => EtatDocument::Annulee,
-            null === $attestation->getPieceSignee() => EtatDocument::NonSignee,
+            // Avant la signature : un document corrigé depuis ne sera jamais signé.
             $attestation->matriculeDepasse() => EtatDocument::MatriculeCorrige,
+            null === $attestation->getPieceSignee() => EtatDocument::NonSignee,
             [] !== $attestation->donneesModifiees($this->balises->donnees($attestation->getEtablissement())) => EtatDocument::DonneesModifiees,
             default => EtatDocument::Conforme,
         };

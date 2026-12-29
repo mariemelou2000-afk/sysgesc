@@ -11,6 +11,7 @@ use App\Referentiel\Entity\TypePiece;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuMatricules;
 use App\Utilisateur\Role;
+use Doctrine\DBAL\Exception\DriverException;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -176,18 +177,66 @@ final class SuiviAttestationTest extends ApiTestCase
         self::assertSame([[], [$donnee]], $this->colonne('attestations', 'donnees_modifiees'));
     }
 
-    /** Après une correction exceptionnelle, un document déjà imprimé ne correspond plus au répertoire. */
-    public function testMatriculeCorrigeDepuis(): void
+    /** Corrigé avant la signature : l'ancien document ne se signe plus, il faut en générer un autre. */
+    public function testMatriculeCorrigeAvantSignature(): void
     {
         $jeton = $this->jeton();
-        $this->scanner('signée.pdf');
         $this->agir(Role::SuperAdmin);
-        $this->envoyer('POST', self::ADRESSE.'/'.$this->fiche->getId().'/matricule', ['matricule' => '2FA1GSFJP14526099', 'annee' => 1999, 'motif' => 'Année fausse']);
+        $this->corriger();
         self::assertResponseIsSuccessful();
         $this->client->request('GET', $this->adresse());
         self::assertTrue($this->lu('attestations.0.matricule_depasse'));
         $this->verifier($jeton);
         self::assertSame(['MATRICULE_CORRIGE', '2FA1GSFJP14526099'], [$this->lu('etat'), $this->lu('matricule')]);
+
+        $this->agir(Role::Agent, 'DESG');
+        $this->scanner('ancien.pdf');
+        self::assertSame([409, 'attestation.scan_depasse'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+        $this->envoyer('POST', $this->adresse(), ['numero' => 'N° 1', 'ville' => 'Yaoundé']);
+        self::assertResponseIsSuccessful();
+        $this->scanner('nouveau.pdf');
+        self::assertResponseIsSuccessful();
+    }
+
+    /** RG-10 : dès le dépôt du scan signé, le matricule est définitif, même faux, même pour le super-administrateur. */
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testMatriculeDefinitifApresSignature(bool $annulee): void
+    {
+        $this->scanner('signée.pdf');
+        $this->agir(Role::SuperAdmin);
+        if ($annulee) {
+            $this->envoyer('POST', $this->adresse('/annulation'), ['motif' => 'Nom mal écrit']);
+            self::assertResponseIsSuccessful();
+        }
+        $this->corriger();
+        self::assertSame([409, 'matricule.signe'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+        $matricule = self::ADRESSE.'/'.$this->fiche->getId().'/matricule';
+        $this->envoyer('POST', "$matricule/saisie", ['matricule' => 'AUTRE', 'motif' => 'Essai']);
+        self::assertSame([409, 'matricule.signe'], [$this->client->getResponse()->getStatusCode(), $this->lu('cle')]);
+        $this->client->request('GET', $matricule);
+        self::assertSame(['mode' => 'signe', 'matricule' => '2FA1GSFJP14526126', 'historique' => []], $this->corps());
+    }
+
+    /** La base refuse aussi, même avec une correction inscrite dans l'historique. */
+    public function testLaBaseGardeLeMatriculeSigne(): void
+    {
+        $this->scanner('signée.pdf');
+        $base = $this->em()->getConnection();
+        $base->executeStatement("INSERT INTO matricule_historique (etablissement_id, ancien_matricule, nouveau_matricule, motif, cree_par_id, cree_le) SELECT id, matricule, '2FA1GSFJP14526099', 'Essai', (SELECT MIN(id) FROM utilisateur), NOW() FROM etablissement");
+        foreach (["UPDATE etablissement SET matricule = '2FA1GSFJP14526099'" => 'attestation signee', 'UPDATE attestation SET piece_signee_id = NULL' => 'ne se retire pas', 'DELETE FROM attestation' => 'ne se supprime pas'] as $sql => $message) {
+            try {
+                $base->executeStatement($sql);
+                self::fail("Accepté : $sql");
+            } catch (DriverException $refus) {
+                self::assertStringContainsString($message, $refus->getMessage());
+            }
+        }
+    }
+
+    private function corriger(): void
+    {
+        $this->envoyer('POST', self::ADRESSE.'/'.$this->fiche->getId().'/matricule', ['matricule' => '2FA1GSFJP14526099', 'annee' => 1999, 'motif' => 'Année fausse']);
     }
 
     /** CA : un jeton invalide donne une réponse neutre, la même qu'il soit inconnu ou mal formé. */

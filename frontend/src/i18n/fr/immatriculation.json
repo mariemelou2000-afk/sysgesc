@@ -43,6 +43,7 @@
     "motif_aide": "Conservé dans l'historique. L'ancien matricule y reste aussi.",
     "propose": "Nouveau matricule",
     "retour": "Revenir à la fiche",
+    "signe": "Le matricule de cet établissement est définitif : une attestation signée a été déposée. Il ne se corrige plus, même si la fiche contient une erreur.",
     "titre": "Correction exceptionnelle du matricule",
     "saisie": {
       "actuel": "Matricule actuel : {{matricule}}",

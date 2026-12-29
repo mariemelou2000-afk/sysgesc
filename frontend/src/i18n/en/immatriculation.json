@@ -43,6 +43,7 @@
     "motif_aide": "Kept in the history, along with the former registration number.",
     "propose": "New registration number",
     "retour": "Back to the record",
+    "signe": "This school's registration number is final: a signed certificate has been filed. It can no longer be corrected, even if the record contains an error.",
     "titre": "Exceptional correction of the registration number",
     "saisie": {
       "actuel": "Current registration number: {{matricule}}",

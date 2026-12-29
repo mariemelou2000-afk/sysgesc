@@ -53,6 +53,7 @@
     "fondateur": "founder",
     "rn": "RN"
   },
+  "scan_definitif": "Once the signed scan is filed, the registration number can never be corrected again. Check it first.",
   "scan_manquant": "Signed scan missing: the verification page shows “not yet signed”.",
   "version": "Version {{numero}}, generated on {{date}} by {{auteur}}",
   "version_provisoire": "Provisional template",
