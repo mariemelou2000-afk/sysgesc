@@ -55,6 +55,7 @@
 - Export CSV/Excel des listes (filtrées par périmètre).
 - Politique de conservation : établissements et matricules conservés indéfiniment ; fichiers téléversés conservés tant que l'établissement existe, **sauf les photos** : une photo supprimée ou remplacée est effacée aussitôt, une photo rejetée après 30 jours (`medias.rejet_jours`, `[À CONFIRMER]`) ; le journal d'audit en garde la trace.
 - Journal des inscriptions conservé 5 ans (`inscription.journal_annees`, `[À CONFIRMER]`), codes de vérification effacés 30 jours après leur expiration (`inscription.codes_jours`, `[À CONFIRMER]`).
+- Fichier, lignes et rapport d'un import effacés après 90 jours (`import.conservation_jours`) ; sa trace et ses totaux restent. Justificatif d'une demande de compte rejetée ou expirée effacé 90 jours après sa clôture (`inscription.justificatif_jours`).
 
 ## 7. Environnement
 - Serveur avec accès shell/cron, PHP 8.3 (extensions : intl, gd/imagick, zip, xml, mbstring, pdo_mysql, sodium), MariaDB LTS, serveur web (Nginx/Apache) en HTTPS, SMTP pour les emails (SMS : passerelle à définir).

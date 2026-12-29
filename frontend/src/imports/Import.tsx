@@ -41,9 +41,9 @@ function Contenu({ lot }: { lot: DetailImport }) {
           {message}
         </p>
       ))}
-      <Correspondance lot={lot} />
+      {lot.efface ? <p className="banniere">{t('efface')}</p> : <Correspondance lot={lot} />}
       <Traitement lot={lot} />
-      {lot.statut !== 'EN_COURS' && lot.position > 0 && <Lignes key={lot.termine_le} lot={lot} />}
+      {!lot.efface && lot.statut !== 'EN_COURS' && lot.position > 0 && <Lignes key={lot.termine_le} lot={lot} />}
     </>
   );
 }

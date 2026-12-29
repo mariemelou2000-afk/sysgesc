@@ -2,6 +2,7 @@
   "titre": "School import",
   "chargement": "Loading…",
   "retour": "All my imports",
+  "efface": "The file and report of this import have been deleted: they were kept for as long as allowed. Only the totals remain.",
   "accueil": {
     "aide": "The import brings in schools that are already registered, with their registration number. It never creates a new one.",
     "aucun": "No import yet.",

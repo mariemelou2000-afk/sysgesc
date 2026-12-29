@@ -67,6 +67,10 @@ class ImportLot
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $termineLe = null;
 
+    /** Fichier et lignes effacés (PurgeImports) : il ne reste que les totaux. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $effaceLe = null;
+
     /** @param Correspondance $correspondance */
     public function __construct(
         FichierDepose $depose,
@@ -153,13 +157,25 @@ class ImportLot
     /** Simulé jusqu'au bout, avec la correspondance actuelle. */
     public function estSimule(): bool
     {
-        return $this->simulation && StatutLot::Termine === $this->statut;
+        return $this->simulation && StatutLot::Termine === $this->statut && !$this->estEfface();
     }
 
     /** Exécution interrompue : la reprise repart après la dernière ligne écrite. */
     public function estInterrompu(): bool
     {
-        return !$this->simulation && StatutLot::Echec === $this->statut;
+        return !$this->simulation && StatutLot::Echec === $this->statut && !$this->estEfface();
+    }
+
+    public function estEfface(): bool
+    {
+        return null !== $this->effaceLe;
+    }
+
+    public function effacer(\DateTimeImmutable $date): void
+    {
+        $this->effaceLe = $date;
+        // Première ligne du fichier, montrée pour aider à reconnaître les colonnes.
+        $this->correspondance = array_map(static fn (array $c): array => [...$c, 'exemple' => ''], $this->correspondance);
     }
 
     /** @return Correspondance */

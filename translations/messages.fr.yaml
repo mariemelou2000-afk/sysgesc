@@ -15,7 +15,23 @@ codification:
         proposition_depassee: "La valeur proposée a changé. Rechargez la page et vérifiez-la avant de confirmer."
         non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
-    donnees_purgees: "Effacé. Photos rejetées : %photos% ; fichiers exportés : %exports% ; lignes du journal des inscriptions : %inscriptions% ; codes : %codes%."
+    sauvegarde:
+        creee: "Sauvegarde %nom% créée : %lignes% lignes et %fichiers% fichiers."
+        intacte: "Sauvegarde %nom% complète et intacte : %lignes% lignes et %fichiers% fichiers."
+        restauree: "Sauvegarde %nom% remise en place : %lignes% lignes et %fichiers% fichiers."
+        sequence: "Aucune immatriculation n'est possible pour le moment. Des matricules ont pu être attribués après cette sauvegarde : retrouvez le plus grand numéro d'ordre délivré (attestations, courriels), puis fixez la séquence depuis l'administration. Dernier numéro connu de la sauvegarde : %valeur%."
+        non_creee: "Sauvegarde non créée. %raison%"
+        abimee: "Sauvegarde inutilisable. %raison%"
+        non_restauree: "Sauvegarde non remise en place. %raison%"
+        raison:
+            en_cours: "Une autre sauvegarde est en cours."
+            inconnue: "Aucune sauvegarde ne porte ce nom : %objet%"
+            incomplete: "La copie de la base est incomplète."
+            base: "La copie de la base est absente ou abîmée : %objet%"
+            fichier: "Un fichier est absent ou abîmé : %objet%"
+            base_pleine: "La base configurée contient déjà des tables. Indiquez une base vide dans DATABASE_URL."
+            difference: "La base remise ne correspond pas à la sauvegarde. Ne l'utilisez pas."
+    donnees_purgees: "Effacé. Photos rejetées : %photos% ; fichiers exportés : %exports% ; imports : %imports% ; justificatifs : %justificatifs% ; lignes du journal des inscriptions : %inscriptions% ; codes : %codes%."
     profils_rappeles: "Rappels envoyés pour un profil incomplet : %nombre%."
     demandes_expirees: "Demandes de compte expirées : %nombre%."
     provisoire:
@@ -37,7 +53,11 @@ commande:
         interactif: 'Cette commande demande le mot de passe : lancez-la dans un terminal interactif.'
         mot_de_passe: 'Mot de passe (la saisie reste invisible)'
         nom: "Nom de la personne"
+fichier:
+    infecte: "Ce fichier a été refusé : l'antivirus y a trouvé un programme dangereux."
+    analyse_impossible: "L'antivirus ne répond pas : aucun fichier ne peut être envoyé pour le moment. Réessayez plus tard."
 import:
+    efface: "Le contenu de cet import a été effacé : sa durée de conservation est dépassée."
     etat_incompatible: "Cette action n'est pas possible dans l'état actuel de cet import. Rechargez la page."
 connexion:
     statut_etablissement: "L'accès à cet espace n'est pas disponible pour le statut actuel de votre établissement. Veuillez contacter la direction concernée."
@@ -397,6 +417,7 @@ inscription:
     expiree: "L'inscription a pris trop de temps. Recommencez depuis la première étape."
     refusee: "Les informations ne correspondent pas à un établissement éligible. Vérifiez-les ou contactez votre direction."
 demande_compte:
+    justificatif_efface: "Ce justificatif a été effacé : sa durée de conservation est dépassée."
     adresse_prise: "L'adresse du demandeur sert déjà à un autre compte. Rejetez la demande en indiquant d'utiliser une autre adresse."
     deja_un_compte: "L'établissement a déjà un compte. Réinitialisez-le d'abord si son titulaire a changé."
     ineligible: "L'établissement n'est pas immatriculé, ou n'est pas « ouvert et fonctionnel » : la demande ne peut pas être approuvée."

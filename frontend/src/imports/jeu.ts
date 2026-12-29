@@ -8,7 +8,7 @@ export const session = {
 
 export const depose: DetailImport = {
   id: 4, nom: 'Etablissements-DESG.xlsx', statut: 'DEPOSE', simulation: true, compteurs: {}, nombre_lignes: 0, position: 0,
-  auteur: 'directeur@minesec.test', cree_le: '2026-12-28T09:00:00Z', termine_le: null,
+  auteur: 'directeur@minesec.test', cree_le: '2026-12-28T09:00:00Z', termine_le: null, efface: false,
   avertissements: ['Ce fichier ne vient pas du modèle de la plateforme : vérifiez bien la correspondance des colonnes.'],
   colonnes: [
     { position: 0, entete: 'N° immatriculation', champ: null, exemple: '7IH2GSFD104526126' },

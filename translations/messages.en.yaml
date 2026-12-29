@@ -15,7 +15,23 @@ codification:
         proposition_depassee: "The proposed value has changed. Reload the page and check it before confirming."
         non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
-    donnees_purgees: "Deleted. Rejected photos: %photos%; exported files: %exports%; sign-up log entries: %inscriptions%; codes: %codes%."
+    sauvegarde:
+        creee: "Backup %nom% created: %lignes% rows and %fichiers% files."
+        intacte: "Backup %nom% is complete and intact: %lignes% rows and %fichiers% files."
+        restauree: "Backup %nom% restored: %lignes% rows and %fichiers% files."
+        sequence: "No registration is possible for now. Registration numbers may have been issued after this backup: find the highest serial number issued (certificates, emails), then set the sequence from the administration screens. Last number known to the backup: %valeur%."
+        non_creee: "Backup not created. %raison%"
+        abimee: "This backup cannot be used. %raison%"
+        non_restauree: "Backup not restored. %raison%"
+        raison:
+            en_cours: "Another backup is in progress."
+            inconnue: "No backup has this name: %objet%"
+            incomplete: "The database copy is incomplete."
+            base: "The database copy is missing or damaged: %objet%"
+            fichier: "A file is missing or damaged: %objet%"
+            base_pleine: "The configured database already has tables. Set an empty database in DATABASE_URL."
+            difference: "The restored database does not match the backup. Do not use it."
+    donnees_purgees: "Deleted. Rejected photos: %photos%; exported files: %exports%; imports: %imports%; supporting documents: %justificatifs%; sign-up log entries: %inscriptions%; codes: %codes%."
     profils_rappeles: "Reminders sent for incomplete profiles: %nombre%."
     demandes_expirees: "Expired account requests: %nombre%."
     provisoire:
@@ -37,7 +53,11 @@ commande:
         interactif: 'This command asks for the password: run it in an interactive terminal.'
         mot_de_passe: 'Password (your typing stays hidden)'
         nom: "Person's surname"
+fichier:
+    infecte: "This file was refused: the antivirus found a harmful program in it."
+    analyse_impossible: "The antivirus is not responding: no file can be sent for now. Try again later."
 import:
+    efface: "The content of this import has been deleted: it was kept for as long as allowed."
     etat_incompatible: "This action is not possible in the current state of this import. Reload the page."
 connexion:
     statut_etablissement: "This space is not available for your school's current status. Please contact the relevant directorate."
@@ -397,6 +417,7 @@ inscription:
     expiree: "The registration took too long. Start again from the first step."
     refusee: "The information does not match an eligible school. Check it or contact your directorate."
 demande_compte:
+    justificatif_efface: "This supporting document has been deleted: it was kept for as long as allowed."
     adresse_prise: "The applicant's address is already used by another account. Reject the request and ask for another address."
     deja_un_compte: "The school already has an account. Reset it first if the account holder has changed."
     ineligible: "The school is not registered, or is not “open and operational”: the request cannot be approved."

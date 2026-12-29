@@ -82,7 +82,7 @@ final readonly class Demandes
             'deja_un_compte' => null !== $this->identification->compteOuvert($demande->getEtablissement()),
             'saisie' => array_map(static fn (string $champ): array => ['champ' => $champ, 'valeur' => $saisie->{$champ}, 'concorde' => !\in_array($champ, $concordance->ecarts, true)], ['matricule', 'nom', 'chef', 'reference']),
             'demandeur' => ['nom' => $nom, 'prenom' => $prenom, 'telephone' => $telephone, 'email' => $demande->getDemandeurEmail()],
-            'justificatif' => ['nom' => $demande->getNomOriginal(), 'taille' => $demande->getTaille()],
+            'justificatif' => ['nom' => $demande->getNomOriginal(), 'taille' => $demande->getTaille(), 'efface' => $demande->justificatifEfface()],
             'expire_le' => $demande->getCreeLe()->modify("+$this->expiration days")->format(\DATE_ATOM),
             'traite_par' => null === $agent ? null : trim($agent->getPrenom().' '.$agent->getNom()),
             'traite_le' => $demande->getTraiteLe()?->format(\DATE_ATOM),
@@ -92,6 +92,9 @@ final readonly class Demandes
 
     public function justificatif(DemandeCompte $demande): Response
     {
+        if ($demande->justificatifEfface()) {
+            throw new ErreurMetier('demande_compte.justificatif_efface', statut: 410);
+        }
         $reponse = $this->stockage->servir($demande->getFichier(), $demande->getNomOriginal(), $demande->getMime());
         $this->journal->noter(ActionAudit::Telechargement, 'demande_compte_etablissement', (string) $demande->getId(), ['etablissement' => $demande->getEtablissement()->getId(), 'empreinte' => $demande->getEmpreinte()]);
 

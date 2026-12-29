@@ -70,6 +70,7 @@
       "reference": "Référence de l'arrêté d'ouverture"
     },
     "justificatif": "Justificatif",
+    "justificatif_efface": "Effacé : durée de conservation dépassée",
     "deja_un_compte": "L'établissement a déjà un compte. Réinitialisez-le d'abord si son titulaire a changé.",
     "voir_compte": "Voir le compte",
     "decision": "Décision",

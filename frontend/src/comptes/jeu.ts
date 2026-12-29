@@ -17,6 +17,6 @@ export const demande: DetailDemande = {
     { champ: 'reference', valeur: '', concorde: false },
   ],
   demandeur: { nom: 'Essai', prenom: 'Jeanne', telephone: '699 00 11 22', email: 'principal@exemple.cm' },
-  justificatif: { nom: 'nomination.pdf', taille: 340_000 }, expire_le: '2027-01-27T10:00:00+00:00', traite_par: null, traite_le: null, motif: null,
+  justificatif: { nom: 'nomination.pdf', taille: 340_000, efface: false }, expire_le: '2027-01-27T10:00:00+00:00', traite_par: null, traite_le: null, motif: null,
 };
 export const demandes = { demandes: [demande], total: 1, page: 1, pages: 1 } satisfies PageDemandes;

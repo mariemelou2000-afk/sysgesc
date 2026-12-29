@@ -55,7 +55,7 @@ final readonly class LectureImports
             'manquantes' => array_map($this->libelle(...), $lot->getManquantes()),
             // Pour l'affichage des boutons ; chaque adresse vérifie de nouveau.
             'actions' => array_keys(array_filter([
-                'correspondre' => StatutLot::EnCours !== $lot->getStatut() && $lot->estSimulation(),
+                'correspondre' => !$lot->estEfface() && StatutLot::EnCours !== $lot->getStatut() && $lot->estSimulation(),
                 'simuler' => Traitement::peutSimuler($lot),
                 'executer' => $lot->estSimule(),
                 'reprendre' => $lot->estInterrompu(),
@@ -82,6 +82,8 @@ final readonly class LectureImports
             'auteur' => $lot->getCreePar()->getEmail(),
             'cree_le' => $lot->getCreeLe()->format(\DATE_ATOM),
             'termine_le' => $lot->getTermineLe()?->format(\DATE_ATOM),
+            // Vrai : ni lignes ni rapport, la durée de conservation est passée.
+            'efface' => $lot->estEfface(),
         ];
     }
 }

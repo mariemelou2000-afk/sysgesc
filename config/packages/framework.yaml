@@ -67,6 +67,9 @@ framework:
         # Mêmes principes pour la recherche ciblée de la DESTP (docs/03, exception B).
         extension_compte: { policy: sliding_window, limit: '%app.extension.recherches_par_minute%', interval: '1 minute' }
         extension_jour: { policy: fixed_window, limit: '%app.extension.recherches_par_jour%', interval: '1 day' }
+        # Par compte, pour ménager le serveur (App\Commun\Http\DebitParCompte).
+        fichiers_produits: { policy: sliding_window, limit: '%app.debit.fichiers_produits_par_minute%', interval: '1 minute' }
+        fichiers_recus: { policy: sliding_window, limit: '%app.debit.fichiers_recus_par_minute%', interval: '1 minute' }
     validation:
         email_validation_mode: html5
 

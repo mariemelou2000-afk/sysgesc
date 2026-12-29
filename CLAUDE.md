@@ -26,7 +26,9 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Envoyer les courriels, préparer les grands exports et traiter les imports (tâche planifiée, chaque minute) | `php bin/console messenger:consume courriels exports imports --time-limit=50 --memory-limit=256M` |
 | Clore les demandes de compte de plus de 30 jours (tâche planifiée, chaque jour) | `php bin/console app:compte-etablissement:expirer-demandes` |
 | Rappeler aux établissements ce qui manque à leur profil (tâche planifiée, chaque jour ; au plus un rappel par semaine et par établissement) | `php bin/console app:compte-etablissement:rappeler-profils` |
-| Effacer ce qui a dépassé sa durée de conservation : photos rejetées, fichiers exportés, journal des inscriptions, codes expirés (tâche planifiée, chaque jour) | `php bin/console app:donnees:purger` |
+| Effacer ce qui a dépassé sa durée de conservation : photos rejetées, fichiers exportés, fichiers importés, justificatifs des demandes closes, journal des inscriptions, codes expirés (tâche planifiée, chaque jour) | `php bin/console app:donnees:purger` |
+| Sauvegarder la base et les fichiers (tâche planifiée, chaque jour) | `php bin/console app:sauvegarde:creer` (dossier `var/sauvegardes`, ou `SAUVEGARDE_DOSSIER`) |
+| Contrôler une sauvegarde, puis la restaurer dans une base vide | `php bin/console app:sauvegarde:verifier [nom]`, puis `php bin/console app:sauvegarde:restaurer <nom>` |
 | Tests PHP (bases `sysgesc_test`, `sysgesc_test_2`…, une par processus) | `composer test` ; un seul fichier : `php vendor/bin/phpunit tests/Functional/…` |
 | Mesurer sur 10 000 établissements, hors de `composer test` : l'import (environ 4 min) puis la recherche (30 s) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` ; une seule mesure : ajouter `/RechercheVolumeTest.php` |
 | Tests front | `npm test` |

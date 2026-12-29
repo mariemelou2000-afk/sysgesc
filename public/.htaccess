@@ -27,6 +27,15 @@ Options -Indexes -MultiViews
 </IfModule>
 
 <IfModule mod_headers.c>
+    # Fichiers servis sans Symfony ; ses réponses ont déjà leurs en-têtes (App\Commun\Http\EntetesSecurite).
+    Header setifempty X-Content-Type-Options "nosniff"
+    <Files "index.html">
+        # Copie gardée par le téléphone pour l'ouverture sans réseau : les fonds de carte y sont inconnus.
+        Header set Content-Security-Policy "default-src 'self'; img-src 'self' blob: data: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        Header set X-Frame-Options "DENY"
+        Header set Cache-Control "no-cache"
+    </Files>
+
     # Le nom des fichiers de assets/ change avec leur contenu.
     <If "%{REQUEST_URI} =~ m#/assets/#">
         Header set Cache-Control "public, max-age=31536000, immutable"

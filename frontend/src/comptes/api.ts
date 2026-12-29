@@ -44,7 +44,7 @@ export interface DetailDemande extends ResumeDemande {
   deja_un_compte: boolean;
   saisie: { champ: 'matricule' | 'nom' | 'chef' | 'reference'; valeur: string; concorde: boolean }[];
   demandeur: { nom: string; prenom: string | null; telephone: string | null; email: string };
-  justificatif: { nom: string; taille: number };
+  justificatif: { nom: string; taille: number; efface: boolean };
   expire_le: string;
   traite_par: string | null;
   traite_le: string | null;

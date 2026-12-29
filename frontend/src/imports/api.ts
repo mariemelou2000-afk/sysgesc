@@ -17,6 +17,8 @@ export interface ResumeImport {
   auteur: string;
   cree_le: string;
   termine_le: string | null;
+  /** Durée de conservation passée : ni lignes ni rapport. */
+  efface: boolean;
 }
 
 export interface ColonneFichier {

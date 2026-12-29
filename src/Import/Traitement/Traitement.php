@@ -127,7 +127,7 @@ final readonly class Traitement
 
     public static function peutSimuler(ImportLot $lot): bool
     {
-        return StatutLot::EnCours !== $lot->getStatut() && !$lot->estExecute() && !$lot->estInterrompu() && [] === $lot->getManquantes();
+        return !$lot->estEfface() && StatutLot::EnCours !== $lot->getStatut() && !$lot->estExecute() && !$lot->estInterrompu() && [] === $lot->getManquantes();
     }
 
     /** Lit le fichier, traite un paquet ou termine. @return bool faux : il n'y a plus rien à faire */

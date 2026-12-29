@@ -5,6 +5,12 @@ parameters:
     app.connexion.durees_verrouillage: [5, 15, 60]
     # Secondes sans activité avant déconnexion.
     app.session.inactivite_maximale: 7200
+    # HTTPS imposé par le navigateur pendant ce nombre de secondes, 0 pour ne rien imposer. Difficile à annuler :
+    # commencer par 86400 une fois le certificat vérifié en ligne, puis 31536000 (docs/exploitation).
+    app.securite.hsts_secondes: 0
+    # Par compte : exports, rapports, attestations et imports lancés ; photos, pièces et fichiers envoyés [À CONFIRMER].
+    app.debit.fichiers_produits_par_minute: 20
+    app.debit.fichiers_recus_par_minute: 60
     # Secondes de validité du lien d'invitation (premier mot de passe).
     app.invitation.validite: 604800
     # Mot de passe donné de vive voix, à changer à la première connexion (US-026).
@@ -31,6 +37,8 @@ parameters:
     # Conservation du journal des inscriptions, avec les adresses IP (comme l'audit, docs/10 §1), et des codes expirés [À CONFIRMER].
     app.inscription.journal_annees: 5
     app.inscription.codes_jours: 30
+    # Justificatif d'une demande rejetée ou expirée, souvent une pièce d'identité : effacé après ce délai.
+    app.inscription.justificatif_jours: 90
     # Protection anti-robot : calcul demandé au navigateur (chaque bit le double) et délai minimal de saisie.
     app.inscription.defi_bits: 14
     app.inscription.defi_secondes: 3
@@ -63,6 +71,9 @@ parameters:
     app.fichiers.dossier: '%kernel.project_dir%/var/storage'
     app.fichiers.pdf_mo_maximum: 20
     app.fichiers.image_mo_maximum: 10
+    # Antivirus ClamAV (« tcp://127.0.0.1:3310 » ou « unix:///run/clamav/clamd.ctl ») ; vide : pas d'analyse.
+    # Renseigné mais injoignable, tout fichier envoyé est refusé. Absent des hébergements mutualisés.
+    app.fichiers.antivirus: ''
     # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
     app.fichiers.image_cote_maximum: 2500
     app.fichiers.image_megapixels_maximum: 30
@@ -98,8 +109,15 @@ parameters:
     app.import.version_minimale: 1
     # Faux : une position importée attend la validation d'un agent (RG-32).
     app.import.position_validee: true
+    # Fichier, lignes et rapport d'un import, effacés après ce délai ; ses totaux restent.
+    app.import.conservation_jours: 90
     # Temps de traitement d'un import avant de laisser passer les courriels ; moins que la durée de la tâche planifiée.
     app.import.secondes_par_message: 20
+    # Sauvegardes (docs/exploitation) : dossier hors de l'application si possible, et nombre de copies gardées.
+    app.sauvegarde.dossier_defaut: '%kernel.project_dir%/var/sauvegardes'
+    app.sauvegarde.dossier: '%env(default:app.sauvegarde.dossier_defaut:SAUVEGARDE_DOSSIER)%'
+    app.sauvegarde.quotidiennes: 30
+    app.sauvegarde.mensuelles: 12
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.
     app.gps.emprise:
         latitude: [1.6, 13.1]
@@ -185,6 +203,7 @@ when@test:
         app.base.actualiser_statistiques: false # Cette commande validerait la transaction du test
         app.fichiers.dossier: '%kernel.cache_dir%/fichiers'
         app.inscription.defi_bits: 4
+        app.sauvegarde.dossier_defaut: '%kernel.cache_dir%/sauvegardes'
         app.inscription.defi_secondes: 0
         app.import.secondes_par_message: 600 # Un poste chargé ne doit pas couper un import en deux messages
         app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'

@@ -2,6 +2,7 @@
   "titre": "Import des établissements",
   "chargement": "Chargement…",
   "retour": "Tous mes imports",
+  "efface": "Le fichier et le rapport de cet import ont été effacés : leur durée de conservation est dépassée. Seuls les totaux restent.",
   "accueil": {
     "aide": "L'import reprend les établissements déjà immatriculés, avec leur matricule. Il n'en crée jamais de nouveau.",
     "aucun": "Aucun import pour le moment.",

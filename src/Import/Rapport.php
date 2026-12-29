@@ -73,6 +73,9 @@ final readonly class Rapport
 
     public function exporter(ImportLot $lot): BinaryFileResponse
     {
+        if ($lot->estEfface()) {
+            throw new ErreurMetier('import.efface', statut: 410);
+        }
         $this->journal->noter(ActionAudit::Export, 'import_lot', (string) $lot->getId(), ['format' => 'xlsx', 'lignes' => $lot->getPosition()]);
         $chemin = tempnam(sys_get_temp_dir(), 'rapport') ?: throw new \RuntimeException('Fichier temporaire indisponible.');
         $classeur = new Writer();

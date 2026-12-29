@@ -107,7 +107,7 @@ function Contenu({ demande, enCours, onDecider }: { demande: DetailDemande; enCo
           [t('champ.email'), demandeur.email],
           [
             t('demande.justificatif'),
-            <a key="justificatif" className="lien" href={`/api${DEMANDES}/${String(demande.id)}/justificatif`} download>
+            justificatif.efface ? t('demande.justificatif_efface') : <a key="justificatif" className="lien" href={`/api${DEMANDES}/${String(demande.id)}/justificatif`} download>
               {justificatif.nom} ({formaterTaille(justificatif.taille, langue)})
             </a>,
           ],

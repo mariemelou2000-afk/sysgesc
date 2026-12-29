@@ -70,6 +70,7 @@
       "reference": "Reference of the opening order"
     },
     "justificatif": "Supporting document",
+    "justificatif_efface": "Deleted: kept for as long as allowed",
     "deja_un_compte": "The school already has an account. Reset it first if the account holder has changed.",
     "voir_compte": "View the account",
     "decision": "Decision",

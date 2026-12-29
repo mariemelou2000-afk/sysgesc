@@ -80,6 +80,9 @@ class DemandeCompte
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $motif = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $justificatifEffaceLe = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false)]
@@ -190,6 +193,16 @@ class DemandeCompte
     public function getCreeLe(): \DateTimeImmutable
     {
         return $this->creeLe;
+    }
+
+    public function justificatifEfface(): bool
+    {
+        return null !== $this->justificatifEffaceLe;
+    }
+
+    public function effacerJustificatif(\DateTimeImmutable $date): void
+    {
+        $this->justificatifEffaceLe = $date;
     }
 
     /** @param Utilisateur|null $agent absent quand la demande expire */
