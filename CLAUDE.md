@@ -35,6 +35,7 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Installer le navigateur des tests visuels (une fois) | `npx playwright install --only-shell chromium` |
 | Tests visuels (320, 360, 768 et 1280 px) | `npm run test:visuel` ; après un changement d'aspect voulu : `npm run test:visuel -- --update-snapshots=all`, puis relire les images de `frontend/visuel/captures/` |
 | Tests de l'installation et du mode hors ligne | `npm run build`, puis `npm run test:pwa` |
+| Parcours complet sur téléphone simulé, en 3G, avec la base `sysgesc_test_recette` (environ 3 min) | `npm run build`, puis `npm run test:recette` |
 | Refaire les icônes après un changement de `frontend/public/pwa/icone.svg` | `node frontend/scripts/generer-icones.mjs` |
 | Voir les écrans de démonstration | `npm run dev`, puis `/demonstration/liste` et `/demonstration/formulaire` (absents du build) |
 | Lint et types | `composer lint`, `npm run lint`, `npm run typecheck` |

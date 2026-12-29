@@ -4,8 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 // 320 px est toléré, sans être une largeur de référence : contrôles seulement, sans capture.
 const LARGEUR_SANS_CAPTURE = '320';
 
-/** Débordement, zones tactiles, accessibilité, puis capture. */
-export async function controler(page: Page, nom: string) {
+/** Débordement, zones tactiles et accessibilité (WCAG 2.1 AA). */
+export async function verifier(page: Page, nom: string) {
   const debordement = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -29,6 +29,11 @@ export async function controler(page: Page, nom: string) {
     violations.map(({ id, nodes }) => `${id} : ${nodes.map((n) => n.html).join(' | ')}`),
     `${nom} : accessibilité`,
   ).toEqual([]);
+}
+
+/** Les mêmes contrôles, puis une capture. */
+export async function controler(page: Page, nom: string) {
+  await verifier(page, nom);
 
   if (test.info().project.name !== LARGEUR_SANS_CAPTURE) {
     await expect(page).toHaveScreenshot(`${nom}.png`);

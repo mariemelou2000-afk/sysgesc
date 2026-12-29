@@ -1,7 +1,8 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import type { Plugin } from 'vite';
+import type { Plugin, Rolldown } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import type commun from './frontend/src/i18n/fr/commun.json';
@@ -52,12 +53,50 @@ function manifestes(): Plugin {
   };
 }
 
+/** Écrans ouverts par un lien reçu ou un QR code, donc souvent sur un téléphone et sans rien en mémoire. */
+const ECRANS_DIRECTS = { '/verifier/': 'Verification.tsx', '/inscription': 'Inscription.tsx' };
+
+/** Pendant le chargement de React : le nom de l'application, et déjà le code de l'écran demandé (docs/10 §4.2). */
+function ouverture(): Plugin {
+  const nom = (langue: string) =>
+    (JSON.parse(readFileSync(chemin(`./frontend/src/i18n/${langue}/commun.json`), 'utf8')) as typeof commun).application.nom;
+
+  return {
+    name: 'ouverture',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle = {} }) {
+        const morceaux = Object.values(bundle).filter((m) => m.type === 'chunk');
+        const initiaux = new Set(morceaux.filter((m) => m.isEntry).flatMap((m) => [m.fileName, ...m.imports]));
+        const adresses = Object.entries(ECRANS_DIRECTS).map(([debut, fichier]) => {
+          const ecran = morceaux.find((m) => m.facadeModuleId?.endsWith(`/${fichier}`));
+          if (!ecran) {
+            throw new Error(`Écran absent du build : ${fichier}`);
+          }
+          return [debut, [ecran.fileName, ...ecran.imports].filter((f) => !initiaux.has(f)).map((f) => `/${f}`)];
+        });
+        // Un fichier à part : la politique de sécurité interdit le code écrit dans la page.
+        const source = `for(const[d,f]of ${JSON.stringify(adresses)})if(location.pathname.startsWith(d))for(const a of f){const l=document.createElement("link");l.rel="modulepreload";l.href=a;document.head.append(l)}`;
+        const fichier = `assets/ouverture-${createHash('sha256').update(source).digest('hex').slice(0, 8)}.js`;
+        (this as unknown as Rolldown.PluginContext).emitFile({ type: 'asset', fileName: fichier, source });
+        const textes = LANGUES.map((langue) => `<p lang="${langue}">${nom(langue)}</p>`).join('');
+        return {
+          html: html.replace('<div id="racine"></div>', `<div id="racine"><div class="ouverture">${textes}</div></div>`),
+          tags: [{ tag: 'script', attrs: { src: `/${fichier}`, async: true }, injectTo: 'head-prepend' }],
+        };
+      },
+    },
+  };
+}
+
 export default defineConfig({
   root: chemin('./frontend'),
   cacheDir: chemin('./node_modules/.vite'),
   plugins: [
     react(),
     manifestes(),
+    ouverture(),
     VitePWA({
       manifest: false,
       injectRegister: false, // Fait par main.tsx.

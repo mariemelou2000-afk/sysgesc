@@ -38,6 +38,14 @@ body {
   line-height: 1.5;
 }
 
+/* Écrit dans la page par vite.config.ts, puis remplacé par l'application. */
+.ouverture {
+  padding: 30vh 1rem 0;
+  color: var(--couleur-principale);
+  font-weight: 600;
+  text-align: center;
+}
+
 h1,
 h2 {
   margin: 0 0 1rem;

@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "test": "node frontend/scripts/tester.mjs",
     "test:visuel": "playwright test",
-    "test:pwa": "playwright test --config playwright.pwa.config.ts"
+    "test:pwa": "playwright test --config playwright.pwa.config.ts",
+    "test:recette": "playwright test --config playwright.recette.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.10",
