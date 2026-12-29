@@ -36,12 +36,15 @@ foreach ([['doctrine:database:create', '--if-not-exists'], ['doctrine:migrations
 }
 
 // Les plus longs d'abord, pour que les files finissent ensemble.
-$attente = [...(glob($racine.'/tests/Functional/*Test.php') ?: [])];
+$recette = in_array('--recette', $argv, true); // « composer test:recette » : les scénarios de docs/11 (US-084)
+$attente = [...(glob($racine.($recette ? '/tests/Recette' : '/tests/Functional').'/*Test.php') ?: [])];
 usort($attente, static fn (string $a, string $b): int => filesize($b) <=> filesize($a));
-array_unshift($attente, $racine.'/tests/Unit', $racine.'/tests/Functional/ValidationsSimultaneesTest.php');
+if (!$recette) {
+    array_unshift($attente, $racine.'/tests/Unit', $racine.'/tests/Functional/ValidationsSimultaneesTest.php');
+}
 $attente = array_values(array_unique($attente));
 // « composer test -- Statut Chefs » : seulement les fichiers dont le nom contient l'un de ces mots.
-$mots = array_slice($argv, 1);
+$mots = array_values(array_diff(array_slice($argv, 1), ['--recette']));
 if ([] !== $mots) {
     $attente = array_values(array_filter($attente, static fn (string $f): bool => array_any($mots, static fn (string $mot): bool => str_contains(basename($f), $mot))));
 }

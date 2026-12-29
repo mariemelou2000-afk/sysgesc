@@ -62,6 +62,11 @@
             "@putenv XDEBUG_MODE=off",
             "@php tests/lancer.php"
         ],
+        "test:recette": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv XDEBUG_MODE=off",
+            "@php tests/lancer.php --recette"
+        ],
         "lint": [
             "@putenv XDEBUG_MODE=off",
             "@php vendor/bin/php-cs-fixer check --diff",
