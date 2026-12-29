@@ -10,8 +10,10 @@ use App\Codification\MatriculeCompose;
 use App\Codification\Versions;
 use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
+use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Rubriques;
+use App\Extension\EtatEtablissement;
 use App\Immatriculation\Dto\CorrectionMatricule;
 use App\Immatriculation\Entity\MatriculeHistorique;
 use App\Utilisateur\Entity\Utilisateur;
@@ -45,6 +47,7 @@ final readonly class Corrections
     {
         $propose = $this->calculer($e, $annee, $faux);
         $fiche = $this->generation->blocs($e);
+        $etendus = $this->etendus($e);
 
         return [
             'mode' => 'blocs',
@@ -53,6 +56,7 @@ final readonly class Corrections
             'annee' => $propose->annee,
             'blocs' => array_map(static fn (BlocMatricule $b): array => [
                 'bloc' => $b->value, 'actuel' => self::attribue($e, $b)['code'], 'fiche' => $fiche[$b->value]['code'], 'corrige' => \in_array($b, $faux, true),
+                'etendu' => \in_array($b, $etendus, true),
             ], BlocMatricule::cases()),
         ];
     }
@@ -110,6 +114,9 @@ final readonly class Corrections
         }
         $this->generation->exigerAnnee($annee);
         $fiche = $this->generation->blocs($e);
+        foreach (array_uintersect($faux, $this->etendus($e), static fn (BlocMatricule $a, BlocMatricule $b): int => $a->value <=> $b->value) as $bloc) {
+            throw new ErreurMetier('matricule.bloc_etendu', ['bloc' => $this->traducteur->trans('matricule.bloc.'.$bloc->value)], 409);
+        }
         $blocs = [];
         foreach (BlocMatricule::cases() as $bloc) {
             $corrige = \in_array($bloc, $faux, true);
@@ -120,6 +127,12 @@ final readonly class Corrections
         }
 
         return $this->generation->assembler($blocs, $annee, $numero);
+    }
+
+    /** @return list<BlocMatricule> parties que la fiche décrit autrement depuis une extension : les recalculer fausserait le matricule */
+    private function etendus(Etablissement $e): array
+    {
+        return EtatEtablissement::blocs($this->em->getRepository(Acte::class)->findBy(['etablissement' => $e, 'applique' => true]));
     }
 
     /** @return array{code: string|null, elements: array<string, mixed>} bloc tel qu'il a été attribué */

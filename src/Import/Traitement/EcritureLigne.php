@@ -185,6 +185,7 @@ final readonly class EcritureLigne
             return new Issue(ResultatLigne::Erreur);
         }
         $id = (int) $e->getId();
+        $this->garderExtensions($e, $d, $paquet->actes[$id] ?? []);
         $natures = [] === $d->natures && $type === $e->getTypeEnseignement() ? $e->getNatures() : $this->natures($d, $type);
         $avant = [$e->getNom(), $e->getTypeEnseignement(), $e->getOrdre(), $e->getBranche(), $e->getNatures()];
         $apres = [(string) $d->nom, $type, $ordre, $branche, $natures];
@@ -236,6 +237,31 @@ final readonly class EcritureLigne
 
         return new Issue([] === $changements ? ResultatLigne::Ignoree : ResultatLigne::MiseAJour, $e, $changements, $numero ?? $e->getNumeroOrdre(), null,
             $this->signalerManques($e, $d, $paquet->actes[$id] ?? [], isset($paquet->fondateurs[$id])));
+    }
+
+    /**
+     * Un fichier antérieur à une extension appliquée ne l'annule pas : la valeur de la fiche reste, avec un avertissement.
+     *
+     * @param list<Acte> $actes
+     */
+    private function garderExtensions(Etablissement $e, DonneesLigne $d, array $actes): void
+    {
+        $changes = array_unique(array_merge(...array_map(static fn (Acte $a): array => $a->champsChanges(), $actes)));
+        foreach (['cycle' => [Colonne::Cycles, $e->cycle], 'sous_systeme' => [Colonne::SousSysteme, $e->sousSysteme]] as $champ => [$colonne, $actuel]) {
+            $lu = $d->element($colonne);
+            if (null !== $lu && \in_array($champ, $changes, true) && $lu->id !== $actuel?->getId()) {
+                unset($d->elements[$colonne->value]);
+                $d->avertir('extension_appliquee', $colonne);
+            }
+        }
+        $lues = array_map(static fn (Element $n): int => $n->id, $d->natures);
+        $actuelles = array_map(static fn (NatureTechnique $n): int => (int) $n->getId(), $e->getNatures());
+        sort($lues);
+        sort($actuelles);
+        if ([] !== $lues && $lues !== $actuelles && \in_array('natures', $changes, true)) {
+            $d->natures = [];
+            $d->avertir('extension_appliquee', Colonne::NaturesTechniques);
+        }
     }
 
     /**

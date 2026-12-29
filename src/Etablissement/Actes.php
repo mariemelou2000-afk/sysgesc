@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Etablissement;
 
+use App\Attestation\Attestations;
 use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
+use App\Commun\Langue\Langue;
 use App\Commun\Saisie\Controle;
 use App\Commun\Saisie\Controles;
 use App\Etablissement\Dto\SaisieActe;
@@ -13,13 +15,20 @@ use App\Etablissement\Dto\SaisieActes;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\PieceJointe;
+use App\Extension\Applications;
+use App\Extension\Avis;
+use App\Extension\EtatEtablissement;
 use App\Referentiel\EffetExtension;
+use App\Referentiel\Entity\Cycle;
+use App\Referentiel\Entity\NatureTechnique;
+use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\TypeActe;
 use App\Referentiel\Entity\TypeExtension;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Arrêtés de création, d'ouverture et d'extension (US-032). Le droit est vérifié par le contrôleur. */
 final readonly class Actes
@@ -33,6 +42,8 @@ final readonly class Actes
         private Calendrier $calendrier,
         private Liens $liens,
         private DonneesValidees $donneesValidees,
+        private Avis $avis,
+        private TranslatorInterface $traducteur,
     ) {
     }
 
@@ -40,7 +51,7 @@ final readonly class Actes
     {
         $actes = $this->de($etablissement);
         $controle = $this->controles->ouvrir();
-        /** @var list<\Closure(): void> $ecritures */
+        /** @var list<\Closure(): ?Acte> $ecritures */
         $ecritures = [];
         $dates = [];
         foreach (self::UNIQUES as $champ => $code) {
@@ -57,7 +68,7 @@ final readonly class Actes
             if (null === $acte && $recu->estVide()) {
                 continue;
             }
-            $ecritures[] = $this->lire($controle, $etablissement, $recu, $champ, $code, $acte, $dates);
+            $ecritures[] = $this->lire($controle, $etablissement, $recu, $champ, $code, $acte, $dates, $auteur);
         }
         // RG-06, une fois les deux dates connues.
         if (isset($dates['creation'], $dates['ouverture']) && $dates['ouverture'] < $dates['creation']) {
@@ -73,19 +84,20 @@ final readonly class Actes
                     continue;
                 }
             }
-            $ecritures[] = $this->lire($controle, $etablissement, $recu, $champ, Acte::EXTENSION, $acte, $dates);
+            $ecritures[] = $this->lire($controle, $etablissement, $recu, $champ, Acte::EXTENSION, $acte, $dates, $auteur);
         }
         $controle->terminer($saisie);
 
-        foreach ($ecritures as $ecrire) {
-            $ecrire();
-        }
+        $changes = array_values(array_filter(array_map(static fn (\Closure $ecrire): ?Acte => $ecrire(), $ecritures)));
         $etablissement->marquerModifie($auteur, $this->calendrier->maintenant());
         try {
             $this->em->flush();
         } catch (UniqueConstraintViolationException $erreur) {
             // Le même acte vient d'être enregistré par quelqu'un d'autre.
             throw new ErreurMetier('erreur.conflit', statut: 409);
+        }
+        if (Attestations::estImmatricule($etablissement) && array_any($changes, static fn (Acte $a): bool => self::attendApplication($a) && [] === Applications::manques($a))) {
+            $this->avis->aAppliquer($etablissement, $auteur);
         }
     }
 
@@ -101,8 +113,17 @@ final readonly class Actes
             'objet' => $a->getObjet(),
             'piece' => $a->getPieceJointe()?->getId(),
             'applique' => $a->estApplique(),
-            'a_appliquer' => !$a->estApplique() && EffetExtension::Aucun !== ($a->getTypeExtension()->effet ?? EffetExtension::Aucun),
+            'applique_le' => $a->getAppliqueLe()?->format(\DATE_ATOM),
+            'a_appliquer' => self::attendApplication($a),
+            // Ce que l'extension apporte, puis ce que son application a changé.
+            'cible' => ['cycle' => $this->liens->lien($a->getCycle()), 'sous_systeme' => $this->liens->lien($a->getSousSysteme()), 'natures' => array_map(fn (NatureTechnique $n): array => $this->liens->lien($n), $a->getNatures())],
+            'changements' => EtatEtablissement::changements($a, Langue::tryFrom($this->traducteur->getLocale()) ?? Langue::PAR_DEFAUT),
         ], $this->de($etablissement));
+    }
+
+    private static function attendApplication(Acte $acte): bool
+    {
+        return !$acte->estApplique() && EffetExtension::Aucun !== ($acte->getTypeExtension()->effet ?? EffetExtension::Aucun);
     }
 
     /** @return list<Acte> */
@@ -118,9 +139,9 @@ final readonly class Actes
     /**
      * @param array<string, \DateTimeImmutable|null> $dates reçoit la date lue
      *
-     * @return \Closure(): void écriture à lancer une fois toute la saisie acceptée
+     * @return \Closure(): ?Acte écriture à lancer une fois toute la saisie acceptée ; rend l'acte s'il change
      */
-    private function lire(Controle $controle, Etablissement $etablissement, SaisieActe $recu, string $champ, string $code, ?Acte $acte, array &$dates): \Closure
+    private function lire(Controle $controle, Etablissement $etablissement, SaisieActe $recu, string $champ, string $code, ?Acte $acte, array &$dates, Utilisateur $auteur): \Closure
     {
         // RG-02 : référence et date vont ensemble.
         $reference = Controle::texte($recu->reference);
@@ -136,21 +157,58 @@ final readonly class Actes
                 $controle->refuser("$champ.type_extension", 'acte.passage_polyvalent');
             }
         }
+        $cible = $this->lireCible($controle, $etablissement, $recu, $champ, $typeExtension?->effet, $acte);
         $piece = null === $recu->piece ? null : $this->em->getRepository(PieceJointe::class)->findOneBy(['id' => $recu->piece, 'etablissement' => $etablissement]);
         if (null !== $recu->piece && null === $piece) {
             $controle->refuser("$champ.piece", 'referentiel.valeur_inconnue');
         }
 
-        return function () use ($etablissement, $recu, $code, $acte, $reference, $date, $typeExtension, $piece): void {
+        return function () use ($etablissement, $recu, $code, $acte, $reference, $date, $typeExtension, $piece, $cible, $auteur): ?Acte {
             \assert(null !== $reference && null !== $date);
             $objet = Controle::texte($recu->objet);
+            $avant = $acte?->contenu();
             if (null !== $acte) {
                 $acte->modifier($typeExtension, $reference, $date, $objet, $piece);
+                $acte->cibler(...$cible);
+                if ($avant === $acte->contenu()) {
+                    return null;
+                }
+                $acte->saisir($auteur);
 
-                return;
+                return $acte;
             }
             $type = $this->em->getRepository(TypeActe::class)->findOneBy(['code' => $code]) ?? throw new \LogicException("Type d'acte absent : $code.");
-            $this->em->persist(new Acte($etablissement, $type, $typeExtension, $etablissement->getDirectionCourante(), $reference, $date, $objet, $piece));
+            $acte = new Acte($etablissement, $type, $typeExtension, $etablissement->getDirectionCourante(), $reference, $date, $objet, $piece);
+            $acte->cibler(...$cible);
+            $acte->saisir($auteur);
+            $this->em->persist($acte);
+
+            return $acte;
         };
+    }
+
+    /**
+     * Facultative à la saisie, exigée pour appliquer (docs/12, 29/12/2026).
+     *
+     * @return array{Cycle|null, SousSysteme|null, list<NatureTechnique>}
+     */
+    private function lireCible(Controle $controle, Etablissement $etablissement, SaisieActe $recu, string $champ, ?EffetExtension $effet, ?Acte $acte): array
+    {
+        $natures = [];
+        foreach (EffetExtension::Natures === $effet ? array_unique($recu->natures) : [] as $id) {
+            $nature = $controle->choisir(NatureTechnique::class, $id, "$champ.natures", $acte?->getNatures());
+            if (null !== $nature) {
+                $natures[] = $nature;
+            }
+        }
+        if ([] !== $natures && !$etablissement->getTypeEnseignement()->necessiteNatures) {
+            $controle->refuser("$champ.natures", 'etablissement.natures_inutiles');
+        }
+
+        return [
+            EffetExtension::Cycles === $effet ? $controle->choisir(Cycle::class, $recu->cycle, "$champ.cycle", $acte?->getCycle()) : null,
+            EffetExtension::SousSysteme === $effet ? $controle->choisir(SousSysteme::class, $recu->sousSysteme, "$champ.sous_systeme", $acte?->getSousSysteme()) : null,
+            $natures,
+        ];
     }
 }

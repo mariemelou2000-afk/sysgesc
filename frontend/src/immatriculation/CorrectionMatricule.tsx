@@ -26,8 +26,8 @@ export interface Apercu extends Historique {
   matricule: string;
   propose: string;
   annee: number;
-  /** Code attribué, code que donne la fiche aujourd'hui, et partie recalculée ou non dans « propose ». */
-  blocs: { bloc: Bloc; actuel: string | null; fiche: string | null; corrige: boolean }[];
+  /** Code attribué, code que donne la fiche aujourd'hui, et partie recalculée ou non dans « propose » ; `etendu` : changée depuis par une extension, elle ne se recalcule pas. */
+  blocs: { bloc: Bloc; actuel: string | null; fiche: string | null; corrige: boolean; etendu: boolean }[];
 }
 
 /** Attestation signée : plus rien ne se corrige, reste l'historique (RG-10). */
@@ -81,7 +81,8 @@ export function CorrectionMatricule() {
   }
 
   // Un code absent de la fiche ne peut rien remplacer.
-  const differents = data?.blocs.filter(({ actuel, fiche }) => fiche !== null && fiche !== actuel) ?? [];
+  const etendus = data?.blocs.filter(({ etendu }) => etendu) ?? [];
+  const differents = data?.blocs.filter(({ actuel, fiche, etendu }) => !etendu && fiche !== null && fiche !== actuel) ?? [];
 
   return (
     <Page titre={t('correction.titre')}>
@@ -130,6 +131,7 @@ export function CorrectionMatricule() {
             ) : (
               <p>{t('correction.blocs_identiques')}</p>
             )}
+            {etendus.length > 0 && <p>{t('correction.etendus', { liste: etendus.map(({ bloc }) => t(`correction.bloc.${bloc}`)).join(', ') })}</p>}
             <Champ
               libelle={t('correction.annee')}
               name="annee"

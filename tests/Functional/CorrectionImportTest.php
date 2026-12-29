@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Attestation\Entity\Attestation;
+use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\PositionGps;
+use App\Extension\EtatEtablissement;
 use App\Immatriculation\Entity\MatriculeHistorique;
 use App\Notification\Entity\Notification;
+use App\Referentiel\Entity\Cycle;
+use App\Referentiel\Entity\TypeActe;
+use App\Referentiel\Entity\TypeExtension;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuTraitements;
 use App\Utilisateur\Role;
@@ -208,5 +213,25 @@ final class CorrectionImportTest extends ApiTestCase
         } catch (DriverException $refus) {
             self::assertStringContainsString('immuable', $refus->getMessage());
         }
+    }
+
+    /** US-070 : un fichier antérieur à une extension appliquée ne l'annule pas. */
+    public function testUnReimportNAnnulePasUneExtension(): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $this->importer(self::ligne());
+        $fiche = $this->fiche();
+        $deux = new Cycle('DEUX_CYCLES', 'Deux cycles', 'Both cycles', '11');
+        $this->em()->persist($deux);
+        $acte = new Acte($fiche, $this->element(TypeActe::class, 'EXTENSION'), $this->element(TypeExtension::class, 'NOUVEAU_CYCLE'), $fiche->getDirectionCourante(), 'E1', new \DateTimeImmutable('2010-01-01'), null, null);
+        $avant = EtatEtablissement::figer($fiche);
+        $fiche->cycle = $deux;
+        $acte->appliquer($this->creerUtilisateur(), new \DateTimeImmutable(), $avant, EtatEtablissement::figer($fiche));
+        $this->em()->persist($acte);
+        $this->em()->flush();
+
+        $adresse = $this->importer(self::ligne(['nom' => 'Lycée Renommé']));
+        self::assertStringContainsString('Une extension appliquée', self::textes($this->lignes($adresse)[0]['avertissements']));
+        self::assertSame(['Lycée Renommé', 'DEUX_CYCLES'], [$this->fiche()->getNom(), $this->fiche()->cycle?->getCode()]);
     }
 }

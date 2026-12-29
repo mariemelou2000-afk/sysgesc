@@ -7,7 +7,9 @@ namespace App\Etablissement;
 use App\Audit\ActionAudit;
 use App\Audit\Journal;
 use App\Commun\Calendrier;
+use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Saisie\Controles;
+use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\PieceJointe;
 use App\Fichier\FichierDepose;
@@ -60,6 +62,10 @@ final readonly class PiecesJointes
             throw new NotFoundHttpException();
         }
         $this->enregistrer($piece->getEtablissement(), $piece->getTypePiece(), $recu, $auteur, function (FichierDepose $depose) use ($piece, $auteur): PieceJointe {
+            // Elle justifie ce qui a été appliqué.
+            if ($this->em->getRepository(Acte::class)->count(['pieceJointe' => $piece, 'applique' => true]) > 0) {
+                throw new ErreurMetier('extension.piece_definitive', statut: 409);
+            }
             $piece->remplacer($depose, $auteur, $this->calendrier->maintenant());
 
             return $piece;

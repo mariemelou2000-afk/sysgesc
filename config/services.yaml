@@ -76,6 +76,8 @@ parameters:
     app.profil.rappel_jours: 7
     # Vrai : la personne qui a soumis un dossier ne peut pas le valider elle-même (US-043, docs/12 H8).
     app.immatriculation.separation_des_taches: true
+    # Qui a rempli une extension ne l'applique pas.
+    app.extension.separation_des_taches: true
     # Attestation (docs/09). Le gabarit provisoire sert tant qu'une direction n'a pas déposé le sien [À CONFIRMER].
     app.attestation.gabarit_provisoire: '%kernel.project_dir%/ressources/attestation/gabarit-provisoire.docx'
     app.attestation.gabarit_mo_maximum: 5
@@ -138,6 +140,9 @@ parameters:
         DOSSIER_VALIDE: { permission: immatriculation.soumettre }
         DOSSIER_RENVOYE: { permission: immatriculation.soumettre }
         DOSSIER_REJETE: { permission: immatriculation.soumettre }
+        EXTENSION_A_APPLIQUER: { permission: acte.appliquer }
+        # À la personne qui l'a saisie.
+        EXTENSION_APPLIQUEE: { permission: acte.saisir }
         # À l'auteur de l'import.
         IMPORT_TERMINE: { permission: immatriculation.valider, super_admin: true }
         # À l'auteur de l'export.

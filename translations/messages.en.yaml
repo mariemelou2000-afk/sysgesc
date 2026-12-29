@@ -240,6 +240,12 @@ utilisateur:
     etat_incompatible: "This action does not match the current state of the account: reload the page."
     soi_meme: "You cannot do this to your own account."
 notification:
+    EXTENSION_A_APPLIQUER:
+        libelle: "Extension to apply"
+        message: "An extension is to be applied for the school %nom% (%matricule%)."
+    EXTENSION_APPLIQUEE:
+        libelle: "Extension applied"
+        message: "The extension entered for the school %nom% (%matricule%) has been applied."
     RAPPEL_PHOTOS:
         message: "The profile of the school %nom% is %pourcentage%% complete. Its record shows what is missing: photos, location, classes or facilities."
         libelle: "Profile to complete"
@@ -313,7 +319,19 @@ dossier:
     validation_par_un_autre: "You submitted this application: someone else within your scope must approve it."
     etat_incompatible: "This action does not match the current state of the application: reload the page."
     verrouille: "This application is awaiting approval or has been rejected: the record cannot be changed."
+extension:
+    sans_piece: "First add the copy of the extension order."
+    sans_cycle: "First enter the school's cycles after the extension."
+    sans_sous_systeme: "First enter the sub-system after the extension."
+    sans_nature: "First enter the technical fields added."
+    non_immatricule: "This school has no registration number yet: correct its record directly."
+    type_sans_natures: "This type of education has no technical field."
+    classes: "Some open classes would no longer match. Remove them first."
+    meme_personne: "You entered this extension: someone else must apply it."
+    deja_appliquee: "This extension has already been applied."
+    piece_definitive: "This document supports an applied extension: it can no longer be replaced."
 matricule:
+    bloc_etendu: "An extension has changed the “%bloc%” part since the number was assigned: it cannot be recalculated from the record."
     signe: "A signed certificate has been filed: the registration number is final and can no longer be corrected."
     a_ressaisir: "This registration number comes from an import: enter the one shown on the document."
     non_importe: "This registration number was assigned by the platform: it cannot be re-entered."

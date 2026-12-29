@@ -27,6 +27,7 @@ ligne:
     geographie: "“%valeur%” does not match the subdivision %arrondissement%, which belongs to %retenu%. The subdivision is used."
     homonyme: "“%nom%” already exists in this subdivision, with registration number %matricule%. The row is skipped unless you decide to create this school anyway."
     hors_perimetre: "This school is not within your scope."
+    extension_appliquee: "An applied extension has changed this item: the value in the file is not used."
     immatricule_ici: "This school was registered on the platform: the import does not change it."
     matricule_corrige: "This registration number was replaced by a correction: “%nom%” now has %matricule%. The row is skipped, unless another school really has this number."
     rn_definitif: "A certificate already exists: the national register number and date can no longer change."

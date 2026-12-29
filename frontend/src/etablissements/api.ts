@@ -15,6 +15,8 @@ export interface Piece {
   ajoutee_le: string;
 }
 
+export type ChampEtendu = 'type_enseignement' | 'direction' | 'sous_systeme' | 'cycle' | 'natures';
+
 export interface Acte {
   id: number;
   type: Lien;
@@ -26,8 +28,13 @@ export interface Acte {
   /** Identifiant dans `pieces`. */
   piece: number | null;
   applique: boolean;
+  applique_le: string | null;
   /** Extension dont l'effet reste à déclencher. */
   a_appliquer: boolean;
+  /** Ce qu'elle apporte, selon l'effet de son type. */
+  cible: { cycle: Lien | null; sous_systeme: Lien | null; natures: Lien[] };
+  /** Une fois appliquée : ce qui a changé. */
+  changements: { champ: ChampEtendu; avant: Pick<Lien, 'code' | 'libelle'>[]; apres: Pick<Lien, 'code' | 'libelle'>[] }[];
 }
 
 export interface Fondateur {
@@ -205,6 +212,8 @@ export interface Fiche {
   positions: Position[] | null;
   /** Du plus ancien au plus récent. */
   actes: Acte[];
+  /** Extensions que l'utilisateur peut appliquer ; il le peut vraiment quand rien ne l'empêche plus. */
+  applications: { acte: number; obstacles: string[] }[];
   /** Même nom dans le même arrondissement, parmi les fiches visibles par l'utilisateur. */
   homonymes: { id: number; nom: string }[];
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
@@ -263,7 +272,7 @@ export interface OptionsSaisie {
   modes_fonctionnement: Lien[];
   regimes: Lien[];
   zones: Lien[];
-  types_extension: Lien[];
+  types_extension: (Lien & { effet: 'CYCLES' | 'NATURES' | 'SOUS_SYSTEME' | 'AUCUN' })[];
   types_piece: Lien[];
 }
 

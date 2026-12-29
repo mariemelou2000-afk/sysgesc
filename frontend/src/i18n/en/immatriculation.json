@@ -34,6 +34,7 @@
     "calculer": "Compute again",
     "chargement": "Loading…",
     "confirmer": "Permanently replace the registration number",
+    "etendus": "Changed since by an extension, so never recalculated: {{liste}}.",
     "historique": "Previous corrections",
     "inchange": "Nothing to correct yet: tick a wrong part or change the year, then compute again.",
     "inconnu": "unknown",

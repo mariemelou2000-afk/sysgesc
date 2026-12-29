@@ -27,6 +27,7 @@ ligne:
     geographie: "« %valeur% » ne correspond pas à l'arrondissement %arrondissement%, qui dépend de %retenu%. L'arrondissement est retenu."
     homonyme: "« %nom% » existe déjà dans cet arrondissement, avec le matricule %matricule%. La ligne est ignorée, sauf si vous décidez de créer cet établissement quand même."
     hors_perimetre: "Cet établissement n'est pas dans votre périmètre."
+    extension_appliquee: "Une extension appliquée a changé cette donnée : la valeur du fichier n'est pas reprise."
     immatricule_ici: "Cet établissement a reçu son matricule sur la plateforme : l'import ne le modifie pas."
     matricule_corrige: "Ce matricule a été remplacé par une correction : « %nom% » porte maintenant %matricule%. La ligne est ignorée, sauf si un autre établissement porte vraiment ce matricule."
     rn_definitif: "Une attestation existe déjà : le numéro et la date du RN ne changent plus."

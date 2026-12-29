@@ -151,6 +151,12 @@ final readonly class ClassesOuvertes implements ClassesDeclarees
         }
     }
 
+    /** Les classes déclarées resteraient-elles vraies avec cette règle ? */
+    public function resterontAdmises(Etablissement $etablissement, RegleClasses $regle): bool
+    {
+        return self::admises($regle, $this->de($etablissement));
+    }
+
     /** @param iterable<ClasseOuverte> $classes */
     public static function admises(RegleClasses $regle, iterable $classes, bool $niveauSeul = false): bool
     {

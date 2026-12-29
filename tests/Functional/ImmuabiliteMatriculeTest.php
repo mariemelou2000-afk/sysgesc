@@ -122,7 +122,7 @@ final class ImmuabiliteMatriculeTest extends ApiTestCase
 
         $this->client->request('GET', $this->adresse('/matricule'));
         self::assertSame(self::MATRICULE, $this->lu('propose'), 'rien ne change sans être désigné');
-        self::assertSame(['bloc' => 'localisation', 'actuel' => '2FA', 'fiche' => '2FB', 'corrige' => false], $this->lu('blocs.0'));
+        self::assertSame(['bloc' => 'localisation', 'actuel' => '2FA', 'fiche' => '2FB', 'corrige' => false, 'etendu' => false], $this->lu('blocs.0'));
         $this->client->request('GET', $this->adresse('/matricule?blocs[]=localisation'));
         self::assertSame([self::MATRICULE, '2FB1GSFJP14526126', 2026, []], [$this->lu('matricule'), $this->lu('propose'), $this->lu('annee'), $this->lu('historique')]);
 

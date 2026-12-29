@@ -34,6 +34,7 @@
     "calculer": "Recalculer",
     "chargement": "Chargement…",
     "confirmer": "Remplacer définitivement le matricule",
+    "etendus": "Changé depuis par une extension, donc jamais recalculé : {{liste}}.",
     "historique": "Corrections précédentes",
     "inchange": "Rien à corriger pour l'instant : cochez une partie fausse ou changez l'année, puis recalculez.",
     "inconnu": "inconnu",

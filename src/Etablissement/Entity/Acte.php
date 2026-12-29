@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Etablissement\Entity;
 
+use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\Direction;
+use App\Referentiel\Entity\NatureTechnique;
+use App\Referentiel\Entity\SousSysteme;
 use App\Referentiel\Entity\TypeActe;
 use App\Referentiel\Entity\TypeExtension;
 use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -46,7 +51,26 @@ class Acte
     #[ORM\ManyToOne]
     private ?PieceJointe $pieceJointe;
 
-    /** Effets de l'extension déclenchés : jalon 8 (US-070). */
+    /** Ce que l'extension donne à l'établissement, selon l'effet de son type ; facultatif jusqu'à l'application. */
+    #[ORM\ManyToOne]
+    private ?Cycle $cycle = null;
+
+    #[ORM\ManyToOne]
+    private ?SousSysteme $sousSysteme = null;
+
+    /** @var Collection<int, NatureTechnique> natures ajoutées */
+    #[ORM\ManyToMany(targetEntity: NatureTechnique::class)]
+    #[ORM\JoinTable(name: 'acte_nature')]
+    #[ORM\JoinColumn(name: 'acte_id')]
+    #[ORM\InverseJoinColumn(name: 'nature_technique_id', onDelete: 'RESTRICT')]
+    private Collection $natures;
+
+    /** Dernière personne à en avoir changé le contenu ; vide : avant le jalon 8, ou import. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'saisi_par_id')]
+    private ?Utilisateur $saisiPar = null;
+
+    /** Effets de l'extension déclenchés (US-070). */
     #[ORM\Column(options: ['default' => false])]
     private bool $applique = false;
 
@@ -56,6 +80,18 @@ class Acte
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $appliqueLe = null;
+
+    /**
+     * Établissement avant et après l'application : voir EtatEtablissement.
+     *
+     * @var array<string, list<array{code: string, libelle_fr: string, libelle_en: string|null}>>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $etatAvant = null;
+
+    /** @var array<string, list<array{code: string, libelle_fr: string, libelle_en: string|null}>>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $etatApres = null;
 
     public function __construct(
         #[ORM\ManyToOne]
@@ -76,6 +112,7 @@ class Acte
         ?string $objet,
         ?PieceJointe $pieceJointe,
     ) {
+        $this->natures = new ArrayCollection();
         $this->unicite = self::EXTENSION === $typeActe->getCode() ? null : $typeActe->getCode();
         $this->modifier($typeExtension, $reference, $dateActe, $objet, $pieceJointe);
     }
@@ -93,6 +130,104 @@ class Acte
         $this->dateActe = $dateActe;
         $this->objet = $objet;
         $this->pieceJointe = $pieceJointe;
+    }
+
+    /** @param list<NatureTechnique> $natures */
+    public function cibler(?Cycle $cycle, ?SousSysteme $sousSysteme, array $natures): void
+    {
+        if ($this->applique) {
+            throw new \LogicException("Un acte appliqué n'est plus modifiable.");
+        }
+        $this->cycle = $cycle;
+        $this->sousSysteme = $sousSysteme;
+        foreach ($this->getNatures() as $ancienne) {
+            if (!\in_array($ancienne, $natures, true)) {
+                $this->natures->removeElement($ancienne);
+            }
+        }
+        foreach ($natures as $nature) {
+            if (!$this->natures->contains($nature)) {
+                $this->natures->add($nature);
+            }
+        }
+    }
+
+    public function saisir(Utilisateur $auteur): void
+    {
+        $this->saisiPar = $auteur;
+    }
+
+    /** @return list<mixed> de quoi reconnaître un changement */
+    public function contenu(): array
+    {
+        $natures = array_map(static fn (NatureTechnique $n): ?int => $n->getId(), $this->getNatures());
+        sort($natures);
+
+        return [$this->typeExtension?->getId(), $this->reference, $this->dateActe->format('Y-m-d'), $this->objet, $this->pieceJointe?->getId(), $this->cycle?->getId(), $this->sousSysteme?->getId(), $natures];
+    }
+
+    /**
+     * Définitif.
+     *
+     * @param array<string, list<array{code: string, libelle_fr: string, libelle_en: string|null}>> $avant
+     * @param array<string, list<array{code: string, libelle_fr: string, libelle_en: string|null}>> $apres
+     */
+    public function appliquer(Utilisateur $auteur, \DateTimeImmutable $date, array $avant, array $apres): void
+    {
+        if ($this->applique || null === $this->typeExtension) {
+            throw new \LogicException("Seule une extension s'applique, et une seule fois.");
+        }
+        $this->applique = true;
+        $this->appliquePar = $auteur;
+        $this->appliqueLe = $date;
+        $this->etatAvant = $avant;
+        $this->etatApres = $apres;
+    }
+
+    /** @return list<string> champs que l'application a vraiment changés */
+    public function champsChanges(): array
+    {
+        $changes = [];
+        foreach ($this->etatApres ?? [] as $champ => $apres) {
+            if (array_column($this->etatAvant[$champ] ?? [], 'code') !== array_column($apres, 'code')) {
+                $changes[] = $champ;
+            }
+        }
+
+        return $changes;
+    }
+
+    public function getCycle(): ?Cycle
+    {
+        return $this->cycle;
+    }
+
+    public function getSousSysteme(): ?SousSysteme
+    {
+        return $this->sousSysteme;
+    }
+
+    /** @return list<NatureTechnique> */
+    public function getNatures(): array
+    {
+        return array_values($this->natures->toArray());
+    }
+
+    public function getSaisiPar(): ?Utilisateur
+    {
+        return $this->saisiPar;
+    }
+
+    /** @return array<string, list<array{code: string, libelle_fr: string, libelle_en: string|null}>> */
+    public function getEtatAvant(): array
+    {
+        return $this->etatAvant ?? [];
+    }
+
+    /** @return array<string, list<array{code: string, libelle_fr: string, libelle_en: string|null}>> */
+    public function getEtatApres(): array
+    {
+        return $this->etatApres ?? [];
     }
 
     public function getId(): ?int

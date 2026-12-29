@@ -275,6 +275,16 @@ class Etablissement implements CibleProtegee
         }
     }
 
+    /** Extension (RG-43) : une nature s'ajoute, aucune ne se retire. */
+    public function ajouterNatures(NatureTechnique ...$natures): void
+    {
+        foreach ($natures as $nature) {
+            if (!$this->natures->contains($nature)) {
+                $this->natures->add($nature);
+            }
+        }
+    }
+
     public function changerStatut(StatutEtablissement $statut, \DateTimeImmutable $depuis, ?RaisonNonFonctionnel $raison = null, ?string $raisonAutre = null): void
     {
         $this->statut = $statut;

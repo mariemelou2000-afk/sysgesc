@@ -8,6 +8,7 @@ import { Definitions } from '../composants/Definitions';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
 import { EtatDossier } from '../immatriculation/EtatDossier';
+import { ApplicationExtension } from '../extensions/ApplicationExtension';
 import { formaterDate, formaterJour, formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { VerificationDossier } from '../proximite/VerificationDossier';
@@ -391,7 +392,7 @@ function DetailActe({ fiche, acte }: { fiche: Fiche; acte: Acte }) {
       {acte.type_extension && precedeCreation(acte.date, creation) && (
         <p className="etiquette attention">{t('actes.avant_creation')}</p>
       )}
-      {acte.a_appliquer && <p className="etiquette">{t('actes.a_appliquer')}</p>}
+      {acte.type_extension && <ApplicationExtension fiche={fiche} acte={acte} />}
     </>
   );
 }

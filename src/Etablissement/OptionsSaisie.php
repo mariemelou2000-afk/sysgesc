@@ -57,8 +57,8 @@ final readonly class OptionsSaisie
             'modes_fonctionnement' => $this->simples(ModeFonctionnement::class),
             'zones' => $this->simples(Zone::class),
             'regimes' => $this->simples(Regime::class),
-            // Le passage au polyvalent a son propre parcours (RG-45, jalon 8).
-            'types_extension' => array_map($this->liens->lien(...), array_values(array_filter(
+            // Le passage au polyvalent a son propre parcours (RG-45).
+            'types_extension' => array_map(fn (TypeExtension $t): array => [...$this->liens->lien($t), 'effet' => $t->effet->value], array_values(array_filter(
                 $this->actifs(TypeExtension::class), static fn (TypeExtension $t): bool => EffetExtension::PassagePolyvalent !== $t->effet,
             ))),
             'types_piece' => array_values(array_filter($this->simples(TypePiece::class), static fn (array $t): bool => TypePiece::ATTESTATION_SIGNEE !== $t['code'])),

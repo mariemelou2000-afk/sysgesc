@@ -240,6 +240,12 @@ utilisateur:
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du compte : rechargez la page."
     soi_meme: "Vous ne pouvez pas faire cette action sur votre propre compte."
 notification:
+    EXTENSION_A_APPLIQUER:
+        libelle: "Extension à appliquer"
+        message: "Une extension est à appliquer pour l'établissement %nom% (%matricule%)."
+    EXTENSION_APPLIQUEE:
+        libelle: "Extension appliquée"
+        message: "L'extension saisie pour l'établissement %nom% (%matricule%) est appliquée."
     RAPPEL_PHOTOS:
         message: "Le profil de l'établissement %nom% est complet à %pourcentage% %. Sa fiche indique ce qui manque : photos, position, classes ou équipements."
         libelle: "Profil à compléter"
@@ -313,7 +319,19 @@ dossier:
     validation_par_un_autre: "Vous avez soumis ce dossier : une autre personne de votre périmètre doit le valider."
     etat_incompatible: "Cette action ne correspond pas à l'état actuel du dossier : rechargez la page."
     verrouille: "Ce dossier est en attente de validation ou rejeté : la fiche ne peut pas être modifiée."
+extension:
+    sans_piece: "Ajoutez d'abord la copie de l'arrêté d'extension."
+    sans_cycle: "Indiquez d'abord les cycles de l'établissement après l'extension."
+    sans_sous_systeme: "Indiquez d'abord le sous-système après l'extension."
+    sans_nature: "Indiquez d'abord les natures techniques ajoutées."
+    non_immatricule: "L'établissement n'a pas encore de matricule : corrigez directement sa fiche."
+    type_sans_natures: "Ce type d'enseignement n'a pas de nature technique."
+    classes: "Des classes ouvertes ne correspondraient plus. Retirez-les d'abord."
+    meme_personne: "Vous avez saisi cette extension : une autre personne doit l'appliquer."
+    deja_appliquee: "Cette extension est déjà appliquée."
+    piece_definitive: "Cette pièce justifie une extension appliquée : elle ne se remplace plus."
 matricule:
+    bloc_etendu: "Une extension a changé la partie « %bloc% » depuis l'attribution : elle ne peut pas être recalculée d'après la fiche."
     signe: "Une attestation signée a été déposée : le matricule est définitif et ne se corrige plus."
     a_ressaisir: "Ce matricule vient d'un import : saisissez celui qui figure sur le document."
     non_importe: "Ce matricule a été attribué par la plateforme : il ne se ressaisit pas."

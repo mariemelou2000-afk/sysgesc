@@ -1,6 +1,7 @@
 import { expect, test, type Request } from '@playwright/test';
 import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, matrice, options, session, trajet } from '../src/etablissements/jeu';
 import { avecProximite, optionsProximite, proximite, verificationDossier } from '../src/proximite/jeu';
+import type { Acte, Fiche } from '../src/etablissements/api';
 import { controler } from './controle';
 
 test.beforeEach(async ({ page }) => {
@@ -278,4 +279,22 @@ test('vérification de proximité dans le dossier', async ({ page }) => {
   await controler(page, 'etablissement-proximite');
   await page.getByRole('button', { name: 'Commenter' }).scrollIntoViewIfNeeded();
   await controler(page, 'etablissement-proximite-actions');
+});
+
+const agricole = { id: 902, code: 'AGRICOLE', libelle: 'Agricole' };
+const [creation, extension] = fiche.actes as [Acte, Acte];
+const prete: Acte = { ...extension, piece: 111, cible: { ...extension.cible, natures: [agricole] } };
+const appliquee: Acte = {
+  ...prete, id: 133, reference: 'N° 90/MINESEC', applique: true, a_appliquer: false, applique_le: '2026-12-20T10:00:00+00:00',
+  changements: [{ champ: 'natures', avant: [], apres: [agricole] }],
+};
+const affichee: Fiche = { ...fiche, actes: [creation, prete, { ...extension, id: 134, reference: 'N° 91/MINESEC' }, appliquee],
+  applications: [{ acte: 132, obstacles: [] }, { acte: 134, obstacles: ["Ajoutez la copie de l'arrêté."] }] };
+
+test('extension à appliquer, bloquée et appliquée', async ({ page }) => {
+  await page.route('**/api/etablissements/7', (route) => route.fulfill({ json: affichee }));
+  await page.goto('/etablissements/7');
+  await page.getByRole('button', { name: "Appliquer l'extension" }).click();
+  await expect(page.getByRole('button', { name: 'Appliquer définitivement' })).toBeVisible();
+  await controler(page, 'extension-appliquer');
 });

@@ -41,7 +41,11 @@ export const options: OptionsSaisie = {
   modes_fonctionnement: [{ id: 53, code: 'JOUR', libelle: 'Cours du jour' }],
   zones: [{ id: 55, code: 'URBAINE', libelle: 'Urbaine' }],
   regimes: [{ id: 54, code: 'EXTERNAT', libelle: 'Externat' }],
-  types_extension: [{ id: 121, code: 'NOUVEAU_CYCLE', libelle: "Adoption d'un nouveau cycle" }],
+  types_extension: [
+    { id: 121, code: 'NOUVEAU_CYCLE', libelle: "Adoption d'un nouveau cycle", effet: 'CYCLES' },
+    { id: 122, code: 'AJOUT_NATURE_TECHNIQUE', libelle: "Ajout d'une nature technique", effet: 'NATURES' },
+    { id: 123, code: 'AUTRE', libelle: 'Autre extension', effet: 'AUCUN' },
+  ],
   types_piece: [
     { id: 101, code: 'ARRETE_CREATION', libelle: "Copie de l'arrêté de création" },
     { id: 102, code: 'ARRETE_OUVERTURE', libelle: "Copie de l'arrêté d'ouverture" },
@@ -113,6 +117,8 @@ export const categoriesMedias: CategoriesMedias = {
   maximum: 30,
 };
 
+const sansEffet = { applique_le: null, cible: { cycle: null, sous_systeme: null, natures: [] }, changements: [] };
+
 export const fiche: Fiche = {
   id: 7,
   nom: 'Lycée de Test',
@@ -166,14 +172,15 @@ export const fiche: Fiche = {
   actes: [
     {
       id: 131, type: { id: 141, code: 'CREATION', libelle: 'Arrêté de création' }, type_extension: null,
-      reference: 'N° 12/MINESEC', date: '2001-09-03', objet: null, piece: 111, applique: false, a_appliquer: false,
+      reference: 'N° 12/MINESEC', date: '2001-09-03', objet: null, piece: 111, applique: false, a_appliquer: false, ...sansEffet,
     },
     {
       id: 132, type: { id: 143, code: 'EXTENSION', libelle: "Arrêté d'extension" },
       type_extension: { id: 121, code: 'NOUVEAU_CYCLE', libelle: "Adoption d'un nouveau cycle" },
-      reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null, applique: false, a_appliquer: true,
+      reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null, applique: false, a_appliquer: true, ...sansEffet,
     },
   ],
+  applications: [],
   homonymes: [],
   contacts: { adresse: 'BP 12\nYaoundé', telephone: '+237 600 00 00 00', email: 'lycee@minesec.test', site_web: 'https://lycee.cm' },
   profil: {

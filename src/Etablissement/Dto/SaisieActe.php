@@ -21,6 +21,12 @@ final readonly class SaisieActe
         public ?int $id = null,
         /** Extension seulement. */
         public ?int $typeExtension = null,
+        /** Ce que l'extension change, selon l'effet de son type ; le reste est ignoré. */
+        public ?int $cycle = null,
+        public ?int $sousSysteme = null,
+        /** @var list<int> natures ajoutées */
+        #[Assert\Count(max: 50, maxMessage: 'referentiel.valeur_inconnue')]
+        public array $natures = [],
     ) {
     }
 

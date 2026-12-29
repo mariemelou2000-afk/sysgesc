@@ -250,8 +250,8 @@ test('actes : tout part ensemble, avec la pièce envoyée et les nouvelles exten
     creation: { reference: 'N° 12/MINESEC', date: '2001-09-03', objet: null, piece: 111 },
     ouverture: { reference: 'N° 45', date: '2001-09-03', objet: null, piece: 112 },
     extensions: [
-      { id: 132, type_extension: 121, reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null },
-      { id: null, type_extension: null, reference: null, date: null, objet: null, piece: null },
+      { id: 132, type_extension: 121, reference: 'N° 88/MINESEC', date: '2015-01-10', objet: 'Ouverture du second cycle', piece: null, cycle: null, sous_systeme: null, natures: [] },
+      { id: null, type_extension: null, reference: null, date: null, objet: null, piece: null, cycle: null, sous_systeme: null, natures: [] },
     ],
   });
 });

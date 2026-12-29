@@ -263,5 +263,27 @@
       "CHEF": "Chef d'établissement en poste",
       "DIPLOME": "Diplôme du fondateur"
     }
+  },
+  "extension": {
+    "appliquee": "Appliquée le {{date}}",
+    "appliquer": "Appliquer l'extension",
+    "champ": {
+      "cycle": "Cycles",
+      "direction": "Direction",
+      "natures": "Natures techniques",
+      "sous_systeme": "Sous-système",
+      "type_enseignement": "Type d'enseignement"
+    },
+    "changement": "{{champ}} : « {{avant}} » devient « {{apres}} »",
+    "cible": "Apporte : {{liste}}",
+    "confirmer": "Appliquer définitivement",
+    "cycle": "Cycles après l'extension",
+    "definitif": "Le matricule ne change pas. Une extension appliquée ne se modifie plus.",
+    "facultatif": "Peut être complété plus tard, avant d'appliquer l'extension.",
+    "natures": "Natures techniques ajoutées",
+    "obstacles": "Avant de l'appliquer :",
+    "sans_changement": "La fiche contient déjà ce que cette extension apporte : rien ne change.",
+    "sous_systeme": "Sous-système après l'extension",
+    "vide": "non renseigné"
   }
 }

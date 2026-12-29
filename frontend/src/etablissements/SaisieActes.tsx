@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { texte } from '../administration/saisie';
-import { Champ, ChampChoix } from '../composants/Champ';
+import { CaseACocher, Champ, ChampChoix } from '../composants/Champ';
 import { erreurDuChamp } from '../composants/MessageErreur';
 import { Options } from '../composants/Options';
 import { aujourdhui } from '../i18n/formats';
@@ -103,6 +103,8 @@ interface ProprietesActe {
 function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ, onDate, creation = '' }: ProprietesActe) {
   const { t } = useTranslation('etablissements');
   const [date, setDate] = useState(acte?.date ?? '');
+  const [typeExtension, setTypeExtension] = useState(String(acte?.type_extension?.id ?? ''));
+  const effet = options.types_extension.find(({ id }) => String(id) === typeExtension)?.effet;
   const pieces = fiche.pieces ?? [];
   // Arrêté déjà envoyé, dont la référence et la date manquaient encore.
   const enAttente = acte || code === 'EXTENSION' ? undefined : pieces.find(({ type }) => type.code === `ARRETE_${code}`);
@@ -119,10 +121,39 @@ function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ, o
           libelle={t('champ.type_extension')}
           name={`${nom}.type_extension`}
           defaultValue={acte?.type_extension?.id ?? ''}
+          onChange={({ target }) => {
+            setTypeExtension(target.value);
+          }}
           erreur={erreurDuChamp(erreur, `${champ}.type_extension`)}
         >
           <Options choix={options.types_extension} actuel={acte?.type_extension} vide={t('choisir')} />
         </ChampChoix>
+      )}
+      {effet === 'CYCLES' && (
+        <ChampChoix libelle={t('extension.cycle')} aide={t('extension.facultatif')} name={`${nom}.cycle`} defaultValue={acte?.cible.cycle?.id ?? ''} erreur={erreurDuChamp(erreur, `${champ}.cycle`)}>
+          <Options choix={options.cycles} actuel={acte?.cible.cycle} vide={t('a_completer')} />
+        </ChampChoix>
+      )}
+      {effet === 'SOUS_SYSTEME' && (
+        <ChampChoix
+          libelle={t('extension.sous_systeme')}
+          aide={t('extension.facultatif')}
+          name={`${nom}.sous_systeme`}
+          defaultValue={acte?.cible.sous_systeme?.id ?? ''}
+          erreur={erreurDuChamp(erreur, `${champ}.sous_systeme`)}
+        >
+          <Options choix={options.sous_systemes} actuel={acte?.cible.sous_systeme} vide={t('a_completer')} />
+        </ChampChoix>
+      )}
+      {effet === 'NATURES' && (
+        <fieldset>
+          <legend>{t('extension.natures')}</legend>
+          <p>{t('extension.facultatif')}</p>
+          {naturesAjoutables(fiche, options, acte).map(({ id, libelle }) => (
+            <CaseACocher key={id} libelle={libelle} name={`${nom}.natures`} value={id} defaultChecked={acte?.cible.natures.some((nature) => nature.id === id)} />
+          ))}
+          {erreurDuChamp(erreur, `${champ}.natures`) && <p className="erreur">{erreurDuChamp(erreur, `${champ}.natures`)}</p>}
+        </fieldset>
       )}
       <Champ
         libelle={t('champ.reference')}
@@ -176,6 +207,12 @@ function ChampsActe({ fiche, options, erreur, onFiche, code, acte, nom, champ, o
   );
 }
 
+/** Celles que l'établissement n'a pas encore, et celles déjà choisies ici. */
+function naturesAjoutables(fiche: Fiche, options: OptionsSaisie, acte: Acte | undefined) {
+  const choisies = acte?.cible.natures ?? [];
+  return [...options.natures.filter(({ id }) => !fiche.natures.some((nature) => nature.id === id) && !choisies.some((nature) => nature.id === id)), ...choisies];
+}
+
 function lireActe(donnees: FormData, nom: string) {
   const lu = (champ: string) => texte(donnees, `${nom}.${champ}`) || null;
   return {
@@ -194,6 +231,9 @@ export function lireActes(donnees: FormData) {
       ...lireActe(donnees, nom),
       id: Number(texte(donnees, `${nom}.id`)) || null,
       type_extension: Number(texte(donnees, `${nom}.type_extension`)) || null,
+      cycle: Number(texte(donnees, `${nom}.cycle`)) || null,
+      sous_systeme: Number(texte(donnees, `${nom}.sous_systeme`)) || null,
+      natures: donnees.getAll(`${nom}.natures`).map(Number),
     });
   }
   return { creation: lireActe(donnees, 'creation'), ouverture: lireActe(donnees, 'ouverture'), extensions };

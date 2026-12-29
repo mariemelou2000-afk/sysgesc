@@ -263,5 +263,27 @@
       "CHEF": "Current head of school",
       "DIPLOME": "Founder's diploma"
     }
+  },
+  "extension": {
+    "appliquee": "Applied on {{date}}",
+    "appliquer": "Apply the extension",
+    "champ": {
+      "cycle": "Cycles",
+      "direction": "Directorate",
+      "natures": "Technical fields",
+      "sous_systeme": "Sub-system",
+      "type_enseignement": "Type of education"
+    },
+    "changement": "{{champ}}: “{{avant}}” becomes “{{apres}}”",
+    "cible": "Brings: {{liste}}",
+    "confirmer": "Apply permanently",
+    "cycle": "Cycles after the extension",
+    "definitif": "The registration number does not change. An applied extension can no longer be edited.",
+    "facultatif": "Can be completed later, before the extension is applied.",
+    "natures": "Technical fields added",
+    "obstacles": "Before applying it:",
+    "sans_changement": "The record already contains what this extension brings: nothing changes.",
+    "sous_systeme": "Sub-system after the extension",
+    "vide": "not provided"
   }
 }

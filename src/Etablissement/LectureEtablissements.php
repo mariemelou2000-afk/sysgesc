@@ -10,6 +10,7 @@ use App\Acces\FiltrePerimetre;
 use App\Acces\Permission;
 use App\Attestation\Attestations;
 use App\Etablissement\Entity\Etablissement;
+use App\Extension\Applications;
 use App\Immatriculation\Dossiers;
 use App\Referentiel\Entity\NatureTechnique;
 use App\Utilisateur\Entity\Utilisateur;
@@ -39,6 +40,7 @@ final readonly class LectureEtablissements
         private Equipements $equipements,
         private Medias $medias,
         private Completude $completude,
+        private Applications $applications,
     ) {
     }
 
@@ -99,6 +101,8 @@ final readonly class LectureEtablissements
             // L'historique, propositions et rejets compris, est réservé à ceux qui y prennent part.
             'positions' => $proposeur ? $this->positions->lister($e) : null,
             'actes' => $this->actes->lister($e),
+            // Extensions que ce compte peut appliquer, et ce qui l'en empêche encore.
+            'applications' => $this->applications->lister($e, $compte),
             'homonymes' => $this->homonymes($e, $compte),
             // Vide : le compte n'a pas accès aux données personnelles.
             'contacts' => $this->voitContacts($compte, $e) ? [
