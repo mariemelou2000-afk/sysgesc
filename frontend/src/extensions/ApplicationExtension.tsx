@@ -69,6 +69,7 @@ export function ApplicationExtension({ fiche, acte }: { fiche: Fiche; acte: Acte
     <>
       <p className="etiquette">{t('actes.a_appliquer')}</p>
       {cible.length > 0 && <p>{t('extension.cible', { liste: cible.map(({ libelle }) => libelle).join(', ') })}</p>}
+      {acte.passage && <p>{t('extension.passage', { direction: acte.direction_saisie.libelle })}</p>}
       {obstacles && obstacles.length > 0 && (
         <>
           <p>{t('extension.obstacles')}</p>

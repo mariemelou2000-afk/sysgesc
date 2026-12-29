@@ -18,6 +18,7 @@ use App\Etablissement\Entity\PieceJointe;
 use App\Extension\Applications;
 use App\Extension\Avis;
 use App\Extension\EtatEtablissement;
+use App\Extension\PassagesPolyvalents;
 use App\Referentiel\EffetExtension;
 use App\Referentiel\Entity\Cycle;
 use App\Referentiel\Entity\NatureTechnique;
@@ -79,6 +80,11 @@ final readonly class Actes
             $acte = null;
             if (null !== $recu->id) {
                 $acte = array_find($actes, static fn (Acte $a): bool => $a->getId() === $recu->id && null !== $a->getTypeExtension());
+                // Saisi par la DESTP, modifié et retiré par elle seule (RG-45).
+                if (null !== $acte && !$acte->estApplique() && PassagesPolyvalents::estPassage($acte)) {
+                    $controle->refuser("$champ.type_extension", 'acte.passage_polyvalent');
+                    continue;
+                }
                 if (null === $acte || $acte->estApplique()) {
                     $controle->refuser($champ, null === $acte ? 'referentiel.valeur_inconnue' : 'acte.applique');
                     continue;
@@ -115,6 +121,9 @@ final readonly class Actes
             'applique' => $a->estApplique(),
             'applique_le' => $a->getAppliqueLe()?->format(\DATE_ATOM),
             'a_appliquer' => self::attendApplication($a),
+            // Passage au polyvalent : saisi et appliqué par la DESTP, en lecture seule ici.
+            'passage' => PassagesPolyvalents::estPassage($a),
+            'direction_saisie' => $this->liens->lien($a->getDirectionSaisie()),
             // Ce que l'extension apporte, puis ce que son application a changé.
             'cible' => ['cycle' => $this->liens->lien($a->getCycle()), 'sous_systeme' => $this->liens->lien($a->getSousSysteme()), 'natures' => array_map(fn (NatureTechnique $n): array => $this->liens->lien($n), $a->getNatures())],
             'changements' => EtatEtablissement::changements($a, Langue::tryFrom($this->traducteur->getLocale()) ?? Langue::PAR_DEFAUT),

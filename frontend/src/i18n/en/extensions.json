@@ -1,0 +1,56 @@
+{
+  "titre": "Technical extensions",
+  "retour_etablissements": "Back to schools",
+  "retour": "Back to technical extensions",
+  "explication": "Addition of technical education to a general school: once the extension is applied, the school becomes comprehensive and moves from DESG to DESTP.",
+  "actions": "Other actions",
+  "nouvelle": "Record a technical extension",
+  "chargement": "Loading…",
+  "en_attente": "Pending extensions",
+  "vide": "No extension is waiting to be applied.",
+  "arrete": "Extension order",
+  "corriger": "Correct",
+  "annuler": "Cancel",
+  "enregistrer": "Save",
+  "responsable": "A DESTP manager must now apply it. Until then, nothing changes for the school.",
+  "obstacles": "Before applying it:",
+  "message": {
+    "enregistree": "Extension saved. DESG has been informed.",
+    "retiree": "Extension withdrawn. DESG has been informed."
+  },
+  "champ": {
+    "etablissement": "School",
+    "matricule": "Registration number",
+    "type": "Type of education",
+    "ordre": "Category",
+    "secteur": "Sector",
+    "sous_systeme": "Sub-system",
+    "arrondissement": "Subdivision",
+    "statut": "Status",
+    "reference": "Order reference",
+    "date": "Order date",
+    "natures": "Technical fields",
+    "objet": "Subject",
+    "piece": "Copy of the order"
+  },
+  "saisie": {
+    "objet": "Subject (optional)",
+    "explication": "Enter the registration number of a general school in your sector, then the order that adds technical education to it.",
+    "natures": "Tick at least one field.",
+    "fichier": "PDF, JPEG or PNG.",
+    "nouveau_fichier": "New copy of the order (optional)",
+    "fichier_garde": "Without a new file, the current copy is kept."
+  },
+  "retirer": {
+    "titre": "Withdraw this extension",
+    "bouton": "Withdraw",
+    "aide": "Only if it was recorded by mistake. It disappears from the school's record; the reason stays in the log.",
+    "motif": "Reason for withdrawal"
+  },
+  "appliquer": {
+    "titre": "Apply the extension",
+    "confirmer": "Apply permanently",
+    "effet": "{{nom}} becomes comprehensive, with these fields: {{natures}}. It moves to DESTP, which alone can edit its record; DESG can still read it.",
+    "definitif": "The registration number does not change. An applied extension can no longer be edited."
+  }
+}

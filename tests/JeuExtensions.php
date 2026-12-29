@@ -47,13 +47,13 @@ trait JeuExtensions
         return (int) $piece->getId();
     }
 
-    /** @param array<string, string> $champs */
-    protected function televerserPiece(string $adresse, array $champs = []): void
+    /** @param array<string, mixed> $champs */
+    protected function televerserPiece(string $adresse, array $champs = [], bool $avecFichier = true): void
     {
         $chemin = tempnam(sys_get_temp_dir(), 'arrete') ?: self::fail('Fichier temporaire indisponible.');
         file_put_contents($chemin, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF");
         $jeton = $this->session()['jeton_csrf'];
-        $this->client->request('POST', $adresse, $champs, ['fichier' => new UploadedFile($chemin, 'arrete.pdf', 'application/pdf', test: true)], [
+        $this->client->request('POST', $adresse, $champs, $avecFichier ? ['fichier' => new UploadedFile($chemin, 'arrete.pdf', 'application/pdf', test: true)] : [], [
             'HTTP_X_CSRF_TOKEN' => \is_string($jeton) ? $jeton : '', 'HTTP_ACCEPT' => 'application/json',
         ]);
     }

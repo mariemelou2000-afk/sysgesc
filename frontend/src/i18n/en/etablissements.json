@@ -105,6 +105,7 @@
     "type_deduit": "Type of education: {{type}}"
   },
   "liste": {
+    "extensions": "Technical extensions",
     "actions": "Other actions",
     "importer": "Import",
     "a_valider": "Applications to approve",
@@ -281,6 +282,7 @@
     "definitif": "The registration number does not change. An applied extension can no longer be edited.",
     "facultatif": "Can be completed later, before the extension is applied.",
     "natures": "Technical fields added",
+    "passage": "Entered by {{direction}}, which alone can edit and apply it. Until then, nothing changes.",
     "obstacles": "Before applying it:",
     "sans_changement": "The record already contains what this extension brings: nothing changes.",
     "sous_systeme": "Sub-system after the extension",

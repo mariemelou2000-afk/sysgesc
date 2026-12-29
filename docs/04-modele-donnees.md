@@ -110,7 +110,7 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 
 ### Historiques
 - `statut_historique` : changements de statut datés.
-- `transfert_direction` : `etablissement_id`, `de_direction_id`, `vers_direction_id`, `acte_id`, `initie_par_id`, `date_transfert`.
+- `transfert_direction` : `etablissement_id`*, `de_direction_id`*, `vers_direction_id`*, `acte_id`* (unique), `initie_par_id`* (qui a saisi l'acte), `date_transfert`*. Écrit à l'application, jamais modifié.
 
 ## 5. Dossier, attestation, import, notifications
 - `dossier_immatriculation` : `etablissement_id`*, `statut`* (**source de vérité** du workflow), `source` (`SAISIE`/`IMPORT`), `soumis_par_id`, `soumis_le`, `valide_par_id`, `valide_le`, `motif_rejet`, `commentaire_interne`, `annee_ouverture_proposee`. (Un seul dossier par établissement au module 1 : `etablissement_id` unique.)

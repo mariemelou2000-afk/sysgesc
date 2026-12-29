@@ -141,6 +141,11 @@ parameters:
         DOSSIER_RENVOYE: { permission: immatriculation.soumettre }
         DOSSIER_REJETE: { permission: immatriculation.soumettre }
         EXTENSION_A_APPLIQUER: { permission: acte.appliquer }
+        # Passage au polyvalent (RG-45) : la DESTP l'applique, la DESG en est informée.
+        EXTENSION_TECHNIQUE_A_APPLIQUER: { permission: extension_technique.initier }
+        EXTENSION_TECHNIQUE_SAISIE: { permission: acte.appliquer }
+        EXTENSION_TECHNIQUE_RETIREE: { permission: acte.appliquer }
+        EXTENSION_TECHNIQUE_APPLIQUEE: { permission: acte.appliquer }
         # À la personne qui l'a saisie.
         EXTENSION_APPLIQUEE: { permission: acte.saisir }
         # À l'auteur de l'import.

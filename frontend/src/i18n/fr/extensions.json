@@ -1,0 +1,56 @@
+{
+  "titre": "Extensions techniques",
+  "retour_etablissements": "Retour aux établissements",
+  "retour": "Retour aux extensions techniques",
+  "explication": "Ajout de l'enseignement technique à un établissement général : une fois l'extension appliquée, il devient polyvalent et passe de la DESG à la DESTP.",
+  "actions": "Autres actions",
+  "nouvelle": "Enregistrer une extension technique",
+  "chargement": "Chargement…",
+  "en_attente": "Extensions en attente",
+  "vide": "Aucune extension n'attend d'être appliquée.",
+  "arrete": "Arrêté d'extension",
+  "corriger": "Corriger",
+  "annuler": "Annuler",
+  "enregistrer": "Enregistrer",
+  "responsable": "Un responsable de la DESTP doit maintenant l'appliquer. D'ici là, rien ne change pour l'établissement.",
+  "obstacles": "Avant de l'appliquer :",
+  "message": {
+    "enregistree": "Extension enregistrée. La DESG en est informée.",
+    "retiree": "Extension retirée. La DESG en est informée."
+  },
+  "champ": {
+    "etablissement": "Établissement",
+    "matricule": "Matricule",
+    "type": "Type d'enseignement",
+    "ordre": "Ordre",
+    "secteur": "Secteur",
+    "sous_systeme": "Sous-système",
+    "arrondissement": "Arrondissement",
+    "statut": "Statut",
+    "reference": "Référence de l'arrêté",
+    "date": "Date de l'arrêté",
+    "natures": "Natures techniques",
+    "objet": "Objet",
+    "piece": "Copie de l'arrêté"
+  },
+  "saisie": {
+    "objet": "Objet (facultatif)",
+    "explication": "Indiquez le matricule d'un établissement général de votre secteur, puis l'arrêté qui lui ajoute l'enseignement technique.",
+    "natures": "Cochez au moins une nature.",
+    "fichier": "PDF, JPEG ou PNG.",
+    "nouveau_fichier": "Nouvelle copie de l'arrêté (facultatif)",
+    "fichier_garde": "Sans nouveau fichier, la copie actuelle est gardée."
+  },
+  "retirer": {
+    "titre": "Retirer cette extension",
+    "bouton": "Retirer",
+    "aide": "À faire seulement si elle a été enregistrée par erreur. Elle disparaît de la fiche de l'établissement ; le motif reste dans le journal.",
+    "motif": "Motif du retrait"
+  },
+  "appliquer": {
+    "titre": "Appliquer l'extension",
+    "confirmer": "Appliquer définitivement",
+    "effet": "{{nom}} devient polyvalent, avec les natures : {{natures}}. Il passe à la DESTP, qui seule pourra modifier sa fiche ; la DESG garde la lecture.",
+    "definitif": "Le matricule ne change pas. Une extension appliquée ne se modifie plus."
+  }
+}

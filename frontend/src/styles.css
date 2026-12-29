@@ -626,6 +626,11 @@ legend {
   background: var(--couleur-surface);
 }
 
+.definitions + h2,
+.definitions + .banniere {
+  margin-top: 1.5rem;
+}
+
 .definitions > div {
   padding: 0.5rem 0;
 }

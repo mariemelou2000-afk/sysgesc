@@ -1,0 +1,33 @@
+import type { Lien } from '../api/types';
+
+export const EXTENSIONS = '/extensions-techniques';
+export const CLE_EXTENSIONS = ['extensions-techniques'];
+
+/** Tout ce que la DESTP voit d'un établissement de la DESG : ni identifiant, ni lien vers sa fiche (docs/03, exception B). */
+export interface EtablissementMinimal {
+  nom: string;
+  matricule: string | null;
+  type: string;
+  ordre: string;
+  secteur: string;
+  sous_systeme: string | null;
+  arrondissement: string | null;
+  statut: string;
+}
+
+export interface ExtensionTechnique {
+  id: number;
+  etablissement: EtablissementMinimal;
+  reference: string;
+  date: string;
+  objet: string | null;
+  natures: Lien[];
+  piece: { nom: string; taille: number } | null;
+  /** `null` : l'utilisateur ne peut pas appliquer ; vide : rien ne l'empêche. */
+  obstacles: string[] | null;
+}
+
+export interface ListeExtensions {
+  natures: Lien[];
+  extensions: ExtensionTechnique[];
+}

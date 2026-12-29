@@ -12,6 +12,7 @@ use App\Commun\Saisie\Controles;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\PieceJointe;
+use App\Extension\PassagesPolyvalents;
 use App\Fichier\FichierDepose;
 use App\Fichier\Stockage;
 use App\Referentiel\Entity\TypePiece;
@@ -65,6 +66,9 @@ final readonly class PiecesJointes
             // Elle justifie ce qui a été appliqué.
             if ($this->em->getRepository(Acte::class)->count(['pieceJointe' => $piece, 'applique' => true]) > 0) {
                 throw new ErreurMetier('extension.piece_definitive', statut: 409);
+            }
+            if (array_any($this->em->getRepository(Acte::class)->findBy(['pieceJointe' => $piece]), PassagesPolyvalents::estPassage(...))) {
+                throw new ErreurMetier('extension.piece_destp', statut: 409);
             }
             $piece->remplacer($depose, $auteur, $this->calendrier->maintenant());
 

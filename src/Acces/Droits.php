@@ -67,6 +67,15 @@ final readonly class Droits
         };
     }
 
+    /**
+     * Exception B, point 3 (docs/03 §4) : appliquer le passage au polyvalent, avant que l'établissement ne relève de la DESTP.
+     * Seul cas où « acte.appliquer » sort du périmètre : permet() continue de le refuser.
+     */
+    public function peutAppliquerExtensionTechnique(Utilisateur $compte, CibleProtegee $cible): bool
+    {
+        return $this->possede($compte, Permission::ActeAppliquer) && $this->permet($compte, Permission::ExtensionTechniqueInitier, $cible);
+    }
+
     private function couvre(PerimetreUtilisateur $ligne, CibleProtegee $cible, bool $lecture): bool
     {
         if ($ligne->estGlobalLecture()) {

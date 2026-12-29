@@ -285,6 +285,14 @@ class Etablissement implements CibleProtegee
         }
     }
 
+    /** Réservé à PassagesPolyvalents (RG-45) : la direction de création garde la lecture, le matricule ne change pas. */
+    public function passerAuPolyvalent(TypeEnseignement $polyvalent, NatureTechnique ...$natures): void
+    {
+        $this->typeEnseignement = $polyvalent;
+        $this->directionCourante = $polyvalent->direction;
+        $this->ajouterNatures(...$natures);
+    }
+
     public function changerStatut(StatutEtablissement $statut, \DateTimeImmutable $depuis, ?RaisonNonFonctionnel $raison = null, ?string $raisonAutre = null): void
     {
         $this->statut = $statut;

@@ -105,6 +105,7 @@
     "type_deduit": "Type d'enseignement : {{type}}"
   },
   "liste": {
+    "extensions": "Extensions techniques",
     "actions": "Autres actions",
     "importer": "Importer",
     "a_valider": "Dossiers à valider",
@@ -281,6 +282,7 @@
     "definitif": "Le matricule ne change pas. Une extension appliquée ne se modifie plus.",
     "facultatif": "Peut être complété plus tard, avant d'appliquer l'extension.",
     "natures": "Natures techniques ajoutées",
+    "passage": "Saisie par {{direction}}, qui seule peut la modifier et l'appliquer. D'ici là, rien ne change.",
     "obstacles": "Avant de l'appliquer :",
     "sans_changement": "La fiche contient déjà ce que cette extension apporte : rien ne change.",
     "sous_systeme": "Sous-système après l'extension",

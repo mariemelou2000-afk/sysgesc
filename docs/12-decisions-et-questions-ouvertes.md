@@ -255,6 +255,8 @@ Voir `referentiels/README.md` (anomalies des scans et du fichier Excel).
 | 29/12/2026 | **Extension et matricule (US-070).** Une correction exceptionnelle ne peut pas recalculer la partie du matricule qu'une extension a changée sur la fiche | RG-10 : le matricule décrit l'établissement à son immatriculation | Agent, à valider |
 | 29/12/2026 | **Extension et import (US-070).** Réimporter un établissement ne remplace pas les valeurs issues d'une extension appliquée | Un ancien fichier annulerait un arrêté | Agent, à valider |
 | 29/12/2026 | **Extension et classes (US-070).** L'application est refusée si des classes déjà déclarées deviennent impossibles | RG-42, RG-50 | Agent, à valider |
+| 29/12/2026 | **Passage au polyvalent : retrait (US-071).** Avant l'application, la DESTP peut retirer une extension saisie par erreur, avec un motif noté au journal ; la DESG en est informée | Sinon, l'erreur resterait sur la fiche de la DESG | Demandeur (plan du jalon 8) |
+| 29/12/2026 | **Passage au polyvalent : précisions (US-071).** Un seul passage en attente par établissement. La DESG voit l'arrêté mais ne peut ni le modifier ni remplacer sa pièce. La DESG est informée à la saisie, au retrait et à l'application, sans pouvoir s'y opposer : la question 19 reste ouverte. L'établissement se désigne par son matricule, et l'écran de la DESTP ne montre que les huit champs de l'exception B | RG-45, `03` §4 | Agent, à valider |
 
 ## F. Revue critique externe du 19/12/2026 (analyse par un autre assistant IA)
 Chaque point a été **vérifié contre les fichiers** avant correction.

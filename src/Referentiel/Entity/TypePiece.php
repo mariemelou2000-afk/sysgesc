@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 class TypePiece extends Referentiel
 {
     /** Scan de l'attestation : déposé depuis l'attestation seulement, jamais avec les autres pièces. */
+    public const string ARRETE_EXTENSION = 'ARRETE_EXTENSION';
     public const string ATTESTATION_SIGNEE = 'ATTESTATION_SIGNEE';
     /** Attendu dans le profil d'un fondateur personne physique (RG-01). */
     public const string DIPLOME_FONDATEUR = 'DIPLOME_FONDATEUR';

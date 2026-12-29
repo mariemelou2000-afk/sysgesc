@@ -140,6 +140,21 @@ const demandes: RouteObject[] = [
   },
 ];
 
+const extensions: RouteObject[] = [
+  {
+    path: '/extensions-techniques',
+    lazy: async () => ({ Component: (await import('../extensions/ExtensionsTechniques')).ExtensionsTechniques }),
+  },
+  {
+    path: '/extensions-techniques/nouvelle',
+    lazy: async () => ({ Component: (await import('../extensions/NouvelleExtension')).NouvelleExtension }),
+  },
+  {
+    path: '/extensions-techniques/:acte',
+    lazy: async () => ({ Component: (await import('../extensions/ExtensionTechnique')).ExtensionTechnique }),
+  },
+];
+
 const imports: RouteObject[] = [
   {
     path: '/proximite',
@@ -227,6 +242,7 @@ export const routes: RouteObject[] = [
       administration,
       ...etablissements,
       ...demandes,
+      ...extensions,
       ...imports,
       ...comptes,
       ...demonstration,

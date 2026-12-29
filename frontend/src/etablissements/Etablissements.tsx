@@ -188,6 +188,7 @@ function Acces({ aValider }: { aValider: boolean }) {
       texte: t(aValider ? 'liste.toutes' : 'liste.a_valider'),
     },
     usePermission('etablissement.creer') && { vers: '/etablissements/nouveau', texte: t('liste.ajouter') },
+    usePermission('extension_technique.initier') && { vers: '/extensions-techniques', texte: t('liste.extensions') },
     usePermission('import.lancer') && { vers: '/imports', texte: t('liste.importer') },
     usePermission('etablissement.exporter') && { vers: '/exports', texte: t('recherche:exports.titre') },
     usePermission('compte_etablissement.gerer') && { vers: '/demandes-compte', texte: t('comptes:demandes.titre') },

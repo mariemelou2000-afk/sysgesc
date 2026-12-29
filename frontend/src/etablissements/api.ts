@@ -31,6 +31,9 @@ export interface Acte {
   applique_le: string | null;
   /** Extension dont l'effet reste à déclencher. */
   a_appliquer: boolean;
+  /** Passage au polyvalent : saisi et appliqué par une autre direction (RG-45). */
+  passage: boolean;
+  direction_saisie: Lien;
   /** Ce qu'elle apporte, selon l'effet de son type. */
   cible: { cycle: Lien | null; sous_systeme: Lien | null; natures: Lien[] };
   /** Une fois appliquée : ce qui a changé. */

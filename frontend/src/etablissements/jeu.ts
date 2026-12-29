@@ -117,7 +117,7 @@ export const categoriesMedias: CategoriesMedias = {
   maximum: 30,
 };
 
-const sansEffet = { applique_le: null, cible: { cycle: null, sous_systeme: null, natures: [] }, changements: [] };
+const sansEffet = { passage: false, direction_saisie: { id: 1, code: 'DESG', libelle: 'DESG' }, applique_le: null, cible: { cycle: null, sous_systeme: null, natures: [] }, changements: [] };
 
 export const fiche: Fiche = {
   id: 7,

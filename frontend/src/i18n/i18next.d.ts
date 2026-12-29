@@ -6,6 +6,7 @@ import type comptes from './fr/comptes.json';
 import type demonstration from './fr/demonstration.json';
 import type distances from './fr/distances.json';
 import type etablissements from './fr/etablissements.json';
+import type extensions from './fr/extensions.json';
 import type imports from './fr/imports.json';
 import type immatriculation from './fr/immatriculation.json';
 import type inscription from './fr/inscription.json';
@@ -27,6 +28,7 @@ declare module 'i18next' {
       demonstration: typeof demonstration;
       distances: typeof distances;
       etablissements: typeof etablissements;
+      extensions: typeof extensions;
       imports: typeof imports;
       immatriculation: typeof immatriculation;
       inscription: typeof inscription;

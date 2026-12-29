@@ -142,3 +142,5 @@ local:
     specialite: "Seul un atelier se rattache à une spécialité."
 nombre:
     limites: "Entrez un nombre entre {{ min }} et {{ max }}."
+extension:
+    etablissement_inconnu: "Aucun établissement général immatriculé de votre secteur ne porte ce matricule à la DESG."

@@ -19,7 +19,7 @@ export function SaisieActes({ fiche, options, erreur, onFiche }: ProprietesSaisi
   const actes = fiche?.actes ?? [];
   const [extensions, setExtensions] = useState<{ cle: string; acte?: Acte }[]>(
     actes
-      .filter(({ type_extension, applique }) => type_extension && !applique)
+      .filter(({ type_extension, applique, passage }) => type_extension && !applique && !passage)
       .map((acte) => ({ cle: String(acte.id), acte })),
   );
   const [creation, setCreation] = useState(actes.find(({ type }) => type.code === 'CREATION')?.date ?? '');
