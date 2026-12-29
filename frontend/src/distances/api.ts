@@ -8,6 +8,9 @@ export interface Lieu extends Point {
   id: number | null;
   nom: string | null;
   matricule: string | null;
+  type: string | null;
+  ordre: string | null;
+  statut: string | null;
 }
 export type LieuDemande = { etablissement: number } | Point;
 export interface Trajet {

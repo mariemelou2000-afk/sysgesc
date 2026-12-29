@@ -22,4 +22,8 @@ class StatutEtablissement extends Referentiel
 
     #[ORM\Column(options: ['default' => false])]
     public bool $raisonRequise = false;
+
+    /** Écarté de la recherche de proximité, sauf demande contraire (RG-109). */
+    #[ORM\Column(options: ['default' => false])]
+    public bool $excluProximite = false;
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Immatriculation\Entity;
 
+use App\Audit\Attribut\DonneeSensible;
 use App\Geographie\Proximite\Centre;
 use App\Geographie\Proximite\TypeCentre;
 use App\Geographie\Proximite\Voisinage;
@@ -39,8 +40,9 @@ class VerificationProximite
     #[ORM\Column]
     private int $rayonM;
 
-    /** @var list<Voisin> en codes ; la présentation dépend de qui lit (RG-106) */
+    /** @var list<Voisin> en codes ; la présentation dépend de qui lit (RG-106) : le journal, lu sans ce filtre, n'en garde que le nombre */
     #[ORM\Column(type: Types::JSON)]
+    #[DonneeSensible]
     private array $resultats;
 
     #[ORM\Column]

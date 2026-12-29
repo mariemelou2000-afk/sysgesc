@@ -68,8 +68,10 @@ class ExportDemande
         $this->expireLe = $expireLe;
     }
 
-    public function echouer(): void
+    /** @param \DateTimeImmutable|null $expireLe pour que l'échec reste visible de son auteur */
+    public function echouer(?\DateTimeImmutable $expireLe = null): void
     {
+        $this->expireLe = $expireLe ?? $this->expireLe;
         $this->statut = StatutExport::Erreur;
     }
 

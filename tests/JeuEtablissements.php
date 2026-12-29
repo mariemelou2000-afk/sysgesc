@@ -53,13 +53,16 @@ trait JeuEtablissements
         $nonFonctionnel = new StatutEtablissement('NON_FONCTIONNEL', 'Non fonctionnel', 'Non functional');
         $nonFonctionnel->selectionnableCreation = $nonFonctionnel->raisonRequise = true;
 
+        $clandestin = new StatutEtablissement('CLANDESTIN', 'Clandestin', 'Not approved');
+        $clandestin->excluProximite = true;
+
         $centre = new Region('CENTRE', 'Centre', 'Centre', '2');
         $mfoundi = new Departement('MFOUNDI', 'Mfoundi', 'Mfoundi', $centre);
         $littoral = new Region('LITTORAL', 'Littoral', 'Littoral', '5');
         $wouri = new Departement('WOURI', 'Wouri', 'Wouri', $littoral);
 
         foreach ([
-            $general, $technique, $polyvalent, $ouvert, $nonFonctionnel, new StatutEtablissement('CLANDESTIN', 'Clandestin', 'Not approved'),
+            $general, $technique, $polyvalent, $ouvert, $nonFonctionnel, $clandestin,
             new RaisonNonFonctionnel('INSECURITE', 'Insécurité', 'Insecurity'), new RaisonNonFonctionnel('AUTRE', 'Autres', 'Others'),
             new Ordre('PUBLIC', 'Public', 'Government', Secteur::Public, '1'), new Ordre('PRIVE_LAIC', 'Privé laïc', 'Lay private', Secteur::Prive, '2'),
             new NatureTechnique('COMMERCIAL', 'Commercial', 'Commercial'), new NatureTechnique('INDUSTRIEL', 'Industriel', 'Industrial'),

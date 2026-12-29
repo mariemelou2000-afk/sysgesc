@@ -22,7 +22,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `mode_fonctionnement` | `code_matricule`* (1) |
 | `cycle` | `code_matricule`* (2) |
 | `regime`, `zone` | `regime.internat` (reçoit des internes) |
-| `statut_etablissement` | `defaut_creation`, `selectionnable_creation`, `raison_requise` |
+| `statut_etablissement` | `defaut_creation`, `selectionnable_creation`, `raison_requise`, `exclu_proximite` (écarté par défaut de la recherche de proximité, RG-109) |
 | `raison_non_fonctionnel` | — |
 | `nature_technique` | — |
 | `regle_code_type` | `type_enseignement_id`*, `signature_natures` (natures triées, jointes par `+`, vide = règle générale du type, quelles que soient les natures, utilisée à défaut de combinaison exacte ; cas du polyvalent), `code_matricule`* (1 à 2 car.) ; unique (`type_enseignement_id`, `signature_natures`) |

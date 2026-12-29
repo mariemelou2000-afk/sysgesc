@@ -112,12 +112,10 @@ parameters:
     app.proximite.recherches_par_jour: 10 # par compte
     # Les plus proches ; le nombre total est toujours indiqué.
     app.proximite.resultats_maximum: 200
-    # Vrai : un dossier sans vérification de proximité ne peut pas être soumis (RG-108).
+    # Vrai : un dossier sans vérification de proximité pour sa position actuelle ne peut pas être soumis (RG-108).
     app.proximite.obligatoire_avant_soumission: false
     # Vrai : après un import, MariaDB recompte ses tables pour bien choisir ses index (US-091).
     app.base.actualiser_statistiques: true
-    # Codes des statuts écartés, sauf demande contraire.
-    app.proximite.statuts_inactifs: [FERME, CLANDESTIN]
     # Types de notification (US-024). Clé : code du type ; textes dans translations, « notification.<code>.* ».
     #   permission : exigée sur l'établissement concerné quand l'envoi vise un périmètre ; quand il vise des
     #     comptes désignés, elle limite seulement les comptes à qui le réglage est proposé.

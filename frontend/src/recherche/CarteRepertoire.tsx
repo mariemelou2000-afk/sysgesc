@@ -1,8 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { ecrire } from '../api/client';
 import { CarteAnnotee } from '../carte/CarteAnnotee';
 import type { FormeCarte, Marqueur, Vue } from '../carte/CarteInteractive';
 import type { Emprise, Point } from '../carte/creerCarte';
@@ -11,13 +9,14 @@ import { localiser, type EtatLocalisation } from '../carte/localiser';
 import { ChampChoix } from '../composants/Champ';
 import { MessageErreur } from '../composants/MessageErreur';
 import { Page } from '../composants/Page';
-import { RACINE } from '../etablissements/api';
 import { formaterNombre } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
-import { CLE_RECHERCHE, criteres, type Resultat } from './api';
+import { criteres } from './api';
 import { BarreFiltres } from './BarreFiltres';
 import { ecrireEtat } from './etat';
 import { conditions, estGroupe, reunir, type Filtre, type Noeud } from './filtres';
+import { MemeEndroit } from './MemeEndroit';
+import { separable, useRepertoire, type GroupeCarte, type PointCarte } from './repertoire';
 import { useEtat } from './useEtat';
 import { Vues } from './Vues';
 import '../carte/textes';
@@ -27,32 +26,9 @@ import { usePermission } from '../session/useSession';
 import './textes';
 
 const COULEURS = ['SECTEUR', 'TYPE_ENSEIGNEMENT', 'STATUT'] as const;
-/** Au-delà, les groupes ne se séparent plus en approchant. */
-const ZOOM_MAXIMUM = 18;
 const TEINTES = 8;
 const RAYON_POSITION_M = 2_000;
 
-export interface PointCarte extends Point {
-  id: number;
-  nom: string;
-  matricule: string | null;
-  type: string;
-  ordre: string;
-  statut: string;
-  categorie: string;
-}
-interface GroupeCarte extends Point {
-  nombre: number;
-  emprise: Emprise;
-}
-export interface ReponseCarte {
-  points: PointCarte[];
-  groupes: GroupeCarte[];
-  legende: { code: string; libelle: string }[];
-  localises: number;
-  sans_position: number;
-  emprise: Emprise | null;
-}
 type Zone = 'cercle' | 'rectangle';
 
 /** Vue gardée le temps d'aller voir une fiche ; oubliée quand la recherche change. */
@@ -70,13 +46,7 @@ export function CarteRepertoire() {
   const cle = JSON.stringify(demande);
   const [couleur, setCouleur] = useState<string>(COULEURS[0]);
   const [vue, setVue] = useState<Vue>();
-  const { data, error, isPlaceholderData } = useQuery({
-    queryKey: [...CLE_RECHERCHE, 'carte', demande, couleur, vue],
-    queryFn: () => ecrire<ReponseCarte>('POST', `${RACINE}/carte`, { ...vue, couleur, recherche: demande }),
-    enabled: vue !== undefined,
-    placeholderData: keepPreviousData,
-    retry: false,
-  });
+  const { data, error, isPlaceholderData } = useRepertoire(demande, vue, couleur);
 
   const [ouvert, setOuvert] = useState<{ point?: PointCarte; groupe?: GroupeCarte }>();
   const [approche, setApproche] = useState<{ cle: string; emprise: Emprise }>();
@@ -114,9 +84,8 @@ export function CarteRepertoire() {
     const rang = Number(repere.slice(1));
     const groupe = repere.startsWith('g') ? data?.groupes[rang] : undefined;
     const point = repere.startsWith('p') ? data?.points.find(({ id }) => id === rang) : undefined;
-    const { emprise } = groupe ?? {};
-    if (emprise && (vue?.zoom ?? 0) < ZOOM_MAXIMUM && (emprise.sud !== emprise.nord || emprise.ouest !== emprise.est)) {
-      setApproche({ cle: JSON.stringify([emprise, vue]), emprise });
+    if (groupe && separable(groupe, vue)) {
+      setApproche({ cle: JSON.stringify([groupe.emprise, vue]), emprise: groupe.emprise });
     } else if (groupe ?? point) {
       setOuvert({ ...(point && { point }), ...(groupe && { groupe }) });
     }
@@ -141,12 +110,30 @@ export function CarteRepertoire() {
     changer({ filtre: reunir([...conditions(etat.filtre), filtre]) });
   }
 
-  const sansPosition = () => {
-    const { search, hash } = ecrireEtat({ ...etat, page: 1, filtre: reunir([...conditions(etat.filtre), { champ: 'POSITION', operateur: 'aucun', valeur: ['VALIDEE'] }]) });
+  const adresseListe = (filtre: Noeud | null) => {
+    const { search, hash } = ecrireEtat({ ...etat, page: 1, filtre });
     return `/etablissements${search}${hash}`;
   };
+  const sansPosition = () => adresseListe(reunir([...conditions(etat.filtre), { champ: 'POSITION', operateur: 'aucun', valeur: ['VALIDEE'] }]));
+  const retour = `/carte${adresse}`;
   const bulle = ouvert?.point ?? ouvert?.groupe;
-  const contenu: ReactNode = ouvert?.point ? <Infos point={ouvert.point} retour={`/carte${adresse}`} /> : ouvert?.groupe && <MemeEndroit groupe={ouvert.groupe} demande={demande} retour={`/carte${adresse}`} />;
+  const contenu: ReactNode = ouvert?.point ? (
+    <Infos point={ouvert.point} retour={retour} />
+  ) : (
+    ouvert?.groupe && (
+      <MemeEndroit
+        groupe={ouvert.groupe}
+        demande={demande}
+        // L'adresse de la liste ne garde pas une sélection.
+        {...(!selection && { adresseListe })}
+        element={({ id, nom }) => (
+          <Link className="lien" to={`/etablissements/${String(id)}`} state={{ filtres: retour }}>
+            {nom}
+          </Link>
+        )}
+      />
+    )
+  );
 
   return (
     <Page titre={t('etablissements:titre')} large>
@@ -326,31 +313,6 @@ function Infos({ point, retour }: { point: PointCarte; retour: string }) {
           {t('proximite:lien')}
         </Link>
       )}
-    </>
-  );
-}
-
-/** Établissements au même endroit : approcher ne les séparerait pas. */
-function MemeEndroit({ groupe, demande, retour }: { groupe: GroupeCarte; demande: object; retour: string }) {
-  const { t, i18n } = useTranslation('carte');
-  const filtre = 'filtre' in demande ? (demande.filtre as Noeud | null) : null;
-  const recherche = { ...demande, filtre: reunir([...conditions(filtre), { champ: 'LIEU', operateur: 'rectangle', valeur: groupe.emprise }]) };
-  const { data, error } = useQuery({ queryKey: [...CLE_RECHERCHE, 'endroit', recherche], queryFn: () => ecrire<Resultat>('POST', `${RACINE}/recherche`, recherche), retry: false });
-  return (
-    <>
-      <p>
-        <strong>{t('groupe', { nombre: formaterNombre(groupe.nombre, i18n.language as Langue) })}</strong>
-      </p>
-      <MessageErreur erreur={error} />
-      <ul>
-        {data?.lignes.map(({ id, nom }) => (
-          <li key={id}>
-            <Link className="lien" to={`/etablissements/${String(id)}`} state={{ filtres: retour }}>
-              {nom}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </>
   );
 }

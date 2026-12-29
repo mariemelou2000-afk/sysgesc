@@ -25,7 +25,7 @@
     "sous_systemes": "Sous-système",
     "statuts": "Statut"
   },
-  "inactifs": "Inclure les établissements fermés ou clandestins",
+  "inactifs": "Inclure aussi : {{statuts}}",
   "chercher": "Chercher les voisins",
   "restantes": "Recherches restantes aujourd'hui : {{nombre}}",
   "a_relancer": "Les critères ont changé : touchez « Chercher les voisins » pour mettre les résultats à jour.",

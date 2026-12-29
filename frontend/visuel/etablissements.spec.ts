@@ -232,6 +232,12 @@ test('carte du répertoire', async ({ page }) => {
 });
 test('distances', async ({ page }) => {
   await page.goto('/distances');
+  const montrer = page.getByRole('button', { name: 'Montrer les établissements' });
+  await montrer.click();
+  await expect(page.getByRole('button', { name: '42', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '42', exact: true }).scrollIntoViewIfNeeded();
+  await controler(page, 'distances-etablissements');
+  await montrer.click();
   for (const degres of ['3,87', '3,88']) {
     await page.getByLabel('Latitude').fill(degres);
     await page.getByLabel('Longitude').fill('11,52');
@@ -240,6 +246,8 @@ test('distances', async ({ page }) => {
   await expect(page.getByText('Distance en ligne droite')).toBeVisible();
   await page.getByRole('button', { name: 'Voir tous les points' }).click();
   await controler(page, 'distances-trajet');
+  await page.getByRole('heading', { name: 'Points choisis' }).scrollIntoViewIfNeeded();
+  await controler(page, 'distances-resume');
   await page.goto('/distances/matrice?etablissements=7,8');
   await expect(page.getByText('850 m').first()).toBeVisible();
   await controler(page, 'distances-matrice');

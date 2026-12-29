@@ -12,6 +12,8 @@ export interface OptionsProximite {
   rayon_minimum_m: number;
   rayon_defaut_m: number;
   rayon_maximum_m: number;
+  /** Libellés des statuts absents des résultats, sauf demande contraire. */
+  statuts_ecartes: string[];
   filtres: Record<Listes, { code: string; libelle: string }[]>;
 }
 

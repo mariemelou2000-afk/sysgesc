@@ -10,6 +10,8 @@
   "fermer": "Close",
   "voir_fiche": "View the record",
   "groupe": "{{nombre}} schools",
+  "endroit_partiel": "The first {{nombre}} are shown.",
+  "endroit_liste": "See the full list",
   "vous_etes_ici": "You are here",
   "ma_position": "My location",
   "localisation": {

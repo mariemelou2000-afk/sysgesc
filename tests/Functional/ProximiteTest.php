@@ -201,7 +201,12 @@ final class ProximiteTest extends ApiTestCase
 
         $this->client->request('GET', self::PROXIMITE);
         self::assertSame([100, 1000, 50000], [$this->lu('rayon_minimum_m'), $this->lu('rayon_defaut_m'), $this->lu('rayon_maximum_m')]);
-        self::assertSame(['PUBLIC', 'PRIVE'], $this->colonne('filtres.secteurs'));
+        self::assertSame([['PUBLIC', 'PRIVE'], ['Clandestin']], [$this->colonne('filtres.secteurs'), $this->lu('statuts_ecartes')]);
+
+        // Réglable dans l'administration des listes.
+        $this->em()->getConnection()->executeStatement('UPDATE statut_etablissement SET exclu_proximite = 0');
+        $this->envoyer('POST', self::PROXIMITE, self::POINT);
+        self::assertSame(['Clandestin', 'Anglophone', 'Technique'], $this->colonne('resultats', 'nom'));
     }
 
     /** CA : la position de l'utilisateur n'est jamais stockée. */
@@ -229,10 +234,10 @@ final class ProximiteTest extends ApiTestCase
         $this->envoyer('POST', self::PROXIMITE.'/export.csv', [...self::POINT, 'types' => ['TECHNIQUE', 'GENERAL'], 'secteurs' => ['PUBLIC']]);
         self::assertResponseIsSuccessful();
         $lignes = array_map(static fn (string $l): array => str_getcsv($l, ';', escape: ''), explode("\r\n", trim(substr((string) $this->client->getResponse()->getContent(), 3))));
-        self::assertSame(['Nom', 'Matricule', "Type d'enseignement", 'Ordre', 'Secteur', 'Sous-système', 'Statut', 'Latitude', 'Longitude', 'Distance (m)', 'Dans votre périmètre', 'Centre', 'Rayon (m)', 'Établissements trouvés', 'Lignes de ce fichier (les plus proches)', 'Filtres', 'Fermés et clandestins inclus', 'Date', 'Arrondissement', "Sans position dans l'arrondissement", 'Sans position dans le département'], $lignes[0]);
+        self::assertSame(['Nom', 'Matricule', "Type d'enseignement", 'Ordre', 'Secteur', 'Sous-système', 'Statut', 'Latitude', 'Longitude', 'Distance (m)', 'Dans votre périmètre', 'Centre', 'Rayon (m)', 'Établissements trouvés', 'Lignes de ce fichier (les plus proches)', 'Filtres', 'Statuts écartés', 'Date', 'Arrondissement', "Sans position dans l'arrondissement", 'Sans position dans le département'], $lignes[0]);
         self::assertSame(["'=Ailleurs", '111', 'Non', '3.848 ; 11.5021', '1000'], [$lignes[1][0], $lignes[1][9], $lignes[1][10], $lignes[1][11], $lignes[1][12]]);
         self::assertSame(['Ici', 'Oui'], [$lignes[2][0], $lignes[2][10]]);
-        self::assertSame(['2', '2', "Secteur : Public ; Type d'enseignement : Général, Technique", 'Non'], \array_slice($lignes[1], 13, 4));
+        self::assertSame(['2', '2', "Secteur : Public ; Type d'enseignement : Général, Technique", 'Clandestin'], \array_slice($lignes[1], 13, 4));
         self::assertSame("Yaoundé 1, estimé d'après l'établissement localisé le plus proche", $lignes[1][18]);
 
         $this->envoyer('POST', self::PROXIMITE.'/export.xlsx', self::POINT);
@@ -252,7 +257,7 @@ final class ProximiteTest extends ApiTestCase
         }
         $compte = $this->agir(Role::Agent, 'DESG');
         $conteneur = self::getContainer();
-        $recherche = new RechercheVoisins($this->em(), $conteneur->get(FiltrePerimetre::class), $conteneur->get(Valeurs::class), 2, []);
+        $recherche = new RechercheVoisins($this->em(), $conteneur->get(FiltrePerimetre::class), $conteneur->get(Valeurs::class), 2);
         $trouves = $recherche->chercher(new Centre(TypeCentre::Point, self::LATITUDE, self::LONGITUDE), 1000, new DemandeProximite(TypeCentre::Point), $compte);
         self::assertSame([['À 0.001', 'À 0.002'], 3], [array_column($trouves->voisins, 'nom'), $trouves->total]);
     }

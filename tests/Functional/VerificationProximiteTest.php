@@ -10,6 +10,7 @@ use App\Commun\Langue\Libelleur;
 use App\Etablissement\Entity\Etablissement;
 use App\Immatriculation\ControlesDossier;
 use App\Immatriculation\Entity\VerificationProximite;
+use App\Immatriculation\EtatProximite;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuEtablissements;
 use App\Utilisateur\Role;
@@ -45,6 +46,8 @@ final class VerificationProximiteTest extends ApiTestCase
         self::assertSame([false, true, false], [$this->lu('a_refaire'), $this->lu('droits.relancer'), $this->lu('droits.commenter')]);
         $entree = $this->em()->getRepository(JournalAudit::class)->findOneBy(['action' => ActionAudit::Proximite]);
         self::assertSame([$agent->getId(), (string) $fiche->getId()], [$entree?->getUtilisateurId(), $entree?->getEntiteId()]);
+        $copie = $this->em()->getRepository(JournalAudit::class)->findOneBy(['entite' => 'verification_proximite'])?->getApres();
+        self::assertSame(['[masqué]', 1], [$copie['resultats'] ?? null, $copie['nombre_trouves'] ?? null]);
 
         // La même position renvoyée n'ajoute rien ; une autre, si.
         $this->envoyer('PUT', "$adresse/position", self::ICI);
@@ -179,12 +182,17 @@ final class VerificationProximiteTest extends ApiTestCase
     {
         $fiche = $this->creerFicheComplete();
         $libelleur = self::getContainer()->get(Libelleur::class);
-        self::assertSame([], (new ControlesDossier($this->em(), $libelleur, false))->manques($fiche));
-        $obligatoire = new ControlesDossier($this->em(), $libelleur, true);
+        self::assertSame([], (new ControlesDossier($this->em(), $libelleur, new EtatProximite($this->em()), false))->manques($fiche));
+        $obligatoire = new ControlesDossier($this->em(), $libelleur, new EtatProximite($this->em()), true);
         self::assertSame(['dossier.proximite'], array_column($obligatoire->manques($fiche), 'cle'));
         $this->agir(Role::Agent, 'DESG');
         $this->envoyer('PUT', self::ADRESSE.'/'.$fiche->getId().'/position', self::ICI);
         self::assertSame([], $obligatoire->manques($this->em()->find(Etablissement::class, $fiche->getId()) ?? self::fail()));
+        // Faite pour une autre position, elle ne suffit plus.
+        $this->em()->getConnection()->executeStatement('UPDATE position_gps SET latitude = 3.9');
+        $this->em()->clear();
+        $obligatoire = new ControlesDossier($this->em(), $libelleur, new EtatProximite($this->em()), true);
+        self::assertSame(['dossier.proximite'], array_column($obligatoire->manques($this->em()->find(Etablissement::class, $fiche->getId()) ?? self::fail()), 'cle'));
     }
 
     private function nombre(): int

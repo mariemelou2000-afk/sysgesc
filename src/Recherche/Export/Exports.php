@@ -15,6 +15,8 @@ use App\Commun\Export\FichierCsv;
 use App\Commun\Export\FichierExcel;
 use App\Commun\Langue\Langue;
 use App\Fichier\Stockage;
+use App\Notification\Evenement;
+use App\Notification\Notifier;
 use App\Recherche\ChoixColonnes;
 use App\Recherche\Dto\DemandeExport;
 use App\Recherche\Dto\DemandeRecherche;
@@ -48,6 +50,7 @@ final readonly class Exports
         private DescriptionCriteres $criteres,
         private Stockage $stockage,
         private Journal $journal,
+        private Notifier $notifier,
         private Calendrier $calendrier,
         private MessageBusInterface $bus,
         private TranslatorInterface $traducteur,
@@ -111,7 +114,7 @@ final readonly class Exports
         $this->droits->exiger($compte, Permission::EtablissementExporter);
         /** @var list<ExportDemande> $exports */
         $exports = $this->em->createQueryBuilder()->select('x')->from(ExportDemande::class, 'x')
-            ->where('x.utilisateur = :compte AND x.expireLe > :maintenant')->setParameter('compte', $compte)->setParameter('maintenant', $this->calendrier->maintenant())
+            ->where('x.utilisateur = :compte AND (x.expireLe > :maintenant OR x.statut = :en_cours)')->setParameter('compte', $compte)->setParameter('en_cours', StatutExport::EnCours->value)->setParameter('maintenant', $this->calendrier->maintenant())
             ->orderBy('x.id', 'DESC')->getQuery()->getResult();
 
         return array_map($this->presenter(...), $exports);
@@ -133,7 +136,11 @@ final readonly class Exports
         return $this->stockage->servir($export->getFichier(), "$nom-$jour.{$export->getFormat()->value}", $export->getFormat()->mime());
     }
 
-    /** @return int fichiers effacés */
+    /**
+     * Un export jamais préparé, parce que la tâche planifiée était arrêtée, devient un échec dont l'auteur est prévenu.
+     *
+     * @return int fichiers effacés
+     */
     public function purger(): int
     {
         /** @var list<ExportDemande> $exports */
@@ -142,6 +149,11 @@ final readonly class Exports
             ->getQuery()->getResult();
         $chemins = [];
         foreach ($exports as $export) {
+            if (StatutExport::EnCours === $export->getStatut()) {
+                $export->echouer($this->expiration());
+                $this->notifier->notifierComptes(new Evenement('EXPORT_ECHEC', ['nombre' => 0, 'heures' => $this->heures], '/exports'), $export->getUtilisateur());
+                continue;
+            }
             $chemins[] = $export->getFichier();
             $export->expirer();
         }
@@ -203,8 +215,11 @@ final readonly class Exports
     /** @return array{id: int|null, format: string, statut: string, nombre_lignes: int|null, cree_le: string, expire_le: string} */
     private function presenter(ExportDemande $export): array
     {
+        // Trop vieux pour être encore attendu, même si la purge n'est pas passée non plus.
+        $abandonne = StatutExport::EnCours === $export->getStatut() && $export->getExpireLe() <= $this->calendrier->maintenant();
+
         return [
-            'id' => $export->getId(), 'format' => $export->getFormat()->value, 'statut' => $export->getStatut()->value, 'nombre_lignes' => $export->getNombreLignes(),
+            'id' => $export->getId(), 'format' => $export->getFormat()->value, 'statut' => ($abandonne ? StatutExport::Erreur : $export->getStatut())->value, 'nombre_lignes' => $export->getNombreLignes(),
             'cree_le' => $export->getCreeLe()->format(\DATE_ATOM), 'expire_le' => $export->getExpireLe()->format(\DATE_ATOM),
         ];
     }

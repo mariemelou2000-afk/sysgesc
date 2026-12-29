@@ -102,6 +102,7 @@ final class ChargerReferentielsTest extends KernelTestCase
         self::assertSame(EffetExtension::PassagePolyvalent, $this->trouver(TypeExtension::class, 'AJOUT_ENSEIGNEMENT_TECHNIQUE')->effet);
         self::assertTrue($this->trouver(StatutEtablissement::class, 'OUVERT_FONCTIONNEL')->defautCreation);
         self::assertFalse($this->trouver(StatutEtablissement::class, 'CLANDESTIN')->selectionnableCreation);
+        self::assertSame([true, true, false], array_map(fn (string $code): bool => $this->trouver(StatutEtablissement::class, $code)->excluProximite, ['FERME', 'CLANDESTIN', 'NON_FONCTIONNEL']));
         self::assertSame(8, $this->em->getRepository(RegleCodeType::class)->count());
 
         $actives = $this->em->getRepository(DelegationReferentiel::class)->findBy(['actif' => true]);

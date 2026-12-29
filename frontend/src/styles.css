@@ -1524,6 +1524,12 @@ button[aria-pressed='true'] {
   font-weight: 600;
 }
 
+/* Établissements proposés : à distinguer des étapes numérotées du trajet. */
+.marqueur.groupe.amas .signe {
+  background: #fff;
+  color: #1a1a1a;
+}
+
 .marqueur.moi .signe {
   width: 1.25rem;
   height: 1.25rem;
@@ -1598,6 +1604,10 @@ button[aria-pressed='true'] {
 
 .etapes-trajet li > span {
   overflow-wrap: anywhere;
+}
+
+.resume-lieu {
+  display: block;
 }
 
 .etapes-trajet li > button {

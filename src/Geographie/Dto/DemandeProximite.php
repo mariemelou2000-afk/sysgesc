@@ -22,7 +22,7 @@ final readonly class DemandeProximite
      * @param list<string>  $types
      * @param list<string>  $sous_systemes
      * @param list<string>  $statuts
-     * @param bool          $inactifs      établissements fermés et clandestins compris (RG-109) ; sans effet si des statuts sont choisis
+     * @param bool          $inactifs      statuts écartés d'ordinaire compris, comme fermé ou clandestin (RG-109) ; sans effet si des statuts sont choisis
      * @param string|null   $jeton         reçu avec les résultats affichés : les exporter n'est pas une nouvelle recherche
      */
     public function __construct(

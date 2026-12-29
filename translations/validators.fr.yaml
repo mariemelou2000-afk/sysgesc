@@ -117,7 +117,7 @@ dossier:
     ouverture: "Renseignez l'arrêté d'ouverture : référence et date."
     piece: "Ajoutez la pièce : {{ type }}."
     position: "La position GPS n'est pas encore validée."
-    proximite: "La vérification de proximité est à faire : indiquez la position de l'établissement."
+    proximite: "La vérification de proximité est à faire pour la position actuelle de l'établissement."
     regime: "Choisissez le régime."
     sous_systeme: "Choisissez le sous-système."
 gabarit:

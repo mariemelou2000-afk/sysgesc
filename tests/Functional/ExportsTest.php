@@ -198,6 +198,22 @@ final class ExportsTest extends ApiTestCase
         self::assertSame(['EXPORT_PRET', 'EXPORT_PRET', 'EXPORT_ECHEC'], $this->avis());
     }
 
+    /** Tâche planifiée arrêtée : l'export devient un échec visible, dont l'auteur est prévenu à la purge. */
+    public function testJamaisPrepare(): void
+    {
+        $this->creerFiche();
+        $this->agir(Role::Agent, 'DESG');
+        $this->exporter('csv');
+        $this->em()->getConnection()->executeStatement("UPDATE export_demande SET statut = 'EN_COURS', fichier = NULL, expire_le = ?", [gmdate('Y-m-d H:i:s', time() - 1)]);
+        foreach ([0, 1, 1] as $avis) {
+            $this->client->request('GET', self::EXPORTS);
+            self::assertSame([['ERREUR'], $avis], [array_column($this->corps(), 'statut'), \count($this->avis())]);
+            $this->em()->clear();
+            self::assertSame(0, self::getContainer()->get(Exports::class)->purger());
+        }
+        self::assertSame(['EXPORT_ECHEC'], $this->avis());
+    }
+
     public function testRefus(): void
     {
         $this->agirPourEtablissement($this->creerFiche());

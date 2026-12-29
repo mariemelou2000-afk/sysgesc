@@ -12,9 +12,11 @@ use App\Commun\Langue\Libelleur;
 use App\Recherche\Champ\Champ;
 use App\Recherche\Champ\ChampsFixes;
 use App\Recherche\Champ\Valeurs;
+use App\Recherche\Entity\ChampFiltrable;
 use App\Recherche\SynchronisationFiltres;
 use App\Recherche\TypeFiltre;
 use App\Utilisateur\Entity\Utilisateur;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -31,6 +33,7 @@ final readonly class Colonnes
     public const array PAR_DEFAUT = ['MATRICULE', 'NOM', 'TYPE_ENSEIGNEMENT', 'ORDRE', 'REGION', 'ARRONDISSEMENT', 'STATUT'];
 
     public function __construct(
+        private EntityManagerInterface $em,
         private Droits $droits,
         private Valeurs $valeurs,
         private Criteres $criteres,
@@ -79,7 +82,13 @@ final readonly class Colonnes
      */
     public function decrire(array $colonnes): array
     {
-        return array_map(fn (Champ $c): array => ['code' => $c->code, 'libelle' => $this->synchronisation->libelle($c->code), 'type' => $c->type->value], $colonnes);
+        $filtres = [];
+        foreach ($this->em->getRepository(ChampFiltrable::class)->findBy(['source' => Champ::FIXE, 'code' => array_column($colonnes, 'code')]) as $filtre) {
+            $filtres[$filtre->getCode()] = $this->libelleur->libelle($filtre);
+        }
+
+        // Le même nom que le filtre, tel que l'administration l'a choisi.
+        return array_map(fn (Champ $c): array => ['code' => $c->code, 'libelle' => $filtres[$c->code] ?? $this->synchronisation->libelle($c->code), 'type' => $c->type->value], $colonnes);
     }
 
     /** @param list<Champ> $colonnes */

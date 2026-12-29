@@ -10,6 +10,7 @@ import { formaterCoordonnee, formaterDate } from '../i18n/formats';
 import type { Langue } from '../i18n/langue';
 import { CLE_ETABLISSEMENTS, RACINE, type Fiche, type Position } from './api';
 import type { Point } from '../carte/creerCarte';
+import { cleVerification } from '../proximite/api';
 import '../proximite/textes';
 import { usePermission } from '../session/useSession';
 import { CarteDifferee } from './CarteDifferee';
@@ -85,6 +86,8 @@ function Traitement({ fiche, position }: { fiche: Fiche; position: Position }) {
       ecrire<Fiche>('POST', `${RACINE}/${String(fiche.id)}/positions/${String(position.id)}/${action}`, saisie),
     onSuccess: (recue) => {
       requetes.setQueryData([...CLE_ETABLISSEMENTS, String(fiche.id)], recue);
+      // La vérification de proximité, sur la même page, peut être à refaire.
+      void requetes.invalidateQueries({ queryKey: cleVerification(fiche.id) });
     },
   });
 

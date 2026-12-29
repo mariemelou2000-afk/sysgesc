@@ -10,6 +10,8 @@
   "fermer": "Fermer",
   "voir_fiche": "Voir la fiche",
   "groupe": "{{nombre}} établissements",
+  "endroit_partiel": "Les {{nombre}} premiers sont affichés.",
+  "endroit_liste": "Voir toute la liste",
   "vous_etes_ici": "Vous êtes ici",
   "ma_position": "Ma position",
   "localisation": {

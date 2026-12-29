@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { carte, catalogue, colonnes, fiche, liste, reponseCarte, session } from '../etablissements/jeu';
+import { carte, catalogue, colonnes, fiche, liste, reponseCarte, session, trajet } from '../etablissements/jeu';
 import { lireEtat } from '../recherche/etat';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type { ProprietesCarte } from './CarteInteractive';
@@ -30,7 +30,7 @@ beforeEach(() => {
   };
 });
 
-function serveur() {
+function serveur(autres: Parameters<typeof simulerServeur>[0] = {}) {
   const appels = simulerServeur({
     'GET /api/session': [200, session],
     'GET /api/carte': [200, carte],
@@ -39,6 +39,7 @@ function serveur() {
     'POST /api/etablissements/recherche': [200, liste],
     'GET /api/etablissements/7': [200, fiche],
     [CARTE]: [200, reponseCarte],
+    ...autres,
   });
   return { appels, derniere: () => appels.findLast(({ cle }) => cle === CARTE)?.donnees };
 }
@@ -77,6 +78,35 @@ test('un groupe s’ouvre en approchant, ou en liste au même endroit', async ()
   expect(appels.findLast(({ cle }) => cle.endsWith('/recherche'))?.donnees).toMatchObject({
     filtre: { groupe: 'ET', elements: [{ champ: 'LIEU', operateur: 'rectangle', valeur: reponseCarte.groupes[1]?.emprise }] },
   });
+});
+
+test('au même endroit, une liste coupée le dit et mène à la liste complète', async () => {
+  serveur({ 'POST /api/etablissements/recherche': [200, { ...liste, total: 60 }] });
+  ouvrir('/etablissements/carte#q=lycée');
+  fireEvent.click(await screen.findByRole('button', { name: 'vue' }));
+  fireEvent.click(await screen.findByRole('button', { name: '2 établissements' }));
+  expect(await screen.findByText(/Les 2 premiers sont affichés/)).toBeInTheDocument();
+  const lien = new URL(screen.getByRole('link', { name: 'Voir toute la liste' }).getAttribute('href') ?? '', 'http://x');
+  expect(lireEtat({ search: '', hash: lien.hash })).toMatchObject({ mots: 'lycée', filtre: { elements: [{ champ: 'LIEU', valeur: reponseCarte.groupes[1]?.emprise }] } });
+});
+
+test('distances : un établissement se choisit sur la carte', async () => {
+  const { appels } = serveur({ 'POST /api/distances': [200, trajet] });
+  ouvrir('/distances');
+  fireEvent.click(await screen.findByRole('button', { name: 'vue' }));
+  expect(appels.some(({ cle }) => cle === CARTE)).toBe(false);
+  cliquer('Montrer les établissements');
+  cliquer('point A');
+  fireEvent.click(await screen.findByRole('button', { name: 'Lycée de Test' }));
+  const resume = await screen.findByRole('link', { name: 'Voir la fiche : Lycée de Test' });
+  expect(resume.parentElement).toHaveTextContent('Pas encore immatriculé, Général, Privé laïc, Ouvert et fonctionnel');
+  expect(appels.findLast(({ cle }) => cle === 'POST /api/distances')?.donnees).toEqual({ points: [{ latitude: 4, longitude: 10 }, { etablissement: 7 }] });
+  cliquer('42 établissements');
+  expect(screen.getByTestId('carte')).toHaveAttribute('data-cadrage', JSON.stringify(reponseCarte.groupes[0]?.emprise));
+  cliquer('2 établissements');
+  fireEvent.click(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Lycée de Test' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /^Retirer/ })).toHaveLength(3);
 });
 
 test('une zone dessinée devient un filtre', async () => {

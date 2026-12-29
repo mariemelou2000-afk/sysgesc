@@ -53,6 +53,7 @@ final class DistancesTest extends ApiTestCase
         $this->agir(Role::Agent, 'DESG');
         $this->envoyer('POST', self::DISTANCES, ['points' => [['etablissement' => $a->getId()], ['etablissement' => $b->getId()], ['latitude' => 3.848, 'longitude' => 11.5021]]]);
         self::assertSame([['A', 'B', null], [1001, 1001], 2002], [$this->colonne('points', 'nom'), $this->lu('segments'), $this->lu('total')]);
+        self::assertSame([['Général', null], ['Public', null], ['Ouvert et fonctionnel', null]], array_map(fn (string $c): array => [$this->lu("points.0.$c"), $this->lu("points.2.$c")], ['type', 'ordre', 'statut']));
 
         $this->envoyer('POST', self::DISTANCES, ['points' => [['etablissement' => 0], ['etablissement' => $a->getId()]]]);
         self::assertResponseStatusCodeSame(422);

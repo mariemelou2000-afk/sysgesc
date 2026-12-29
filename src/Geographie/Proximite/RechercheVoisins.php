@@ -27,15 +27,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class RechercheVoisins
 {
-    /** @param list<string> $inactifs statuts écartés par défaut (RG-109) */
     public function __construct(
         private EntityManagerInterface $em,
         private FiltrePerimetre $perimetre,
         private Valeurs $valeurs,
         #[Autowire(param: 'app.proximite.resultats_maximum')]
         private int $maximum,
-        #[Autowire(param: 'app.proximite.statuts_inactifs')]
-        private array $inactifs,
     ) {
     }
 
@@ -117,8 +114,8 @@ final readonly class RechercheVoisins
             $requete->andWhere("$champ IN (:$liste)")->setParameter($liste, array_values($ids));
         }
         // Un statut demandé est une réponse à cette question : l'écarter en silence laisserait croire à l'absence de voisins.
-        if (!$demande->inactifs && [] === $demande->statuts && [] !== $this->inactifs) {
-            $requete->andWhere('s.code NOT IN (:inactifs)')->setParameter('inactifs', $this->inactifs);
+        if (!$demande->inactifs && [] === $demande->statuts) {
+            $requete->andWhere('s.excluProximite = false');
         }
 
         return $requete;

@@ -15,9 +15,11 @@ use App\Commun\Export\FichierCsv;
 use App\Commun\Export\FichierExcel;
 use App\Commun\Http\Debit;
 use App\Commun\Langue\Langue;
+use App\Commun\Langue\Libelleur;
 use App\Etablissement\Entity\Etablissement;
 use App\Geographie\Dto\DemandeProximite;
 use App\Recherche\Champ\Valeurs;
+use App\Referentiel\Entity\StatutEtablissement;
 use App\Utilisateur\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -37,6 +39,7 @@ final readonly class Proximite
         private RechercheVoisins $recherche,
         private PresentationVoisins $presentation,
         private Valeurs $valeurs,
+        private Libelleur $libelleur,
         private Journal $journal,
         private Calendrier $calendrier,
         private TranslatorInterface $traducteur,
@@ -63,6 +66,7 @@ final readonly class Proximite
         return [
             'restantes' => $this->restantes($compte),
             'rayon_minimum_m' => self::RAYON_MINIMUM_M, 'rayon_defaut_m' => $this->rayonDefaut(), 'rayon_maximum_m' => (int) round($this->rayonMaximumKm * 1000),
+            'statuts_ecartes' => $this->statutsEcartes(),
             'filtres' => array_map($this->valeurs->proposer(...), [
                 'secteurs' => 'secteur', 'ordres' => 'ordre', 'types' => 'type_enseignement', 'sous_systemes' => 'sous_systeme', 'statuts' => 'statut_etablissement',
             ]),
@@ -226,6 +230,7 @@ final readonly class Proximite
         $t = fn (string $cle): string => $this->traducteur->trans("proximite.export.$cle");
         $nombre = static fn (string $cle): ?int => \is_int($presente['sans_position'][$cle] ?? null) ? $presente['sans_position'][$cle] : null;
 
+        $ecartes = $this->statutsEcartes();
         $sans = $presente['sans_position'];
         $arrondissement = \is_string($sans['arrondissement'] ?? null) ? $sans['arrondissement'] : null;
 
@@ -235,11 +240,17 @@ final readonly class Proximite
             [$t('total'), $presente['total']], [$t('lignes'), \count($presente['resultats'])],
             [$t('filtres'), $this->filtres($demande)],
             // Un statut choisi l'emporte.
-            [$t('inactifs'), [] === $demande->statuts ? $t($demande->inactifs ? 'oui' : 'non') : null],
+            [$t('ecartes'), $demande->inactifs || [] !== $demande->statuts || [] === $ecartes ? $t('aucun') : implode(', ', $ecartes)],
             [$t('date'), $this->calendrier->maintenant()->setTimezone(new \DateTimeZone(Calendrier::FUSEAU))->format('Y-m-d H:i')],
             [$t('arrondissement'), true === ($sans['approximatif'] ?? null) ? $this->traducteur->trans('proximite.export.estime', ['%lieu%' => (string) $arrondissement]) : $arrondissement],
             [$t('sans_position_arrondissement'), $nombre('nombre_arrondissement')], [$t('sans_position_departement'), $nombre('nombre_departement')],
         ];
+    }
+
+    /** @return list<string> libellés */
+    private function statutsEcartes(): array
+    {
+        return array_map($this->libelleur->libelle(...), $this->em->getRepository(StatutEtablissement::class)->findBy(['excluProximite' => true], ['rang' => 'ASC', 'id' => 'ASC']));
     }
 
     private function filtres(DemandeProximite $demande): string
@@ -252,6 +263,6 @@ final readonly class Proximite
             }
         }
 
-        return [] === $lus ? $this->traducteur->trans('proximite.export.aucun_filtre') : implode(' ; ', $lus);
+        return [] === $lus ? $this->traducteur->trans('proximite.export.aucun') : implode(' ; ', $lus);
     }
 }

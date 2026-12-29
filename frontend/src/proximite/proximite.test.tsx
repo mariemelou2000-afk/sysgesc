@@ -73,7 +73,7 @@ test('un point touché, un autre rayon et des filtres', async () => {
   expect(screen.getByText(/Les critères ont changé/)).toBeInTheDocument();
   fireEvent.click(screen.getByText('Filtrer les établissements'));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Privé' }));
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Inclure les établissements fermés ou clandestins' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Inclure aussi : Fermé, Clandestin' }));
   fireEvent.submit(screen.getByRole('slider').closest('form') as HTMLFormElement);
   await screen.findByRole('table');
   expect(demande()).toEqual({ centre: 'POINT', latitude: 3.85, longitude: 11.5, rayon_m: 1500, inactifs: true, secteurs: ['PRIVE'] });

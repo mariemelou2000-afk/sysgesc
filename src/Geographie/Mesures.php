@@ -15,6 +15,7 @@ use App\Commun\Export\FichierExcel;
 use App\Commun\Langue\Langue;
 use App\Geographie\Dto\DemandeMatrice;
 use App\Geographie\Dto\DemandeTrajet;
+use App\Recherche\Champ\Valeurs;
 use App\Recherche\Dto\DemandeRecherche;
 use App\Recherche\RechercheEtablissements;
 use App\Utilisateur\Entity\Utilisateur;
@@ -25,13 +26,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Distances à vol d'oiseau (US-095, RG-104). Un établissement se mesure à sa position validée, et seulement dans le
  * périmètre du compte : l'exception de la proximité ne s'étend pas ici.
  *
- * @phpstan-type Lieu array{id: int, nom: string, matricule: string|null, latitude: float, longitude: float}
+ * @phpstan-type Lieu array{id: int, nom: string, matricule: string|null, type: string|null, ordre: string|null, statut: string|null, latitude: float, longitude: float}
  */
 final readonly class Mesures
 {
     public function __construct(
         private Droits $droits,
         private RechercheEtablissements $recherche,
+        private Valeurs $valeurs,
         private Journal $journal,
         private TranslatorInterface $traducteur,
     ) {
@@ -46,7 +48,7 @@ final readonly class Mesures
         $points = [];
         foreach ($demande->points as $point) {
             $points[] = null === $point->etablissement
-                ? ['id' => null, 'nom' => null, 'matricule' => null, 'latitude' => (float) $point->latitude, 'longitude' => (float) $point->longitude]
+                ? ['id' => null, 'nom' => null, 'matricule' => null, 'type' => null, 'ordre' => null, 'statut' => null, 'latitude' => (float) $point->latitude, 'longitude' => (float) $point->longitude]
                 : $lieux[$point->etablissement];
         }
         $segments = [];
@@ -91,16 +93,23 @@ final readonly class Mesures
      */
     private function lieux(array $ids, Utilisateur $compte, Permission $permission): array
     {
-        /** @var list<array{id: int, nom: string, matricule: string|null, latitude: string|null, longitude: string|null}> $lus */
+        /** @var list<array{id: int, nom: string, matricule: string|null, latitude: string|null, longitude: string|null, type: string, ordre: string, statut: string}> $lus */
         $lus = $this->recherche->requete(new DemandeRecherche(selection: $ids), $compte, $permission)
             ->select('e.id AS id, e.nom AS nom, e.matricule AS matricule, e.latitudeCourante AS latitude, e.longitudeCourante AS longitude')
+            ->addSelect('mt.code AS type, mo.code AS ordre, ms.code AS statut')->join('e.typeEnseignement', 'mt')->join('e.ordre', 'mo')->join('e.statut', 'ms')
             ->getQuery()->getArrayResult();
+        $types = array_column($this->valeurs->proposer('type_enseignement'), 'libelle', 'code');
+        $ordres = array_column($this->valeurs->proposer('ordre'), 'libelle', 'code');
+        $statuts = array_column($this->valeurs->proposer('statut_etablissement'), 'libelle', 'code');
         $lieux = [];
         foreach ($lus as $lu) {
             if (null === $lu['latitude'] || null === $lu['longitude']) {
                 throw new ErreurMetier('distance.sans_position', ['nom' => $lu['nom']]);
             }
-            $lieux[$lu['id']] = ['id' => $lu['id'], 'nom' => $lu['nom'], 'matricule' => $lu['matricule'], 'latitude' => (float) $lu['latitude'], 'longitude' => (float) $lu['longitude']];
+            $lieux[$lu['id']] = [
+                'id' => $lu['id'], 'nom' => $lu['nom'], 'matricule' => $lu['matricule'], 'type' => $types[$lu['type']] ?? null, 'ordre' => $ordres[$lu['ordre']] ?? null, 'statut' => $statuts[$lu['statut']] ?? null,
+                'latitude' => (float) $lu['latitude'], 'longitude' => (float) $lu['longitude'],
+            ];
         }
         // Inconnu ou hors du périmètre : la même réponse.
         if ([] !== array_diff($ids, array_keys($lieux))) {

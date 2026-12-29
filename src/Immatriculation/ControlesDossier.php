@@ -10,7 +10,6 @@ use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Entity\Fondateur;
 use App\Etablissement\Entity\PieceJointe;
-use App\Immatriculation\Entity\VerificationProximite;
 use App\Referentiel\Entity\TypePiece;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -26,6 +25,7 @@ final readonly class ControlesDossier
     public function __construct(
         private EntityManagerInterface $em,
         private Libelleur $libelleur,
+        private EtatProximite $proximite,
         #[Autowire(param: 'app.proximite.obligatoire_avant_soumission')]
         private bool $proximiteObligatoire,
     ) {
@@ -68,7 +68,7 @@ final readonly class ControlesDossier
             }
         }
 
-        if ($this->proximiteObligatoire && 0 === $this->em->getRepository(VerificationProximite::class)->count(['dossier' => $e->getDossier()])) {
+        if ($this->proximiteObligatoire && !$this->proximite->aJour($e)) {
             $manques[] = new Manque('position', 'proximite', 'dossier.proximite');
         }
 

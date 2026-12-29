@@ -5,6 +5,7 @@ const choix = (...valeurs: [string, string][]) => valeurs.map(([code, libelle]) 
 
 export const optionsProximite = {
   restantes: 10,
+  statuts_ecartes: ['Fermé', 'Clandestin'],
   rayon_minimum_m: 100,
   rayon_defaut_m: 1000,
   rayon_maximum_m: 50_000,

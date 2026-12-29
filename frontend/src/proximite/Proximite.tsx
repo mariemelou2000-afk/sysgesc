@@ -164,13 +164,15 @@ function Recherche({ options }: { options: OptionsProximite }) {
             </fieldset>
           ))}
         </details>
-        <CaseACocher
-          libelle={t('inactifs')}
-          checked={inactifs}
-          onChange={({ target }) => {
-            setInactifs(target.checked);
-          }}
-        />
+        {options.statuts_ecartes.length > 0 && (
+          <CaseACocher
+            libelle={t('inactifs', { statuts: options.statuts_ecartes.join(', ') })}
+            checked={inactifs}
+            onChange={({ target }) => {
+              setInactifs(target.checked);
+            }}
+          />
+        )}
         <p className="discret">{t('restantes', { nombre: options.restantes })}</p>
         <button type="submit" className="principal" disabled={!centre || isFetching}>
           {t('chercher')}

@@ -25,7 +25,7 @@
     "sous_systemes": "Subsystem",
     "statuts": "Status"
   },
-  "inactifs": "Include closed or unapproved schools",
+  "inactifs": "Also include: {{statuts}}",
   "chercher": "Find neighbours",
   "restantes": "Searches left today: {{nombre}}",
   "a_relancer": "The criteria have changed: tap “Find neighbours” to update the results.",

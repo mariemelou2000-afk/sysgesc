@@ -201,6 +201,7 @@ final class ChargeurReferentiels
             $statut->defautCreation = $l->estOui('defaut_creation');
             $statut->selectionnableCreation = $l->estOui('selectionnable_creation');
             $statut->raisonRequise = $l->estOui('raison_requise');
+            $statut->excluProximite = $l->estOui('exclu_proximite');
 
             return $statut;
         });

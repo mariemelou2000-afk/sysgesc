@@ -11,8 +11,6 @@ use App\Commun\Calendrier;
 use App\Commun\Erreur\ErreurMetier;
 use App\Commun\Saisie\Controle;
 use App\Etablissement\Entity\Etablissement;
-use App\Etablissement\Entity\PositionGps;
-use App\Etablissement\StatutPosition;
 use App\Geographie\Dto\DemandeProximite;
 use App\Geographie\Proximite\Centre;
 use App\Geographie\Proximite\PresentationVoisins;
@@ -33,6 +31,7 @@ final readonly class VerificationsProximite
         private EntityManagerInterface $em,
         private Droits $droits,
         private Proximite $proximite,
+        private EtatProximite $etat,
         private RechercheVoisins $recherche,
         private PresentationVoisins $presentation,
         private Calendrier $calendrier,
@@ -45,10 +44,10 @@ final readonly class VerificationsProximite
         if (null !== $e->getMatricule() || !$this->droits->possede($auteur, Permission::ProximiteVerifier)) {
             return;
         }
-        $centre = $this->centre($e);
+        $centre = $this->etat->centre($e);
         // Position renvoyée sans changement : la vérification faite vaut toujours.
-        $derniere = $this->derniere($e);
-        if (null !== $centre && !$this->vautEncore($derniere, $centre)) {
+        $derniere = $this->etat->derniere($e);
+        if (null !== $centre && !$this->etat->aJour($e)) {
             try {
                 // La première de chaque dossier est toujours faite (RG-108) ; déplacer ensuite le point est une recherche comme une autre.
                 $this->proximite->compter($auteur, duJour: null !== $derniere);
@@ -67,7 +66,7 @@ final readonly class VerificationsProximite
             throw new ErreurMetier('dossier.etat_incompatible', statut: 409);
         }
         $rayon = $this->proximite->rayon($rayonM);
-        $centre = $this->centre($e) ?? throw new ErreurMetier('proximite.sans_position');
+        $centre = $this->etat->centre($e) ?? throw new ErreurMetier('proximite.sans_position');
         $this->proximite->compter($auteur);
         $this->enregistrer($e, $centre, $rayon, $auteur);
     }
@@ -75,7 +74,7 @@ final readonly class VerificationsProximite
     /** L'appelant vérifie le droit de valider. */
     public function commenter(Etablissement $e, ?string $commentaire): void
     {
-        $verification = $this->derniere($e) ?? throw new ErreurMetier('proximite.non_effectuee');
+        $verification = $this->etat->derniere($e) ?? throw new ErreurMetier('proximite.non_effectuee');
         if (null !== $e->getMatricule()) {
             throw new ErreurMetier('dossier.etat_incompatible', statut: 409);
         }
@@ -87,14 +86,14 @@ final readonly class VerificationsProximite
     public function presenter(Etablissement $e, Utilisateur $compte): array
     {
         $this->droits->exiger($compte, Permission::ProximiteVerifier);
-        $centre = $this->centre($e);
-        $verification = $this->derniere($e);
+        $centre = $this->etat->centre($e);
+        $verification = $this->etat->derniere($e);
         $ouvert = null === $e->getMatricule();
 
         return [
             'verification' => null === $verification ? null : $this->decrire($verification, $e, $compte),
             // La position a changé depuis, par exemple à sa validation.
-            'a_refaire' => $ouvert && null !== $centre && null !== $verification && !$this->vautEncore($verification, $centre),
+            'a_refaire' => $ouvert && null !== $centre && null !== $verification && !$this->etat->aJour($e),
             'position' => null !== $centre,
             'droits' => [
                 'relancer' => $ouvert && null !== $centre && $this->peutRelancer($compte, $e),
@@ -143,24 +142,5 @@ final readonly class VerificationsProximite
         $voisinage = $this->recherche->chercher($centre, $rayonM, new DemandeProximite(TypeCentre::Etablissement), $auteur);
         $this->em->persist(new VerificationProximite($e->getDossier(), $auteur, $centre, $voisinage, $this->calendrier->maintenant()));
         $this->proximite->noter(ActionAudit::Proximite, $centre, $voisinage, ['dossier' => $e->getDossier()->getId()]);
-    }
-
-    /** La position proposée d'abord : c'est elle que le validateur examine. */
-    private function centre(Etablissement $e): ?Centre
-    {
-        $attente = $this->em->getRepository(PositionGps::class)->findOneBy(['etablissement' => $e, 'statut' => StatutPosition::EnAttente]);
-        $position = null === $attente ? $e->getPosition() : ['latitude' => (float) $attente->getLatitude(), 'longitude' => (float) $attente->getLongitude()];
-
-        return null === $position ? null : new Centre(TypeCentre::Etablissement, $position['latitude'], $position['longitude'], $e);
-    }
-
-    private function vautEncore(?VerificationProximite $verification, Centre $centre): bool
-    {
-        return null !== $verification && $verification->getCentre() === ['latitude' => $centre->latitude, 'longitude' => $centre->longitude];
-    }
-
-    private function derniere(Etablissement $e): ?VerificationProximite
-    {
-        return $this->em->getRepository(VerificationProximite::class)->findOneBy(['dossier' => $e->getDossier()], ['id' => 'DESC']);
     }
 }

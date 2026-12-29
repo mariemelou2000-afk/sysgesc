@@ -12,8 +12,10 @@ use App\Etablissement\Entity\PositionGps;
 use App\Etablissement\SourcePosition;
 use App\Recherche\CatalogueFiltres;
 use App\Recherche\Champ\Champ;
+use App\Recherche\Champ\ChampsFixes;
 use App\Recherche\Champ\Valeurs;
 use App\Recherche\Dto\DemandeRecherche;
+use App\Recherche\Entity\ChampFiltrable;
 use App\Recherche\Operateur;
 use App\Recherche\RechercheEtablissements;
 use App\Recherche\Requete\Colonnes;
@@ -327,7 +329,11 @@ final class RechercheTest extends ApiTestCase
         $this->envoyer('PUT', self::ADRESSE.'/colonnes', ['colonnes' => ['CHEF_NOM', 'VILLE']]);
         self::assertResponseIsSuccessful();
         self::assertSame(['VILLE', 'CHEF_NOM'], $this->lu('choisies'));
+        // Un filtre renommé renomme sa colonne.
+        $this->em()->persist(new ChampFiltrable(array_column(ChampsFixes::tous(), null, 'code')['CHEF_NOM'], 'Responsable', 'Head'));
+        $this->em()->flush();
         $this->rechercher();
+        self::assertSame('Responsable', $this->lu('colonnes.1.libelle'));
         self::assertSame(['VILLE', 'CHEF_NOM'], $this->colonne('colonnes'));
         self::assertSame(['Ville', 'TEXTE'], [$this->lu('colonnes.0.libelle'), $this->lu('colonnes.0.type')]);
         foreach (['e.nom', ['VILLE']] as $colonne) {
