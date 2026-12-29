@@ -22,13 +22,19 @@ final readonly class RestaurerCommand
     public function __invoke(SymfonyStyle $io, #[Argument('Nom de la sauvegarde')] string $nom): int
     {
         try {
-            $fiche = $this->sauvegardes->restaurer($nom);
+            [$fiche, $perdus, $differents] = $this->sauvegardes->restaurer($nom);
         } catch (SauvegardeInvalide $erreur) {
             $io->error($this->traducteur->trans('commande.sauvegarde.non_restauree', ['%raison%' => $this->traducteur->trans("commande.sauvegarde.raison.$erreur->cle", ['%objet%' => $erreur->objet])]));
 
             return Command::FAILURE;
         }
-        $io->success($this->traducteur->trans('commande.sauvegarde.restauree', ['%nom%' => $nom, '%lignes%' => array_sum($fiche['tables']), '%fichiers%' => \count($fiche['fichiers'])]));
+        $io->success($this->traducteur->trans('commande.sauvegarde.restauree', ['%nom%' => $nom, '%lignes%' => array_sum($fiche['tables']), '%fichiers%' => \count($fiche['fichiers']) - \count($perdus)]));
+        foreach (['fichiers_perdus' => $perdus, 'fichiers_differents' => $differents] as $cle => $fichiers) {
+            if ([] !== $fichiers) {
+                $io->warning($this->traducteur->trans("commande.sauvegarde.$cle", ['%nombre%' => \count($fichiers)]));
+                $io->listing($fichiers);
+            }
+        }
         $io->warning($this->traducteur->trans('commande.sauvegarde.sequence', ['%valeur%' => $fiche['derniere_valeur']]));
 
         return Command::SUCCESS;

@@ -48,4 +48,4 @@ En développement, les courriels ne sont pas envoyés : ils sont écrits dans `v
 
 Installer, mettre à jour, surveiller et sauvegarder en ligne : `docs/exploitation/`.
 
-En production, `.env.local` doit définir `APP_ENV=prod`, `APP_SECRET`, `APP_URL` (adresse publique, utilisée dans les courriels), `DATABASE_URL`, `MAILER_DSN` et `MAILER_FROM`.
+En production, `.env.local` doit définir `APP_ENV=prod`, `APP_SECRET`, `APP_URL` (adresse publique, utilisée dans les courriels), `DATABASE_URL`, `MAILER_DSN` et `MAILER_FROM`. Facultatifs : `SAUVEGARDE_DOSSIER`, `HSTS_SECONDES`, `ANTIVIRUS_ADRESSE`.

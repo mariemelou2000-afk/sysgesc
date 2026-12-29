@@ -53,6 +53,28 @@ final class EntetesSecuriteTest extends WebTestCase
         self::assertFalse($entetes->headers->has('Strict-Transport-Security'));
     }
 
+    /** Réglés dans .env.local, qu'une mise à jour ne remplace pas ; éteints sans réglage. */
+    public function testReglagesDeLEnvironnement(): void
+    {
+        self::assertSame([0, ''], $this->reglages());
+        $_ENV['HSTS_SECONDES'] = '86400';
+        $_ENV['ANTIVIRUS_ADRESSE'] = 'tcp://127.0.0.1:3310';
+        try {
+            self::assertSame([86_400, 'tcp://127.0.0.1:3310'], $this->reglages());
+        } finally {
+            unset($_ENV['HSTS_SECONDES'], $_ENV['ANTIVIRUS_ADRESSE']);
+        }
+    }
+
+    /** @return list<mixed> */
+    private function reglages(): array
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel();
+
+        return array_map(self::getContainer()->getParameter(...), ['app.securite.hsts_secondes', 'app.fichiers.antivirus']);
+    }
+
     private function repondre(EntetesSecurite $ecouteur, string $adresse): Response
     {
         $reponse = new Response();

@@ -28,6 +28,14 @@ trait JeuSauvegardes
         (new Filesystem())->remove($this->dossier);
     }
 
+    /** Où est gardé un fichier de ce contenu. */
+    private function copie(string $contenu): string
+    {
+        $empreinte = hash('sha256', $contenu);
+
+        return "$this->dossier/copies/fichiers/".substr($empreinte, 0, 2)."/$empreinte";
+    }
+
     private function refuser(string $cle, callable $action): void
     {
         try {

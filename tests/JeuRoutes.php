@@ -46,7 +46,8 @@ trait JeuRoutes
         return $routes;
     }
 
-    private function appeler(string $nom, Route $route, ?Etablissement $fiche = null): void
+    /** @param array<string, mixed> $saisie */
+    private function appeler(string $nom, Route $route, ?Etablissement $fiche = null, array $saisie = []): void
     {
         self::getContainer()->get('cache.rate_limiter')->clear();
         $adresse = (string) preg_replace_callback('/\.?\{(\w+)\}/', static fn (array $lu): string => match (true) {
@@ -64,11 +65,11 @@ trait JeuRoutes
             $this->client->request('GET', $adresse);
         } else {
             $this->jeton ??= \is_string($jeton = $this->session()['jeton_csrf']) ? $jeton : self::fail('Jeton absent.');
-            $this->client->jsonRequest($methode, $adresse, [], ['HTTP_X_CSRF_TOKEN' => $this->jeton]);
+            $this->client->jsonRequest($methode, $adresse, $saisie, ['HTTP_X_CSRF_TOKEN' => $this->jeton]);
             if ('erreur.csrf' === $this->cle()) {
                 // La déconnexion et le changement de mot de passe renouvellent la session.
                 $this->jeton = null;
-                $this->appeler($nom, $route, $fiche);
+                $this->appeler($nom, $route, $fiche, $saisie);
 
                 return;
             }

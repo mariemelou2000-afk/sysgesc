@@ -7,7 +7,9 @@ parameters:
     app.session.inactivite_maximale: 7200
     # HTTPS imposé par le navigateur pendant ce nombre de secondes, 0 pour ne rien imposer. Difficile à annuler :
     # commencer par 86400 une fois le certificat vérifié en ligne, puis 31536000 (docs/exploitation).
-    app.securite.hsts_secondes: 0
+    # Se règle par HSTS_SECONDES dans .env.local, qu'une mise à jour ne remplace pas.
+    app.securite.hsts_defaut: 0
+    app.securite.hsts_secondes: '%env(int:default:app.securite.hsts_defaut:HSTS_SECONDES)%'
     # Par compte : exports, rapports, attestations et imports lancés ; photos, pièces et fichiers envoyés [À CONFIRMER].
     app.debit.fichiers_produits_par_minute: 20
     app.debit.fichiers_recus_par_minute: 60
@@ -73,7 +75,9 @@ parameters:
     app.fichiers.image_mo_maximum: 10
     # Antivirus ClamAV (« tcp://127.0.0.1:3310 » ou « unix:///run/clamav/clamd.ctl ») ; vide : pas d'analyse.
     # Renseigné mais injoignable, tout fichier envoyé est refusé. Absent des hébergements mutualisés.
-    app.fichiers.antivirus: ''
+    # Se règle par ANTIVIRUS_ADRESSE dans .env.local.
+    app.fichiers.antivirus_defaut: ''
+    app.fichiers.antivirus: '%env(string:default:app.fichiers.antivirus_defaut:ANTIVIRUS_ADRESSE)%'
     # Côté le plus long après réduction, en pixels : un document A4 reste lisible.
     app.fichiers.image_cote_maximum: 2500
     app.fichiers.image_megapixels_maximum: 30

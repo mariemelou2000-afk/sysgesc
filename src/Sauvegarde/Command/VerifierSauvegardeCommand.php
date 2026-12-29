@@ -30,6 +30,13 @@ final readonly class VerifierSauvegardeCommand
 
             return Command::FAILURE;
         }
+        $abimes = $this->sauvegardes->abimes($fiche);
+        if ([] !== $abimes) {
+            $io->error($this->traducteur->trans('commande.sauvegarde.fichiers_abimes', ['%nom%' => $nom, '%nombre%' => \count($abimes)]));
+            $io->listing($abimes);
+
+            return Command::FAILURE;
+        }
         $io->success($this->traducteur->trans('commande.sauvegarde.intacte', ['%nom%' => $nom, '%lignes%' => array_sum($fiche['tables']), '%fichiers%' => \count($fiche['fichiers'])]));
 
         return Command::SUCCESS;

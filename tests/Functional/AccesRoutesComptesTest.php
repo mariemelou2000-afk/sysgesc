@@ -33,7 +33,11 @@ final class AccesRoutesComptesTest extends ApiTestCase
         self::assertSame([], array_values(array_filter($ouvertes, static fn (string $nom): bool => 1 !== preg_match('/^api_(session|notifications|carte$|etablissements_)/', $nom))));
     }
 
-    /** Lecture seule sur tout le pays : aucune écriture sur une fiche qu'il voit pourtant. */
+    /**
+     * Lecture seule sur tout le pays : aucune écriture sur une fiche qu'il voit pourtant. Seul un refus de droit (403)
+     * compte : une saisie incomplète (422) ou un objet absent (404) cacherait un contrôle oublié. Une nouvelle adresse
+     * qui lit la saisie avant le droit doit donc recevoir ici une saisie valable.
+     */
     public function testConsultation(): void
     {
         $this->creerListes();
@@ -42,17 +46,26 @@ final class AccesRoutesComptesTest extends ApiTestCase
         $this->client->request('GET', self::ADRESSE.'/'.$fiche->getId());
         self::assertResponseIsSuccessful();
 
-        $ouvertes = [];
+        $identite = ['nom' => 'Essai', 'ordre' => $fiche->getOrdre()->getId()];
+        $saisies = [
+            'api_etablissements_creer' => $identite, 'api_etablissements_identite' => $identite,
+            'api_etablissements_classes' => ['classes' => []], 'api_etablissements_equipements' => ['commodites' => [], 'locaux' => []],
+            'api_attestations_generer' => ['numero' => 'N° 1', 'date' => '2026-12-28', 'ville' => 'Yaoundé'],
+        ];
+        // Toutes les adresses reçoivent ces champs ; chacune ne lit que les siens.
+        $commune = ['motif' => 'Essai', 'matricule' => '2FA1GSFJP00012026'];
+        $autres = [];
         foreach ($this->routes() as $nom => $route) {
             if (['GET'] === array_diff($route->getMethods(), ['HEAD']) || \in_array($nom, [...self::PUBLIQUES, ...self::SANS_ECRITURE], true)) {
                 continue;
             }
-            $this->appeler($nom, $route, $fiche);
-            // 404 : la pièce ou la photo n'existe pas ; 422 et 400 : la saisie est lue avant le droit. Aucun ne modifie quoi que ce soit.
-            if ($this->client->getResponse()->isSuccessful() || $this->client->getResponse()->isServerError()) {
-                $ouvertes[] = $nom;
+            $this->appeler($nom, $route, $fiche, [...$commune, ...$saisies[$nom] ?? []]);
+            $statut = $this->client->getResponse()->getStatusCode();
+            if (403 !== $statut) {
+                $autres[$nom] = $statut;
             }
         }
-        self::assertSame([], $ouvertes);
+        // Une demande de compte est cachée, et non refusée, à qui ne la traite pas : DemandesCompteTest::testPerimetre.
+        self::assertEquals(['api_demandes_compte_approuver' => 404, 'api_demandes_compte_rejeter' => 404], $autres);
     }
 }

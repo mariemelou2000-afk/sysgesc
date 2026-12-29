@@ -12,10 +12,12 @@ use Symfony\Component\Finder\Finder;
 /**
  * Sauvegardes de la base et des fichiers (US-080, docs/exploitation).
  *
- * Une sauvegarde = <nom>.sql.gz et <nom>.json, écrit en dernier : sans lui, elle est incomplète. Un fichier téléversé
- * n'est jamais modifié : il est gardé une seule fois, dans « fichiers », tant qu'une sauvegarde le cite.
+ * Une sauvegarde = <nom>.sql.gz et <nom>.json, écrit en dernier : sans lui, elle est incomplète. Un fichier téléversé est
+ * gardé une seule fois, dans « fichiers », sous l'empreinte de son contenu, tant qu'une sauvegarde le cite : s'il s'abîme
+ * sur le site, la bonne copie reste à côté de la nouvelle.
  *
- * @phpstan-type Fiche array{nom: string, empreinte: string, tables: array<string, int>, declencheurs: int, derniere_valeur: int, fichiers: array<string, int>}
+ * @phpstan-type Copie array{empreinte: string, taille: int, modifie: int}
+ * @phpstan-type Fiche array{nom: string, empreinte: string, tables: array<string, int>, declencheurs: int, derniere_valeur: int, fichiers: array<string, Copie>}
  */
 final readonly class Sauvegardes
 {
@@ -39,7 +41,11 @@ final readonly class Sauvegardes
         $this->systeme = new Filesystem();
     }
 
-    /** @return Fiche */
+    /**
+     * @return Fiche
+     *
+     * @throws SauvegardeInvalide « stockage » : la base est sauvegardée, mais les fichiers du site ont disparu
+     */
     public function creer(): array
     {
         $this->systeme->mkdir($this->dossier, 0o700);
@@ -48,6 +54,7 @@ final readonly class Sauvegardes
             throw new SauvegardeInvalide('en_cours');
         }
         try {
+            $disparus = $this->fichiersDisparus();
             $nom = $this->calendrier->maintenant()->format('Y-m-d_His');
             $tables = $this->base->ecrire("$this->dossier/$nom.sql.gz");
             $fiche = [
@@ -59,6 +66,10 @@ final readonly class Sauvegardes
                 'fichiers' => $this->garderFichiers(),
             ];
             $this->systeme->dumpFile("$this->dossier/$nom.json", json_encode($fiche, \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT));
+            if ($disparus) {
+                // Rien n'est oublié : les sauvegardes plus anciennes ont peut-être les seules copies.
+                throw new SauvegardeInvalide('stockage', $this->stockage);
+            }
             $this->oublier();
 
             return $fiche;
@@ -78,34 +89,42 @@ final readonly class Sauvegardes
     }
 
     /**
+     * La base seulement : un fichier abîmé n'empêche pas de la remettre (voir abimes).
+     *
      * @return Fiche
      *
-     * @throws SauvegardeInvalide si la sauvegarde est abîmée
+     * @throws SauvegardeInvalide si la copie de la base est absente ou abîmée
      */
     public function verifier(string $nom): array
     {
-        $chemin = "$this->dossier/$nom.json";
         if (!\in_array($nom, $this->lister(), true)) {
             throw new SauvegardeInvalide('inconnue', $nom);
         }
-        /** @var Fiche $fiche */
-        $fiche = json_decode((string) file_get_contents($chemin), true, flags: \JSON_THROW_ON_ERROR);
+        $fiche = $this->lire($nom);
         if (!is_file("$this->dossier/$nom.sql.gz") || hash_file('sha256', "$this->dossier/$nom.sql.gz") !== $fiche['empreinte']) {
             throw new SauvegardeInvalide('base', $nom);
-        }
-        foreach ($fiche['fichiers'] as $fichier => $taille) {
-            if (!is_file("$this->dossier/fichiers/$fichier") || filesize("$this->dossier/fichiers/$fichier") !== $taille) {
-                throw new SauvegardeInvalide('fichier', $fichier);
-            }
         }
 
         return $fiche;
     }
 
     /**
-     * Dans la base configurée, qui doit être vide, et dans le stockage : aucun fichier déjà présent n'est remplacé.
+     * Relit chaque copie en entier.
      *
-     * @return Fiche
+     * @param Fiche $fiche
+     *
+     * @return list<string> fichiers dont la copie est absente ou abîmée
+     */
+    public function abimes(array $fiche): array
+    {
+        return array_keys(array_filter($fiche['fichiers'], fn (array $copie): bool => !$this->intact($this->cheminGarde($copie), $copie)));
+    }
+
+    /**
+     * Dans la base configurée, qui doit être vide, et dans le stockage : aucun fichier déjà présent n'est remplacé.
+     * Les fichiers perdus n'arrêtent rien : la base compte d'abord, et sans elle la séquence ne serait pas bloquée.
+     *
+     * @return array{Fiche, list<string>, list<string>} fiche, fichiers perdus, fichiers déjà présents mais différents
      */
     public function restaurer(string $nom): array
     {
@@ -117,41 +136,104 @@ final readonly class Sauvegardes
         if ($this->base->compter() !== $fiche['tables'] || \count($this->base->declencheurs()) !== $fiche['declencheurs']) {
             throw new SauvegardeInvalide('difference');
         }
-        foreach (array_keys($fiche['fichiers']) as $fichier) {
-            if (!is_file("$this->stockage/$fichier")) {
-                $this->systeme->copy("$this->dossier/fichiers/$fichier", "$this->stockage/$fichier");
+        $perdus = $differents = [];
+        foreach ($fiche['fichiers'] as $fichier => $copie) {
+            $cible = "$this->stockage/$fichier";
+            if (is_file($cible)) {
+                if (!$this->intact($cible, $copie)) {
+                    $differents[] = $fichier;
+                }
+            } elseif (!$this->intact($this->cheminGarde($copie), $copie)) {
+                $perdus[] = $fichier;
+            } else {
+                $this->systeme->copy($this->cheminGarde($copie), $cible);
             }
         }
 
-        return $fiche;
+        return [$fiche, $perdus, $differents];
     }
 
-    /** @return array<string, int> chemin => taille */
+    /** @param Copie $copie */
+    private function intact(string $chemin, array $copie): bool
+    {
+        return is_file($chemin) && filesize($chemin) === $copie['taille'] && hash_file('sha256', $chemin) === $copie['empreinte'];
+    }
+
+    /**
+     * Un fichier de même taille et de même date qu'à la dernière sauvegarde n'est pas relu : il peut y en avoir des milliers.
+     *
+     * @return array<string, Copie>
+     */
     private function garderFichiers(): array
     {
+        $connus = [] === $this->lister() ? [] : $this->lire($this->lister()[0])['fichiers'];
         $gardes = [];
         if (!is_dir($this->stockage)) {
             return $gardes;
         }
         foreach ((new Finder())->files()->in($this->stockage)->exclude(self::EXPORTS)->sortByName() as $fichier) {
+            $chemin = $fichier->getPathname();
             $relatif = str_replace('\\', '/', $fichier->getRelativePathname());
-            $cible = "$this->dossier/fichiers/$relatif";
             try {
-                if (!is_file($cible) || filesize($cible) !== $fichier->getSize()) {
-                    // Copié sous un autre nom, puis renommé : une coupure ne laisse pas un fichier tronqué.
-                    $this->systeme->copy($fichier->getPathname(), "$cible.partiel", true);
-                    $this->systeme->rename("$cible.partiel", $cible, true);
+                $connu = $connus[$relatif] ?? null;
+                if (null !== $connu && $connu['taille'] === $fichier->getSize() && $connu['modifie'] === $fichier->getMTime() && $this->tailleGardee($connu) === $connu['taille']) {
+                    $gardes[$relatif] = $connu;
+                    continue;
                 }
-                $gardes[$relatif] = (int) filesize($cible);
+                $modifie = $fichier->getMTime();
+                // Copié sous un autre nom, puis renommé : une coupure ne laisse pas un fichier tronqué.
+                $partiel = "$this->dossier/fichiers/en-cours.partiel";
+                $this->systeme->copy($chemin, $partiel, true);
+                $copie = ['empreinte' => (string) hash_file('sha256', $partiel), 'taille' => (int) filesize($partiel), 'modifie' => $modifie];
+                $this->systeme->mkdir(\dirname($this->cheminGarde($copie)));
+                // Ne remplace qu'un contenu identique, ou une copie abîmée depuis.
+                $this->systeme->rename($partiel, $this->cheminGarde($copie), true);
+                $gardes[$relatif] = $copie;
             } catch (\Throwable $erreur) {
                 // Effacé par la purge ou par un utilisateur depuis le début de la sauvegarde.
-                if (is_file($fichier->getPathname())) {
+                if (is_file($chemin)) {
                     throw $erreur;
                 }
             }
         }
 
         return $gardes;
+    }
+
+    /** Vrai si le dossier des fichiers a disparu, ou s'est vidé alors qu'une sauvegarde gardée en contient. */
+    private function fichiersDisparus(): bool
+    {
+        if (!is_dir($this->stockage)) {
+            return true;
+        }
+        if ((new Finder())->files()->in($this->stockage)->exclude(self::EXPORTS)->hasResults()) {
+            return false;
+        }
+
+        return array_any($this->lister(), fn (string $nom): bool => [] !== $this->lire($nom)['fichiers']);
+    }
+
+    /** @param Copie $copie */
+    private function cheminGarde(array $copie): string
+    {
+        return "$this->dossier/fichiers/".substr($copie['empreinte'], 0, 2)."/$copie[empreinte]";
+    }
+
+    /** @param Copie $copie */
+    private function tailleGardee(array $copie): ?int
+    {
+        $chemin = $this->cheminGarde($copie);
+
+        return is_file($chemin) ? (int) filesize($chemin) : null;
+    }
+
+    /** @return Fiche */
+    private function lire(string $nom): array
+    {
+        /** @var Fiche $fiche */
+        $fiche = json_decode((string) file_get_contents("$this->dossier/$nom.json"), true, flags: \JSON_THROW_ON_ERROR);
+
+        return $fiche;
     }
 
     /** Garde les dernières, et la première de chaque mois. */
@@ -168,9 +250,7 @@ final readonly class Sauvegardes
         }
         $cites = [];
         foreach ($this->lister() as $nom) {
-            /** @var Fiche $fiche */
-            $fiche = json_decode((string) file_get_contents("$this->dossier/$nom.json"), true, flags: \JSON_THROW_ON_ERROR);
-            $cites += $fiche['fichiers'];
+            $cites += array_fill_keys(array_column($this->lire($nom)['fichiers'], 'empreinte'), true);
         }
         // Copies de base abandonnées par une panne : sans fiche, elles ne servent à rien.
         foreach (glob("$this->dossier/*.sql.gz") ?: [] as $copie) {
@@ -180,7 +260,7 @@ final readonly class Sauvegardes
         }
         if (is_dir("$this->dossier/fichiers")) {
             foreach ((new Finder())->files()->in("$this->dossier/fichiers") as $fichier) {
-                if (!isset($cites[str_replace('\\', '/', $fichier->getRelativePathname())])) {
+                if (!isset($cites[$fichier->getFilename()])) {
                     $this->systeme->remove($fichier->getPathname());
                 }
             }

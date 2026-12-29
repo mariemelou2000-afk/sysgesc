@@ -48,9 +48,11 @@ final class SauvegardeTest extends ApiTestCase
         $this->forcer($fiche, "matricule = '2FA1GSFJP45262026', numero_ordre = 4526");
         (new Filesystem())->dumpFile("$this->stockage/pieces/1/a.pdf", 'arrêté');
         (new Filesystem())->dumpFile("$this->stockage/exports/1/b.csv", 'temporaire');
+        (new Filesystem())->dumpFile("$this->stockage/perdu.pdf", 'perdu');
+        (new Filesystem())->dumpFile("$this->stockage/garde.pdf", 'garde');
 
         $faite = $this->sauvegardes()->creer();
-        self::assertSame(['pieces/1/a.pdf' => 8], $faite['fichiers']);
+        self::assertSame(['garde.pdf', 'perdu.pdf', 'pieces/1/a.pdf'], array_keys($faite['fichiers']));
         self::assertSame(4526, $faite['derniere_valeur']);
         self::assertGreaterThan(10, $faite['declencheurs']);
 
@@ -58,10 +60,16 @@ final class SauvegardeTest extends ApiTestCase
         $this->refuser('base_pleine', fn () => $this->sauvegardes()->restaurer($faite['nom']));
 
         (new Filesystem())->remove($this->stockage);
+        // Une copie abîmée et un fichier déjà présent : signalés, sans empêcher de remettre la base.
+        file_put_contents($this->copie('perdu'), 'PERDU');
+        (new Filesystem())->dumpFile("$this->stockage/garde.pdf", 'autre');
         $origine = $this->em()->getConnection();
         $origine->executeStatement('CREATE DATABASE '.$this->cible().' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
         $base = CopieBase::connecter($origine, $this->cible());
-        $this->sauvegardes(new CopieBase($base))->restaurer($faite['nom']);
+        [, $perdus, $differents] = $this->sauvegardes(new CopieBase($base))->restaurer($faite['nom']);
+        self::assertSame([['perdu.pdf'], ['garde.pdf']], [$perdus, $differents]);
+        self::assertFileDoesNotExist("$this->stockage/perdu.pdf");
+        self::assertStringEqualsFile("$this->stockage/garde.pdf", 'autre');
 
         self::assertStringEqualsFile("$this->stockage/pieces/1/a.pdf", 'arrêté');
         self::assertSame($nom, $base->fetchOne('SELECT nom FROM etablissement'));
