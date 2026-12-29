@@ -30,7 +30,7 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Sauvegarder la base et les fichiers (tâche planifiée, chaque jour) | `php bin/console app:sauvegarde:creer` (dossier `var/sauvegardes`, ou `SAUVEGARDE_DOSSIER`) |
 | Contrôler une sauvegarde, puis la restaurer dans une base vide | `php bin/console app:sauvegarde:verifier [nom]`, puis `php bin/console app:sauvegarde:restaurer <nom>` |
 | Tests PHP (bases `sysgesc_test`, `sysgesc_test_2`…, une par processus) | `composer test` ; un seul fichier : `php vendor/bin/phpunit tests/Functional/…` |
-| Mesurer sur 10 000 établissements, hors de `composer test` : l'import (environ 4 min) puis la recherche (30 s) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` ; une seule mesure : ajouter `/RechercheVolumeTest.php` |
+| Mesurer sur 10 000 établissements, hors de `composer test` : l'import (environ 4 min), puis la recherche et les autres écrans (30 s chacun) | `php -d memory_limit=1G vendor/bin/phpunit tests/Volume` ; une seule mesure : ajouter `/RechercheVolumeTest.php` ou `/EcransVolumeTest.php` |
 | Tests front | `npm test` |
 | Installer le navigateur des tests visuels (une fois) | `npx playwright install --only-shell chromium` |
 | Tests visuels (320, 360, 768 et 1280 px) | `npm run test:visuel` ; après un changement d'aspect voulu : `npm run test:visuel -- --update-snapshots=all`, puis relire les images de `frontend/visuel/captures/` |

@@ -9,17 +9,13 @@ use App\Geographie\Proximite\Centre;
 use App\Geographie\Proximite\PresentationVoisins;
 use App\Geographie\Proximite\RechercheVoisins;
 use App\Geographie\Proximite\TypeCentre;
-use App\Referentiel\Entity\Commodite;
-use App\Referentiel\Entity\TypeLocal;
-use App\Referentiel\TypeValeur;
 use App\Tests\ApiTestCase;
-use App\Tests\JeuRecherche;
 use App\Utilisateur\Role;
 
 /** US-091, CA : une recherche en moins d'une seconde sur 10 000 établissements remplis ; proximité (US-096). Hors de « composer test ». */
 final class RechercheVolumeTest extends ApiTestCase
 {
-    use JeuRecherche;
+    use JeuVolume;
 
     private const float SECONDES_MAXIMUM = 1.0;
 
@@ -73,7 +69,9 @@ final class RechercheVolumeTest extends ApiTestCase
         $compte = $this->agir(Role::Agent, 'DESG/PRIVE', 'DEN//NORMAL_GENERAL');
         $recherche = self::getContainer()->get(RechercheVoisins::class);
         $presentation = self::getContainer()->get(PresentationVoisins::class);
-        foreach (['centre du pays' => [5.0, 11.5], 'au bord' => [2.0, 9.0]] as $nom => [$latitude, $longitude]) {
+        // 2 000 établissements dans la même ville.
+        $this->em()->getConnection()->executeStatement('UPDATE etablissement SET latitude_courante = 3.85 + MOD(id, 97) / 1000, longitude_courante = 11.5 + MOD(id, 89) / 1000 WHERE MOD(id, 5) = 0');
+        foreach (['centre du pays' => [5.0, 11.5], 'au bord' => [2.0, 9.0], 'ville dense' => [3.9, 11.54]] as $nom => [$latitude, $longitude]) {
             $debut = hrtime(true);
             $trouve = $presentation->presenter($recherche->chercher(new Centre(TypeCentre::Point, $latitude, $longitude), 50_000, new DemandeProximite(TypeCentre::Point), $compte), $compte);
             $duree = (hrtime(true) - $debut) / 1e9;
@@ -81,32 +79,5 @@ final class RechercheVolumeTest extends ApiTestCase
             self::assertGreaterThan(0, $trouve['total']);
             self::assertLessThan(0.5, $duree);
         }
-    }
-
-    private function remplir(): void
-    {
-        $this->creerListes();
-        $this->creerNiveaux();
-        // Autant de questions et de locaux que dans les listes livrées.
-        for ($i = 1; $i <= 25; ++$i) {
-            $this->em()->persist(new Commodite("C$i", "Commodité $i", null, TypeValeur::Booleen));
-            $this->em()->persist(new TypeLocal(1 === $i ? 'INFIRMERIE' : (2 === $i ? 'ATELIER' : "L$i"), "Local $i", null));
-        }
-        $this->em()->flush();
-        $modele = $this->creerFiche('GENERAL/PRIVE_LAIC', 'Modèle', 'YAOUNDE_1')->getId();
-        $base = $this->em()->getConnection();
-        $colonnes = $base->fetchFirstColumn("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'etablissement' AND COLUMN_NAME NOT IN ('id', 'nom', 'matricule', 'numero_ordre', 'latitude_courante', 'longitude_courante') AND EXTRA NOT LIKE '%GENERATED%'");
-        $liste = implode(', ', array_map(strval(...), array_filter($colonnes, is_string(...))));
-        foreach ([
-            "INSERT INTO etablissement (nom, matricule, latitude_courante, longitude_courante, $liste) SELECT CONCAT('Collège numéro ', n.seq), CONCAT('2FA1PJ126', n.seq), 2 + MOD(n.seq * 7, 1000) / 100, 9 + MOD(n.seq * 13, 700) / 100, $liste FROM etablissement JOIN seq_1_to_10000 n WHERE id = $modele",
-            'INSERT INTO etablissement_commodite (etablissement_id, commodite_id, valeur_bool) SELECT e.id, c.id, MOD(e.id + c.id, 3) = 0 FROM etablissement e JOIN commodite c WHERE MOD(e.id, 4) = 0 OR MOD(e.id + c.id, 2) = 0',
-            'INSERT INTO etablissement_local (etablissement_id, type_local_id, nombre) SELECT e.id, t.id, MOD(e.id, 4) FROM etablissement e JOIN type_local t WHERE MOD(e.id + t.id, 2) = 0',
-            "INSERT INTO classe_ouverte (etablissement_id, niveau_id, specialite_id) SELECT e.id, n.id, IF(n.code LIKE 'T\\_%', (SELECT MIN(s.id) + MOD(e.id, 4) FROM specialite s), NULL) FROM etablissement e JOIN niveau n",
-            "INSERT INTO acte (etablissement_id, type_acte_id, direction_saisie_id, reference, date_acte, applique) SELECT e.id, t.id, e.direction_courante_id, CONCAT('N ', e.id), DATE_ADD('1990-01-01', INTERVAL MOD(e.id * 17, 12000) DAY), 0 FROM etablissement e JOIN type_acte t WHERE t.code IN ('CREATION', 'OUVERTURE')",
-            "INSERT INTO chef_etablissement (etablissement_id, nom, date_prise_fonction) SELECT e.id, CONCAT('Chef ', n.seq, ' ', e.id), DATE_ADD('2015-01-01', INTERVAL n.seq YEAR) FROM etablissement e JOIN seq_1_to_3 n WHERE MOD(e.id, 5) <> 0",
-        ] as $sql) {
-            $base->executeStatement($sql);
-        }
-        $this->em()->clear();
     }
 }
