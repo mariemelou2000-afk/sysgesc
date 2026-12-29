@@ -70,6 +70,9 @@ framework:
         # Par compte, pour ménager le serveur (App\Commun\Http\DebitParCompte).
         fichiers_produits: { policy: sliding_window, limit: '%app.debit.fichiers_produits_par_minute%', interval: '1 minute' }
         fichiers_recus: { policy: sliding_window, limit: '%app.debit.fichiers_recus_par_minute%', interval: '1 minute' }
+    # Une saisie refusée n'est pas une panne ; sinon Symfony la note « critique ».
+    exceptions:
+        Symfony\Component\Validator\Exception\ValidationFailedException: { log_level: info }
     validation:
         email_validation_mode: html5
 

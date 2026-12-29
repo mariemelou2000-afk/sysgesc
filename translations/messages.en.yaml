@@ -15,6 +15,25 @@ codification:
         proposition_depassee: "The proposed value has changed. Reload the page and check it before confirming."
         non_initialisee: "The national registration number sequence is not initialised: no registration number can be assigned. A super administrator must initialise it first."
 commande:
+    taches:
+        faites: "Daily tasks completed."
+        echec: "Failed tasks: %taches%. The others ran. See var/log."
+    hebergement:
+        bon: "OK"
+        a_corriger: "TO FIX"
+        pret: "The hosting is suitable."
+        refuse: "Fix these points before going further."
+        console: "Checked with the command-line PHP. Make sure in the hosting panel that the website uses the same version and extensions."
+        controle:
+            php: "PHP 8.3 or later"
+            extensions: "PHP extensions present (missing ones on the right)"
+            dossier_fichiers: "Documents and photos folder is writable"
+            dossier_sauvegardes: "Backup folder is writable"
+            dossier_var: "var/ folder is writable"
+            sauvegardes_dehors: "Backups outside the website folder"
+            https: "Public address (APP_URL) in HTTPS"
+            base: "MariaDB 10.6 or later"
+            declencheurs: "Triggers allowed: they protect registration numbers"
     sauvegarde:
         creee: "Backup %nom% created: %lignes% rows and %fichiers% files."
         intacte: "Backup %nom% is complete and intact: %lignes% rows and %fichiers% files."

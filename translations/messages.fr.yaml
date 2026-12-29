@@ -15,6 +15,25 @@ codification:
         proposition_depassee: "La valeur proposée a changé. Rechargez la page et vérifiez-la avant de confirmer."
         non_initialisee: "La séquence nationale des matricules n'est pas initialisée : aucun matricule ne peut être attribué. Un super-administrateur doit d'abord l'initialiser."
 commande:
+    taches:
+        faites: "Tâches du jour terminées."
+        echec: "Tâches en échec : %taches%. Les autres sont passées. Voyez var/log."
+    hebergement:
+        bon: "Bon"
+        a_corriger: "À CORRIGER"
+        pret: "L'hébergement convient."
+        refuse: "Corrigez ces points avant de continuer."
+        console: "Contrôle fait avec le PHP de la ligne de commande. Vérifiez dans le panneau de l'hébergeur que le site utilise la même version et les mêmes extensions."
+        controle:
+            php: "PHP 8.3 ou plus récent"
+            extensions: "Extensions PHP présentes (absentes à droite)"
+            dossier_fichiers: "Dossier des pièces et photos accessible en écriture"
+            dossier_sauvegardes: "Dossier des sauvegardes accessible en écriture"
+            dossier_var: "Dossier var/ accessible en écriture"
+            sauvegardes_dehors: "Sauvegardes hors du dossier du site"
+            https: "Adresse publique (APP_URL) en HTTPS"
+            base: "MariaDB 10.6 ou plus récente"
+            declencheurs: "Déclencheurs autorisés : ils protègent les matricules"
     sauvegarde:
         creee: "Sauvegarde %nom% créée : %lignes% lignes et %fichiers% fichiers."
         intacte: "Sauvegarde %nom% complète et intacte : %lignes% lignes et %fichiers% fichiers."

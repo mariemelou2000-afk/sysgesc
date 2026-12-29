@@ -15,9 +15,7 @@ final class SanteTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/json');
-        self::assertJsonStringEqualsJsonString(
-            '{"statut":"ok","base_de_donnees":"ok"}',
-            (string) $client->getResponse()->getContent(),
-        );
+        // Les tâches planifiées ont leur propre test (ExploitationTest).
+        self::assertMatchesRegularExpression('/^{"statut":"ok","base_de_donnees":"ok","taches":"(ok|en_retard)"}$/', (string) $client->getResponse()->getContent());
     }
 }

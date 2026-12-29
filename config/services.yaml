@@ -118,6 +118,9 @@ parameters:
     app.sauvegarde.dossier: '%env(default:app.sauvegarde.dossier_defaut:SAUVEGARDE_DOSSIER)%'
     app.sauvegarde.quotidiennes: 30
     app.sauvegarde.mensuelles: 12
+    # Surveillance (/api/health) : une tâche planifiée est « en retard » après ce nombre de minutes.
+    app.exploitation.dossier: '%kernel.project_dir%/var/exploitation'
+    app.exploitation.retards_minutes: { minute: 15, jour: 1560 }
     # Emprise du Cameroun (RG-33, docs/12 H10) : au-delà, une position est refusée.
     app.gps.emprise:
         latitude: [1.6, 13.1]
@@ -204,6 +207,7 @@ when@test:
         app.fichiers.dossier: '%kernel.cache_dir%/fichiers'
         app.inscription.defi_bits: 4
         app.sauvegarde.dossier_defaut: '%kernel.cache_dir%/sauvegardes'
+        app.exploitation.dossier: '%kernel.cache_dir%/exploitation'
         app.inscription.defi_secondes: 0
         app.import.secondes_par_message: 600 # Un poste chargé ne doit pas couper un import en deux messages
         app.interface.index: '%kernel.project_dir%/tests/fixtures/interface.html'
