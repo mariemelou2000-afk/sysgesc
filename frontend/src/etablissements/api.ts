@@ -181,7 +181,7 @@ export interface CategoriesMedias {
   maximum: number;
 }
 
-export type ElementProfil = 'LOGO' | 'COUVERTURE' | 'GALERIE' | 'POSITION' | 'CLASSES' | 'COMMODITES' | 'CHEF' | 'DIPLOME';
+export type ElementProfil = 'LOGO' | 'COUVERTURE' | 'GALERIE' | 'POSITION' | 'CLASSES' | 'COMMODITES' | 'DEVISE' | 'CHEF' | 'DIPLOME';
 
 export interface Fiche {
   id: number;

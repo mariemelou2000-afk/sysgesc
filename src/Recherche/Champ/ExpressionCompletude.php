@@ -14,6 +14,7 @@ use App\Referentiel\Entity\CategorieMedia;
 use App\Referentiel\Entity\Commodite;
 use App\Referentiel\Entity\Regime;
 use App\Referentiel\Entity\TypePiece;
+use App\Referentiel\Secteur;
 
 /** Complétude du profil écrite pour la base : mêmes règles que App\Etablissement\Completude, à changer ensemble. */
 final readonly class ExpressionCompletude
@@ -53,9 +54,10 @@ final readonly class ExpressionCompletude
             'COMMODITES' => [null, 'NOT EXISTS (SELECT x.id FROM '.Commodite::class.' x WHERE x.actif = TRUE AND NOT EXISTS ('.$reponse('xr', 'x').')'
                 .' AND (x.siInternat = FALSE OR EXISTS (SELECT xg.id FROM '.Regime::class.' xg WHERE xg = e.regime AND xg.internat = TRUE))'
                 .' AND (x.siCommodite IS NULL OR EXISTS ('.$reponse('xs', 'x.siCommodite').' AND xs.valeurBool = TRUE)))'],
+            'DEVISE' => [null, 'e.devise IS NOT NULL'],
             'CHEF' => [null, 'EXISTS (SELECT x.id FROM '.ChefEtablissement::class.' x WHERE x.etablissement = e AND x.datePriseFonction <= '.ChampsFixes::AUJOURDHUI.')'],
             'DIPLOME' => [
-                'EXISTS (SELECT x.id FROM '.Fondateur::class." x WHERE x.etablissement = e AND x.typePersonne = 'PHYSIQUE') AND EXISTS (SELECT x.id FROM ".TypePiece::class." x WHERE x.code = '".TypePiece::DIPLOME_FONDATEUR."' AND x.actif = TRUE)",
+                "o.secteur = '".Secteur::Prive->value."' AND EXISTS (SELECT x.id FROM ".Fondateur::class." x WHERE x.etablissement = e AND x.typePersonne = 'PHYSIQUE') AND EXISTS (SELECT x.id FROM ".TypePiece::class." x WHERE x.code = '".TypePiece::DIPLOME_FONDATEUR."' AND x.actif = TRUE)",
                 'EXISTS (SELECT x.id FROM '.PieceJointe::class." x JOIN x.typePiece xc WHERE x.etablissement = e AND xc.code = '".TypePiece::DIPLOME_FONDATEUR."')",
             ],
         ];

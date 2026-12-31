@@ -301,7 +301,7 @@ notification:
         libelle: "Extension appliquée"
         message: "L'extension saisie pour l'établissement %nom% (%matricule%) est appliquée."
     RAPPEL_PHOTOS:
-        message: "Le profil de l'établissement %nom% est complet à %pourcentage% %. Sa fiche indique ce qui manque : photos, position, classes ou équipements."
+        message: "Le profil de l'établissement %nom% est complet à %pourcentage% %. Sa fiche indique ce qui manque : photos, position, classes, équipements ou devise."
         libelle: "Profil à compléter"
     MEDIA_REJETE:
         message: "Une photo envoyée pour l'établissement %nom% est rejetée. Le motif est indiqué sur sa fiche."
@@ -695,5 +695,6 @@ filtre:
             POSITION: "Position GPS"
             CLASSES: "Classes ouvertes"
             COMMODITES: "Commodités"
+            DEVISE: "Devise"
             CHEF: "Chef d'établissement"
             DIPLOME: "Diplôme du fondateur"

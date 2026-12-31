@@ -234,10 +234,10 @@ export const fiche: Fiche = {
 
 /** Pour une fiche immatriculée. */
 export const completude: NonNullable<Fiche['completude']> = {
-  pourcentage: 62,
+  pourcentage: 55,
   elements: [
     { code: 'LOGO', fait: true }, { code: 'COUVERTURE', fait: false }, { code: 'GALERIE', fait: false }, { code: 'POSITION', fait: true },
-    { code: 'CLASSES', fait: true }, { code: 'COMMODITES', fait: true }, { code: 'CHEF', fait: true }, { code: 'DIPLOME', fait: false },
+    { code: 'CLASSES', fait: true }, { code: 'COMMODITES', fait: true }, { code: 'DEVISE', fait: false }, { code: 'CHEF', fait: true }, { code: 'DIPLOME', fait: false },
   ],
   galerie_minimum: 10,
 };

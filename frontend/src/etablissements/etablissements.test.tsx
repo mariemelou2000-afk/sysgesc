@@ -728,9 +728,10 @@ test('photos : le validateur accepte ou rejette avec un motif', async () => {
 });
 
 test('complétude : ce qui manque mène à la rubrique, sauf ce qu’on ne peut pas modifier', async () => {
-  serveur({ [`GET ${API}/7`]: [200, { ...fiche, completude, droits: { ...aucunDroit, medias: true } }] });
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, completude, droits: { ...aucunDroit, medias: true, devise: true } }] });
   ouvrir('/etablissements/7');
-  expect(await screen.findByRole('progressbar', { name: 'Profil complet à 62 %' })).toHaveAttribute('value', '62');
+  expect(await screen.findByRole('progressbar', { name: 'Profil complet à 55 %' })).toHaveAttribute('value', '55');
+  expect(screen.getByRole('link', { name: 'Devise' })).toHaveAttribute('href', '/etablissements/7/modifier/devise');
   expect(screen.getByRole('link', { name: 'Photo de couverture' })).toHaveAttribute('href', '/etablissements/7/modifier/medias');
   expect(screen.getByRole('link', { name: 'Au moins 10 photos dans la galerie' })).toBeInTheDocument();
   expect(screen.getByText('Diplôme du fondateur')).toBeInTheDocument();

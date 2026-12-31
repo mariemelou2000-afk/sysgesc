@@ -12,6 +12,7 @@ const PLACES: Record<ElementProfil, [CleRubrique, keyof Fiche['droits']]> = {
   POSITION: ['position', 'position'],
   CLASSES: ['classes', 'classes'],
   COMMODITES: ['equipements', 'equipements'],
+  DEVISE: ['devise', 'devise'],
   CHEF: ['chefs', 'chefs'],
   DIPLOME: ['pieces', 'actes'],
 };

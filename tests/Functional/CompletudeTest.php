@@ -51,7 +51,7 @@ final class CompletudeTest extends ApiTestCase
         $source = new Commodite('SOURCE', 'Source', 'Source', TypeValeur::Nombre);
         $source->siCommodite = $eau = new Commodite('EAU', 'Eau', 'Water', TypeValeur::Booleen);
         array_map($this->em()->persist(...), [$eau, $source, new TypePiece('DIPLOME_FONDATEUR', 'Diplôme', 'Diploma')]);
-        $this->fiche = $this->creerFiche();
+        $this->fiche = $this->creerFiche('GENERAL/PRIVE_LAIC');
         $this->fiche->sousSysteme = $this->element(SousSysteme::class, 'FRANCOPHONE');
         $this->em()->flush();
         $this->forcer($this->fiche, "matricule = '2FA1234567', statut_dossier = 'VALIDE'");
@@ -67,20 +67,23 @@ final class CompletudeTest extends ApiTestCase
         $this->photos('LOGO', 1);
         $this->photos('COUVERTURE', 1, 'REJETE');
         $this->photos('GALERIE', 9);
-        self::assertSame([14, ['LOGO']], $this->completude(), 'une photo compte dès son dépôt, sauf si elle est rejetée');
+        self::assertSame([12, ['LOGO']], $this->completude(), 'une photo compte dès son dépôt, sauf si elle est rejetée');
         $this->photos('GALERIE', 1);
         $this->photos('COUVERTURE', 1);
-        self::assertSame([42, ['LOGO', 'COUVERTURE', 'GALERIE']], $this->completude());
+        self::assertSame([37, ['LOGO', 'COUVERTURE', 'GALERIE']], $this->completude());
 
         $this->repondre('EAU', true);
-        self::assertSame(42, $this->completude()[0], 'la source reste à renseigner');
+        self::assertSame(37, $this->completude()[0], 'la source reste à renseigner');
         $this->repondre('SOURCE', 0);
         $this->position();
         $this->em()->persist(new ClasseOuverte($this->fiche, $this->element(Niveau::class, '6EME'), null, null));
         $this->em()->persist(new ChefEtablissement($this->fiche, 'Chef', new \DateTimeImmutable('2020-01-01')));
         $this->em()->flush();
-        self::assertSame(85, $this->completude()[0], 'une position proposée ne compte pas encore');
+        self::assertSame(75, $this->completude()[0], 'une position proposée ne compte pas encore');
         ($this->em()->getRepository(PositionGps::class)->findOneBy([]) ?? self::fail('Position absente.'))->valider($this->compte, new \DateTimeImmutable());
+        $this->em()->flush();
+        self::assertSame(87, $this->completude()[0], 'la devise manque');
+        $this->fiche->devise = 'Discipline, Travail, Succès';
         $this->em()->flush();
         self::assertSame(100, $this->completude()[0]);
 
@@ -92,7 +95,11 @@ final class CompletudeTest extends ApiTestCase
         self::assertSame(100, $this->completude()[0]);
         ($this->em()->getRepository(Fondateur::class)->findOneBy([]) ?? self::fail('Fondateur absent.'))->definirPersonnePhysique('Fondateur', null, null);
         $this->em()->flush();
-        self::assertSame(87, $this->completude()[0]);
+        self::assertSame(88, $this->completude()[0]);
+        $ordre = 'ordre_id = (SELECT id FROM ordre WHERE code = ';
+        $this->forcer($this->fiche, $ordre."'PUBLIC')");
+        self::assertSame(100, $this->completude()[0], "l'État n'a pas de diplôme à fournir");
+        $this->forcer($this->fiche, $ordre."'PRIVE_LAIC')");
         $this->em()->persist(new PieceJointe($this->fiche, $this->element(TypePiece::class, 'DIPLOME_FONDATEUR'), new FichierDepose('a.pdf', 'a.pdf', 1, 'application/pdf', str_repeat('0', 64)), $this->compte, new \DateTimeImmutable()));
         $this->em()->flush();
         self::assertSame(100, $this->completude()[0]);
@@ -151,6 +158,7 @@ final class CompletudeTest extends ApiTestCase
         // Tout ce qui reste attend un agent : la position proposée, le sous-système, le diplôme.
         $this->em()->refresh($this->fiche);
         $this->fiche->sousSysteme = null;
+        $this->fiche->devise = 'Devise';
         foreach (['LOGO' => 1, 'COUVERTURE' => 1, 'GALERIE' => 10] as $code => $nombre) {
             $this->photos($code, $nombre);
         }
@@ -163,6 +171,13 @@ final class CompletudeTest extends ApiTestCase
 
         // Rejetée, la position dépend de nouveau de lui.
         $this->em()->getConnection()->executeStatement("UPDATE position_gps SET statut = 'REJETEE' WHERE id = ".$position->getId());
+        self::assertSame(1, $this->rappeler());
+
+        // La devise suffit à rappeler.
+        $this->em()->getConnection()->executeStatement("UPDATE position_gps SET statut = 'EN_ATTENTE'");
+        $this->forcer($this->fiche, 'devise = NULL');
+        $this->vieillir(7);
+        $this->relireTout();
         self::assertSame(1, $this->rappeler());
     }
 
@@ -191,7 +206,7 @@ final class CompletudeTest extends ApiTestCase
         $recherche = self::getContainer()->get(RechercheEtablissements::class);
         $page = $recherche->page(new DemandeRecherche('Lycée', ['champ' => 'COMPLETUDE', 'operateur' => 'egal', 'valeur' => $pourcentage], colonnes: ['COMPLETUDE']), $admin);
         self::assertSame([['COMPLETUDE' => $pourcentage]], array_column($page['lignes'], 'valeurs'), (string) json_encode($page));
-        foreach (['LOGO', 'COUVERTURE', 'GALERIE', 'POSITION', 'CLASSES', 'COMMODITES', 'CHEF', 'DIPLOME'] as $code) {
+        foreach (['LOGO', 'COUVERTURE', 'GALERIE', 'POSITION', 'CLASSES', 'COMMODITES', 'DEVISE', 'CHEF', 'DIPLOME'] as $code) {
             $rang = array_search($code, $codes, true);
             $manque = false !== $rang && false === $faits[$rang];
             self::assertSame($manque ? 1 : 0, $recherche->page(new DemandeRecherche('Lycée', ['champ' => 'CHAMPS_MANQUANTS', 'operateur' => 'un', 'valeur' => [$code]]), $admin)['total'], $code);

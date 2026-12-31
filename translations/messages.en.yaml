@@ -301,7 +301,7 @@ notification:
         libelle: "Extension applied"
         message: "The extension entered for the school %nom% (%matricule%) has been applied."
     RAPPEL_PHOTOS:
-        message: "The profile of the school %nom% is %pourcentage%% complete. Its record shows what is missing: photos, location, classes or facilities."
+        message: "The profile of the school %nom% is %pourcentage%% complete. Its record shows what is missing: photos, location, classes, facilities or motto."
         libelle: "Profile to complete"
     MEDIA_REJETE:
         message: "A photo sent for the school %nom% has been rejected. The reason is shown on its record."
@@ -695,5 +695,6 @@ filtre:
             POSITION: "GPS position"
             CLASSES: "Open classes"
             COMMODITES: "Amenities"
+            DEVISE: "Motto"
             CHEF: "Head of school"
             DIPLOME: "Founder's certificate"

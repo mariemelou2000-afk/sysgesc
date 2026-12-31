@@ -76,8 +76,10 @@ final readonly class Completude
         $elements['POSITION'] = null !== $etablissement->getPosition();
         $elements['CLASSES'] = $this->existe(ClasseOuverte::class, $etablissement);
         $elements['COMMODITES'] = $this->equipements->toutRepondu($etablissement);
+        $elements['DEVISE'] = null !== $etablissement->devise;
         $elements['CHEF'] = null !== $this->chefs->actuel($etablissement);
-        if (TypePersonne::Physique === $this->em->getRepository(Fondateur::class)->findOneBy(['etablissement' => $etablissement])?->getTypePersonne()) {
+        // Rien n'est demandé sur le fondateur d'un établissement public (RG-35).
+        if ($etablissement->aUnFondateur() && TypePersonne::Physique === $this->em->getRepository(Fondateur::class)->findOneBy(['etablissement' => $etablissement])?->getTypePersonne()) {
             $diplome = $this->em->getRepository(TypePiece::class)->findOneBy(['code' => TypePiece::DIPLOME_FONDATEUR, 'actif' => true]);
             if (null !== $diplome) {
                 $elements['DIPLOME'] = $this->existe(PieceJointe::class, $etablissement, ['typePiece' => $diplome]);
