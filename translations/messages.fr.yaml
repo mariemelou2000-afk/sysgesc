@@ -587,6 +587,7 @@ filtre:
         tracabilite: "Suivi de la fiche"
     champ:
         NOM: "Nom"
+        DEVISE: "Devise"
         ORDRE: "Ordre"
         SECTEUR: "Secteur"
         TYPE_ENSEIGNEMENT: "Type d'enseignement"

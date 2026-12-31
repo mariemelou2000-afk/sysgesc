@@ -66,6 +66,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `zone_id` | urbaine/rurale |
 | `ville`, `chefferie` | remplacent « quartier » et « commune » ; libellé d'aide : « chefferie de 3e degré ou quartier » |
 | `adresse`, `telephone`, `email`, `site_web` | contacts de l'établissement |
+| `devise` | devise (« motto ») ; facultative, jamais exigée ; remplie par l'établissement ; visible de tous ceux qui voient la fiche |
 | `titre_propriete` (texte : référence du titre), `superficie_m2` | rubrique 4 de la demande ; **uniques sources** de ces deux informations (pas de commodité en double) ; « titre foncier présent » = `titre_propriete` renseigné |
 | `statut_id`*, `statut_depuis`*, `raison_non_fonctionnel_id`, `raison_autre` | défaut « ouvert et fonctionnel » |
 | `matricule` | **unique, NULL tant que non immatriculé** (VARCHAR 20) |

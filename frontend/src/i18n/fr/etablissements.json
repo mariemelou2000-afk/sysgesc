@@ -27,6 +27,7 @@
     "cycle": "Cycles",
     "date_acte": "Date de l'arrêté",
     "departement": "Département",
+    "devise": "Devise",
     "direction": "Direction",
     "email": "Adresse électronique",
     "latitude": "Latitude",
@@ -62,6 +63,9 @@
     "explication": "Un nouveau chef s'ajoute à l'historique : les précédents sont conservés.",
     "nom": "Nom et prénom",
     "nouveau": "Nouveau chef d'établissement"
+  },
+  "devise": {
+    "aide": "Facultative. Écrivez-la comme l'établissement l'utilise."
   },
   "contacts": {
     "site_web_aide": "Adresse complète, par exemple https://www.lycee.cm."
@@ -183,6 +187,7 @@
     "actes": "Actes",
     "chefs": "Chefs d'établissement",
     "contacts": "Contacts",
+    "devise": "Devise",
     "dossier": "Dossier d'immatriculation",
     "fondateur": "Fondateur",
     "identite": "Identité",

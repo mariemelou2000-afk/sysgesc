@@ -220,6 +220,8 @@ export interface Fiche {
   /** Même nom dans le même arrondissement, parmi les fiches visibles par l'utilisateur. */
   homonymes: { id: number; nom: string }[];
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
+  /** Facultative ; visible de tous ceux qui voient la fiche. */
+  devise: string | null;
   contacts: Record<'adresse' | 'telephone' | 'email' | 'site_web', string | null> | null;
   profil: {
     sous_systeme: Lien | null;
@@ -248,7 +250,7 @@ export interface Fiche {
   /** Par rubrique : à renvoyer avec la modification, pour ne pas écraser celle d'un autre. */
   empreintes: Partial<Record<string, string>>;
   /** Ce que l'utilisateur connecté peut faire sur cette fiche. */
-  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; chefs: boolean; classes: boolean; equipements: boolean; medias: boolean; medias_valider: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
+  droits: { modifier: boolean; immatriculation: boolean; supprimer: boolean; contacts: boolean; devise: boolean; chefs: boolean; classes: boolean; equipements: boolean; medias: boolean; medias_valider: boolean; actes: boolean; personnelles: boolean; position: boolean; position_valider: boolean; matricule_corriger: boolean; attestation: boolean; compte: boolean };
 }
 
 export type TypeEnseignement = Lien & {

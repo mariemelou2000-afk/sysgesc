@@ -17,7 +17,7 @@ final class ChampsEtablissementTest extends TestCase
     public function testChampsDeSonProfil(): void
     {
         $this->expectNotToPerformAssertions();
-        $this->exiger(Role::Etablissement, ['telephone', 'email', 'site_web', 'adresse', 'classes_ouvertes', 'commodites', 'locaux', 'chef_etablissement']);
+        $this->exiger(Role::Etablissement, ['telephone', 'email', 'site_web', 'adresse', 'devise', 'classes_ouvertes', 'commodites', 'locaux', 'chef_etablissement']);
     }
 
     #[DataProvider('reserves')]

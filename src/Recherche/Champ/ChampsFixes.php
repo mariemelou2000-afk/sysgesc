@@ -64,6 +64,7 @@ final readonly class ChampsFixes
 
         return [
             new Champ('NOM', $g, T::Texte, 'e.nom'),
+            new Champ('DEVISE', $g, T::Texte, 'e.devise'),
             new Champ('ORDRE', $g, T::Liste, 'e.ordre', liste: 'ordre', lien: true),
             new Champ('SECTEUR', $g, T::Liste, 'o.secteur', liste: 'secteur'),
             new Champ('TYPE_ENSEIGNEMENT', $g, T::Liste, 'e.typeEnseignement', liste: 'type_enseignement', lien: true),

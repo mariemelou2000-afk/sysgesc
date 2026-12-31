@@ -14,6 +14,7 @@ use App\Etablissement\Dto\SaisieActes;
 use App\Etablissement\Dto\SaisieChefs;
 use App\Etablissement\Dto\SaisieClasses;
 use App\Etablissement\Dto\SaisieContacts;
+use App\Etablissement\Dto\SaisieDevise;
 use App\Etablissement\Dto\SaisieEquipements;
 use App\Etablissement\Dto\SaisieFondateur;
 use App\Etablissement\Dto\SaisieIdentite;
@@ -100,6 +101,14 @@ final readonly class EtablissementsController
         $etablissement = $this->modifiable($id, $compte, 'telephone', 'email', 'site_web', 'adresse');
 
         return $this->enregistrer('contacts', $etablissement, $compte, fn () => $this->fiche->contacts($etablissement, $saisie, $compte));
+    }
+
+    #[Route('/{id}/devise', name: '_devise', methods: ['PUT'])]
+    public function devise(int $id, #[MapRequestPayload] SaisieDevise $saisie, #[CurrentUser] Utilisateur $compte): JsonResponse
+    {
+        $etablissement = $this->modifiable($id, $compte, 'devise');
+
+        return $this->enregistrer('devise', $etablissement, $compte, fn () => $this->fiche->devise($etablissement, $saisie, $compte));
     }
 
     #[Route('/{id}/profil', name: '_profil', methods: ['PUT'])]

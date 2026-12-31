@@ -82,6 +82,7 @@ final readonly class LectureEtablissements
             'ordre' => $this->liens->lien($e->getOrdre()),
             'branche' => $this->liens->lien($e->getBranche()),
             'natures' => array_map(fn (NatureTechnique $n): array => $this->liens->lien($n), $e->getNatures()),
+            'devise' => $e->devise,
             'statut' => [
                 'statut' => $this->liens->lien($e->getStatut()),
                 'depuis' => $e->getStatutDepuis()->format('Y-m-d'),
@@ -138,6 +139,7 @@ final readonly class LectureEtablissements
                 'immatriculation' => $modifiable && Role::Etablissement !== $compte->getRole() && $this->donneesValidees->modifiables($e, $compte),
                 'supprimer' => $e->estSupprimable() && $this->droits->permet($compte, Permission::EtablissementSupprimer, $e),
                 'contacts' => $modifiable,
+                'devise' => $modifiable,
                 'chefs' => $modifiable && $this->champs->permet($compte, 'chef_etablissement'),
                 'classes' => $modifiable && $this->champs->permet($compte, 'classes_ouvertes'),
                 'equipements' => $modifiable && $this->champs->permet($compte, 'commodites') && $this->champs->permet($compte, 'locaux'),

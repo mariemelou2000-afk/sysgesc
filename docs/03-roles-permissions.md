@@ -71,7 +71,7 @@ Toutes les permissions s'évaluent **dans le périmètre** de l'utilisateur. L'i
 Liste **limitative** (tout le reste est en lecture seule ou réservé aux agents) :
 | Modifiable par l'établissement | Réservé aux agents/responsables |
 |---|---|
-| téléphone, email, site web, adresse | nom, ordre, type, branche, natures techniques |
+| téléphone, email, site web, adresse, **devise** | nom, ordre, type, branche, natures techniques |
 | proposition de **position GPS** (à valider) | arrondissement, zone, ville, chefferie |
 | **classes ouvertes** (niveaux, options, spécialités autorisées) | sous-système, cycles, mode, régime |
 | **commodités** et **locaux** (présence, nombre, atelier par spécialité) | statut de l'établissement, actes, matricule, RN |

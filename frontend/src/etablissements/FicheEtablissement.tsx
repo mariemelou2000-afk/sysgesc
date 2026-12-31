@@ -128,6 +128,10 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         />
       </Section>
 
+      <Section fiche={fiche} cle="devise" modifiable={droits.devise}>
+        <Definitions lignes={[[t('champ.devise'), fiche.devise]]} />
+      </Section>
+
       <Section fiche={fiche} cle="statut" modifiable={droits.modifier}>
         <Definitions
           lignes={statuts.map(({ id, statut, depuis, raison, raison_autre }) => [

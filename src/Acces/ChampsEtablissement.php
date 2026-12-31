@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 final readonly class ChampsEtablissement
 {
-    private const array MODIFIABLES = ['telephone', 'email', 'site_web', 'adresse', 'classes_ouvertes', 'commodites', 'locaux'];
+    private const array MODIFIABLES = ['telephone', 'email', 'site_web', 'adresse', 'devise', 'classes_ouvertes', 'commodites', 'locaux'];
     private const string CHEF = 'chef_etablissement';
 
     public function __construct(

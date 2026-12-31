@@ -27,6 +27,7 @@
     "cycle": "Cycles",
     "date_acte": "Date of the order",
     "departement": "Division",
+    "devise": "Motto",
     "direction": "Directorate",
     "email": "Email address",
     "latitude": "Latitude",
@@ -62,6 +63,9 @@
     "explication": "A new head is added to the history: previous ones are kept.",
     "nom": "Full name",
     "nouveau": "New head of school"
+  },
+  "devise": {
+    "aide": "Optional. Write it as the school uses it."
   },
   "contacts": {
     "site_web_aide": "Full address, for example https://www.school.cm."
@@ -183,6 +187,7 @@
     "actes": "Orders",
     "chefs": "Heads of school",
     "contacts": "Contacts",
+    "devise": "Motto",
     "dossier": "Registration application",
     "fondateur": "Founder",
     "identite": "Identity",

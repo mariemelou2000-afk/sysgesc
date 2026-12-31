@@ -4,6 +4,7 @@ import { lireActes, SaisieActes } from './SaisieActes';
 import { lireChefs, SaisieChefs } from './SaisieChefs';
 import { lireClasses, SaisieClasses } from './SaisieClasses';
 import { lireContacts, SaisieContacts } from './SaisieContacts';
+import { lireDevise, SaisieDevise } from './SaisieDevise';
 import { lireEquipements, SaisieEquipements } from './SaisieEquipements';
 import { lireFondateur, SaisieFondateur } from './SaisieFondateur';
 import { lireIdentite, SaisieIdentite } from './SaisieIdentite';
@@ -35,6 +36,7 @@ interface Rubrique {
 /** Rubriques communes à la création par étapes et à la modification. */
 export const RUBRIQUES = {
   identite: { droit: 'immatriculation', saisie: (p) => <SaisieIdentite {...p} />, lire: lireIdentite },
+  devise: { droit: 'devise', sansListes: true, saisie: (p) => <SaisieDevise {...p} />, lire: lireDevise },
   statut: {
     droit: 'modifier',
     saisie: ({ fiche, options, erreur }) => (

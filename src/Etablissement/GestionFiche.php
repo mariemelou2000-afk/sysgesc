@@ -8,6 +8,7 @@ use App\Commun\Calendrier;
 use App\Commun\Saisie\Controle;
 use App\Commun\Saisie\Controles;
 use App\Etablissement\Dto\SaisieContacts;
+use App\Etablissement\Dto\SaisieDevise;
 use App\Etablissement\Dto\SaisieLocalisation;
 use App\Etablissement\Dto\SaisieProfil;
 use App\Etablissement\Entity\Etablissement;
@@ -38,6 +39,12 @@ final readonly class GestionFiche
         $etablissement->telephone = Controle::texte($saisie->telephone);
         $etablissement->email = null === $saisie->email ? null : Controle::texte(mb_strtolower($saisie->email));
         $etablissement->siteWeb = Controle::texte($saisie->siteWeb);
+        $this->enregistrer($etablissement, $auteur);
+    }
+
+    public function devise(Etablissement $etablissement, SaisieDevise $saisie, Utilisateur $auteur): void
+    {
+        $etablissement->devise = Controle::texte($saisie->devise);
         $this->enregistrer($etablissement, $auteur);
     }
 

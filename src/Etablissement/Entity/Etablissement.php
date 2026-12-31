@@ -107,6 +107,10 @@ class Etablissement implements CibleProtegee
     #[ORM\Column(length: 255, nullable: true)]
     public ?string $siteWeb = null;
 
+    /** Facultative, jamais exigée ; ce n'est pas une donnée personnelle. */
+    #[ORM\Column(length: 255, nullable: true)]
+    public ?string $devise = null;
+
     /** Référence du titre ; renseignée, elle vaut « titre foncier présent ». */
     #[ORM\Column(length: 255, nullable: true)]
     public ?string $titrePropriete = null;

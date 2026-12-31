@@ -21,7 +21,7 @@ Principe : **tout champ collecté sur l'établissement est filtrable.** Les filt
 ### 3.1 Groupes de filtres
 | Groupe | Filtres (liste non limitative) |
 |---|---|
-| **Identité** | nom (contient / commence par) ; ordre ; **secteur** public/privé ; type d'enseignement ; branche (normal) ; sous-système ; cycles ; mode de fonctionnement ; régime ; natures techniques (au moins une de / toutes) ; direction courante ; direction de création ; transféré (oui/non) |
+| **Identité** | nom (contient / commence par) ; devise ; ordre ; **secteur** public/privé ; type d'enseignement ; branche (normal) ; sous-système ; cycles ; mode de fonctionnement ; régime ; natures techniques (au moins une de / toutes) ; direction courante ; direction de création ; transféré (oui/non) |
 | **Matricule** | matricule (contient / préfixe) ; composantes décodées (région, arrondissement, ordre, type, sous-système, mode, cycles) ; **année d'ouverture** (plage) ; numéro d'ordre (plage) ; matricule **importé** ; matricule **non conforme** ; numéro RN |
 | **Actes et dates** | date de création, d'ouverture, d'extension (plages) ; **possède une extension** ; type d'extension ; référence d'acte (contient) ; ancienneté (années) |
 | **Statut** | statut (ouvert et fonctionnel, non fonctionnel, fermé, clandestin) ; raison de non-fonctionnement ; date du statut ; **statut du dossier** ; immatriculé ou non |

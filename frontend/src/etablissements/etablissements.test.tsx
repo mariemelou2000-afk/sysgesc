@@ -461,6 +461,22 @@ test('établissement public : ni fondateur, ni diplôme, ni demande', async () =
   }
 });
 
+test('devise : visible sur la fiche, remplie par l’établissement', async () => {
+  const appels = serveur({
+    [`GET ${API}/7`]: [200, { ...fiche, droits: { ...aucunDroit, contacts: true, devise: true } }],
+    [`PUT ${API}/7/devise`]: [200, enregistree],
+  });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText('Discipline, Travail, Succès')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: 'Modifier : Devise' }));
+  expect(await screen.findByLabelText('Devise')).toHaveValue('Discipline, Travail, Succès');
+  saisir('Devise', ' Savoir et servir ');
+  cliquer('Enregistrer');
+  await screen.findByText('Modifications enregistrées.');
+  expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({ devise: 'Savoir et servir' });
+  expect(appels.some(({ cle }) => cle.endsWith('/options'))).toBe(false);
+});
+
 test('fondateur : le type de personne commande les champs', async () => {
   const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, enregistree] });
   ouvrir('/etablissements/7/modifier/fondateur');

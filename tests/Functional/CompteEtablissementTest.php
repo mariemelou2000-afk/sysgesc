@@ -19,7 +19,7 @@ final class CompteEtablissementTest extends ApiTestCase
         'api_session_langue', 'api_session_mot_de_passe',
         'api_notifications', 'api_notifications_nombre', 'api_notifications_lire', 'api_notifications_tout_lire',
         'api_notifications_preferences', 'api_notifications_regler',
-        'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_chefs',
+        'api_etablissements_lire', 'api_etablissements_contacts', 'api_etablissements_devise', 'api_etablissements_chefs',
         'api_etablissements_classes_proposees', 'api_etablissements_classes',
         'api_etablissements_equipements_proposes', 'api_etablissements_equipements',
         'api_etablissements_medias_proposes', 'api_etablissements_medias_ajouter', 'api_etablissements_medias_legender',

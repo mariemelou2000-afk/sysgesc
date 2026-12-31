@@ -156,6 +156,12 @@ test('actes et pièces, dossier validé vu par un agent', async ({ page }) => {
   await controler(page, 'etablissement-pieces-reservees');
 });
 
+test('devise', async ({ page }) => {
+  await page.goto('/etablissements/7/modifier/devise');
+  await expect(page.getByLabel('Devise')).toBeVisible();
+  await controler(page, 'etablissement-devise');
+});
+
 test('fondateur', async ({ page }) => {
   await page.goto('/etablissements/7/modifier/fondateur');
   await expect(page.getByLabel('Raison sociale')).toBeVisible();

@@ -308,6 +308,37 @@ final class FicheEtablissementTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422 === $statut ? 200 : 403);
     }
 
+    /** Facultative, remplie par l'établissement lui-même ; visible sans accès aux données personnelles, jamais modifiable en lecture seule. */
+    public function testDevise(): void
+    {
+        $fiche = $this->creerFiche();
+        $adresse = self::ADRESSE.'/'.$fiche->getId();
+        $this->agirPourEtablissement($fiche);
+        $this->client->request('GET', $adresse);
+        self::assertSame([null, true], [$this->lu('devise'), $this->lu('droits.devise')]);
+        $this->envoyer('PUT', "$adresse/devise", ['devise' => ' Discipline, Travail, Succès ']);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Discipline, Travail, Succès', $this->lu('devise'));
+        $entree = $this->em()->getRepository(JournalAudit::class)->findOneBy(['action' => ActionAudit::Modification, 'entite' => 'etablissement'], ['id' => 'DESC']);
+        self::assertSame('Discipline, Travail, Succès', $entree?->getApres()['devise'] ?? null);
+        $this->envoyer('PUT', "$adresse/devise", ['devise' => str_repeat('a', 256)]);
+        $this->verifierRefus(['devise' => 'referentiel.trop_long']);
+        $autre = $this->creerFiche(nom: 'Autre');
+        $this->envoyer('PUT', self::ADRESSE.'/'.$autre->getId().'/devise', ['devise' => 'X']);
+        self::assertResponseStatusCodeSame(404);
+
+        $this->agir(Role::Consultation, 'DESG');
+        $this->client->request('GET', $adresse);
+        self::assertSame(['Discipline, Travail, Succès', false, null], [$this->lu('devise'), $this->lu('droits.devise'), $this->lu('contacts')]);
+        $this->envoyer('PUT', "$adresse/devise", ['devise' => 'X']);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->agir(Role::Agent, 'DESG');
+        $this->envoyer('PUT', "$adresse/devise", ['devise' => '  ']);
+        self::assertResponseIsSuccessful();
+        self::assertNull($this->lu('devise'), 'elle peut rester vide');
+    }
+
     /** Test réel de US-023 : son établissement, ses contacts, et rien d'autre. */
     public function testCompteEtablissement(): void
     {

@@ -182,6 +182,7 @@ export const fiche: Fiche = {
   ],
   applications: [],
   homonymes: [],
+  devise: 'Discipline, Travail, Succès',
   contacts: { adresse: 'BP 12\nYaoundé', telephone: '+237 600 00 00 00', email: 'lycee@minesec.test', site_web: 'https://lycee.cm' },
   profil: {
     sous_systeme: { id: 51, code: 'FRANCOPHONE', libelle: 'Francophone' },
@@ -228,7 +229,7 @@ export const fiche: Fiche = {
   ],
   modifie_le: '2026-12-27T10:00:00+00:00',
   empreintes: { dossier: 'e-dossier', identite: 'e-identite', contacts: 'e-contacts' },
-  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, chefs: true, classes: true, equipements: true, medias: true, medias_valider: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
+  droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, devise: true, chefs: true, classes: true, equipements: true, medias: true, medias_valider: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
 };
 
 /** Pour une fiche immatriculée. */
@@ -241,7 +242,7 @@ export const completude: NonNullable<Fiche['completude']> = {
   galerie_minimum: 10,
 };
 
-export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, chefs: false, classes: false, equipements: false, medias: false, medias_valider: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
+export const aucunDroit = { modifier: false, immatriculation: false, supprimer: false, contacts: false, devise: false, chefs: false, classes: false, equipements: false, medias: false, medias_valider: false, actes: false, personnelles: false, position: false, position_valider: false, matricule_corriger: false, attestation: false, compte: false };
 
 export const carte: ReglagesCarte = {
   tuiles: 'https://tuiles.test/{z}/{x}/{y}.png', source: '© OpenStreetMap', source_adresse: 'https://www.openstreetmap.org/copyright',

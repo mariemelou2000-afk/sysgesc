@@ -587,6 +587,7 @@ filtre:
         tracabilite: "Record tracking"
     champ:
         NOM: "Name"
+        DEVISE: "Motto"
         ORDRE: "Ownership"
         SECTEUR: "Sector"
         TYPE_ENSEIGNEMENT: "Type of education"
