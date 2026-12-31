@@ -217,6 +217,9 @@ final readonly class EcritureLigne
             }
         }
         $this->suivre($e, $paquet, $ligne);
+        if (\in_array(Colonne::TypeEnseignement, $changements, true)) {
+            $this->equipements->typeChange($e);
+        }
 
         $numero = null;
         if (false === $e->estMatriculeConforme() && $lu->estConforme() && $e->getMatricule() === $lu->matricule) {

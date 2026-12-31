@@ -225,6 +225,7 @@ referentiel:
         type_valeur:
             BOOLEEN: "Yes or no"
             CHOIX: "Choice from a list"
+            MULTIPLE: "Several choices from a list"
             NOMBRE: "Number"
     element:
         classes_ouvertes: "Classes opened by schools (%nombre%) would become invalid: this change is refused."

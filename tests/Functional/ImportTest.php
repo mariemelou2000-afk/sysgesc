@@ -9,6 +9,7 @@ use App\Audit\Entity\JournalAudit;
 use App\Etablissement\Entity\Acte;
 use App\Etablissement\Entity\ChefEtablissement;
 use App\Etablissement\Entity\Etablissement;
+use App\Etablissement\Entity\EtablissementLocal;
 use App\Etablissement\Entity\Fondateur;
 use App\Etablissement\Entity\PositionGps;
 use App\Etablissement\Entity\StatutHistorique;
@@ -21,6 +22,8 @@ use App\Import\Traitement\Traitement;
 use App\Import\Traitement\TraiterImport;
 use App\Notification\Entity\Notification;
 use App\Referentiel\Entity\Direction;
+use App\Referentiel\Entity\TypeEnseignement;
+use App\Referentiel\Entity\TypeLocal;
 use App\Tests\ApiTestCase;
 use App\Tests\JeuClasses;
 use App\Tests\JeuTraitements;
@@ -280,6 +283,24 @@ final class ImportTest extends ApiTestCase
         $this->agir(Role::Directeur, 'DESG');
         $this->client->request('GET', self::ADRESSE.'/'.$e->getId());
         self::assertFalse($this->lu('droits.modifier'), 'la direction d’origine garde la lecture');
+    }
+
+    /** Comme à l'écran : redevenu général, l'établissement n'a plus d'atelier (RG-110). */
+    public function testAtelierRetireAvecLeType(): void
+    {
+        // Un import ne change pas la direction : ici, les deux types ont la même.
+        $this->element(TypeEnseignement::class, 'GENERAL')->direction = $this->element(Direction::class, 'DESTP');
+        $this->em()->flush();
+        $this->agir(Role::SuperAdmin);
+        $this->importer(self::ligne(['type_enseignement' => 'Polyvalent', 'natures_techniques' => 'Commercial']));
+        $fiche = $this->fiche();
+        $atelier = new TypeLocal('ATELIER', 'Atelier', 'Workshop');
+        $salle = new TypeLocal('SALLE_CLASSE', 'Salles de classe', 'Classrooms');
+        array_map($this->em()->persist(...), [$atelier, $salle, new EtablissementLocal($fiche, $atelier, null, 2), new EtablissementLocal($fiche, $salle, null, 5)]);
+        $this->em()->flush();
+        $this->importer(self::ligne());
+        self::assertSame('GENERAL', $this->fiche()->getTypeEnseignement()->getCode());
+        self::assertSame(['SALLE_CLASSE'], $this->em()->getConnection()->executeQuery('SELECT t.code FROM etablissement_local l JOIN type_local t ON t.id = l.type_local_id')->fetchFirstColumn());
     }
 
     public function testAliasEtAnglais(): void

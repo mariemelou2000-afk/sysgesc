@@ -232,9 +232,10 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           lignes={
             equipements.commodites.length + equipements.locaux.length > 0
               ? [
-                  ...equipements.commodites.map(({ commodite, bool, nombre, choix, precision }): [string, ReactNode] => [
+                  ...equipements.commodites.map(({ commodite, bool, nombre, choix }): [string, ReactNode] => [
                     commodite.libelle,
-                    precision ?? choix?.libelle ?? (nombre === null ? t(bool ? 'equipements.oui' : 'equipements.non') : formaterNombre(nombre, langue)),
+                    choix.map(({ libelle, precision }) => precision ?? libelle).join(', ') ||
+                      (nombre === null ? t(bool ? 'equipements.oui' : 'equipements.non') : formaterNombre(nombre, langue)),
                   ]),
                   ...equipements.locaux.map(({ type_local, specialite, nombre }): [string, ReactNode] => [
                     [type_local.libelle, specialite?.libelle].filter(Boolean).join(' — '),

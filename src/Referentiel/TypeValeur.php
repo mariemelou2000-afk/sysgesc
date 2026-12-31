@@ -10,4 +10,11 @@ enum TypeValeur: string
     case Booleen = 'BOOLEEN';
     case Nombre = 'NOMBRE';
     case Choix = 'CHOIX';
+    /** Plusieurs éléments de la même liste. */
+    case Multiple = 'MULTIPLE';
+
+    public function dansUneListe(): bool
+    {
+        return self::Choix === $this || self::Multiple === $this;
+    }
 }

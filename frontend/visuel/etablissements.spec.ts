@@ -125,7 +125,7 @@ test('classes ouvertes', async ({ page }) => {
 
 test('équipements et locaux', async ({ page }) => {
   await page.goto('/etablissements/7/modifier/equipements');
-  await page.getByLabel("Type d'alimentation électrique").selectOption('262');
+  await page.getByLabel('Autres (à préciser)').check();
   await expect(page.getByLabel(/^Précisez/)).toBeVisible();
   await controler(page, 'etablissement-equipements');
   await page.getByLabel('Nombre : Atelier').scrollIntoViewIfNeeded();

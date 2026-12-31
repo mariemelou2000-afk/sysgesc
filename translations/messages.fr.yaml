@@ -225,6 +225,7 @@ referentiel:
         type_valeur:
             BOOLEEN: "Oui ou non"
             CHOIX: "Choix dans une liste"
+            MULTIPLE: "Plusieurs choix dans une liste"
             NOMBRE: "Nombre"
     element:
         classes_ouvertes: "Des classes ouvertes par des établissements (%nombre%) deviendraient fausses : ce changement est refusé."

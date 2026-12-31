@@ -40,6 +40,7 @@ final readonly class ChampsDerives
             TypeValeur::Booleen => [TypeFiltre::Booleen, 'x.valeurBool'],
             TypeValeur::Nombre => [TypeFiltre::Nombre, 'x.valeurNombre'],
             TypeValeur::Choix => [TypeFiltre::Liste, 'x.valeurChoix'],
+            TypeValeur::Multiple => [TypeFiltre::Multi, 'x.valeurChoix'],
         };
         $relation = EtablissementCommodite::class.' x JOIN x.commodite xc WHERE x.etablissement = e AND xc.code = '.self::litteral($c);
         if (TypeFiltre::Booleen === $type) {
@@ -51,7 +52,9 @@ final readonly class ChampsDerives
 
         return new Champ(
             self::code('COMMODITE', $c), 'equipements', $type, $colonne, $relation, null === $c->liste ? null : "liste_diverse:$c->liste",
-            renseigne: 'x.id IS NOT NULL', source: self::source($c),
+            renseigne: 'x.id IS NOT NULL',
+            operateurs: TypeFiltre::Multi === $type ? [...$type->operateurs(), Operateur::Vide, Operateur::Rempli] : null,
+            source: self::source($c),
         );
     }
 

@@ -6,7 +6,7 @@ namespace App\Etablissement\Dto;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-/** Réponse à une commodité : une seule valeur, selon son type. */
+/** Réponse à une commodité : une valeur selon son type, ou plusieurs éléments de sa liste. */
 final readonly class SaisieReponse
 {
     public function __construct(
@@ -14,8 +14,9 @@ final readonly class SaisieReponse
         public ?bool $bool = null,
         #[Assert\Range(notInRangeMessage: 'nombre.limites', min: 0, max: 99999999)]
         public ?int $nombre = null,
-        /** Identifiant dans la liste de la commodité. */
-        public ?int $choix = null,
+        /** @var list<int> identifiants dans la liste de la commodité */
+        public array $choix = [],
+        /** Texte de « Autres (à préciser) ». */
         #[Assert\Length(max: 255, maxMessage: 'referentiel.trop_long')]
         public ?string $precision = null,
     ) {

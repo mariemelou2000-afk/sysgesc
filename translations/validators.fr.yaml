@@ -140,6 +140,7 @@ commodite:
 local:
     en_double: "Cette ligne figure deux fois : additionnez les nombres."
     specialite: "Seul un atelier se rattache à une spécialité."
+    type_enseignement: "Un atelier ne concerne que l'enseignement technique ou polyvalent."
 nombre:
     limites: "Entrez un nombre entre {{ min }} et {{ max }}."
 extension:

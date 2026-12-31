@@ -140,6 +140,7 @@ commodite:
 local:
     en_double: "This row appears twice: add the numbers together."
     specialite: "Only a workshop can be linked to a specialty."
+    type_enseignement: "Workshops only apply to technical or comprehensive schools."
 nombre:
     limites: "Enter a number between {{ min }} and {{ max }}."
 extension:

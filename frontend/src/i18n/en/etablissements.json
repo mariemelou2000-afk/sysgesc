@@ -229,6 +229,7 @@
     "non_renseigne": "Not provided",
     "oui": "Yes",
     "non": "No",
+    "plusieurs": "You can tick several answers. If none is ticked: not provided.",
     "precision": "Specify: {{question}}",
     "nombre": "Number: {{local}}",
     "specialite": "Specialty served",

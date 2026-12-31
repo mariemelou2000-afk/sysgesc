@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { texte } from '../administration/saisie';
 import { lire } from '../api/client';
-import { Champ, ChampChoix } from '../composants/Champ';
+import { CaseACocher, Champ, ChampChoix } from '../composants/Champ';
 import { erreurDuChamp, MessageErreur } from '../composants/MessageErreur';
 import { CLE_ETABLISSEMENTS, RACINE, type EquipementsProposes, type Fiche, type LocalFiche, type Question, type ReponseFiche } from './api';
 import type { ProprietesSaisie } from './rubriques';
@@ -76,9 +76,9 @@ interface ProprietesReponse {
 
 function Reponse({ question, reponse, nom, champ, erreur, onOui }: ProprietesReponse) {
   const { t } = useTranslation('etablissements');
-  const [choisi, setChoisi] = useState(String(reponse?.choix?.id ?? ''));
+  const [choisis, setChoisis] = useState(() => (reponse?.choix ?? []).map(({ id }) => String(id)));
   const refus = erreurDuChamp(erreur, champ);
-  const aPreciser = question.choix.some(({ id, a_preciser }) => a_preciser && String(id) === choisi);
+  const aPreciser = question.choix.some(({ id, a_preciser }) => a_preciser && choisis.includes(String(id)));
 
   return (
     <>
@@ -114,10 +114,10 @@ function Reponse({ question, reponse, nom, champ, erreur, onOui }: ProprietesRep
         <ChampChoix
           libelle={question.libelle}
           name={`${nom}.choix`}
-          value={choisi}
+          value={choisis[0] ?? ''}
           erreur={refus}
           onChange={({ target }) => {
-            setChoisi(target.value);
+            setChoisis([target.value]);
           }}
         >
           <option value="">{t('equipements.non_renseigne')}</option>
@@ -128,6 +128,25 @@ function Reponse({ question, reponse, nom, champ, erreur, onOui }: ProprietesRep
           ))}
         </ChampChoix>
       )}
+      {question.type_valeur === 'MULTIPLE' && (
+        <fieldset>
+          <legend>{question.libelle}</legend>
+          <p>{t('equipements.plusieurs')}</p>
+          {question.choix.map(({ id, libelle }) => (
+            <CaseACocher
+              key={id}
+              libelle={libelle}
+              name={`${nom}.choix`}
+              value={id}
+              checked={choisis.includes(String(id))}
+              onChange={({ target }) => {
+                setChoisis(target.checked ? [...choisis, target.value] : choisis.filter((choisi) => choisi !== target.value));
+              }}
+            />
+          ))}
+          {refus && <p className="erreur">{refus}</p>}
+        </fieldset>
+      )}
       {aPreciser && (
         <Champ
           libelle={t('equipements.precision', { question: question.libelle })}
@@ -135,7 +154,7 @@ function Reponse({ question, reponse, nom, champ, erreur, onOui }: ProprietesRep
           maxLength={255}
           required
           autoComplete="off"
-          defaultValue={reponse?.precision ?? ''}
+          defaultValue={reponse?.choix.find(({ precision }) => precision)?.precision ?? ''}
           erreur={erreurDuChamp(erreur, `${champ}.precision`)}
         />
       )}
@@ -145,7 +164,8 @@ function Reponse({ question, reponse, nom, champ, erreur, onOui }: ProprietesRep
 
 interface LigneLocal {
   cle: string;
-  type: EquipementsProposes['locaux'][number];
+  /** L'identifiant seul : le libellé change avec la langue. */
+  idType: number;
   connu?: LocalFiche | undefined;
 }
 
@@ -153,11 +173,11 @@ interface LigneLocal {
 function Locaux({ proposes, connus, erreur }: { proposes: EquipementsProposes; connus: LocalFiche[]; erreur: Error | null }) {
   const { t } = useTranslation('etablissements');
   const [lignes, setLignes] = useState<LigneLocal[]>(() =>
-    proposes.locaux.flatMap((type) => {
-      const siens = connus.filter(({ type_local }) => type_local.id === type.id);
+    proposes.locaux.flatMap(({ id: idType }) => {
+      const siens = connus.filter(({ type_local }) => type_local.id === idType);
       return siens.length > 0
-        ? siens.map((connu, i) => ({ cle: `${String(type.id)}-${String(i)}`, type, connu }))
-        : [{ cle: `${String(type.id)}-0`, type }];
+        ? siens.map((connu, i) => ({ cle: `${String(idType)}-${String(i)}`, idType, connu }))
+        : [{ cle: `${String(idType)}-0`, idType }];
     }),
   );
   const [ajouts, setAjouts] = useState(0);
@@ -165,10 +185,14 @@ function Locaux({ proposes, connus, erreur }: { proposes: EquipementsProposes; c
   return (
     <fieldset>
       <legend>{t('equipements.locaux')}</legend>
-      {lignes.map(({ cle, type, connu }, rang) => {
+      {lignes.map(({ cle, idType, connu }, rang) => {
+        const type = proposes.locaux.find(({ id }) => id === idType);
+        if (!type) {
+          return null;
+        }
         const nom = `locaux.${String(rang)}`;
         const champ = `locaux[${String(rang)}]`;
-        const siennes = lignes.filter((ligne) => ligne.type === type);
+        const siennes = lignes.filter((ligne) => ligne.idType === idType);
         const saisie = (
           <Champ
             libelle={type.par_specialite ? t('equipements.nombre', { local: type.libelle }) : type.libelle}
@@ -223,7 +247,7 @@ function Locaux({ proposes, connus, erreur }: { proposes: EquipementsProposes; c
                 <button
                   type="button"
                   onClick={() => {
-                    setLignes(lignes.toSpliced(rang + 1, 0, { cle: `nouveau-${String(ajouts)}`, type }));
+                    setLignes(lignes.toSpliced(rang + 1, 0, { cle: `nouveau-${String(ajouts)}`, idType }));
                     setAjouts(ajouts + 1);
                   }}
                 >
@@ -252,7 +276,7 @@ export function lireEquipements(donnees: FormData) {
       commodite: nombre(`${nom}.commodite`),
       bool: bool === '' ? null : bool === 'true',
       nombre: nombre(`${nom}.nombre`),
-      choix: nombre(`${nom}.choix`),
+      choix: donnees.getAll(`${nom}.choix`).filter(Boolean).map(Number),
       precision: texte(donnees, `${nom}.precision`) || null,
     });
   }

@@ -136,13 +136,13 @@ export interface ClassesProposees {
   specialites: (Lien & { acronyme: string })[];
 }
 
-/** Réponse à une commodité : une seule des trois valeurs, selon la question. */
+/** Réponse à une commodité : oui ou non, un nombre, ou des éléments de sa liste, selon la question. */
 export interface ReponseFiche {
   commodite: Lien;
   bool: boolean | null;
   nombre: number | null;
-  choix: Lien | null;
-  precision: string | null;
+  /** `precision` : ce que recouvre « Autres ». */
+  choix: (Lien & { precision: string | null })[];
 }
 
 export interface LocalFiche {
@@ -153,7 +153,7 @@ export interface LocalFiche {
 }
 
 export type Question = Lien & {
-  type_valeur: 'BOOLEEN' | 'NOMBRE' | 'CHOIX';
+  type_valeur: 'BOOLEEN' | 'NOMBRE' | 'CHOIX' | 'MULTIPLE';
   /** Posée seulement si la réponse à cette autre question est « oui ». */
   si_commodite: number | null;
   choix: (Lien & { a_preciser: boolean })[];

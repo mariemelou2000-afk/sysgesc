@@ -29,7 +29,7 @@ Région et département se **déduisent** de l'arrondissement ; l'établissement
 | `type_acte`, `type_extension` | `type_extension.effet` (code de l'effet automatique : `CYCLES`, `PASSAGE_POLYVALENT`, `NATURES`, `SOUS_SYSTEME`, `AUCUN`) ; `type_acte.obligatoire_immatriculation` |
 | `type_piece` | `obligatoire_validation` |
 | `categorie_media` | `unique` (une seule image par établissement) |
-| `type_local`, `commodite`, `liste_diverse` | `commodite.type_valeur` (`BOOLEEN`/`NOMBRE`/`CHOIX`), `commodite.liste`, `commodite.si_commodite_id` (question posée seulement si la réponse à cette autre commodité est « oui »), `commodite.si_internat` (posée seulement si `regime.internat`) ; `liste_diverse.liste` + code (unique dans sa liste) ; `type_local.groupe` |
+| `type_local`, `commodite`, `liste_diverse` | `commodite.type_valeur` (`BOOLEEN`/`NOMBRE`/`CHOIX`/`MULTIPLE` : plusieurs éléments de la liste), `commodite.liste`, `commodite.si_commodite_id` (question posée seulement si la réponse à cette autre commodité est « oui »), `commodite.si_internat` (posée seulement si `regime.internat`) ; `liste_diverse.liste` + code (unique dans sa liste) ; `type_local.groupe` |
 | `famille_niveau` | gabarit R ; valeurs initiales GENERAL, TECHNIQUE, NORMAL |
 | `type_enseignement_famille` | `type_enseignement_id`*, `famille_niveau_id`* (général → général ; technique → technique ; **polyvalent → général + technique** ; normal → normal) |
 | `niveau` | `famille_niveau_id`* (FK), `sous_systeme_id` (**nullable** : NULL = tous les sous-systèmes, cas du normal), `cycle_numero` (nullable), `rang`. Niveaux du normal : proposés 1ère à 3ème année, administrables |
@@ -106,8 +106,8 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 
 ### Profil
 - `classe_ouverte` : `etablissement_id`*, `niveau_id`*, `option_niveau_id` (général), `specialite_id` (technique). Contraintes : exactement un des deux (option/spécialité) ou aucun (niveau « standard » du général) ; niveau compatible avec le **type** et le **sous-système** de l'établissement (un bilingue voit les niveaux FR **et** EN ; un polyvalent voit général **et** technique) ; **spécialité autorisée uniquement si elle appartient à l'une des natures de l'établissement** (RG-42). Unique (`etablissement_id`, `niveau_id`, `option_niveau_id`, `specialite_id`).
-- `etablissement_commodite` : `etablissement_id`*, `commodite_id`*, `valeur_bool`, `valeur_nombre`, `valeur_choix` (code de `liste_diverse`), `valeur_precision` (choix « Autres (à préciser) », code `AUTRE`). Sans ligne : non renseigné. Unique (`etablissement_id`, `commodite_id`).
-- `etablissement_local` : `etablissement_id`*, `type_local_id`*, `specialite_id` (facultatif : pour un **atelier**, la spécialité qu'il sert, ex. couture), `nombre` (présence et quantité ; **l'état et les matériaux relèvent de la saisie annuelle**, hors module 1). Unique (`etablissement_id`, `type_local_id`, `specialite_id`).
+- `etablissement_commodite` : `etablissement_id`*, `commodite_id`*, `valeur_bool`, `valeur_nombre`, `valeur_choix`* (code de `liste_diverse` ; vide pour les autres types), `valeur_precision` (choix « Autres (à préciser) », code `AUTRE`). Une ligne par réponse ; pour une commodité `MULTIPLE`, une ligne par élément choisi. Sans ligne : non renseigné. Unique (`etablissement_id`, `commodite_id`, `valeur_choix`).
+- `etablissement_local` : `etablissement_id`*, `type_local_id`*, `specialite_id` (facultatif : pour un **atelier**, la spécialité qu'il sert, ex. couture ; un atelier n'existe que pour un type d'enseignement qui demande des natures techniques), `nombre` (présence et quantité ; **l'état et les matériaux relèvent de la saisie annuelle**, hors module 1). Unique (`etablissement_id`, `type_local_id`, `specialite_id`).
 
 ### Historiques
 - `statut_historique` : changements de statut datés.

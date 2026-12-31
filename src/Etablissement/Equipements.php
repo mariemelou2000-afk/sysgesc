@@ -36,24 +36,28 @@ final readonly class Equipements
     public function lister(Etablissement $etablissement): array
     {
         $reponses = $this->reponses($etablissement);
-        $choix = [];
-        foreach ([] === $reponses ? [] : $this->em->getRepository(ListeDiverse::class)->findBy(['code' => array_values(array_filter(array_map(static fn (EtablissementCommodite $r): ?string => $r->getValeurChoix(), $reponses)))]) as $element) {
-            $choix[$element->liste][$element->getCode()] = $element;
-        }
+        $listes = $this->listes(array_merge(...array_map(array_keys(...), array_values($reponses))));
 
         return [
-            'commodites' => array_values(array_map(fn (EtablissementCommodite $r): array => [
-                'commodite' => $this->liens->lien($r->getCommodite()),
-                'bool' => $r->getValeurBool(),
-                'nombre' => $r->getValeurNombre(),
-                'choix' => $this->liens->lien($choix[(string) $r->getCommodite()->liste][(string) $r->getValeurChoix()] ?? null),
-                'precision' => $r->getValeurPrecision(),
-            ], array_filter($reponses, static fn (EtablissementCommodite $r): bool => self::posee($r->getCommodite(), $etablissement, $reponses)))),
+            'commodites' => array_values(array_map(function (array $lignes) use ($listes): array {
+                $premiere = $lignes[array_key_first($lignes)];
+                // Dans l'ordre de la liste, et non dans celui de la saisie.
+                $choisis = array_filter($listes[(string) $premiere->getCommodite()->liste] ?? [], static fn (ListeDiverse $l): bool => isset($lignes[$l->getCode()]));
+
+                return [
+                    'commodite' => $this->liens->lien($premiere->getCommodite()),
+                    'bool' => $premiere->getValeurBool(),
+                    'nombre' => $premiere->getValeurNombre(),
+                    'choix' => array_values(array_map(fn (ListeDiverse $l): array => [
+                        ...$this->liens->lien($l), 'precision' => $lignes[$l->getCode()]->getValeurPrecision(),
+                    ], $choisis)),
+                ];
+            }, array_filter($reponses, static fn (array $lignes): bool => self::posee($lignes[array_key_first($lignes)]->getCommodite(), $etablissement, $reponses)))),
             'locaux' => array_map(fn (EtablissementLocal $l): array => [
                 'type_local' => $this->liens->lien($l->getTypeLocal()),
                 'specialite' => $this->liens->lien($l->getSpecialite()),
                 'nombre' => $l->nombre,
-            ], $this->locaux($etablissement)),
+            ], array_values(array_filter($this->locaux($etablissement), static fn (EtablissementLocal $l): bool => self::typeConvient($l->getTypeLocal(), $etablissement)))),
         ];
     }
 
@@ -67,10 +71,7 @@ final readonly class Equipements
         $reponses = $this->reponses($etablissement);
         $renseignes = array_map(static fn (EtablissementLocal $l): TypeLocal => $l->getTypeLocal(), $this->locaux($etablissement));
         $servies = array_map(static fn (EtablissementLocal $l): ?Specialite => $l->getSpecialite(), $this->locaux($etablissement));
-        $listes = [];
-        foreach ($this->tous(ListeDiverse::class) as $element) {
-            $listes[$element->liste][] = $element;
-        }
+        $listes = $this->listes();
 
         return [
             'commodites' => array_values(array_map(fn (Commodite $c): array => [
@@ -79,14 +80,15 @@ final readonly class Equipements
                 'si_commodite' => $c->siCommodite?->getId(),
                 'choix' => array_values(array_map(
                     fn (ListeDiverse $l): array => [...$this->liens->lien($l), 'a_preciser' => ListeDiverse::AUTRE === $l->getCode()],
-                    array_filter($listes[(string) $c->liste] ?? [], static fn (ListeDiverse $l): bool => $l->estActif() || $l->getCode() === ($reponses[(int) $c->getId()] ?? null)?->getValeurChoix()),
+                    array_filter($listes[(string) $c->liste] ?? [], static fn (ListeDiverse $l): bool => $l->estActif() || isset($reponses[(int) $c->getId()][$l->getCode()])),
                 )),
             ], array_filter($this->tous(Commodite::class), static fn (Commodite $c): bool => ($c->estActif() || isset($reponses[(int) $c->getId()])) && self::regimeConvient($c, $etablissement)))),
             'locaux' => array_values(array_map(
                 fn (TypeLocal $t): array => [...$this->liens->lien($t), 'par_specialite' => TypeLocal::ATELIER === $t->getCode()],
-                array_filter($this->tous(TypeLocal::class), static fn (TypeLocal $t): bool => $t->estActif() || \in_array($t, $renseignes, true)),
+                array_filter($this->tous(TypeLocal::class), static fn (TypeLocal $t): bool => ($t->estActif() || \in_array($t, $renseignes, true)) && self::typeConvient($t, $etablissement)),
             )),
-            'specialites' => array_values(array_map(
+            // Elles ne servent qu'aux ateliers.
+            'specialites' => !$etablissement->getTypeEnseignement()->necessiteNatures ? [] : array_values(array_map(
                 fn (Specialite $s): array => [...$this->liens->lien($s), 'acronyme' => $s->acronymeFr],
                 array_filter($this->tous(Specialite::class), static fn (Specialite $s): bool => $s->estActif() || \in_array($s, $servies, true)),
             )),
@@ -130,15 +132,30 @@ final readonly class Equipements
         if (null === $etablissement->getId() || true === $etablissement->regime?->internat) {
             return;
         }
-        foreach ($this->reponses($etablissement) as $reponse) {
-            if ($reponse->getCommodite()->siInternat) {
-                $this->em->remove($reponse);
+        foreach ($this->reponses($etablissement) as $lignes) {
+            foreach ($lignes as $ligne) {
+                if ($ligne->getCommodite()->siInternat) {
+                    $this->em->remove($ligne);
+                }
+            }
+        }
+    }
+
+    /** Un établissement qui n'est plus technique ni polyvalent n'a plus d'atelier : ces lignes sont retirées. À appeler avant l'enregistrement. */
+    public function typeChange(Etablissement $etablissement): void
+    {
+        if (null === $etablissement->getId()) {
+            return;
+        }
+        foreach ($this->locaux($etablissement) as $local) {
+            if (!self::typeConvient($local->getTypeLocal(), $etablissement)) {
+                $this->em->remove($local);
             }
         }
     }
 
     /**
-     * @param array<int, EtablissementCommodite> $connues
+     * @param array<int, non-empty-array<string, EtablissementCommodite>> $connues
      *
      * @return list<\Closure(): mixed> écritures à faire une fois toute la saisie acceptée
      */
@@ -152,69 +169,84 @@ final readonly class Equipements
         $gardees = [];
         foreach ($saisie->commodites as $rang => $recue) {
             $champ = "commodites[$rang]";
-            $connue = $connues[$recue->commodite] ?? null;
-            $commodite = $controle->choisir(Commodite::class, $recue->commodite, $champ, $connue?->getCommodite());
+            $lignes = $connues[$recue->commodite] ?? [];
+            $commodite = $controle->choisir(Commodite::class, $recue->commodite, $champ, ([] === $lignes ? null : $lignes[array_key_first($lignes)])?->getCommodite());
             if (null === $commodite) {
                 continue;
             }
-            $valeur = $this->lire($controle, $champ, $commodite, $recue, $connue);
-            if (null === $valeur) {
+            $valeurs = $this->lire($controle, $champ, $commodite, $recue, $lignes);
+            if ([] === $valeurs) {
                 continue;
             }
             if (isset($gardees[$recue->commodite])) {
                 $controle->refuser($champ, 'referentiel.valeur_inconnue');
                 continue;
             }
-            $gardees[$recue->commodite] = true;
+            $gardees[$recue->commodite] = [];
             if (!self::regimeConvient($commodite, $etablissement) || (null !== $commodite->siCommodite && !($oui[(int) $commodite->siCommodite->getId()] ?? false))) {
                 $controle->refuser($champ, 'commodite.condition');
                 continue;
             }
-            $precision = $valeur instanceof ListeDiverse && ListeDiverse::AUTRE === $valeur->getCode() ? Controle::texte($recue->precision) : null;
-            if (null === $precision && $valeur instanceof ListeDiverse && ListeDiverse::AUTRE === $valeur->getCode()) {
-                $controle->refuser("$champ.precision", 'commodite.precision_requise');
-                continue;
+            foreach ($valeurs as $valeur) {
+                $code = $valeur instanceof ListeDiverse ? $valeur->getCode() : '';
+                $precision = ListeDiverse::AUTRE === $code ? Controle::texte($recue->precision) : null;
+                if (null === $precision && ListeDiverse::AUTRE === $code) {
+                    $controle->refuser("$champ.precision", 'commodite.precision_requise');
+                    continue;
+                }
+                $gardees[$recue->commodite][$code] = true;
+                $connue = $lignes[$code] ?? null;
+                if (null !== $connue && self::identique($connue, $valeur, $precision)) {
+                    continue;
+                }
+                $ecritures[] = function () use ($connue, $etablissement, $commodite, $valeur, $precision): void {
+                    $reponse = $connue ?? new EtablissementCommodite($etablissement, $commodite);
+                    $reponse->repondre($valeur, $precision);
+                    $this->em->persist($reponse);
+                };
             }
-            if (null !== $connue && self::identique($connue, $valeur, $precision)) {
-                continue;
-            }
-            $ecritures[] = function () use ($connue, $etablissement, $commodite, $valeur, $precision): void {
-                $reponse = $connue ?? new EtablissementCommodite($etablissement, $commodite);
-                $reponse->repondre($valeur, $precision);
-                $this->em->persist($reponse);
-            };
         }
-        foreach (array_diff_key($connues, $gardees) as $retiree) {
-            $ecritures[] = fn () => $this->em->remove($retiree);
+        foreach ($connues as $id => $lignes) {
+            foreach (array_diff_key($lignes, $gardees[$id] ?? []) as $retiree) {
+                $ecritures[] = fn () => $this->em->remove($retiree);
+            }
         }
 
         return $ecritures;
     }
 
-    /** @return bool|int|ListeDiverse|null null : non renseigné, ou refusé */
-    private function lire(Controle $controle, string $champ, Commodite $commodite, SaisieReponse $recue, ?EtablissementCommodite $connue): bool|int|ListeDiverse|null
+    /**
+     * @param array<string, EtablissementCommodite> $connues par code choisi
+     *
+     * @return list<bool|int|ListeDiverse> vide : non renseigné, ou refusé
+     */
+    private function lire(Controle $controle, string $champ, Commodite $commodite, SaisieReponse $recue, array $connues): array
     {
-        [$valeur, $autres] = match ($commodite->typeValeur) {
-            TypeValeur::Booleen => [$recue->bool, [$recue->nombre, $recue->choix]],
-            TypeValeur::Nombre => [$recue->nombre, [$recue->bool, $recue->choix]],
-            TypeValeur::Choix => [$recue->choix, [$recue->bool, $recue->nombre]],
+        [$valeurs, $autres] = match ($commodite->typeValeur) {
+            TypeValeur::Booleen => [[$recue->bool], [$recue->nombre, ...$recue->choix]],
+            TypeValeur::Nombre => [[$recue->nombre], [$recue->bool, ...$recue->choix]],
+            TypeValeur::Choix, TypeValeur::Multiple => [array_values(array_unique($recue->choix)), [$recue->bool, $recue->nombre]],
         };
-        if ([null, null] !== $autres) {
+        if (array_any($autres, static fn (mixed $v): bool => null !== $v) || (TypeValeur::Multiple !== $commodite->typeValeur && \count($valeurs) > 1)) {
             $controle->refuser($champ, 'referentiel.valeur_inconnue');
 
-            return null;
+            return [];
         }
-        if (TypeValeur::Choix !== $commodite->typeValeur || null === $valeur) {
-            return $valeur;
+        if (!$commodite->typeValeur->dansUneListe()) {
+            return array_values(array_filter($valeurs, static fn (mixed $v): bool => null !== $v));
         }
-        $element = $this->em->find(ListeDiverse::class, $recue->choix);
-        if (null === $element || $element->liste !== $commodite->liste || !($element->estActif() || $element->getCode() === $connue?->getValeurChoix())) {
-            $controle->refuser($champ, 'referentiel.valeur_inconnue');
+        $elements = [];
+        foreach ($valeurs as $id) {
+            $element = $this->em->find(ListeDiverse::class, $id);
+            if (null === $element || $element->liste !== $commodite->liste || !($element->estActif() || isset($connues[$element->getCode()]))) {
+                $controle->refuser($champ, 'referentiel.valeur_inconnue');
 
-            return null;
+                return [];
+            }
+            $elements[] = $element;
         }
 
-        return $element;
+        return $elements;
     }
 
     /** @return list<\Closure(): mixed> */
@@ -240,6 +272,10 @@ final readonly class Equipements
             $type = $controle->choisir(TypeLocal::class, $recu->typeLocal, $champ, $connu?->getTypeLocal());
             $specialite = $controle->choisir(Specialite::class, $recu->specialite, "$champ.specialite", $connu?->getSpecialite());
             if (null === $type || (null === $specialite) !== (null === $recu->specialite)) {
+                continue;
+            }
+            if (!self::typeConvient($type, $etablissement)) {
+                $controle->refuser($champ, 'local.type_enseignement');
                 continue;
             }
             if (null !== $specialite && TypeLocal::ATELIER !== $type->getCode()) {
@@ -275,12 +311,12 @@ final readonly class Equipements
     /**
      * La question se pose-t-elle ? Une condition changée dans les listes cache la réponse sans l'effacer.
      *
-     * @param array<int, EtablissementCommodite> $reponses par commodité
+     * @param array<int, non-empty-array<string, EtablissementCommodite>> $reponses par commodité
      */
     private static function posee(Commodite $commodite, Etablissement $etablissement, array $reponses): bool
     {
         return self::regimeConvient($commodite, $etablissement)
-            && (null === $commodite->siCommodite || true === ($reponses[(int) $commodite->siCommodite->getId()] ?? null)?->getValeurBool());
+            && (null === $commodite->siCommodite || true === ($reponses[(int) $commodite->siCommodite->getId()][''] ?? null)?->getValeurBool());
     }
 
     private static function regimeConvient(Commodite $commodite, Etablissement $etablissement): bool
@@ -288,7 +324,28 @@ final readonly class Equipements
         return !$commodite->siInternat || true === $etablissement->regime?->internat;
     }
 
-    /** @return array<int, EtablissementCommodite> par commodité, dans l'ordre de la liste */
+    /** Un atelier suppose un enseignement technique, seul ou avec le général : le type qui demande des natures (RG-110). */
+    private static function typeConvient(TypeLocal $type, Etablissement $etablissement): bool
+    {
+        return TypeLocal::ATELIER !== $type->getCode() || $etablissement->getTypeEnseignement()->necessiteNatures;
+    }
+
+    /**
+     * @param list<string>|null $codes tous par défaut
+     *
+     * @return array<string, list<ListeDiverse>> par liste, dans leur ordre
+     */
+    private function listes(?array $codes = null): array
+    {
+        $listes = [];
+        foreach ([] === $codes ? [] : $this->em->getRepository(ListeDiverse::class)->findBy(null === $codes ? [] : ['code' => $codes], ['rang' => 'ASC', 'id' => 'ASC']) as $element) {
+            $listes[$element->liste][] = $element;
+        }
+
+        return $listes;
+    }
+
+    /** @return array<int, non-empty-array<string, EtablissementCommodite>> par commodité, dans l'ordre de la liste, puis par code choisi ('' pour les autres types) */
     private function reponses(Etablissement $etablissement): array
     {
         /** @var list<EtablissementCommodite> $lues */
@@ -296,7 +353,7 @@ final readonly class Equipements
             ->setParameter('etablissement', $etablissement)->getResult();
         $reponses = [];
         foreach ($lues as $reponse) {
-            $reponses[(int) $reponse->getCommodite()->getId()] = $reponse;
+            $reponses[(int) $reponse->getCommodite()->getId()][(string) $reponse->getValeurChoix()] = $reponse;
         }
 
         return $reponses;

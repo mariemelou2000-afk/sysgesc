@@ -391,11 +391,12 @@ test('classes : ce qui empêche de les proposer est expliqué', async () => {
 test('équipements : questions conditionnelles, vide distinct de non, un atelier par spécialité', async () => {
   const appels = serveur({ [`GET ${API}/7/equipements`]: [200, equipementsProposes], [`PUT ${API}/7/equipements`]: [200, enregistree] });
   ouvrir('/etablissements/7/modifier/equipements');
-  expect(await screen.findByLabelText("Type d'alimentation électrique")).toHaveValue('261');
+  expect(await screen.findByLabelText('ENEO (SONEL)')).toBeChecked();
   saisir('Branchement électrique fonctionnel', 'false');
-  expect(screen.queryByLabelText("Type d'alimentation électrique")).not.toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: "Type d'alimentation électrique" })).not.toBeInTheDocument();
   saisir('Branchement électrique fonctionnel', 'true');
-  saisir("Type d'alimentation électrique", '262');
+  fireEvent.click(screen.getByLabelText('Autres (à préciser)'));
+  saisir("Nature des voies d'accès", '264');
   saisir("Précisez : Type d'alimentation électrique", 'Éolienne');
   saisir('Cantine fonctionnelle', '');
   saisir('Superficie disponible pour extension (m²)', '1 500');
@@ -404,13 +405,14 @@ test('équipements : questions conditionnelles, vide distinct de non, un atelier
   fireEvent.change(screen.getAllByLabelText('Nombre : Atelier')[1] as HTMLElement, { target: { value: '3' } });
   cliquer('Enregistrer');
   await screen.findByText('Modifications enregistrées.');
-  const vide = { bool: null, nombre: null, choix: null, precision: null };
+  const vide = { bool: null, nombre: null, choix: [], precision: null };
   expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
     commodites: [
       { ...vide, commodite: 251, bool: true },
-      { ...vide, commodite: 252, choix: 262, precision: 'Éolienne' },
+      { ...vide, commodite: 252, choix: [261, 262], precision: 'Éolienne' },
       { ...vide, commodite: 253 },
       { ...vide, commodite: 254, nombre: 1500 },
+      { ...vide, commodite: 255, choix: [264] },
     ],
     locaux: [
       { type_local: 271, specialite: null, nombre: 0 },
@@ -418,6 +420,17 @@ test('équipements : questions conditionnelles, vide distinct de non, un atelier
       { type_local: 272, specialite: null, nombre: 3 },
     ],
   });
+});
+
+test('fiche : toutes les sources, avec la précision à la place de « Autres »', async () => {
+  const [electricite, source] = fiche.equipements.commodites;
+  if (!electricite || !source) {
+    throw new Error('Jeu incomplet.');
+  }
+  const choisis = [...source.choix, { id: 262, code: 'AUTRE', libelle: 'Autres (à préciser)', precision: 'Éolienne' }];
+  serveur({ [`GET ${API}/7`]: [200, { ...fiche, equipements: { commodites: [electricite, { ...source, choix: choisis }], locaux: [] } }] });
+  ouvrir('/etablissements/7');
+  expect(await screen.findByText('ENEO (SONEL), Éolienne')).toBeInTheDocument();
 });
 
 test('actes : un type de pièce désactivé est expliqué', async () => {

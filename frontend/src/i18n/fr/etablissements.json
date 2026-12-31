@@ -229,6 +229,7 @@
     "non_renseigne": "Non renseigné",
     "oui": "Oui",
     "non": "Non",
+    "plusieurs": "Plusieurs réponses possibles. Sans case cochée : non renseigné.",
     "precision": "Précisez : {{question}}",
     "nombre": "Nombre : {{local}}",
     "specialite": "Spécialité servie",

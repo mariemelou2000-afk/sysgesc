@@ -101,9 +101,10 @@ const eneo = { id: 261, code: 'ENEO', libelle: 'ENEO (SONEL)' };
 export const equipementsProposes: EquipementsProposes = {
   commodites: [
     question(251, electricite.libelle, 'BOOLEEN'),
-    question(252, "Type d'alimentation électrique", 'CHOIX', [{ ...eneo, a_preciser: false }, { id: 262, code: 'AUTRE', libelle: 'Autres (à préciser)', a_preciser: true }], 251),
+    question(252, "Type d'alimentation électrique", 'MULTIPLE', [{ ...eneo, a_preciser: false }, { id: 262, code: 'AUTRE', libelle: 'Autres (à préciser)', a_preciser: true }], 251),
     question(253, 'Cantine fonctionnelle', 'BOOLEEN'),
     question(254, 'Superficie disponible pour extension (m²)', 'NOMBRE'),
+    question(255, "Nature des voies d'accès", 'CHOIX', [{ id: 263, code: 'BITUMEE', libelle: 'Bitumée', a_preciser: false }, { id: 264, code: 'EN_TERRE', libelle: 'En terre', a_preciser: false }]),
   ],
   locaux: [{ ...salles, par_specialite: false }, { ...atelier, par_specialite: true }],
   specialites,
@@ -203,9 +204,9 @@ export const fiche: Fiche = {
   ],
   equipements: {
     commodites: [
-      { commodite: electricite, bool: true, nombre: null, choix: null, precision: null },
-      { commodite: { id: 252, code: 'C252', libelle: "Type d'alimentation électrique" }, bool: null, nombre: null, choix: eneo, precision: null },
-      { commodite: { id: 253, code: 'C253', libelle: 'Cantine fonctionnelle' }, bool: false, nombre: null, choix: null, precision: null },
+      { commodite: electricite, bool: true, nombre: null, choix: [] },
+      { commodite: { id: 252, code: 'C252', libelle: "Type d'alimentation électrique" }, bool: null, nombre: null, choix: [{ ...eneo, precision: null }] },
+      { commodite: { id: 253, code: 'C253', libelle: 'Cantine fonctionnelle' }, bool: false, nombre: null, choix: [] },
     ],
     locaux: [
       { type_local: salles, specialite: null, nombre: 12 },

@@ -5,9 +5,9 @@ SUPERFICIE_DISPONIBLE_M2,Superficie disponible pour extension (m²),Area availab
 DISTANCE_ETAB_PUBLIC,Distance de l'établissement public le plus proche,Distance to the nearest public school,CHOIX,DISTANCE_ETAB_PUBLIC,,non,
 VOIE_ACCES,Nature des voies d'accès,Access road type,CHOIX,VOIE_ACCES,,non,
 ELECTRICITE,Branchement électrique fonctionnel,Working electricity connection,BOOLEEN,,,non,
-SOURCE_ELECTRICITE,Type d'alimentation électrique,Power supply type,CHOIX,SOURCE_ELECTRICITE,ELECTRICITE,non,
+SOURCE_ELECTRICITE,Type d'alimentation électrique,Power supply type,MULTIPLE,SOURCE_ELECTRICITE,ELECTRICITE,non,
 EAU_POTABLE,Source d'eau potable,Drinking water source,BOOLEEN,,,non,
-SOURCE_EAU,Type d'approvisionnement en eau,Water supply type,CHOIX,SOURCE_EAU,EAU_POTABLE,non,
+SOURCE_EAU,Type d'approvisionnement en eau,Water supply type,MULTIPLE,SOURCE_EAU,EAU_POTABLE,non,
 AIRES_JEU,Aires de jeu aménagées,Equipped playgrounds,BOOLEEN,,,non,
 ESPACE_VERT,Espace vert,Green space,BOOLEEN,,,non,Cité dans la demande ; absent du questionnaire Excel
 CLOTURE,Établissement clôturé,School fenced,BOOLEEN,,,non,

@@ -41,11 +41,13 @@ final class RechercheTest extends ApiTestCase
         parent::setUp();
         $this->creerListes();
         $this->creerNiveaux();
+        $eau = new Commodite('SOURCE_EAU', "Source d'eau", 'Water supply', TypeValeur::Multiple);
+        $eau->liste = 'EAU';
         $gestion = new Commodite('GESTION_CANTINE', 'Gestion de la cantine', 'Canteen management', TypeValeur::Choix);
         $gestion->liste = 'GESTION';
         foreach ([
             new Commodite('AIRE_JEU', 'Aire de jeu', 'Playground', TypeValeur::Booleen), new Commodite('CANTINE_FONCTIONNELLE', 'Cantine fonctionnelle', 'Working canteen', TypeValeur::Booleen),
-            new Commodite('PLACES', 'Places', 'Places', TypeValeur::Nombre), $gestion, new ListeDiverse('INTERNE', 'Interne', 'In-house', 'GESTION'), new ListeDiverse('EXTERNE', 'Externe', 'External', 'GESTION'),
+            new Commodite('PLACES', 'Places', 'Places', TypeValeur::Nombre), $eau, new ListeDiverse('PUITS', 'Puits', 'Well', 'EAU'), new ListeDiverse('CAMWATER', 'Camwater', 'Camwater', 'EAU'), $gestion, new ListeDiverse('INTERNE', 'Interne', 'In-house', 'GESTION'), new ListeDiverse('EXTERNE', 'Externe', 'External', 'GESTION'),
             new TypeLocal('INFIRMERIE', 'Infirmerie', 'Sick bay'), new TypeLocal('BIBLIOTHEQUE', 'Bibliothèque', 'Library'), new TypeLocal('ATELIER', 'Atelier', 'Workshop'),
             new Specialite('COME', 'Couture sur mesure', 'Tailoring', 'COME'),
         ] as $element) {
@@ -64,6 +66,9 @@ final class RechercheTest extends ApiTestCase
         $this->repondre($a, 'PLACES', 40);
         $this->repondre($b, 'PLACES', 0);
         $this->repondre($a, 'GESTION_CANTINE', 'INTERNE');
+        $this->repondre($a, 'SOURCE_EAU', 'PUITS');
+        $this->repondre($a, 'SOURCE_EAU', 'CAMWATER');
+        $this->repondre($b, 'SOURCE_EAU', 'PUITS');
         $this->installer($a, 'INFIRMERIE', 2);
         $this->installer($a, 'BIBLIOTHEQUE');
         $this->installer($b, 'INFIRMERIE', 0);
@@ -77,6 +82,8 @@ final class RechercheTest extends ApiTestCase
             [$f('LOCAL_BIBLIOTHEQUE', 'oui'), ['A']], [$f('COMMODITE_CANTINE_FONCTIONNELLE', 'oui'), ['C']],
             [$f('COMMODITE_PLACES', 'egal', 0), ['B']], [$f('COMMODITE_PLACES', 'vide'), ['C']], [$f('COMMODITE_PLACES', 'different', 0), ['A', 'C']],
             [$f('COMMODITE_GESTION_CANTINE', 'parmi', ['INTERNE', 'EXTERNE']), ['A']], [$f('COMMODITE_GESTION_CANTINE', 'hors', ['INTERNE']), ['B', 'C']], [$f('COMMODITE_GESTION_CANTINE', 'vide'), ['B', 'C']],
+            [$f('COMMODITE_SOURCE_EAU', 'un', ['PUITS', 'CAMWATER']), ['A', 'B']], [$f('COMMODITE_SOURCE_EAU', 'tous', ['PUITS', 'CAMWATER']), ['A']],
+            [$f('COMMODITE_SOURCE_EAU', 'aucun', ['CAMWATER']), ['B', 'C']], [$f('COMMODITE_SOURCE_EAU', 'vide'), ['C']], [$f('COMMODITE_SOURCE_EAU', 'rempli'), ['A', 'B']],
             // Mode avancé (docs/13 §3.3).
             [self::groupe('OU', self::groupe('ET', $f('LOCAL_INFIRMERIE', 'oui'), $f('LOCAL_BIBLIOTHEQUE', 'oui')), $f('COMMODITE_CANTINE_FONCTIONNELLE', 'oui')), ['A', 'C']],
             [self::groupe('ET', $f('LOCAL_INFIRMERIE', 'oui'), $f('COMMODITE_CANTINE_FONCTIONNELLE', 'oui')), []],

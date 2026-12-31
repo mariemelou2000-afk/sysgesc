@@ -223,6 +223,7 @@ final class AdministrationReferentielsTest extends ApiTestCase
     #[TestWith(['ordre', ['code' => 'A', 'champs' => ['secteur' => 'MIXTE', 'code_matricule' => '1']], ['champs.secteur' => 'referentiel.valeur_inconnue']])]
     #[TestWith(['option_niveau', ['code' => 'A'], ['champs.niveau' => 'referentiel.option_portee']])]
     #[TestWith(['commodite', ['code' => 'A', 'champs' => ['type_valeur' => 'CHOIX']], ['champs.liste' => 'referentiel.commodite_liste']])]
+    #[TestWith(['commodite', ['code' => 'A', 'champs' => ['type_valeur' => 'MULTIPLE']], ['champs.liste' => 'referentiel.commodite_liste']])]
     #[TestWith(['commodite', ['code' => 'A', 'champs' => ['type_valeur' => 'NOMBRE', 'liste' => 'X']], ['champs.liste' => 'referentiel.commodite_liste']])]
     public function testSaisiesRefusees(string $liste, array $saisie, array $refus): void
     {

@@ -288,7 +288,7 @@ final readonly class GestionReferentiels
             $this->refuser($refus, 'champs.niveau', 'referentiel.option_portee');
         }
         $this->controlerFamille($liste, $valeurs, $refus);
-        if (Commodite::class === $liste->classe && (TypeValeur::Choix->value === $valeurs['typeValeur']) !== (null !== $valeurs['liste'])) {
+        if (Commodite::class === $liste->classe && \in_array($valeurs['typeValeur'], [TypeValeur::Choix->value, TypeValeur::Multiple->value], true) !== (null !== $valeurs['liste'])) {
             $this->refuser($refus, 'champs.liste', 'referentiel.commodite_liste');
         }
         if (Commodite::class === $liste->classe) {
@@ -333,7 +333,8 @@ final readonly class GestionReferentiels
     }
 
     /**
-     * La condition est une question « oui ou non » posée à tous ; le type et la liste d'une question à laquelle on a répondu ne changent plus.
+     * La condition est une question « oui ou non » posée à tous ; le type et la liste d'une question à laquelle on a répondu ne changent plus,
+     * sauf d'un choix à plusieurs : les réponses déjà données restent vraies.
      *
      * @param array<string, mixed> $valeurs
      */
@@ -349,7 +350,8 @@ final readonly class GestionReferentiels
         }
         $utilisee = ($this->usages->compter(Commodite::class, [$element])[(int) $element->getId()] ?? 0) > 0;
         foreach (['typeValeur' => ['type_valeur', $element->typeValeur->value], 'liste' => ['liste', $element->liste]] as $propriete => [$champ, $actuelle]) {
-            if ($utilisee && $valeurs[$propriete] !== $actuelle) {
+            $elargie = TypeValeur::Choix->value === $actuelle && TypeValeur::Multiple->value === $valeurs[$propriete];
+            if ($utilisee && !$elargie && $valeurs[$propriete] !== $actuelle) {
                 $this->refuser($refus, "champs.$champ", 'referentiel.commodite_utilisee');
             }
         }

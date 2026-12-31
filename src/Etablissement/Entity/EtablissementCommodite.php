@@ -9,10 +9,10 @@ use App\Referentiel\Entity\ListeDiverse;
 use App\Referentiel\TypeValeur;
 use Doctrine\ORM\Mapping as ORM;
 
-/** Réponse à une commodité (RG-52). Sans ligne : non renseigné, ce qui n'est pas « non ». */
+/** Réponse à une commodité (RG-52) ; une ligne par élément choisi quand plusieurs sont possibles. Sans ligne : non renseigné, ce qui n'est pas « non ». */
 #[ORM\Entity]
 #[ORM\Table(name: 'etablissement_commodite')]
-#[ORM\UniqueConstraint(name: 'uniq_etablissement_commodite', fields: ['etablissement', 'commodite'])]
+#[ORM\UniqueConstraint(name: 'uniq_etablissement_commodite', fields: ['etablissement', 'commodite', 'valeurChoix'])]
 class EtablissementCommodite
 {
     #[ORM\Id]
@@ -26,9 +26,9 @@ class EtablissementCommodite
     #[ORM\Column(nullable: true)]
     private ?int $valeurNombre = null;
 
-    /** Code de l'élément dans la liste de la commodité. */
-    #[ORM\Column(length: 64, nullable: true)]
-    private ?string $valeurChoix = null;
+    /** Code de l'élément dans la liste de la commodité ; vide pour les autres types : une valeur nulle échapperait à l'unicité. */
+    #[ORM\Column(length: 64, options: ['default' => ''])]
+    private string $valeurChoix = '';
 
     /** « Autres (à préciser) ». */
     #[ORM\Column(length: 255, nullable: true)]
@@ -49,14 +49,14 @@ class EtablissementCommodite
         $attendue = match ($this->commodite->typeValeur) {
             TypeValeur::Booleen => \is_bool($valeur),
             TypeValeur::Nombre => \is_int($valeur),
-            TypeValeur::Choix => $valeur instanceof ListeDiverse && $valeur->liste === $this->commodite->liste,
+            TypeValeur::Choix, TypeValeur::Multiple => $valeur instanceof ListeDiverse && $valeur->liste === $this->commodite->liste,
         };
         if (!$attendue) {
             throw new \LogicException("Réponse d'un autre type : {$this->commodite->getCode()}.");
         }
         $this->valeurBool = \is_bool($valeur) ? $valeur : null;
         $this->valeurNombre = \is_int($valeur) ? $valeur : null;
-        $this->valeurChoix = $valeur instanceof ListeDiverse ? $valeur->getCode() : null;
+        $this->valeurChoix = $valeur instanceof ListeDiverse ? $valeur->getCode() : '';
         $this->valeurPrecision = $valeur instanceof ListeDiverse && ListeDiverse::AUTRE === $valeur->getCode() ? $precision : null;
     }
 
@@ -87,7 +87,7 @@ class EtablissementCommodite
 
     public function getValeurChoix(): ?string
     {
-        return $this->valeurChoix;
+        return '' === $this->valeurChoix ? null : $this->valeurChoix;
     }
 
     public function getValeurPrecision(): ?string

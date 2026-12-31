@@ -8,8 +8,11 @@ use App\Audit\Entity\JournalAudit;
 use App\Etablissement\Entity\Etablissement;
 use App\Referentiel\Entity\Commodite;
 use App\Referentiel\Entity\ListeDiverse;
+use App\Referentiel\Entity\NatureTechnique;
+use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\Regime;
 use App\Referentiel\Entity\Specialite;
+use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\TypeLocal;
 use App\Referentiel\TypeValeur;
 use App\Tests\ApiTestCase;
@@ -28,15 +31,18 @@ final class EquipementsTest extends ApiTestCase
     {
         parent::setUp();
         $this->creerListes();
-        $source = new Commodite('SOURCE_ELECTRICITE', "Type d'alimentation", 'Supply', TypeValeur::Choix);
+        $source = new Commodite('SOURCE_ELECTRICITE', "Type d'alimentation", 'Supply', TypeValeur::Multiple);
         $source->liste = 'SOURCE_ELECTRICITE';
         $source->siCommodite = $electricite = new Commodite('ELECTRICITE', 'Électricité', 'Electricity', TypeValeur::Booleen);
+        $voie = new Commodite('VOIE', "Voie d'accès", 'Access road', TypeValeur::Choix);
+        $voie->liste = 'VOIE';
         $places = new Commodite('PLACES', 'Places', 'Places', TypeValeur::Nombre);
         $places->siInternat = true;
         $internat = new Regime('INTERNAT', 'Internat', 'Boarding');
         $internat->internat = true;
         foreach ([
-            $electricite, $source, $places, $internat, new Commodite('SUPERFICIE', 'Superficie', 'Area', TypeValeur::Nombre),
+            $electricite, $source, $places, $internat, new Commodite('SUPERFICIE', 'Superficie', 'Area', TypeValeur::Nombre), $voie,
+            new ListeDiverse('BITUMEE', 'Bitumée', 'Tarred', 'VOIE'), new ListeDiverse('EN_TERRE', 'En terre', 'Unpaved', 'VOIE'), new ListeDiverse('SOLAIRE', 'Solaire', 'Solar', 'SOURCE_ELECTRICITE'),
             new ListeDiverse('ENEO', 'ENEO', 'ENEO', 'SOURCE_ELECTRICITE'), new ListeDiverse('AUTRE', 'Autres', 'Others', 'SOURCE_ELECTRICITE'), new ListeDiverse('PUITS', 'Puits', 'Well', 'SOURCE_EAU'),
             new TypeLocal('SALLE_CLASSE', 'Salles de classe', 'Classrooms'), new TypeLocal('ATELIER', 'Atelier', 'Workshop'), new Specialite('COUTURE', 'Couture', 'Sewing', 'CO'),
         ] as $rang => $element) {
@@ -53,10 +59,10 @@ final class EquipementsTest extends ApiTestCase
     {
         $this->agir(Role::Agent, 'DESG');
         $this->client->request('GET', $this->adresse());
-        self::assertSame(['ELECTRICITE', 'SOURCE_ELECTRICITE', 'SUPERFICIE'], $this->colonne('commodites'), 'sans internat, les places ne sont pas demandées');
+        self::assertSame(['ELECTRICITE', 'SOURCE_ELECTRICITE', 'SUPERFICIE', 'VOIE'], $this->colonne('commodites'), 'sans internat, les places ne sont pas demandées');
         self::assertSame($this->idDe(Commodite::class, 'ELECTRICITE'), $this->lu('commodites.1.si_commodite'));
-        self::assertSame(['ENEO', 'AUTRE'], $this->colonne('commodites.1.choix'));
-        self::assertSame([false, true], $this->colonne('locaux', 'par_specialite'));
+        self::assertSame(['SOLAIRE', 'ENEO', 'AUTRE'], $this->colonne('commodites.1.choix'));
+        self::assertSame('MULTIPLE', $this->lu('commodites.1.type_valeur'));
 
         $this->repondre(['ELECTRICITE' => false, 'SUPERFICIE' => 0], ['SALLE_CLASSE' => 0]);
         self::assertSame([false, null], $this->colonne('equipements.commodites', 'bool'));
@@ -84,16 +90,43 @@ final class EquipementsTest extends ApiTestCase
             $this->verifierRefus(['commodites[1]' => 'commodite.condition']);
         }
         $this->repondre(['ELECTRICITE' => true, 'SOURCE_ELECTRICITE' => $eneo], []);
-        self::assertSame([null, 'ENEO'], array_map(static fn (mixed $c): mixed => \is_array($c) ? $c['code'] : null, $this->colonne('equipements.commodites', 'choix')));
+        self::assertSame(['ENEO'], $this->colonne('equipements.commodites.1.choix'));
         $this->repondre(['ELECTRICITE' => true, 'SOURCE_ELECTRICITE' => $autre], []);
         $this->verifierRefus(['commodites[1].precision' => 'commodite.precision_requise']);
         $this->repondre(['ELECTRICITE' => true, 'SOURCE_ELECTRICITE' => $autre], [], ' Éolienne ');
-        self::assertSame([null, 'Éolienne'], $this->colonne('equipements.commodites', 'precision'));
+        self::assertSame(['Éolienne'], $this->colonne('equipements.commodites.1.choix', 'precision'));
         $this->repondre(['ELECTRICITE' => true, 'SOURCE_ELECTRICITE' => $eneo], [], 'Éolienne');
-        self::assertSame([null, null], $this->colonne('equipements.commodites', 'precision'));
+        self::assertSame([null], $this->colonne('equipements.commodites.1.choix', 'precision'));
 
         $this->repondre(['ELECTRICITE' => false], []);
         self::assertSame(['ELECTRICITE'], $this->codes());
+    }
+
+    /** Un établissement peut avoir ENEO, un panneau solaire et une autre source ; une question ordinaire garde une seule réponse. */
+    public function testPlusieursReponses(): void
+    {
+        $this->agir(Role::Agent, 'DESG');
+        [$eneo, $solaire, $autre, $bitumee, $terre] = array_map(fn (string $code): int => $this->idDe(ListeDiverse::class, $code), ['ENEO', 'SOLAIRE', 'AUTRE', 'BITUMEE', 'EN_TERRE']);
+        // Cochées dans un autre ordre, l'une deux fois : la fiche suit l'ordre de la liste.
+        $this->repondre(['ELECTRICITE' => true, 'SOURCE_ELECTRICITE' => [$autre, $eneo, $solaire, $eneo]], [], 'Éolienne');
+        self::assertSame(['ELECTRICITE', 'SOURCE_ELECTRICITE'], $this->codes());
+        self::assertSame(['SOLAIRE', 'ENEO', 'AUTRE'], $this->colonne('equipements.commodites.1.choix'));
+        self::assertSame([null, null, 'Éolienne'], $this->colonne('equipements.commodites.1.choix', 'precision'));
+
+        // Une case décochée : les autres réponses ne sont pas réécrites.
+        $journal = fn (): int => \count($this->em()->getRepository(JournalAudit::class)->findBy(['entite' => 'etablissement_commodite']));
+        $avant = $journal();
+        $this->repondre(['ELECTRICITE' => true, 'SOURCE_ELECTRICITE' => [$eneo, $solaire]], []);
+        self::assertSame(['SOLAIRE', 'ENEO'], $this->colonne('equipements.commodites.1.choix'));
+        self::assertSame($avant + 1, $journal());
+        $this->repondre(['ELECTRICITE' => true, 'SOURCE_ELECTRICITE' => []], []);
+        self::assertSame(['ELECTRICITE'], $this->codes(), 'aucune case : non renseigné');
+
+        $this->repondre(['VOIE' => [$bitumee, $terre]], []);
+        $this->verifierRefus(['commodites[0]' => 'referentiel.valeur_inconnue']);
+        $this->repondre(['VOIE' => $bitumee], []);
+        $this->repondre(['VOIE' => $terre], []);
+        self::assertSame(['EN_TERRE'], $this->colonne('equipements.commodites.0.choix'));
     }
 
     /** Les places d'internat suivent le régime. */
@@ -113,7 +146,11 @@ final class EquipementsTest extends ApiTestCase
     /** RG-110 : une ligne par spécialité servie, facultative, pour un atelier seulement. */
     public function testAteliers(): void
     {
-        $this->agir(Role::Agent, 'DESG');
+        $this->fiche = $this->creerFiche('TECHNIQUE');
+        $this->agir(Role::Agent, 'DESTP');
+        $this->client->request('GET', $this->adresse());
+        self::assertSame([false, true], $this->colonne('locaux', 'par_specialite'));
+        self::assertSame(['COUTURE'], $this->colonne('specialites'));
         $couture = $this->idDe(Specialite::class, 'COUTURE');
         $atelier = $this->idDe(TypeLocal::class, 'ATELIER');
         $locaux = [['type_local' => $atelier, 'nombre' => 2], ['type_local' => $atelier, 'nombre' => 1, 'specialite' => $couture]];
@@ -126,6 +163,44 @@ final class EquipementsTest extends ApiTestCase
         $this->verifierRefus(['locaux[1].specialite' => 'local.en_double']);
         $this->envoyer('PUT', $this->adresse(), ['commodites' => [], 'locaux' => [['type_local' => $this->idDe(TypeLocal::class, 'SALLE_CLASSE'), 'nombre' => 1, 'specialite' => $couture], ['type_local' => $atelier, 'specialite' => $couture]]]);
         $this->verifierRefus(['locaux[0].specialite' => 'local.specialite', 'locaux[1].nombre' => 'referentiel.requis']);
+    }
+
+    /** Un atelier : enseignement technique ou polyvalent seulement. */
+    #[TestWith(['GENERAL', false])]
+    #[TestWith(['NORMAL/PUBLIC/NORMAL_GENERAL', false])]
+    #[TestWith(['TECHNIQUE', true])]
+    #[TestWith(['POLYVALENT', true])]
+    public function testAtelierSelonLeType(string $genre, bool $admis): void
+    {
+        $this->fiche = $this->creerFiche($genre);
+        $this->agir(Role::SuperAdmin);
+        $this->client->request('GET', $this->adresse());
+        self::assertSame($admis ? ['SALLE_CLASSE', 'ATELIER'] : ['SALLE_CLASSE'], $this->colonne('locaux'));
+        self::assertSame($admis ? ['COUTURE'] : [], $this->colonne('specialites'));
+        $this->repondre([], ['ATELIER' => 2]);
+        if ($admis) {
+            self::assertSame([2], $this->colonne('equipements.locaux', 'nombre'));
+
+            return;
+        }
+        $this->verifierRefus(['locaux[0]' => 'local.type_enseignement']);
+    }
+
+    /** Devenu général : ses ateliers sont retirés, ses autres locaux restent. */
+    public function testAtelierEtChangementDeType(): void
+    {
+        $this->element(TypeEnseignement::class, 'GENERAL')->direction = $this->directions['DESTP'];
+        $this->em()->flush();
+        $this->fiche = $this->creerFiche('TECHNIQUE');
+        $this->agir(Role::SuperAdmin);
+        $this->repondre([], ['SALLE_CLASSE' => 5, 'ATELIER' => 2]);
+        self::assertSame([5, 2], $this->colonne('equipements.locaux', 'nombre'));
+        $identite = ['nom' => 'Lycée de Test', 'type_enseignement' => $this->idDe(TypeEnseignement::class, 'POLYVALENT'), 'ordre' => $this->idDe(Ordre::class, 'PUBLIC'), 'branche' => null, 'natures' => [$this->idDe(NatureTechnique::class, 'COMMERCIAL')]];
+        $this->envoyer('PUT', self::ADRESSE.'/'.$this->fiche->getId().'/identite', $identite);
+        self::assertSame([5, 2], $this->colonne('equipements.locaux', 'nombre'));
+        $this->envoyer('PUT', self::ADRESSE.'/'.$this->fiche->getId().'/identite', ['type_enseignement' => $this->idDe(TypeEnseignement::class, 'GENERAL'), 'natures' => []] + $identite);
+        self::assertSame([5], $this->colonne('equipements.locaux', 'nombre'));
+        self::assertSame(1, (int) $this->em()->getConnection()->executeQuery('SELECT id FROM etablissement_local')->rowCount());
     }
 
     /** @param array<string, mixed> $reponse */
@@ -178,6 +253,14 @@ final class EquipementsTest extends ApiTestCase
         $modifier('ELECTRICITE', ['type_valeur' => 'BOOLEEN', 'si_commodite' => $electricite]);
         $this->verifierRefus(['champs.si_commodite' => 'referentiel.commodite_condition']);
 
+        // D'un choix à plusieurs, les réponses restent vraies ; l'inverse en perdrait.
+        $this->repondre(['VOIE' => $this->idDe(ListeDiverse::class, 'BITUMEE'), 'SUPERFICIE' => 5], []);
+        $modifier('VOIE', ['type_valeur' => 'MULTIPLE', 'liste' => 'VOIE']);
+        self::assertResponseIsSuccessful();
+        $modifier('VOIE', ['type_valeur' => 'CHOIX', 'liste' => 'VOIE']);
+        $this->verifierRefus(['champs.type_valeur' => 'referentiel.commodite_utilisee']);
+        $this->repondre(['SUPERFICIE' => 5], []);
+
         // La réponse n'est plus demandée : cachée, pas effacée.
         $modifier('SUPERFICIE', ['type_valeur' => 'NOMBRE', 'si_commodite' => $electricite]);
         self::assertResponseIsSuccessful();
@@ -221,15 +304,15 @@ final class EquipementsTest extends ApiTestCase
     }
 
     /**
-     * @param array<string, bool|int|null> $reponses un choix est donné par son identifiant
-     * @param array<string, int>           $locaux
+     * @param array<string, bool|int|list<int>|null> $reponses un choix est donné par son identifiant
+     * @param array<string, int>                     $locaux
      */
     private function repondre(array $reponses, array $locaux, ?string $precision = null): void
     {
         $commodites = [];
         foreach ($reponses as $code => $valeur) {
-            $champ = \is_bool($valeur) ? 'bool' : ('SOURCE_ELECTRICITE' === $code ? 'choix' : 'nombre');
-            $commodites[] = ['commodite' => $this->idDe(Commodite::class, $code), $champ => $valeur, 'precision' => 'choix' === $champ ? $precision : null];
+            $champ = \is_bool($valeur) ? 'bool' : (\in_array($code, ['SOURCE_ELECTRICITE', 'VOIE'], true) ? 'choix' : 'nombre');
+            $commodites[] = ['commodite' => $this->idDe(Commodite::class, $code), $champ => 'choix' === $champ ? (array) $valeur : $valeur, 'precision' => 'choix' === $champ ? $precision : null];
         }
         $this->envoyer('PUT', $this->adresse(), ['commodites' => $commodites, 'locaux' => array_map(fn (string $code, int $nombre): array => ['type_local' => $this->idDe(TypeLocal::class, $code), 'nombre' => $nombre], array_keys($locaux), $locaux)]);
     }

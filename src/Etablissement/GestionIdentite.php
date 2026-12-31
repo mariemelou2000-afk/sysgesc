@@ -35,6 +35,7 @@ final readonly class GestionIdentite
         private Droits $droits,
         private Calendrier $calendrier,
         private ClassesOuvertes $classes,
+        private Equipements $equipements,
     ) {
     }
 
@@ -72,6 +73,7 @@ final readonly class GestionIdentite
 
         $etablissement->definirIdentite((string) Controle::texte($saisie->nom), $type, $ordre, $branche, $natures);
         $this->exiger($auteur, Permission::EtablissementModifier, $etablissement);
+        $this->equipements->typeChange($etablissement);
         if (null !== $premier) {
             [$statut, $depuis, $raison] = $premier;
             \assert(null !== $statut);
