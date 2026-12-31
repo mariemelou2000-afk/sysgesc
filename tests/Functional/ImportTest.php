@@ -291,6 +291,20 @@ final class ImportTest extends ApiTestCase
         self::assertSame(['Lycée de Buea', 'PUBLIC', 'YAOUNDE_1'], [$this->fiche()->getNom(), $this->fiche()->getOrdre()->getCode(), $this->fiche()->arrondissement?->getCode()]);
     }
 
+    /** RG-35 : seul un établissement privé est « à compléter » sans fondateur, à l'import comme dans la recherche. */
+    #[TestWith(['Public', 0])]
+    #[TestWith(['Privé laïc', 1])]
+    public function testFondateurAttenduDuPriveSeulement(string $ordre, int $incompletes): void
+    {
+        $this->agir(Role::SuperAdmin);
+        $this->importer(self::ligne(['ordre' => $ordre, 'fondateur_type' => '', 'fondateur_nom' => '']));
+        self::assertSame($incompletes, $this->compteurs()['A_COMPLETER'] ?? 0);
+        self::assertSame(0, $this->em()->getRepository(Fondateur::class)->count());
+        $this->envoyer('POST', self::ADRESSE.'/recherche', ['filtre' => ['champ' => 'A_COMPLETER', 'operateur' => 'oui']]);
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+        self::assertSame($incompletes, $this->lu('total'));
+    }
+
     /** Une fiche incomplète le dit à l'écran, sans réclamer les pièces ; elle reste modifiable par un validateur. */
     public function testFicheACompleter(): void
     {

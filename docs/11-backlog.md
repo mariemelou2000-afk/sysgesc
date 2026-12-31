@@ -93,7 +93,7 @@ CA : RG-30, RG-31 ; recherche d'arrondissement par nom ; région/département af
 CA : RG-01, RG-02, RG-06 ; un seul acte de création et un d'ouverture ; extensions multiples listées chronologiquement.
 
 **US-033 Fondateur.** Personne physique ou morale (champs conditionnels).
-CA : RG-35 ; téléphone/email requis selon la configuration ; raison sociale obligatoire si morale.
+CA : RG-35 ; téléphone/email requis selon la configuration ; raison sociale obligatoire si morale ; rien n'est demandé à un établissement public.
 
 **US-034 Chefs d'établissement.** Ajout d'un nouveau chef avec date de prise de fonction ; chef en cours calculé.
 CA : RG-36 ; l'ancien chef reste dans l'historique.

@@ -120,10 +120,7 @@ for (const langue of ['fr', 'en'] as const) {
       await page.getByLabel(t.champ[champ]).selectOption(valeur);
     }
     await suivante('profil');
-    await etape('fondateur');
-    await page.getByLabel(t.fondateur.type_personne).selectOption(t.fondateur.MORALE);
-    await page.getByLabel(t.fondateur.raison_sociale).fill('État du Cameroun');
-    await suivante('fondateur');
+    // Établissement public : pas d'étape « Fondateur » (RG-35).
     await etape('chefs');
     await suivante('chefs');
     await etape('pieces');

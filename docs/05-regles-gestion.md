@@ -3,7 +3,7 @@
 Source de vérité métier. Chaque règle a un identifiant `RG-xx` référencé dans les stories et les tests.
 
 ## A. Immatriculation et actes
-- **RG-01** Un établissement ne peut recevoir un matricule que si le dossier contient : **référence et date de l'arrêté de création**, **référence et date de l'arrêté d'ouverture**, et tous les champs obligatoires de la fiche et du profil d'immatriculation (nom, ordre, type, sous-système, cycles, mode, régime, arrondissement, fondateur), ainsi que, **selon le type**, la **branche** (type normal, RG-44) et **au moins une nature technique** (types technique et polyvalent, RG-41). Le **chef d'établissement** et le **diplôme du fondateur** ne sont **pas** obligatoires à l'immatriculation ; ils comptent dans l'indicateur de complétude.
+- **RG-01** Un établissement ne peut recevoir un matricule que si le dossier contient : **référence et date de l'arrêté de création**, **référence et date de l'arrêté d'ouverture**, et tous les champs obligatoires de la fiche et du profil d'immatriculation (nom, ordre, type, sous-système, cycles, mode, régime, arrondissement, et **fondateur pour un établissement privé seulement**, RG-35), ainsi que, **selon le type**, la **branche** (type normal, RG-44) et **au moins une nature technique** (types technique et polyvalent, RG-41). Le **chef d'établissement** et le **diplôme du fondateur** ne sont **pas** obligatoires à l'immatriculation ; ils comptent dans l'indicateur de complétude.
 - **RG-02** La transformation/extension est **facultative** à l'immatriculation. Si renseignée, référence et date sont obligatoires ensemble.
 - **RG-03** Les pièces **arrêté de création** et **arrêté d'ouverture** sont téléversées (PDF/image) ; leur absence bloque la validation (configurable par `type_piece.obligatoire_validation`). La **demande d'immatriculation** est **facultative** : un établissement qui a ses deux arrêtés doit être immatriculé, qu'il l'ait demandé ou non. Le **diplôme du fondateur** est facultatif par défaut (`obligatoire_validation = non`), modifiable par configuration.
 - **RG-04** À tout moment de sa vie, un établissement peut recevoir des **arrêtés d'extension**. Chaque extension est enregistrée avec référence, date, type et pièce ; ses effets automatiques sont définis par `type_extension.effet`.
@@ -32,7 +32,7 @@ Source de vérité métier. Chaque règle a un identifiant `RG-xx` référencé 
 - **RG-34** Les **photos** doivent être validées (par un agent après consultation ou descente) avant diffusion hors du personnel habilité.
 
 ## E. Fondateur et chef d'établissement
-- **RG-35** Le fondateur est une **personne physique** (nom, sexe, profession) ou **morale** (raison sociale, représentant) ; pour une personne morale, téléphone et email sont ceux du groupe.
+- **RG-35** Un établissement **public** est créé par l'État : il n'a **pas de fondateur** et ne dépose **pas de demande** d'immatriculation. Ni le fondateur, ni son diplôme, ni la demande ne lui sont jamais réclamés, même si ces pièces sont rendues obligatoires. Pour un établissement **privé**, le fondateur est une **personne physique** (nom, sexe, profession) ou **morale** (raison sociale, représentant) ; pour une personne morale, téléphone et email sont ceux du groupe.
 - **RG-36** Le chef d'établissement est historisé ; le chef **en cours** est celui de la prise de fonction la plus récente. Deux chefs ne peuvent avoir la même date de prise de fonction.
 
 ## F. Types, natures, direction

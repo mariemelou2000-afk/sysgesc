@@ -16,6 +16,8 @@ class TypePiece extends Referentiel
     public const string ATTESTATION_SIGNEE = 'ATTESTATION_SIGNEE';
     /** Attendu dans le profil d'un fondateur personne physique (RG-01). */
     public const string DIPLOME_FONDATEUR = 'DIPLOME_FONDATEUR';
+    /** Sans objet pour un établissement public (RG-03, RG-35). */
+    public const array PRIVE_SEULEMENT = ['DEMANDE_IMMATRICULATION', self::DIPLOME_FONDATEUR];
     /** Arrêtés relus avant l'attribution du matricule. */
     public const array ARRETES_VALIDES = ['ARRETE_CREATION', 'ARRETE_OUVERTURE'];
 

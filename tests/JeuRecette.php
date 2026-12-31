@@ -73,7 +73,7 @@ trait JeuRecette
                 'mode_fonctionnement' => $this->idDe(ModeFonctionnement::class, 'JOUR'), 'regime' => $this->idDe(Regime::class, 'EXTERNAT'),
             ],
             'actes' => ['creation' => ['reference' => "C $nom", 'date' => '2025-05-04', 'piece' => $pieces[0]], 'ouverture' => ['reference' => "O $nom", 'date' => '2026-09-01', 'piece' => $pieces[1]]],
-            'fondateur' => ['type_personne' => 'MORALE', 'raison_sociale' => 'Fondation Essai'],
+            ...('PUBLIC' === $ordre ? [] : ['fondateur' => ['type_personne' => 'MORALE', 'raison_sociale' => 'Fondation Essai']]),
         ] as $rubrique => $saisie) {
             $this->envoyer('PUT', "$adresse/$rubrique", $saisie);
             $this->reussir($rubrique);

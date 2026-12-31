@@ -3,6 +3,9 @@ import { ChampPiece, LienPiece } from './ChampPiece';
 import type { ProprietesSaisie } from './rubriques';
 import './textes';
 
+/** Sans objet pour un établissement public (RG-03, RG-35). */
+const PRIVE_SEULEMENT = ['DEMANDE_IMMATRICULATION', 'DIPLOME_FONDATEUR'];
+
 /** Une partie par type de pièce ; plusieurs fichiers du même type sont possibles. */
 export function SaisiePieces({ fiche, options, onFiche }: ProprietesSaisie) {
   const { t } = useTranslation('etablissements');
@@ -12,6 +15,10 @@ export function SaisiePieces({ fiche, options, onFiche }: ProprietesSaisie) {
   const pieces = fiche.pieces ?? [];
   // Après la validation, ces arrêtés sont réservés aux validateurs.
   const reserve = (code: string) => !fiche.droits.immatriculation && ['ARRETE_CREATION', 'ARRETE_OUVERTURE'].includes(code);
+  // Une pièce déjà déposée reste visible.
+  const types = options.types_piece.filter(
+    ({ id, code }) => fiche.fondateur_attendu || !PRIVE_SEULEMENT.includes(code) || pieces.some(({ type }) => type.id === id),
+  );
   // Le serveur refuse aussi de remplacer ces pièces.
   const figee = (id: number) => fiche.actes.some(({ piece, applique, passage }) => piece === id && (applique || passage));
 
@@ -19,7 +26,7 @@ export function SaisiePieces({ fiche, options, onFiche }: ProprietesSaisie) {
     <>
       <p>{t('pieces.formats')}</p>
       {!fiche.droits.immatriculation && <p>{t('actes.reserves')}</p>}
-      {options.types_piece.map((type) => (
+      {types.map((type) => (
         <section key={type.id}>
           <h3>{type.libelle}</h3>
           {pieces

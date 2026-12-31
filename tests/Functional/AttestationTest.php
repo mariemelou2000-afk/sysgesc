@@ -38,8 +38,9 @@ final class AttestationTest extends ApiTestCase
     public function testDocumentGenere(): void
     {
         [, $service] = $this->creerUnites();
-        $fondateur = $this->em()->getRepository(Fondateur::class)->findOneBy(['etablissement' => $this->fiche]) ?? self::fail();
+        $fondateur = new Fondateur($this->fiche); // public : enregistré avant la règle RG-35, il reste imprimé
         $fondateur->definirPersonneMorale('Frères & Sœurs <SARL> ${MATRICULE}', null);
+        $this->em()->persist($fondateur);
         $this->em()->flush();
         $this->agir(Role::Agent, 'DESG');
         $this->client->request('GET', '/api/etablissements/'.$this->fiche->getId());

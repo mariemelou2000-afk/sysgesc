@@ -130,15 +130,18 @@ trait JeuEtablissements
         $fiche->cycle = $this->element(Cycle::class, 'PREMIER_CYCLE');
         $fiche->modeFonctionnement = $this->element(ModeFonctionnement::class, 'JOUR');
         $fiche->regime = $this->element(Regime::class, 'EXTERNAT');
-        $fondateur = new Fondateur($fiche);
-        $fondateur->definirPersonneMorale('État du Cameroun', null);
+        if ($fiche->aUnFondateur()) {
+            $fondateur = new Fondateur($fiche);
+            $fondateur->definirPersonneMorale('Groupe Essai', null);
+            $this->em()->persist($fondateur);
+        }
         $type = $this->element(TypePiece::class, 'ARRETE_CREATION');
         $type->obligatoireValidation = true;
         $deposant = $this->em()->getRepository(Utilisateur::class)->findOneBy(['email' => 'depot@minesec.test']) ?? $this->creerUtilisateur('depot@minesec.test');
         $piece = new PieceJointe($fiche, $type, new FichierDepose('pieces/essai.pdf', 'essai.pdf', 1, 'application/pdf', str_repeat('0', 64)), $deposant, new \DateTimeImmutable());
         $direction = $fiche->getDirectionCourante();
         array_map($this->em()->persist(...), [
-            $fondateur, $piece,
+            $piece,
             new Acte($fiche, $this->element(TypeActe::class, 'CREATION'), null, $direction, 'N° 1', new \DateTimeImmutable('1890-09-01'), null, $piece),
             new Acte($fiche, $this->element(TypeActe::class, 'OUVERTURE'), null, $direction, 'N° 2', new \DateTimeImmutable($ouverture), null, null),
         ]);

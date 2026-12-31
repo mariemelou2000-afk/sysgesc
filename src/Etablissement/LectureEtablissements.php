@@ -126,6 +126,8 @@ final readonly class LectureEtablissements
             // Même accès que les contacts.
             'chefs' => $this->voitContacts($compte, $e) ? $this->chefs->lister($e) : null,
             // Vides aussi quand « droits.personnelles » est faux.
+            // Faux : établissement public, rien à demander sur un fondateur.
+            'fondateur_attendu' => $e->aUnFondateur(),
             'fondateur' => $personnelles ? $this->fondateurs->presenter($e) : null,
             'pieces' => $personnelles ? $this->pieces->lister($e) : null,
             'modifie_le' => $e->getModifieLe()->format(\DATE_ATOM),

@@ -26,9 +26,9 @@ Les établissements importés reçoivent un dossier `VALIDE` (source `IMPORT`). 
 4. **Position GPS** : coordonnées, carte ou position de l'appareil (facultatif).
 5. **Contacts** : adresse, téléphone, email, site web.
 6. **Profil d'immatriculation** : sous-système ; cycles ; régime ; mode de fonctionnement ; titre de propriété et superficie.
-7. **Fondateur** : personne physique ou morale.
+7. **Fondateur** (établissement privé seulement, RG-35) : personne physique ou morale.
 8. **Chefs d'établissement** : nom, prise de fonction, contacts.
-9. **Pièces** : arrêtés de création et d'ouverture ; demande d'immatriculation et diplôme du fondateur (facultatifs).
+9. **Pièces** : arrêtés de création et d'ouverture ; demande d'immatriculation et diplôme du fondateur (facultatifs, établissement privé seulement).
 10. **Récapitulatif** : liste des champs manquants, bouton « Soumettre à validation ».
 
 Une barre d'état affiche à tout moment ce qui manque pour soumettre.

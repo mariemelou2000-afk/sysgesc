@@ -30,7 +30,6 @@ export function SaisieFondateur({ fiche, erreur }: ProprietesSaisie) {
     <>
       <ChampChoix
         libelle={t('fondateur.type_personne')}
-        aide={t('fondateur.type_aide')}
         name="type_personne"
         value={type}
         onChange={({ target }) => {

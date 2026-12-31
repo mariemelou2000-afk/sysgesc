@@ -153,7 +153,7 @@ final class SuiviAttestationTest extends ApiTestCase
     /** docs/09 §4 : « conforme » seulement une fois signé, et si le répertoire dit encore ce qui est imprimé. */
     #[TestWith(['nom', "UPDATE etablissement SET nom = 'Lycée Renommé'"])]
     #[TestWith(['creation', "UPDATE acte SET reference = 'Autre' WHERE unicite = 'CREATION'"])]
-    #[TestWith(['fondateur', "UPDATE fondateur SET nom = 'Autre', raison_sociale = 'Autre'"])]
+    #[TestWith(['fondateur', "INSERT INTO fondateur (etablissement_id, type_personne, raison_sociale) SELECT id, 'MORALE', 'Autre' FROM etablissement"])]
     public function testDonneesModifieesDepuis(string $donnee, string $changement): void
     {
         $jeton = $this->jeton();

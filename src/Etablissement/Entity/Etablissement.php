@@ -447,6 +447,12 @@ class Etablissement implements CibleProtegee
         return $this->ordre->secteur;
     }
 
+    /** Un établissement public est créé par l'État : ni fondateur, ni demande d'immatriculation (RG-35). */
+    public function aUnFondateur(): bool
+    {
+        return Secteur::Prive === $this->getSecteur();
+    }
+
     public function getBranche(): ?Branche
     {
         return $this->branche;

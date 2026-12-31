@@ -46,7 +46,7 @@ final class DossierTest extends ApiTestCase
         foreach (['ARRETE_CREATION', 'ARRETE_OUVERTURE'] as $code) {
             $this->element(TypePiece::class, $code)->obligatoireValidation = true;
         }
-        $fiche = $this->creerFiche();
+        $fiche = $this->creerFiche('GENERAL/PRIVE_LAIC');
         $this->agir(Role::Agent, 'DESG');
         $this->passer($fiche, 'soumission');
         $this->verifierRefus([
@@ -61,6 +61,30 @@ final class DossierTest extends ApiTestCase
         $this->client->request('GET', self::ADRESSE.'/'.$fiche->getId());
         self::assertSame(['actes', 'actes', 'localisation', 'profil', 'profil', 'profil', 'profil', 'fondateur', 'pieces', 'pieces'], $this->colonne('dossier.manques', 'rubrique'));
         self::assertSame(['chefs', 'position'], $this->colonne('dossier.conseils', 'rubrique'), 'utiles, sans bloquer');
+    }
+
+    /** RG-35 : l'État crée ses établissements ; ni fondateur, ni diplôme, ni demande, même si ces pièces sont exigées. */
+    public function testUnEtablissementPublicSeSoumetSansFondateur(): void
+    {
+        foreach (['DEMANDE_IMMATRICULATION', 'DIPLOME_FONDATEUR'] as $code) {
+            $piece = $this->em()->getRepository(TypePiece::class)->findOneBy(['code' => $code]) ?? new TypePiece($code, $code, $code);
+            $piece->obligatoireValidation = true;
+            $this->em()->persist($piece);
+        }
+        $public = $this->creerFicheComplete();
+        $prive = $this->creerFicheComplete('GENERAL/PRIVE_LAIC', 'Collège Complet');
+        $this->em()->getConnection()->executeStatement('DELETE FROM fondateur');
+        $this->em()->clear();
+        $this->agir(Role::Agent, 'DESG');
+
+        $this->client->request('GET', self::ADRESSE.'/'.$public->getId());
+        self::assertSame([[], false, false], [$this->lu('dossier.manques'), $this->lu('fondateur_attendu'), \in_array('fondateur', (array) $this->lu('dossier.rubriques'), true)]);
+        $this->passer($public, 'soumission');
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+        self::assertSame('A_VALIDER', $this->lu('statut_dossier'));
+
+        $this->passer($prive, 'soumission');
+        $this->verifierRefus(['fondateur' => 'dossier.fondateur', 'pieces.demande_immatriculation' => 'dossier.piece', 'pieces.diplome_fondateur' => 'dossier.piece']);
     }
 
     /** RG-44 et RG-41. */

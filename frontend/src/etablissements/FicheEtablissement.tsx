@@ -246,33 +246,36 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         <MediasFiche fiche={fiche} />
       </Section>
 
-      <Section fiche={fiche} cle="fondateur" modifiable={droits.immatriculation}>
-        {droits.personnelles ? (
-          <Definitions
-            lignes={
-              fondateur
-                ? [
-                    [t('fondateur.type_personne'), t(`fondateur.${fondateur.type_personne}`)],
-                    ...(fondateur.type_personne === 'MORALE'
-                      ? ([
-                          [t('fondateur.raison_sociale'), fondateur.raison_sociale],
-                          [t('fondateur.representant_legal'), fondateur.representant_legal],
-                        ] as [string, string | null][])
-                      : ([
-                          [t('fondateur.nom'), fondateur.nom],
-                          [t('fondateur.sexe'), fondateur.sexe && t(`fondateur.${fondateur.sexe}`)],
-                          [t('fondateur.profession'), fondateur.profession],
-                        ] as [string, string | null][])),
-                    ...coordonnees(t, fondateur),
-                    [t('champ.adresse'), fondateur.adresse && <span className="multiligne">{fondateur.adresse}</span>],
-                  ]
-                : [[t('rubrique.fondateur'), null]]
-            }
-          />
-        ) : (
-          <p>{t('fiche.donnees_reservees')}</p>
-        )}
-      </Section>
+      {/* Un établissement public n'en a pas ; celui déjà enregistré reste visible. */}
+      {(fiche.fondateur_attendu || fondateur) && (
+        <Section fiche={fiche} cle="fondateur" modifiable={droits.immatriculation}>
+          {droits.personnelles ? (
+            <Definitions
+              lignes={
+                fondateur
+                  ? [
+                      [t('fondateur.type_personne'), t(`fondateur.${fondateur.type_personne}`)],
+                      ...(fondateur.type_personne === 'MORALE'
+                        ? ([
+                            [t('fondateur.raison_sociale'), fondateur.raison_sociale],
+                            [t('fondateur.representant_legal'), fondateur.representant_legal],
+                          ] as [string, string | null][])
+                        : ([
+                            [t('fondateur.nom'), fondateur.nom],
+                            [t('fondateur.sexe'), fondateur.sexe && t(`fondateur.${fondateur.sexe}`)],
+                            [t('fondateur.profession'), fondateur.profession],
+                          ] as [string, string | null][])),
+                      ...coordonnees(t, fondateur),
+                      [t('champ.adresse'), fondateur.adresse && <span className="multiligne">{fondateur.adresse}</span>],
+                    ]
+                  : [[t('rubrique.fondateur'), null]]
+              }
+            />
+          ) : (
+            <p>{t('fiche.donnees_reservees')}</p>
+          )}
+        </Section>
+      )}
 
       <Section fiche={fiche} cle="chefs" modifiable={droits.chefs}>
         {chefs ? (

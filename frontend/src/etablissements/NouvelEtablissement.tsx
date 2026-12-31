@@ -55,7 +55,7 @@ export function NouvelEtablissement() {
             onTermine={() => {
               voirLaFiche();
             }}
-            etapes={[...ETAPES.map((cle): Etape => ({
+            etapes={[...ETAPES.filter((cle) => cle !== 'fondateur' || fiche?.fondateur_attendu !== false).map((cle): Etape => ({
               cle,
               titre: t(`rubrique.${cle}`),
               // Au retour, l'étape garde le même formulaire : le premier statut s'y corrige encore.

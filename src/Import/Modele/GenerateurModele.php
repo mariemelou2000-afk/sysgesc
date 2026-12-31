@@ -196,7 +196,6 @@ final readonly class GenerateurModele
             Colonne::DateCreation => '15/03/1998',
             Colonne::DateOuverture, Colonne::DateStatut => '07/09/1998',
             Colonne::Telephone => '600000000',
-            Colonne::FondateurType => $this->texte('fondateur_type.MORALE', $langue),
             default => '',
         };
     }

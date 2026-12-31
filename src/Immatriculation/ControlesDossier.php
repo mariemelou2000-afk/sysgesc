@@ -18,7 +18,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final readonly class ControlesDossier
 {
     /** Rubriques où il peut manquer quelque chose, dans l'ordre de saisie. */
-    public const array RUBRIQUES = ['identite', 'actes', 'localisation', 'profil', 'fondateur', 'pieces'];
+    private const array RUBRIQUES = ['identite', 'actes', 'localisation', 'profil', 'fondateur', 'pieces'];
     /** Sa pièce n'a de sens que si une extension est saisie. */
     private const string PIECE_EXTENSION = 'ARRETE_EXTENSION';
 
@@ -29,6 +29,12 @@ final readonly class ControlesDossier
         #[Autowire(param: 'app.proximite.obligatoire_avant_soumission')]
         private bool $proximiteObligatoire,
     ) {
+    }
+
+    /** @return list<string> celles qui concernent cet établissement */
+    public static function rubriques(Etablissement $e): array
+    {
+        return array_values(array_filter(self::RUBRIQUES, static fn (string $r): bool => 'fondateur' !== $r || $e->aUnFondateur()));
     }
 
     /** @return list<Manque> vide : le dossier peut être soumis */
@@ -57,12 +63,13 @@ final readonly class ControlesDossier
         $exiger(null !== $e->cycle, 'profil', 'cycle', 'dossier.cycle');
         $exiger(null !== $e->modeFonctionnement, 'profil', 'mode_fonctionnement', 'dossier.mode_fonctionnement');
         $exiger(null !== $e->regime, 'profil', 'regime', 'dossier.regime');
-        $exiger($this->existe(Fondateur::class, $e), 'fondateur', 'fondateur', 'dossier.fondateur');
+        $exiger(!$e->aUnFondateur() || $this->existe(Fondateur::class, $e), 'fondateur', 'fondateur', 'dossier.fondateur');
 
         $presentes = $this->typesPresents($e);
         foreach ($this->em->getRepository(TypePiece::class)->findBy(['obligatoireValidation' => true, 'actif' => true], ['rang' => 'ASC', 'id' => 'ASC']) as $piece) {
             // Le scan de l'attestation n'existe qu'après la validation : il ne peut pas la conditionner.
-            $utile = TypePiece::ATTESTATION_SIGNEE !== $piece->getCode() && (self::PIECE_EXTENSION !== $piece->getCode() || isset($actes[Acte::EXTENSION]));
+            $utile = TypePiece::ATTESTATION_SIGNEE !== $piece->getCode() && (self::PIECE_EXTENSION !== $piece->getCode() || isset($actes[Acte::EXTENSION]))
+                && ($e->aUnFondateur() || !\in_array($piece->getCode(), TypePiece::PRIVE_SEULEMENT, true));
             if ($utile && !\in_array($piece->getId(), $presentes, true)) {
                 $manques[] = new Manque('pieces', 'pieces.'.strtolower($piece->getCode()), 'dossier.piece', ['{{ type }}' => $this->libelleur->libelle($piece)]);
             }

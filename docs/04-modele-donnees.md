@@ -88,7 +88,7 @@ Contraintes : unicité du `matricule` ; unicité de (`nom` normalisé, `arrondis
 ### `acte`
 `etablissement_id`*, `type_acte_id`*, `type_extension_id` (si extension), `reference`*, `date_acte`*, `objet` (texte libre), `piece_jointe_id`, `applique` (bool : effets automatiques appliqués), `applique_par_id`, `applique_le`, `direction_saisie_id` (direction qui a saisi l'acte : DESTP pour le passage au polyvalent). Ce que l'extension apporte : `cycle_id`, `sous_systeme_id`, natures (`acte_nature` : `acte_id`*, `nature_technique_id`*). `saisi_par_id` : dernière personne à avoir changé l'acte (séparation des tâches). `etat_avant`, `etat_apres` (JSON : type, direction, sous-système, cycle, natures, avec leurs libellés) : état de l'établissement avant et après l'application. Un acte d'extension appliqué n'est plus modifiable. Contrainte : exactement **un** acte de création et **un** d'ouverture par établissement ; extensions multiples. Pour l'immatriculation, création et ouverture (référence + date) sont **obligatoires** ; l'extension peut être absente.
 
-### `fondateur` (un fondateur courant par établissement ; historique dans l'audit)
+### `fondateur` (établissement privé ; un fondateur courant par établissement ; historique dans l'audit)
 `etablissement_id`*, `type_personne`* (`PHYSIQUE`/`MORALE`), `nom` (personne physique) ou `raison_sociale` (personne morale), `representant_legal` (personne morale, facultatif), `sexe` (personne physique), `profession`, `telephone`, `email`, `adresse`. Pour une personne morale, téléphone et email sont **ceux du groupe**.
 
 ### `chef_etablissement` (historisé)

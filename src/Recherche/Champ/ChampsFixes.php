@@ -16,8 +16,10 @@ use App\Etablissement\Entity\PositionGps;
 use App\Recherche\Operateur;
 use App\Recherche\TypeFiltre as T;
 use App\Referentiel\Entity\CategorieMedia;
+use App\Referentiel\Entity\Ordre;
 use App\Referentiel\Entity\TypeEnseignement;
 use App\Referentiel\Entity\TypeLocal;
+use App\Referentiel\Secteur;
 use App\Utilisateur\Entity\Utilisateur;
 
 /**
@@ -239,7 +241,9 @@ final readonly class ChampsFixes
             // Mêmes éléments que la mention « à compléter » de l'import (docs/08 §3).
             new Champ('A_COMPLETER', $g, T::Booleen, implode(' OR ', [
                 'e.arrondissement IS NULL', 'e.sousSysteme IS NULL', 'e.cycle IS NULL', 'e.modeFonctionnement IS NULL', 'e.regime IS NULL',
-                $sansActe(Acte::CREATION), $sansActe(Acte::OUVERTURE), 'NOT EXISTS (SELECT x.id FROM '.self::FONDATEUR.')',
+                $sansActe(Acte::CREATION), $sansActe(Acte::OUVERTURE),
+                // Un établissement public n'a pas de fondateur (RG-35).
+                '(EXISTS (SELECT x.id FROM '.Ordre::class." x WHERE x = e.ordre AND x.secteur = '".Secteur::Prive->value."') AND NOT EXISTS (SELECT x.id FROM ".self::FONDATEUR.'))',
                 '(EXISTS (SELECT x.id FROM '.TypeEnseignement::class.' x WHERE x = e.typeEnseignement AND x.necessiteNatures = TRUE) AND e.natures IS EMPTY)',
             ])),
             new Champ('DOUBLON_SUSPECTE', $g, T::Booleen, 'EXISTS (SELECT x.id FROM '.Etablissement::class.' x WHERE x.nom = e.nom AND x.arrondissement = e.arrondissement AND x.id <> e.id AND '.self::PERIMETRE.')'),

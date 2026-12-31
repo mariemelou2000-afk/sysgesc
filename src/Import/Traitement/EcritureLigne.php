@@ -528,7 +528,7 @@ final readonly class EcritureLigne
             Colonne::ModeFonctionnement->value => null === $e->modeFonctionnement, Colonne::Regime->value => null === $e->regime,
             Colonne::Arrondissement->value => null === $e->arrondissement,
             Colonne::RefCreation->value => !$a('creation', Acte::CREATION), Colonne::RefOuverture->value => !$a('ouverture', Acte::OUVERTURE),
-            Colonne::FondateurNom->value => !$fondateur && (null === $d->fondateurType || null === $d->texte(Colonne::FondateurNom)),
+            Colonne::FondateurNom->value => $e->aUnFondateur() && !$fondateur && (null === $d->fondateurType || null === $d->texte(Colonne::FondateurNom)),
         ]));
         if ([] === $manques) {
             return false;

@@ -427,6 +427,40 @@ test('actes : un type de pièce désactivé est expliqué', async () => {
   expect(ouverture.getByText(/ce type de pièce est désactivé/)).toBeInTheDocument();
 });
 
+test('établissement public : ni fondateur, ni diplôme, ni demande', async () => {
+  const types_piece = [
+    ...options.types_piece,
+    { id: 108, code: 'DEMANDE_IMMATRICULATION', libelle: "Demande d'immatriculation" },
+    { id: 109, code: 'DIPLOME_FONDATEUR', libelle: 'Diplôme le plus élevé du fondateur' },
+  ];
+  const publique = { ...fiche, fondateur_attendu: false, fondateur: null };
+  for (const [lue, presente] of [[fiche, true], [publique, false]] as const) {
+    serveur({ [`GET ${API}/7`]: [200, lue], [`GET ${API}/options`]: [200, { ...options, types_piece, types_enseignement: options.types_enseignement.slice(0, 1) }], [`POST ${API}`]: [201, lue] });
+    ouvrir('/etablissements/7');
+    await screen.findByRole('heading', { name: 'Actes' });
+    expect(screen.queryAllByRole('heading', { name: 'Fondateur' })).toHaveLength(presente ? 1 : 0);
+    cleanup();
+
+    ouvrir('/etablissements/7/modifier/pieces');
+    await screen.findByRole('heading', { name: "Copie de l'arrêté de création" });
+    for (const name of ["Demande d'immatriculation", 'Diplôme le plus élevé du fondateur']) {
+      expect(screen.queryAllByRole('heading', { name })).toHaveLength(presente ? 1 : 0);
+    }
+    cleanup();
+
+    ouvrir('/etablissements/nouveau');
+    await screen.findByLabelText("Nom de l'établissement");
+    saisir("Nom de l'établissement", 'Lycée A');
+    saisir('Ordre', '22');
+    saisir('Statut', '31');
+    saisir('Depuis le', '2024-02-28');
+    cliquer('Enregistrer et continuer');
+    await screen.findByRole('heading', { name: 'Actes' });
+    expect(screen.queryAllByText('Fondateur')).toHaveLength(presente ? 1 : 0);
+    cleanup();
+  }
+});
+
 test('fondateur : le type de personne commande les champs', async () => {
   const appels = serveur({ [`PUT ${API}/7/fondateur`]: [200, enregistree] });
   ouvrir('/etablissements/7/modifier/fondateur');

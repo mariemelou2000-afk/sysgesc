@@ -33,7 +33,7 @@ Les en-têtes sont **alimentés par `unite_organisationnelle`** (direction, sous
 | `${ORDRE_FR/EN}` | laïc, catholique… |
 | `${MODE_FR/EN}`, `${REGIME_FR/EN}` | cours du jour/soir ; externat/internat |
 | `${VILLE}`, `${CHEFFERIE}`, `${ARRONDISSEMENT}`, `${DEPARTEMENT}`, `${REGION}` | localisation (« Situé à ») |
-| `${FONDATEUR}` | nom (personne physique) ou raison sociale |
+| `${FONDATEUR}` | nom (personne physique) ou raison sociale ; vide si aucun n'est enregistré, cas normal d'un établissement public (RG-35) |
 | `${RN_NUMERO}`, `${RN_DATE}` | « RN 4526 du 09/12/2026 » |
 | `${MATRICULE_C01}` … `${MATRICULE_C20}` | un caractère par case (cases vides au-delà de la longueur) |
 | `${MATRICULE}` | matricule d'un seul tenant (usage secondaire) |

@@ -143,7 +143,7 @@ final readonly class Dossiers
             'valide_par' => self::nom($dossier->getValidePar()),
             'motif_rejet' => $dossier->motifRejet,
             'commentaire' => $dossier->commentaireInterne,
-            'rubriques' => ControlesDossier::RUBRIQUES,
+            'rubriques' => ControlesDossier::rubriques($e),
             'manques' => array_map($this->decrire(...), $manques),
             'conseils' => $ouvert ? array_map($this->decrire(...), $this->controlesDossier->conseils($e)) : [],
             // Codes à créer par le super-administrateur : la soumission est possible, pas la validation (RG-14).

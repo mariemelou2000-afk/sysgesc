@@ -215,6 +215,7 @@ export const fiche: Fiche = {
     { id: 151, nom: 'Marthe Test', date_prise_fonction: '2023-09-04', telephone: '+237 600 00 00 02', email: null, en_cours: true },
     { id: 152, nom: 'Paul Test', date_prise_fonction: '2018-09-03', telephone: null, email: null, en_cours: false },
   ],
+  fondateur_attendu: true,
   fondateur: {
     type_personne: 'MORALE', nom: null, sexe: null, profession: null, raison_sociale: 'Groupe scolaire de Test',
     representant_legal: 'Marthe Test', telephone: '+237 600 00 00 01', email: 'groupe@minesec.test', adresse: null,

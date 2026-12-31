@@ -238,6 +238,8 @@ export interface Fiche {
   equipements: { commodites: ReponseFiche[]; locaux: LocalFiche[] };
   /** Du plus récent au plus ancien ; `null` : même accès que les contacts. */
   chefs: Chef[] | null;
+  /** Faux : établissement public, sans fondateur ni demande d'immatriculation (RG-35). */
+  fondateur_attendu: boolean;
   /** `null` : pas encore saisi, ou caché (`droits.personnelles`). */
   fondateur: Fondateur | null;
   /** `null` : l'utilisateur n'a pas accès aux données personnelles. */
