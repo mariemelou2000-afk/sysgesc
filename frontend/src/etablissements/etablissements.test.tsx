@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import i18next from '../i18n';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type Carte from './Carte';
 import { aucunDroit, carte, catalogue, categoriesMedias, classesProposees, colonnes, completude, equipementsProposes, fiche, geographie, liste, options, session } from './jeu';
@@ -431,6 +432,90 @@ test('fiche : toutes les sources, avec la précision à la place de « Autres »
   serveur({ [`GET ${API}/7`]: [200, { ...fiche, equipements: { commodites: [electricite, { ...source, choix: choisis }], locaux: [] } }] });
   ouvrir('/etablissements/7');
   expect(await screen.findByText('ENEO (SONEL), Éolienne')).toBeInTheDocument();
+});
+
+/** Le même contenu dans l'autre langue : chaque libellé du serveur est suivi de « (en) ». */
+const enAnglais = <T,>(corps: T): T =>
+  JSON.parse(JSON.stringify(corps), (cle, valeur: unknown) => (cle === 'libelle' && typeof valeur === 'string' ? `${valeur} (en)` : valeur)) as T;
+
+function serveurBilingue(langueDuCompte: 'fr' | 'en', autres: Record<string, unknown> = {}) {
+  let langue = langueDuCompte;
+  const dansLaLangue = (corps: unknown) => (): [number, unknown] => [200, document.cookie.includes('langue=en') ? enAnglais(corps) : corps];
+  const compte = () => ({ ...session, utilisateur: { ...session.utilisateur, langue } });
+  return serveur({
+    'GET /api/session': () => [200, compte()],
+    'PUT /api/session/langue': () => {
+      langue = document.cookie.includes('langue=en') ? 'en' : 'fr';
+      return [200, compte()];
+    },
+    [`GET ${API}/options`]: dansLaLangue(options),
+    [`GET ${API}/7`]: dansLaLangue(fiche),
+    [`GET ${API}/7/equipements`]: dansLaLangue(equipementsProposes),
+    ...Object.fromEntries(Object.entries(autres).map(([cle, corps]) => [cle, dansLaLangue(corps)])),
+  });
+}
+
+test('changer de langue traduit tout le formulaire ouvert et garde la saisie', async () => {
+  serveurBilingue('en');
+  ouvrir('/etablissements/7/modifier/equipements');
+  expect(await screen.findByLabelText('Salles de classe ordinaires (en)')).toHaveValue('12');
+  saisir('Salles de classe ordinaires (en)', '15');
+  fireEvent.click(screen.getByLabelText('Autres (à préciser) (en)'));
+
+  cliquer('Français');
+  expect(await screen.findByLabelText('Salles de classe ordinaires')).toHaveValue('15');
+  expect(screen.getByLabelText('Autres (à préciser)')).toBeChecked();
+  expect(screen.getByLabelText('Nombre : Atelier')).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(document.body.textContent).not.toContain('(en)');
+  });
+});
+
+test('la langue du compte vaut aussi pour les listes déjà reçues, et sans enregistrement du choix', async () => {
+  // Navigateur en anglais, compte en français : les premières réponses arrivent en anglais.
+  document.cookie = 'langue=en; Path=/';
+  await i18next.changeLanguage('en');
+  serveurBilingue('fr', { [`GET ${API}/7/equipements`]: equipementsProposes });
+  ouvrir('/etablissements/7/modifier/equipements');
+  expect(await screen.findByLabelText('Salles de classe ordinaires')).toBeInTheDocument();
+  cleanup();
+
+  serveurBilingue('fr');
+  simulerEchecLangue();
+  ouvrir('/etablissements/7/modifier/equipements');
+  await screen.findByLabelText('Salles de classe ordinaires');
+  cliquer('English');
+  expect(await screen.findByLabelText('Salles de classe ordinaires (en)')).toBeInTheDocument();
+});
+
+/** Le serveur affiche, mais n'enregistre pas la préférence. */
+function simulerEchecLangue() {
+  const normal = globalThis.fetch;
+  vi.stubGlobal('fetch', (chemin: string, demande?: RequestInit) =>
+    chemin === '/api/session/langue' ? Promise.resolve(new Response('{}', { status: 503 })) : normal(chemin, demande),
+  );
+}
+
+test('nouvel établissement : la fiche déjà créée suit la langue', async () => {
+  // Un seul type possible : le formulaire est plus court.
+  serveurBilingue('en', { [`GET ${API}/options`]: { ...options, types_enseignement: options.types_enseignement.slice(0, 1) } });
+  const normal = globalThis.fetch;
+  vi.stubGlobal('fetch', (chemin: string, demande?: RequestInit) =>
+    chemin === API && demande?.method === 'POST' ? Promise.resolve(new Response(JSON.stringify(enAnglais(fiche)), { status: 201 })) : normal(chemin, demande),
+  );
+  ouvrir('/etablissements/nouveau');
+  await screen.findByRole('option', { name: 'Ouvert et fonctionnel (en)' });
+  saisir('Name of the school', 'Lycée A');
+  saisir('Ownership', '22');
+  saisir('Status', '31');
+  saisir('Since', '2024-02-28');
+  cliquer('Save and continue');
+  await screen.findByRole('heading', { name: 'Orders' });
+  expect(screen.getAllByText(/\(en\)/).length).toBeGreaterThan(0);
+  cliquer('Français');
+  await vi.waitFor(() => {
+    expect(document.body.textContent).not.toContain('(en)');
+  });
 });
 
 test('actes : un type de pièce désactivé est expliqué', async () => {

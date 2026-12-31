@@ -15,8 +15,7 @@ export function SelecteurLangue() {
       try {
         requetes.setQueryData(CLE_SESSION, await ecrire<Session>('PUT', '/session/langue', { langue }));
       } catch {
-        // L'affichage a changé ; la préférence du compte sera enregistrée au prochain choix.
-        return;
+        // L'affichage change quand même ; la préférence du compte sera enregistrée au prochain choix.
       }
     }
     // Les libellés et messages venant du serveur dépendent de la langue.

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ecrire, lire as lireAdresse } from '../api/client';
@@ -19,12 +19,27 @@ import './textes';
 const ETAPES: CleRubrique[] = ['identite', 'actes', 'localisation', 'position', 'contacts', 'profil', 'fondateur', 'chefs', 'pieces'];
 
 export function NouvelEtablissement() {
-  const { t } = useTranslation('etablissements');
+  const { t, i18n } = useTranslation('etablissements');
   const options = useOptionsSaisie();
   const peutVerifier = usePermission('proximite.verifier');
   const naviguer = useNavigate();
   const requetes = useQueryClient();
   const [fiche, setFiche] = useState<Fiche>();
+
+  useEffect(() => {
+    if (!fiche) {
+      return;
+    }
+    // Ses libellés et messages dépendent de la langue. Les empreintes restent celles que le formulaire a montrées.
+    lireAdresse<Fiche>(`${RACINE}/${String(fiche.id)}`).then(
+      (recue) => {
+        setFiche((actuelle) => (actuelle === fiche ? { ...recue, empreintes: fiche.empreintes } : actuelle));
+      },
+      () => undefined,
+    );
+    // Seulement quand la langue change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i18n.language]);
 
   async function enregistrer(cle: CleRubrique, saisie: unknown) {
     const recue = fiche
