@@ -20,6 +20,7 @@ Prérequis : WAMP (PHP 8.3, MariaDB sur le port 3307), Composer, Node ≥ 22.22,
 | Créer un super-administrateur | `php bin/console app:utilisateur:creer-super-admin` (demande l'adresse, le nom et le mot de passe) |
 | Débloquer un super-administrateur dont les courriels n'arrivent pas | `php bin/console app:utilisateur:mot-de-passe-provisoire <adresse>` (affiche un mot de passe valable 72 h, à changer à la connexion) |
 | Construire le front dans `public/` | `npm run build` |
+| Construire l'archive à envoyer en ligne, `build/production/sysgesc-prod-….zip` (dernier commit seulement, environ 5 min) | `bash bin/build-prod.sh` |
 | Ouvrir l'application | `http://sysgesc.local` (hôte virtuel WAMP dont la racine est le dossier du projet) |
 | Lancer sans hôte virtuel | `composer serveur` (`http://localhost:8000`) |
 | Développer le front | `npm run dev` (relaie `/api` vers `sysgesc.local`, ou vers `API_URL`) |

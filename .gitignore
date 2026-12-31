@@ -2,6 +2,7 @@
 /vendor/
 node_modules/
 /var/
+/build/
 /public/build/
 /public/assets/
 /public/index.html
