@@ -1,5 +1,5 @@
 import { expect, test, type Request } from '@playwright/test';
-import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, matrice, options, session, trajet } from '../src/etablissements/jeu';
+import { avecFiltres, carte, catalogue, categoriesMedias, classesProposees, completude, colonnes, couverture, enregistres, equipementsProposes, exportsDemandes, reponseCarte, fiche, geographie, liste, matrice, options, session, trajet } from '../src/etablissements/jeu';
 import { avecProximite, optionsProximite, proximite, verificationDossier } from '../src/proximite/jeu';
 import type { Acte, Fiche } from '../src/etablissements/api';
 import { controler } from './controle';
@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   await page.route((adresse) => adresse.pathname.startsWith('/api/'), (route) =>
     route.fulfill({ json: repondre(route.request()) }),
   );
-  await page.route(/\/medias\/\d+\/miniature$/, (route) =>
+  await page.route(/\/medias\/\d+\/(miniature|fichier)$/, (route) =>
     route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><path fill="#c9d8e6" d="M0 0h480v320H0z"/><path fill="#7c98b3" d="M60 260l120-140 90 100 60-60 90 100z"/></svg>' }),
   );
   // Fond de carte simulé : aucun essai ne sort de la machine.
@@ -70,6 +70,20 @@ test('fiche en lecture', async ({ page }) => {
   await controler(page, 'etablissement-fiche');
   await page.getByRole('button', { name: 'Supprimer la fiche' }).click();
   await controler(page, 'etablissement-suppression');
+});
+
+test('fiche avec couverture', async ({ page }) => {
+  await page.route('**/api/etablissements/7', (route) => route.fulfill({ json: { ...fiche, medias: [couverture, ...fiche.medias] } }));
+  await page.goto('/etablissements/7');
+  const photo = page.getByRole('img', { name: 'Photo de couverture de Lycée de Test' });
+  await expect(photo).toBeVisible();
+  // D'un bord à l'autre de l'écran, le logo dans son coin inférieur gauche.
+  const cadre = await photo.boundingBox();
+  const logo = await page.getByRole('img', { name: 'Logo de Lycée de Test' }).boundingBox();
+  const largeur = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(cadre).toMatchObject({ x: 0, width: largeur });
+  expect(cadre && logo && logo.x < 40 && logo.y > cadre.y && logo.y + logo.height < cadre.y + cadre.height && logo.y + logo.height > cadre.y + cadre.height - 40).toBe(true);
+  await controler(page, 'etablissement-fiche-couverture');
 });
 
 test('complétude du profil', async ({ page }) => {

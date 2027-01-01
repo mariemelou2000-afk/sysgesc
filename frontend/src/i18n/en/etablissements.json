@@ -87,7 +87,8 @@
     "modifier_rubrique": "Edit: {{rubrique}}",
     "retour_fiche": "Back to the record",
     "retour_liste": "Back to the list",
-    "sans_matricule": "Not registered yet"
+    "sans_matricule": "Not registered yet",
+    "telecharger": "Download the record (PDF)"
   },
   "fondateur": {
     "F": "Female",
@@ -238,6 +239,8 @@
     "retirer": "Remove: {{local}}"
   },
   "medias": {
+    "couverture_de": "Cover photo of {{nom}}",
+    "logo_de": "Logo of {{nom}}",
     "explication": "JPEG or PNG images. Each photo is reduced, then sent as soon as you choose it.",
     "validation": "An officer reviews each photo before others can see it.",
     "sans_legende": "Photo no. {{numero}}",

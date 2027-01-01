@@ -16,6 +16,7 @@ import { usePermission, useSession } from '../session/useSession';
 import { CLE_ETABLISSEMENTS, precedeCreation, RACINE, useFiche, type Acte, type Fiche } from './api';
 import { LienPiece } from './ChampPiece';
 import { CompletudeFiche } from './CompletudeFiche';
+import { Couverture } from './Couverture';
 import { MediasFiche } from './MediasFiche';
 import { PositionFiche } from './PositionFiche';
 import type { CleRubrique } from './rubriques';
@@ -34,21 +35,24 @@ export function FicheEtablissement() {
   const role = useSession().data?.utilisateur?.role;
 
   return (
-    <Page titre={fiche?.nom ?? t('titre')} surtitre={t('titre')}>
-      {role && role !== 'ETABLISSEMENT' && (
-        <p>
-          <Link className="lien" to={`/etablissements${state?.filtres ?? ''}`}>
-            {t('fiche.retour_liste')}
-          </Link>
+    <>
+      {fiche && <Couverture fiche={fiche} />}
+      <Page titre={fiche?.nom ?? t('titre')} surtitre={t('titre')}>
+        {role && role !== 'ETABLISSEMENT' && (
+          <p>
+            <Link className="lien" to={`/etablissements${state?.filtres ?? ''}`}>
+              {t('fiche.retour_liste')}
+            </Link>
+          </p>
+        )}
+        <MessageErreur erreur={error} />
+        <p role="status">
+          {fiche ? state?.message && t(`message.${state.message}`) : !error && t('chargement')}
         </p>
-      )}
-      <MessageErreur erreur={error} />
-      <p role="status">
-        {fiche ? state?.message && t(`message.${state.message}`) : !error && t('chargement')}
-      </p>
-      {fiche && <Contenu fiche={fiche} />}
-      {fiche?.droits.supprimer && <Suppression fiche={fiche} filtres={state?.filtres ?? ''} />}
-    </Page>
+        {fiche && <Contenu fiche={fiche} />}
+        {fiche?.droits.supprimer && <Suppression fiche={fiche} filtres={state?.filtres ?? ''} />}
+      </Page>
+    </>
   );
 }
 
@@ -67,6 +71,11 @@ function Contenu({ fiche }: { fiche: Fiche }) {
         {fiche.matricule_importe && <span className="etiquette">{t('fiche.matricule_importe')}</span>}
       </p>
       {fiche.matricule_conforme === false && <p className="banniere">{t('fiche.matricule_non_conforme')}</p>}
+      <p>
+        <a className="lien" href={`/api${RACINE}/${String(fiche.id)}/pdf`} download>
+          {t('fiche.telecharger')}
+        </a>
+      </p>
       {droits.attestation && (
         <p>
           <Link className="lien" to={`/etablissements/${String(fiche.id)}/attestation`}>

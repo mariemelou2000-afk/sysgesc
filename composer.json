@@ -15,6 +15,7 @@
         "doctrine/doctrine-bundle": "^2.19",
         "doctrine/doctrine-migrations-bundle": "^3.7",
         "doctrine/orm": "^3.8",
+        "dompdf/dompdf": "^3.1",
         "endroid/qr-code": "^6.0",
         "openspout/openspout": "^4.33",
         "phpdocumentor/type-resolver": "^2.1",

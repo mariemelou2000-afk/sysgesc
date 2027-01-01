@@ -18,6 +18,7 @@ final readonly class DebitParCompte
     public const array FICHIERS_PRODUITS = [
         'api_exports_demander', 'api_distances_exporter', 'api_imports_modele', 'api_imports_rapport',
         'api_imports_simuler', 'api_imports_executer', 'api_attestations_generer', 'api_admin_specialites_export',
+        'api_etablissements_pdf',
     ];
     public const array FICHIERS_RECUS = [
         'api_imports_deposer', 'api_etablissements_medias_ajouter', 'api_etablissements_pieces_ajouter', 'api_etablissements_pieces_remplacer',

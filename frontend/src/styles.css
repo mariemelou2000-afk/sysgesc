@@ -1204,6 +1204,41 @@ section + section {
   margin: 0.25rem 0;
 }
 
+/* Couverture de la fiche : d'un bord à l'autre de l'écran, le logo posé dessus. */
+.couverture {
+  position: relative;
+  height: clamp(11rem, 32vw, 26rem);
+  overflow: hidden;
+  background: var(--couleur-principale);
+}
+
+.couverture.sans-photo {
+  height: 8rem;
+}
+
+.couverture-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  object-fit: cover;
+}
+
+.couverture-logo {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 1rem;
+  width: clamp(5rem, 12vw, 9rem);
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  border-radius: var(--rayon);
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 40%);
+  color: var(--couleur-texte);
+  font-size: 0.8125rem;
+  object-fit: contain;
+}
+
 /* Champ piège des formulaires publics : seul un robot le voit. */
 .piege {
   position: absolute;

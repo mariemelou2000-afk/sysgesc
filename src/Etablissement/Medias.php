@@ -221,6 +221,12 @@ final readonly class Medias
         return $this->stockage->servirPhoto($miniature ? $media->getMiniature() : $media->getFichier(), $media->getMime());
     }
 
+    /** Photo validée d'une catégorie à image unique : la même pour tous ceux qui voient la fiche. */
+    public function publiee(Etablissement $etablissement, string $categorie): ?Media
+    {
+        return array_find($this->de($etablissement), static fn (Media $m): bool => StatutMedia::Valide === $m->getStatut() && $categorie === $m->getCategorieMedia()->getCode());
+    }
+
     private function voitTout(Etablissement $etablissement, Utilisateur $compte): bool
     {
         return $this->droits->permet($compte, Permission::MediaTeleverser, $etablissement) || $this->droits->permet($compte, Permission::MediaValider, $etablissement);

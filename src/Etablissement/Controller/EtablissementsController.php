@@ -23,6 +23,7 @@ use App\Etablissement\Dto\SaisieProfil;
 use App\Etablissement\Dto\SaisieStatut;
 use App\Etablissement\Entity\Etablissement;
 use App\Etablissement\Equipements;
+use App\Etablissement\FichePdf;
 use App\Etablissement\Fondateurs;
 use App\Etablissement\GestionFiche;
 use App\Etablissement\GestionIdentite;
@@ -69,6 +70,13 @@ final readonly class EtablissementsController
     public function lire(int $id, #[CurrentUser] Utilisateur $compte): JsonResponse
     {
         return $this->reponse($this->lecture->trouver($id, $compte), $compte);
+    }
+
+    /** La fiche à imprimer : ouverte à qui peut la voir, avec les mêmes informations qu'à l'écran. */
+    #[Route('/{id}/pdf', name: '_pdf', methods: ['GET'])]
+    public function pdf(int $id, #[CurrentUser] Utilisateur $compte, FichePdf $fiche): Response
+    {
+        return $fiche->produire($this->lecture->trouver($id, $compte), $compte);
     }
 
     #[Route('/{id}', name: '_supprimer', methods: ['DELETE'])]

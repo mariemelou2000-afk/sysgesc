@@ -10,7 +10,7 @@ parameters:
     # Se règle par HSTS_SECONDES dans .env.local, qu'une mise à jour ne remplace pas.
     app.securite.hsts_defaut: 0
     app.securite.hsts_secondes: '%env(int:default:app.securite.hsts_defaut:HSTS_SECONDES)%'
-    # Par compte : exports, rapports, attestations et imports lancés ; photos, pièces et fichiers envoyés [À CONFIRMER].
+    # Par compte : exports, rapports, attestations, fiches PDF et imports lancés ; photos, pièces et fichiers envoyés [À CONFIRMER].
     app.debit.fichiers_produits_par_minute: 20
     app.debit.fichiers_recus_par_minute: 60
     # Secondes de validité du lien d'invitation (premier mot de passe).

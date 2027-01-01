@@ -1,0 +1,175 @@
+{# Fiche à imprimer (App\Etablissement\FichePdf) : mise en page limitée à ce que dompdf sait rendre. #}
+{% set c = 'fiche_pdf.champ.' %}
+{% set vide = 'fiche_pdf.non_renseigne'|trans %}
+{% set virgule = app.locale == 'en' ? '.' : ',' %}
+{% set milliers = app.locale == 'en' ? ',' : ' ' %}
+
+{% macro ligne(titre, valeur, vide) %}
+    <tr><th>{{ titre }}</th><td>{% if valeur is null or valeur is same as('') %}<span class="discret">{{ vide }}</span>{% else %}{{ valeur|nl2br }}{% endif %}</td></tr>
+{% endmacro %}
+{% macro jour(date) %}{{ date|date('d/m/Y', 'Africa/Douala') }}{% endmacro %}
+
+<!doctype html>
+<html lang="{{ app.locale }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ 'fiche_pdf.titre'|trans }} - {{ fiche.nom }}</title>
+    <style>
+        @page { margin: 14mm 15mm 18mm; }
+        {# Première page sans marge haute : la couverture touche les bords de la feuille. #}
+        {% if couverture %}@page :first { margin-top: 0; }{% endif %}
+        body { margin: 0; font-family: 'DejaVu Sans', sans-serif; font-size: 9pt; line-height: 1.35; color: #1a1a1a; }
+        .pied { position: fixed; bottom: -11mm; left: 0; width: 150mm; font-size: 7pt; color: #555; }
+        .couverture { margin: 0 -15mm 4mm; height: 60mm; }
+        .couverture img { width: 210mm; height: 60mm; }
+        .entete { margin: 0 0 1mm; font-size: 8pt; color: #555; }
+        h1 { margin: 0 0 1mm; font-size: 16pt; line-height: 1.2; }
+        h2 { margin: 5mm 0 1mm; padding-bottom: 0.5mm; border-bottom: 1px solid #0b5394; font-size: 11pt; color: #0b5394; page-break-after: avoid; }
+        h3 { margin: 2mm 0 0.5mm; font-size: 9pt; page-break-after: avoid; }
+        .devise { margin: 0 0 1mm; font-style: italic; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        tr { page-break-inside: avoid; }
+        th, td { padding: 1mm 0; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top; word-wrap: break-word; }
+        th { width: 38%; padding-right: 3mm; font-weight: normal; color: #555; }
+        .discret { color: #555; }
+        .logo { width: 30mm; height: 30mm; background: #fff; }
+        .logo td { height: 28mm; padding: 1mm; border: 0; text-align: center; vertical-align: middle; }
+        .logo img { max-width: 28mm; max-height: 28mm; }
+        .logo.pose { position: absolute; top: 27mm; left: -11mm; }
+        .logo.seul { float: right; }
+    </style>
+</head>
+<body>
+    <div class="pied">{{ 'fiche_pdf.information'|trans }}<br>{{ 'fiche_pdf.edite'|trans({'%date%': _self.jour(edite_le)}) }} - {{ 'fiche_pdf.modifiee'|trans({'%date%': _self.jour(fiche.modifie_le)}) }}</div>
+
+    {% if couverture %}<div class="couverture"><img src="{{ couverture }}" alt=""></div>{% endif %}
+    {% if logo %}<table class="logo {{ couverture ? 'pose' : 'seul' }}"><tr><td><img src="{{ logo }}" alt=""></td></tr></table>{% endif %}
+    <p class="entete">{{ 'fiche_pdf.ministere'|trans }} - {{ 'fiche_pdf.titre'|trans }}</p>
+    <h1>{{ fiche.nom }}</h1>
+    {% if fiche.devise %}<p class="devise">{{ fiche.devise }}</p>{% endif %}
+
+    <h2>{{ 'fiche_pdf.rubrique.identite'|trans }}</h2>
+    <table>
+        {{ _self.ligne((c ~ 'matricule')|trans, fiche.matricule ?? 'fiche_pdf.sans_matricule'|trans, vide) }}
+        {{ _self.ligne((c ~ 'dossier')|trans, ('fiche_pdf.dossier.' ~ fiche.statut_dossier)|trans, vide) }}
+        {{ _self.ligne((c ~ 'type_enseignement')|trans, fiche.type_enseignement.libelle, vide) }}
+        {% if fiche.branche %}{{ _self.ligne((c ~ 'branche')|trans, fiche.branche.libelle, vide) }}{% endif %}
+        {% if fiche.natures %}{{ _self.ligne((c ~ 'natures')|trans, fiche.natures|column('libelle')|join(', '), vide) }}{% endif %}
+        {{ _self.ligne((c ~ 'ordre')|trans, fiche.ordre.libelle, vide) }}
+        {{ _self.ligne((c ~ 'direction')|trans, fiche.direction.libelle, vide) }}
+    </table>
+
+    <h2>{{ 'fiche_pdf.rubrique.statut'|trans }}</h2>
+    <table>
+        {% for s in fiche.statuts %}
+            {{ _self.ligne('fiche_pdf.depuis'|trans({'%date%': _self.jour(s.depuis)}), [s.statut.libelle, s.raison_autre ?? s.raison.libelle ?? null]|filter(v => v)|join("\n"), vide) }}
+        {% endfor %}
+    </table>
+
+    <h2>{{ 'fiche_pdf.rubrique.actes'|trans }}</h2>
+    <table>
+        {% for acte in fiche.actes %}
+            {{ _self.ligne((acte.type_extension ?? acte.type).libelle, ['fiche_pdf.acte'|trans({'%reference%': acte.reference, '%date%': _self.jour(acte.date)}), acte.objet]|filter(v => v)|join("\n"), vide) }}
+        {% else %}
+            {{ _self.ligne('fiche_pdf.rubrique.actes'|trans, null, vide) }}
+        {% endfor %}
+    </table>
+
+    <h2>{{ 'fiche_pdf.rubrique.localisation'|trans }}</h2>
+    <table>
+        {% for champ in ['region', 'departement', 'arrondissement', 'zone'] %}
+            {{ _self.ligne((c ~ champ)|trans, fiche.localisation[champ].libelle ?? null, vide) }}
+        {% endfor %}
+        {{ _self.ligne((c ~ 'ville')|trans, fiche.localisation.ville, vide) }}
+        {{ _self.ligne((c ~ 'chefferie')|trans, fiche.localisation.chefferie, vide) }}
+        {{ _self.ligne((c ~ 'position')|trans, fiche.position ? 'fiche_pdf.coordonnees'|trans({
+            '%latitude%': fiche.position.latitude|number_format(6, virgule, ''), '%longitude%': fiche.position.longitude|number_format(6, virgule, ''),
+        }) : null, vide) }}
+    </table>
+
+    {% if fiche.contacts %}
+        <h2>{{ 'fiche_pdf.rubrique.contacts'|trans }}</h2>
+        <table>
+            {% for champ in ['adresse', 'telephone', 'email', 'site_web'] %}{{ _self.ligne((c ~ champ)|trans, fiche.contacts[champ], vide) }}{% endfor %}
+        </table>
+    {% endif %}
+
+    <h2>{{ 'fiche_pdf.rubrique.profil'|trans }}</h2>
+    <table>
+        {% for champ in ['sous_systeme', 'cycle', 'mode_fonctionnement', 'regime'] %}
+            {{ _self.ligne((c ~ champ)|trans, fiche.profil[champ].libelle ?? null, vide) }}
+        {% endfor %}
+        {{ _self.ligne((c ~ 'titre_propriete')|trans, fiche.profil.titre_propriete, vide) }}
+        {{ _self.ligne((c ~ 'superficie_m2')|trans, fiche.profil.superficie_m2 is null ? null : fiche.profil.superficie_m2|number_format(0, virgule, milliers), vide) }}
+    </table>
+
+    <h2>{{ 'fiche_pdf.rubrique.classes'|trans }}</h2>
+    {% set groupes = {} %}
+    {% for classe in fiche.classes %}
+        {% set titre = [classe.famille.libelle, classe.sous_systeme.libelle ?? null]|filter(v => v)|join(' - ') %}
+        {# L'espace final : sans lui, un niveau nommé « 1 » perdrait son nom (clé numérique). #}
+        {% set niveau = classe.niveau.libelle ~ ' ' %}
+        {% set groupe = groupes[titre] ?? {} %}
+        {% set ouvertes = (groupe[niveau] ?? [])|merge([(classe.option ?? classe.specialite).libelle ?? 'fiche_pdf.sans_option'|trans]) %}
+        {% set groupes = groupes|merge({(titre): groupe|merge({(niveau): ouvertes})}) %}
+    {% endfor %}
+    {% for titre, niveaux in groupes %}
+        <h3>{{ titre }}</h3>
+        <table>
+            {% for niveau, ouvertes in niveaux %}{{ _self.ligne(niveau, ouvertes|join(', '), vide) }}{% endfor %}
+        </table>
+    {% else %}
+        <table>{{ _self.ligne('fiche_pdf.rubrique.classes'|trans, null, vide) }}</table>
+    {% endfor %}
+
+    <h2>{{ 'fiche_pdf.rubrique.equipements'|trans }}</h2>
+    <table>
+        {% for reponse in fiche.equipements.commodites %}
+            {% set valeur = reponse.choix|map(l => l.precision ?? l.libelle)|join(', ') %}
+            {% if not valeur %}{% set valeur = reponse.nombre is null ? (reponse.bool ? 'fiche_pdf.oui' : 'fiche_pdf.non')|trans : reponse.nombre|number_format(0, virgule, milliers) %}{% endif %}
+            {{ _self.ligne(reponse.commodite.libelle, valeur, vide) }}
+        {% endfor %}
+        {% for local in fiche.equipements.locaux %}
+            {{ _self.ligne([local.type_local.libelle, local.specialite.libelle ?? null]|filter(v => v)|join(' - '), local.nombre|number_format(0, virgule, milliers), vide) }}
+        {% endfor %}
+        {% if not fiche.equipements.commodites and not fiche.equipements.locaux %}{{ _self.ligne('fiche_pdf.rubrique.equipements'|trans, null, vide) }}{% endif %}
+    </table>
+
+    {% if fiche.fondateur %}
+        <h2>{{ 'fiche_pdf.rubrique.fondateur'|trans }}</h2>
+        <table>
+            {{ _self.ligne((c ~ 'type_personne')|trans, ('fiche_pdf.fondateur.' ~ fiche.fondateur.type_personne)|trans, vide) }}
+            {% if fiche.fondateur.type_personne == 'MORALE' %}
+                {{ _self.ligne((c ~ 'raison_sociale')|trans, fiche.fondateur.raison_sociale, vide) }}
+                {{ _self.ligne((c ~ 'representant_legal')|trans, fiche.fondateur.representant_legal, vide) }}
+            {% else %}
+                {{ _self.ligne((c ~ 'nom')|trans, fiche.fondateur.nom, vide) }}
+                {{ _self.ligne((c ~ 'sexe')|trans, fiche.fondateur.sexe ? ('fiche_pdf.fondateur.' ~ fiche.fondateur.sexe)|trans : null, vide) }}
+                {{ _self.ligne((c ~ 'profession')|trans, fiche.fondateur.profession, vide) }}
+            {% endif %}
+            {% for champ in ['telephone', 'email', 'adresse'] %}{{ _self.ligne((c ~ champ)|trans, fiche.fondateur[champ], vide) }}{% endfor %}
+        </table>
+    {% elseif fiche.fondateur_attendu and fiche.droits.personnelles %}
+        <h2>{{ 'fiche_pdf.rubrique.fondateur'|trans }}</h2>
+        <table>{{ _self.ligne('fiche_pdf.rubrique.fondateur'|trans, null, vide) }}</table>
+    {% endif %}
+
+    {% if fiche.chefs is not null %}
+        <h2>{{ 'fiche_pdf.rubrique.chefs'|trans }}</h2>
+        <table>
+            {% for chef in fiche.chefs %}
+                {{ _self.ligne('fiche_pdf.depuis'|trans({'%date%': _self.jour(chef.date_prise_fonction)}), [chef.en_cours ? chef.nom ~ ' (' ~ 'fiche_pdf.en_cours'|trans ~ ')' : chef.nom, chef.telephone, chef.email]|filter(v => v)|join("\n"), vide) }}
+            {% else %}
+                {{ _self.ligne('fiche_pdf.rubrique.chefs'|trans, null, vide) }}
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    {% if fiche.pieces is not null %}
+        <h2>{{ 'fiche_pdf.rubrique.pieces'|trans }}</h2>
+        <table>
+            {% for piece in fiche.pieces %}{{ _self.ligne(piece.type.libelle, piece.nom, vide) }}{% else %}{{ _self.ligne('fiche_pdf.rubrique.pieces'|trans, null, vide) }}{% endfor %}
+        </table>
+    {% endif %}
+</body>
+</html>

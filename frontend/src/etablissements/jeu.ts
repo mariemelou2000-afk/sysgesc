@@ -233,6 +233,9 @@ export const fiche: Fiche = {
   droits: { modifier: true, immatriculation: true, supprimer: true, contacts: true, devise: true, chefs: true, classes: true, equipements: true, medias: true, medias_valider: true, actes: true, personnelles: true, position: true, position_valider: true, matricule_corriger: false, attestation: false, compte: false },
 };
 
+/** La photo du haut de la fiche ; sans elle, le logo est posé sur un bandeau de couleur. */
+export const couverture: Fiche['medias'][number] = { id: 290, categorie: { id: 282, code: 'COUVERTURE', libelle: 'Couverture' }, legende: null, statut: 'VALIDE', motif_rejet: null, ajoute_le: '2026-12-20T10:00:00+00:00' };
+
 /** Pour une fiche immatriculée. */
 export const completude: NonNullable<Fiche['completude']> = {
   pourcentage: 55,

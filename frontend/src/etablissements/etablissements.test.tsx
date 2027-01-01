@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import i18next from '../i18n';
 import { ouvrir, simulerServeur } from '../tests/serveur';
 import type Carte from './Carte';
-import { aucunDroit, carte, catalogue, categoriesMedias, classesProposees, colonnes, completude, equipementsProposes, fiche, geographie, liste, options, session } from './jeu';
+import { aucunDroit, carte, catalogue, categoriesMedias, classesProposees, colonnes, completude, couverture, equipementsProposes, fiche, geographie, liste, options, session } from './jeu';
 
 // Leaflet demande une vraie mise en page : la carte elle-même est contrôlée par Playwright.
 vi.mock('./Carte', () => ({
@@ -128,6 +128,23 @@ test('la fiche montre les rubriques et mène à leur modification', async () => 
   expect(appels.find(({ cle }) => cle.startsWith('PUT'))?.donnees).toEqual({
     sous_systeme: 51, cycle: null, mode_fonctionnement: null, regime: null, titre_propriete: null, superficie_m2: 12500,
   });
+});
+
+test('en tête de la fiche : la couverture et le logo validés, puis le téléchargement ouvert à tous', async () => {
+  const photo = 'Photo de couverture de Lycée de Test';
+  const ouvrirFiche = async (medias: typeof fiche.medias) => {
+    serveur({ [`GET ${API}/7`]: [200, { ...fiche, medias, droits: aucunDroit }] });
+    ouvrir('/etablissements/7');
+    expect(await screen.findByRole('link', { name: 'Télécharger la fiche (PDF)' })).toHaveAttribute('href', `${API}/7/pdf`);
+  };
+  await ouvrirFiche([couverture, ...fiche.medias]);
+  expect(screen.getByRole('img', { name: photo })).toHaveAttribute('src', `${API}/7/medias/290/fichier`);
+  expect(screen.getByRole('img', { name: 'Logo de Lycée de Test' })).toHaveAttribute('src', `${API}/7/medias/291/miniature`);
+
+  cleanup();
+  await ouvrirFiche([{ ...couverture, statut: 'EN_ATTENTE' }]);
+  expect(screen.queryByRole('img', { name: photo })).not.toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: 'Logo de Lycée de Test' })).not.toBeInTheDocument();
 });
 
 test('un refus du serveur s’affiche sous le champ, la saisie reste', async () => {

@@ -45,6 +45,26 @@ final readonly class Image
         return ob_get_clean() ?: null;
     }
 
+    /** Recadrée au centre aux dimensions demandées, sans transparence et toujours en JPEG : pour un document à imprimer. */
+    public static function recadrer(string $chemin, string $mime, int $largeur, int $hauteur): ?string
+    {
+        Memoire::garantir(self::MEMOIRE);
+        $image = 'image/png' === $mime ? @imagecreatefrompng($chemin) : @imagecreatefromjpeg($chemin);
+        $cadre = imagecreatetruecolor(max(1, $largeur), max(1, $hauteur));
+        if (false === $image || false === $cadre) {
+            return null;
+        }
+        imagefill($cadre, 0, 0, (int) imagecolorallocate($cadre, 255, 255, 255));
+        $echelle = max($largeur / imagesx($image), $hauteur / imagesy($image));
+        $prisLargeur = (int) round($largeur / $echelle);
+        $prisHauteur = (int) round($hauteur / $echelle);
+        imagecopyresampled($cadre, $image, 0, 0, intdiv(imagesx($image) - $prisLargeur, 2), intdiv(imagesy($image) - $prisHauteur, 2), $largeur, $hauteur, $prisLargeur, $prisHauteur);
+        ob_start();
+        imagejpeg($cadre, null, self::QUALITE_JPEG);
+
+        return ob_get_clean() ?: null;
+    }
+
     /** Un téléphone enregistre souvent la photo couchée, avec le sens à part : on l'applique avant de l'effacer. */
     private static function redresser(\GdImage $image, string $chemin): \GdImage
     {

@@ -87,7 +87,8 @@
     "modifier_rubrique": "Modifier : {{rubrique}}",
     "retour_fiche": "Retour à la fiche",
     "retour_liste": "Retour à la liste",
-    "sans_matricule": "Pas encore immatriculé"
+    "sans_matricule": "Pas encore immatriculé",
+    "telecharger": "Télécharger la fiche (PDF)"
   },
   "fondateur": {
     "F": "Féminin",
@@ -238,6 +239,8 @@
     "retirer": "Retirer : {{local}}"
   },
   "medias": {
+    "couverture_de": "Photo de couverture de {{nom}}",
+    "logo_de": "Logo de {{nom}}",
     "explication": "Images JPEG ou PNG. Chaque photo est réduite puis envoyée dès que vous la choisissez.",
     "validation": "Un agent examine chaque photo avant qu'elle soit visible des autres.",
     "sans_legende": "Photo n° {{numero}}",

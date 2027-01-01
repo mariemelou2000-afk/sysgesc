@@ -35,7 +35,7 @@ Exemples :
 ## 3. Matrice des permissions (fixe, déclarée en configuration)
 | Permission | SUPER_ADMIN | DIRECTEUR | RESPONSABLE | AGENT | CONSULTATION | ETABLISSEMENT |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
-| `etablissement.voir` | ✔ | ✔ | ✔ | ✔ | ✔ | son établissement |
+| `etablissement.voir`, et télécharger la fiche en PDF (RG-103 bis) | ✔ | ✔ | ✔ | ✔ | ✔ | son établissement |
 | `etablissement.creer` / `modifier` | ✔ | ✔ | ✔ | ✔ | ✘ | profil seulement |
 | `etablissement.supprimer` (fiche créée par erreur, sans matricule) | ✔ | ✔ | ✔ | ✘ | ✘ | ✘ |
 | `immatriculation.soumettre` | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
